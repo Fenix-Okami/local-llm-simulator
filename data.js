@@ -169,9 +169,10 @@ const MODELS = {
 };
 
 // How wide each class is, in bits
-const Q = {q2:2,q3:3,q4:4,q5:5,q6:6,q8:8,bf16:16};
+const Q = {q1:1,q2:2,q3:3,q4:4,q5:5,q6:6,q8:8,bf16:16};
 // Named formats. c: class, r: size next to the 16-bit file, tag: name on Hugging Face, b: badge, d: one line about it
 const F = {
+  iq1s:  {n:'IQ1_S',    c:'q1',r:.113,tag:'UD-IQ1_S', d:'About 1 bit for most weights. Expect clear quality loss'},
   q2_0:  {n:'Q2_0',     c:'q2',r:.15, tag:'Q2_0',     d:'2-bit files trained to lose less, made for big mixtures'},
   iq2xxs:{n:'IQ2_XXS',  c:'q2',r:.14, tag:'UD-IQ2_XXS',d:'For models that are far too big otherwise'},
   iq2xs: {n:'IQ2_XS',   c:'q2',r:.15, tag:'UD-IQ2_XS',d:'For models that are far too big otherwise'},
@@ -215,11 +216,15 @@ const F = {
 };
 // Exact file sizes in GB where the publisher lists them. Qwen4 leaves out its lookup table, which stays on the SSD
 const SIZES = {
+  muse30:{q2k:12.4,iq3xxs:13.1,iq4xs:15.7,q4xl:15.7,nv:16.4,q5m:19.2,q8:29.6,bf16:55.7},
+  gem31:{q2k:11.8,iq3xxs:11.8,iq4xs:16.4,q4m:18.3,q4xl:18.8,q5m:21.7,q6k:25.2,q8:32.6,bf16:61.4},
   q36:  {q2k:12.3,iq3xxs:13.2,iq4xs:17.7,q4m:22.1,q4xl:22.4,q5m:26.5,q6k:29.3,q8:36.9,bf16:69.4},
-  qwen4:{iq3xxs:17.3,q4xl:25.1,iq4xs:20.9,q4m:24.1,sc:11.5,sb:22.6,su:28.1},
+  qwen4:{iq1s:10.8,iq3xxs:17.3,q4xl:25.1,iq4xs:20.9,q4m:24.1,sc:11.5,sb:22.6,su:28.1},
   ink:  {iq4nl:17.6,q8:27.8}, nano:{sc:38.2,su:50.7}, glm54:{m4:422.4}
 };
-const GG = ['q2k','iq3xxs','iq4xs','q4m','q4xl','q5m','q6k','q8'];
+const GG = ['q2k','iq3xxs','iq4xs','q4m','q4xl','q5m','q6k','q8','bf16'];
+// The two models I found 1-bit files for
+MODELS.qwen27.gguf = MODELS.qwen4.gguf = ['iq1s', ...GG];
 
 // f: speed relative to llama.cpp when the model fits. o: the same when experts sit in system RAM.
 // fm: formats the engine loads ('gguf' or a list for each model, '*' is the default). sup: models the project lists (missing means any).
@@ -520,6 +525,17 @@ const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; retu
 // Speed next to a Q4_K_M file, read off the measured ladders by size: [size, dense, mixture]
 const RATE = [[.14,1.65,1.13],[.182,1.5,1.1],[.239,1.2,1.05],[.303,1,1],[.364,.86,.93],[.402,.79,.9],[.53,.64,.87],[1,.38,.45]];
 const qf = (m, f) => { const r = Math.max(.14, F[f].r), i = Math.max(1, RATE.findIndex(x => x[0] >= r)), a = RATE[i - 1], b = RATE[i], k = MODELS[m].moe ? 2 : 1; return a[k] + (b[k] - a[k]) * (r - a[0]) / (b[0] - a[0]); };
+// The slider picks any width from 1 to 16 bits. Files exist for only some of them, so each width maps to the nearest class.
+// fileRatio is the size of a typical GGUF file next to the 16-bit one. Files run larger than the bits suggest, because some layers keep more
+const CLASS_FILE = {q1:'iq1s',q2:'q2k',q3:'q3k',q4:'q4m',q5:'q5m',q6:'q6k',q8:'q8',bf16:'bf16'};
+const classOf = bits => Object.keys(Q).reduce((a, c) => Math.abs(Q[c] - bits) <= Math.abs(Q[a] - bits) ? c : a);
+const RATIO = [[1,.113],[2,.182],[3,.239],[4,.303],[5,.364],[6,.402],[8,.53],[16,1]];
+const fileRatio = bits => { const i = Math.max(1, RATIO.findIndex(r => r[0] >= bits)), [a, b] = [RATIO[i - 1], RATIO[i]]; return a[1] + (b[1] - a[1]) * (bits - a[0]) / (b[0] - a[0]); };
+// The most parameters, in billions, that fit in fast memory and then in fast memory plus RAM
+function limits(t, h, ram, bits) {
+  const per = 2 * fileRatio(bits), H = HW[h], fit = H ? H.use - 1.2 : (DEV[h].ram || ram) - 6;
+  return [fit / per, t === 'gpu' ? (fit + ram - 6) / per : t === 'ssd' ? Infinity : fit / per];
+}
 const has = (r, f) => (r[8] || '').includes(f);
 // Any run converted to "Q4_K_M in llama.cpp" so that runs can be compared
 const norm = r => r[5] / qf(r[1], r.f) / (r[4] ? ENG[r[4]].f : 1);
@@ -677,16 +693,18 @@ MODELS.ink.arch = 'Mixture, 26B, 3.4B active'; MODELS.glm54.arch = 'Mixture, 40B
 // ---- the recommended engine ----------------------------------------------
 // Start from the simple choice for the device. Another engine replaces it only when it is clearly faster,
 // and only if someone has published a speed for it with this model, or the model has to spill out of fast memory.
-// One engine at its best: the wanted format, or the largest smaller one that avoids a slow spill
+// One engine at the wanted bit width: the wanted format, or a smaller one of the same width that avoids a slow spill
 function tryEngine(t, h, m, want, e, ram) {
   const good = p => p.place === 'fit' || p.place === 'ram', first = plan(t, h, m, want, e, ram);
   if (first.why === 'engine' || first.place === 'fit') return first;
-  const L = formatsOf(e, m, h).reverse().filter(f => sizeOf(m, f) < first.gb).map(f => plan(t, h, m, f, e, ram));
-  return L.find(p => p.place === 'fit' && F[p.q].c === F[first.q].c) || !MODELS[m].moe && L.find(p => p.place === 'fit' && Q[F[p.q].c] >= 3) || good(first) && first || L.find(good) || first.place !== 'no' && first || L.find(p => p.place !== 'no') || first;
+  const L = formatsOf(e, m, h).reverse().filter(f => F[f].c === F[first.q].c && sizeOf(m, f) < first.gb).map(f => plan(t, h, m, f, e, ram));
+  return L.find(p => p.place === 'fit') || good(first) && first || L.find(good) || first.place !== 'no' && first || L.find(p => p.place !== 'no') || first;
 }
 function bestEngine(t, h, m, want, ram) {
   const moe = MODELS[m].moe;
-  const L = enginesOf(t, h).map(e => ({e, p: tryEngine(t, h, m, want, e, ram)})).filter(x => x.p.place !== 'no');
+  // Compare engines at about the same bit width, so a 4-bit pack never answers for an 8-bit choice
+  const all = enginesOf(t, h).map(e => ({e, p: tryEngine(t, h, m, want, e, ram)})).filter(x => x.p.q), off = x => Math.abs(Q[F[x.p.q].c] - Q[F[want].c]), min = Math.min(...all.map(off));
+  const L = all.filter(x => x.p.place !== 'no' && off(x) <= min + 1);
   if (!L.length) return null;
   const easy = {mac: 'mlx', ssd: 'infer'}[t] || 'llama', home = L.find(x => x.e === easy) || L.find(x => x.e === 'llama');
   const order = {fit: 0, ram: 1, ssd: 2}, need = {run: 1.2, scaled: 1.3, guess: 1.5};

@@ -25,7 +25,7 @@ git push origin refs/remotes/origin/main:refs/heads/gh-pages
 
 1. Hardware: SSD, RAM and CPU only, AI mini PCs, Mac, NVIDIA GPUs
 2. The exact device, and how much system RAM it has
-3. Open models on a chart: Epoch AI score up, total parameters across (log scale). Each model is its developer's icon, and the ring around it says whether the model fits, needs RAM offloading or will not fit. Hover to see the name and speed, click to pick it. A switch shows the same models as a grid of developers by size tier, newest on top
+3. Open models on a chart: Epoch AI score up, total parameters across (log scale). Each model is its developer's icon, and the ring around it says whether the model fits, needs RAM offloading or will not fit. Hover to see the name and speed, click to pick it. Colored bands show what fits on the card, what needs RAM offloading and what is too big, and a 1 to 16 bit slider moves them. Speeds use the files closest to that width. A switch shows the same models as a grid of developers by size tier, newest on top
 4. Engines, each with its speed for that model, such as llama.cpp, Ollama, vLLM, MLX, Pulsar, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
 5. Formats that engine can load: GGUF files such as Q4_K_M for llama.cpp, NVFP4 or FP8 for vLLM, oQ4e for MLX, and so on
 
@@ -47,7 +47,7 @@ A star marks a score with tests missing.
 
 ## How the recommended engine is chosen
 
-It starts from the simple choice: llama.cpp on a PC, MLX on a Mac and InferSSD on a bare SSD. Another engine replaces it when it keeps more of the model in fast memory, or when it is clearly faster: 1.2 times for a published run and 1.3 to 1.5 times for an estimate. It also needs a published speed for that model, unless a mixture model has to spill out of fast memory. The rule is `bestEngine` in `data.js`.
+It starts from the simple choice: llama.cpp on a PC, MLX on a Mac and InferSSD on a bare SSD. All engines are compared at the bit width on the slider. Another engine replaces it when it keeps more of the model in fast memory, or when it is clearly faster: 1.2 times for a published run and 1.3 to 1.5 times for an estimate. It also needs a published speed for that model, unless a mixture model has to spill out of fast memory. The rule is `bestEngine` in `data.js`.
 
 ## How far to trust the numbers
 

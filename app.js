@@ -4,7 +4,7 @@ const fmt = n => n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(1).re
 const gbs = n => n >= 1000 ? (n / 1000).toFixed(2) + ' TB' : n >= 100 ? Math.round(n) + ' GB' : n.toFixed(1).replace('.0', '') + ' GB';
 const link = k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`;
 const hot = self.claude?.hot;
-const S = {t: 'gpu', h: 'rtx4090', e: 'llama', m: 'qwen27', q: 'q4m', ram: 64, tab: 'quant', b: 'all', view: 'chart', pin: null, force: null, os: /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches};
+const S = {t: 'gpu', h: 'rtx4090', e: 'llama', m: 'qwen27', q: 'q4m', bits: 4, ram: 64, tab: 'quant', b: 'all', view: 'chart', pin: null, force: null, os: /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches};
 // Only one format in a list is called recommended, and the engine's own file wins
 const badge = (f, L) => F[f].b !== 'Recommended' || f === ['sb','ms','fitq','nv','iq4nl','o4','e4','q4xl'].find(x => L.includes(x)) ? F[f].b : '';
 const P = (m, q = S.q, e = S.e) => plan(S.t, S.h, m, q, e, S.ram);
@@ -55,6 +55,7 @@ const mapOf = id => Object.fromEntries([...$(id).querySelectorAll('[data-k]')].m
 const BY_SIZE = [...PICK].sort((a, b) => MODELS[a].size - MODELS[b].size), count = n => n >= 1000 ? n / 1000 + 'T' : n + 'B';
 $('labels').innerHTML = BY_SIZE.map(m => `<button type="button" class="pt" data-k="${m}">${modelArt(m)}</button>`).join('');
 const MB = {grid: mapOf('grid'), chart: mapOf('labels')}, AT = {};
+let GEO;
 function layout() {
   const W = $('chart').clientWidth; if (!W) return;
   const phone = W < 560, H = 520, L = phone ? 32 : 44, R = 10, T = 30, B = T + H, strip = B + 72, GAP = phone ? 37 : 42;
@@ -77,19 +78,29 @@ function layout() {
     if (Math.hypot(p.l - p.x, p.t - p.y) > 5) s += `<path class="ld" d="M${p.x} ${p.y}L${p.l} ${p.t}"/><circle class="pin" cx="${p.x}" cy="${p.y}" r="3.5"/>`;
   }
   const end = strip + 26; $('plot').setAttribute('viewBox', `0 0 ${W} ${end}`); $('plot').style.height = $('labels').style.height = end + 'px'; $('plot').innerHTML = s;
-  marks(S.m);
+  GEO = {X, L, T, B, right: W - R, strip}; bands(); marks(S.m);
+}
+// Color the chart by what fits at the chosen bit width
+function bands() {
+  if (!GEO) return;
+  const {X, L, T, B, right, strip} = GEO, at = n => Math.max(L, Math.min(right, n === Infinity ? right : X(Math.max(1, n)))), [fit, ram] = limits(S.t, S.h, S.ram, S.bits), a = at(fit), b = at(ram), size = n => n >= 1000 ? (n / 1000).toFixed(1) + 'T' : Math.round(n) + 'B';
+  const names = S.t === 'gpu' ? [['Fits on the card', 'Fits'], ['RAM offloading', 'RAM'], ['Too big', 'Too big']] : [['Fits in memory', 'Fits'], ['Streams from the SSD', 'SSD'], ['Too big for memory', 'Too big']];
+  [[L, a, fit], [a, b, ram], [b, right]].forEach(([x, y, max], i) => {
+    const w = y - x, el = $('bands').children[i], n = names[i][w > 132 ? 0 : 1];
+    el.style.cssText = `left:${x}px;width:${w}px;top:${T}px;height:${B - T}px;--s:${strip - 24 - T}px`; el.firstChild.innerHTML = w < 58 ? '' : n + (max && max !== Infinity && w > 66 ? `<small>up to ${size(max)}</small>` : '');
+  });
 }
 // Name one model next to its icon, and say what the chart shows for it
 function marks(m) {
   for (const k in MB.chart) MB.chart[k].classList.toggle('on', k === m);
   for (const l of $('plot').querySelectorAll('.ci')) l.classList.toggle('on', l.dataset.k === m);
   const M = MODELS[m], e = ECI[m], b = MB.chart[m], tip = $('tip'), p = AT[m], W = $('chart').clientWidth, active = M.moe ? `, ${M.act}B of them active at a time` : '';
-  tip.dataset.p = b.dataset.p; tip.classList.toggle('me', m === S.m); tip.innerHTML = `<b>${M.n}</b><span>${ic(ICP[b.dataset.p])}<span>${b.dataset.v}</span></span>`;
+  tip.dataset.p = b.dataset.p; tip.classList.toggle('me', m === S.m); tip.innerHTML = `<b>${M.n}</b><span>${ic(ICP[b.dataset.p])}<span>${b.dataset.v}</span>${b.dataset.f ? `<small>${b.dataset.f}</small>` : ''}</span>`;
   // Use the side of the icon that hides the fewest other icons
   const w = tip.offsetWidth, h = tip.offsetHeight, spots = [[p.l - w / 2, p.t - 27 - h], [p.l + 27, p.t - h / 2], [p.l - 27 - w, p.t - h / 2], [p.l - w / 2, p.t + 27], [p.l + 66, p.t - h / 2], [p.l + 22, p.t - 22 - h], [p.l + 22, p.t + 22]].map(([x, y]) => {
     const l = Math.max(0, Math.min(W - w, x)), hides = Object.values(AT).filter(q => q !== p && q.l > l - 16 && q.l < l + w + 16 && q.t > y - 16 && q.t < y + h + 16).length; return {l, y, c: hides * 50 + Math.hypot(x + w / 2 - p.l, y + h / 2 - p.t) / 4 + (y < 18 ? 50 : 0) + Math.abs(l - x)}; });
   const at = spots.reduce((a, q) => q.c < a.c ? q : a); tip.style.left = at.l + 'px'; tip.style.top = at.y + 'px';
-  $('read').innerHTML = `<b>${M.n}</b> has ${M.size.toLocaleString('en-US')}B parameters${active}. ${e ? `Its Epoch score is ${e[0].toFixed(1)}, with a likely range of ${e[1].toFixed(1)} to ${e[2].toFixed(1)}.` : 'Epoch has not scored it yet.'}<small>The score combines over 50 benchmarks, and GPT-5 is set to 150. Source: ${link('eci')}. Parameter counts leave out the lookup tables in Qwen4 (20B) and Flash-Next (51B). Icons that would overlap are moved slightly apart.</small>`;
+  $('read').innerHTML = `<b>${M.n}</b> has ${M.size.toLocaleString('en-US')}B parameters${active}. ${e ? `Its Epoch score is ${e[0].toFixed(1)}, with a likely range of ${e[1].toFixed(1)} to ${e[2].toFixed(1)}.` : 'Epoch has not scored it yet.'}<small>The score combines over 50 benchmarks, and GPT-5 is set to 150. Source: ${link('eci')}. Parameter counts leave out the lookup tables in Qwen4 (20B) and Flash-Next (51B). Bands assume a typical file at the chosen bit width. Rings use the files each model really has, and some engines can also stream from the SSD. Icons that would overlap are moved slightly apart.</small>`;
 }
 {
   const c = $('labels'), at = e => e.target.closest('[data-k]')?.dataset.k;
@@ -102,7 +113,7 @@ function models() {
   const T = TYPES[S.t], spill = S.t === 'gpu' ? [['ram', T.g[1]], ['ssd', 'Also needs the SSD']] : [['ssd', T.g[1]]];
   for (const m of PICK) {
     const p = m === S.m ? cur : choose(m).p, sig = p.place + short(p), b = MB.grid[m], v = b.querySelector('.v'), c = MB.chart[m];
-    c.setAttribute('aria-pressed', String(m === S.m)); c.dataset.p = p.place; c.dataset.v = short(p); c.setAttribute('aria-label', `${MODELS[m].n}, ${short(p).replace(/<[^>]+>/g, '')}`);
+    c.setAttribute('aria-pressed', String(m === S.m)); c.dataset.p = p.place; c.dataset.v = short(p); c.dataset.f = p.q ? F[p.q].n : ''; c.setAttribute('aria-label', `${MODELS[m].n}, ${short(p).replace(/<[^>]+>/g, '')}`);
     b.setAttribute('aria-pressed', String(m === S.m)); b.dataset.p = p.place;
     b.querySelector('.w > small').innerHTML = `<i>${TIERS[tierOf(m)][0]}, </i>${gbs(p.gb || sizeOf(m, formatsOf(S.t === 'mac' ? 'mlx' : 'llama', m, S.h)[0])).replace(/\.\d GB/, ' GB')}, ${MONTH(m)}`;
     if (b.dataset.sig === sig) continue;
@@ -174,7 +185,8 @@ function result() {
   const sp = ok && !E.d && H && RUNS.find(x => x[0] === S.h && x[1] === S.m && x[4] === S.e && has(x, 's'));
   if (sp) note = `With speculative decoding turned on, ${fmt(sp[5])} tokens per second was reported in ${link(sp[7])}.`;
   if (S.t === 'ssd' && NEAR[S.m]) note = `${NEAR[S.m][0]} Source: ${link(NEAR[S.m][1])}.`;
-  if (S.t === 'gpu' && p.why === 'memory') note = ['maya', 'mag'].some(e => plan('gpu', S.h, S.m, S.q, e, S.ram).place === 'ssd') ? 'Magnitude or Project Maya can still run it by adding the SSD.' : 'Try a smaller format or more system RAM.';
+  if (S.t === 'gpu' && p.why === 'memory') note = ['maya', 'mag'].some(e => plan('gpu', S.h, S.m, S.q, e, S.ram).place === 'ssd') ? 'Magnitude or Project Maya can still run it by adding the SSD.' : 'Try more system RAM.';
+  if (p.why === 'memory') { const b = [6, 5, 4, 3, 2].find(b => b < Q[F[p.q].c] && (bestEngine(S.t, S.h, S.m, CLASS_FILE['q' + b], S.ram)?.p.gb || 1e9) < p.gb); if (b) note += ` It does run at ${b} bits, so try moving the quant slider down.`; }
   $('note').innerHTML = note;
   const a = p.parts || [0, 0, 0], cap = S.t === 'ssd' || S.t === 'cpu' ? Math.max(p.gb || 0, (DEV[S.h].ram || S.ram) - 6) : Math.max(p.gb || 0, H.use), miss = p.why === 'memory' ? 'Does not fit' : 'SSD';
   if (!$('memBar').childElementCount) $('memBar').innerHTML = '<i></i><i></i><i></i><i></i>';
@@ -208,7 +220,7 @@ function result() {
 }
 const label = () => { $('again').innerHTML = playing ? ic('pause') + 'Pause' : ic('play') + 'Play'; };
 $('again').onclick = () => { playing = !playing; label(); }; label();
-$('rec').onclick = e => { if (e.target.closest('#use')) { S.q = best.p.q; setEngine(best.e); } };
+$('rec').onclick = e => { if (e.target.closest('#use')) setEngine(best.e); };
 
 // ---------- details ----------
 const TABS = {quant: 'Quantization', bench: 'Benchmarks', setup: 'Setup', src: 'Sources'};
@@ -217,7 +229,7 @@ const V = {
     const M = MODELS[S.m], E = ENG[S.e], rows = formatsOf(S.e, S.m, S.h).map(f => [f, P(S.m, f)]), max = Math.max(1, ...rows.map(r => r[1].place === 'no' ? 0 : r[1].tps));
     if (!rows.length) return `<h3>${E.n} does not run ${M.n}</h3><p class="lead">Pick another engine above to see its formats.</p>`;
     // Quality was measured on GGUF files of Qwen3.8 27B. Sizes in between are read off the curve.
-    const L = LADDER.filter(l => l.top), near = f => { const g = F[f].r * 54.7, i = L.findIndex(l => l.gb >= g - .1), b = L[i], a = L[i - 1]; return Math.abs(b.gb - g) < .2 ? b.top + '%' : '~' + Math.round(a.top + (b.top - a.top) * (g - a.gb) / (b.gb - a.gb)) + '%'; }, gguf = f => F[f].tag && f !== 'mx' && !M.gbs && !M.only4;
+    const L = LADDER.filter(l => l.top), near = f => { const g = F[f].r * 54.7, i = L.findIndex(l => l.gb >= g - .1), b = L[i], a = L[i - 1]; if (!a) return `&lt;${b.top}%`; return Math.abs(b.gb - g) < .2 ? b.top + '%' : '~' + Math.round(a.top + (b.top - a.top) * (g - a.gb) / (b.gb - a.gb)) + '%'; }, gguf = f => F[f].tag && f !== 'mx' && !M.gbs && !M.only4;
     return `<h3>${rows.length > 1 ? `Formats ${E.n} can load for ${M.n}` : `${E.n} runs ${M.n} in one format, ${F[rows[0][0]].n}`}</h3><p class="lead">Smaller formats save memory and usually run faster, but lose some accuracy. The list changes with the engine and the model. ${rows.some(r => gguf(r[0])) ? `The last column was measured on Qwen3.8 27B: how often the smaller file picks the same next word as the 16-bit original. Other models differ, and big mixtures often lose more at 2 and 3 bits. Quality data: ${link('vc')}.` : ''}</p>
     <div class="wrap"><table class="tb"><thead><tr><th>Format</th><th>Size</th><th class="wh">Where it runs</th><th class="wm">Tokens per second</th><th></th><th>${rows.some(r => gguf(r[0])) ? 'Same pick as 16-bit' : ''}</th></tr></thead><tbody>${rows.map(([f, p]) => `<tr class="${f === cur.q ? 'me' : ''}"><td><b>${F[f].n}</b>${rows.length > 1 && badge(f, rows.map(r => r[0])) ? ` <em>${F[f].b}</em>` : ''}<small>${F[f].d}</small></td><td style="white-space:nowrap">${gbs(sizeOf(S.m, f))}</td><td class="wh">${{fit: 'Fits fully', ram: 'Card and RAM', ssd: 'Streams from SSD', no: tooSlow(p) ? 'Too slow' : 'Will not fit'}[p.place]}</td><td class="wm"><div class="meter ${p.place === 'fit' ? '' : 'am'}"><i style="--w:${p.place === 'no' ? 0 : p.tps / max * 100}%"></i></div></td><td>${p.place === 'no' ? '' : (p.kind === 'run' ? '' : '~') + fmt(p.tps)}</td><td>${gguf(f) ? near(f) : ''}</td></tr>`).join('')}</tbody></table></div>
     <p class="lead" style="margin-top:14px">Format lists come from ${[...new Set([{vllm: 'vfmt', strata: 'strr', basalt: 'basr', ada: 'ada', maya: 'maya', ds4: 'ds4', colibri: 'coli', mag: 'magr', pulsar: 'pulsar', infer: 'infer'}[S.e], S.e === 'vllm' && 'vhw', E.fm === 'gguf' && 'ud', E.fm === 'gguf' && 'qpop'].filter(Boolean))].map(link).join(', ') || 'the files people share for this engine'}. Sizes without a published file are worked out from the bit width.</p>`;
@@ -292,9 +304,22 @@ $('pane').onclick = e => {
     try { navigator.clipboard.writeText(pre.textContent).then(() => say('Copied'), pickText); } catch { pickText(); } }
 };
 
+// ---------- the quant slider ----------
+$('ticks').innerHTML = [1, 2, 3, 4, 5, 6, 8, 16].map(n => `<span style="--n:${n}">${n}</span>`).join('');
+function quant() {
+  const real = Q[classOf(S.bits)]; $('bits').value = S.bits; $('bits').setAttribute('aria-valuetext', `${S.bits} bits`); $('bits').style.setProperty('--n', S.bits);
+  $('bitsN').textContent = S.bits + '-bit'; $('bitsT').textContent = S.bits === 1 ? 'Few models have 1-bit files, so most use 2-bit ones here.' : real === S.bits ? '' : `The closest files are ${real}-bit, so speeds use those.`;
+}
+let moved = 0;
+$('bits').oninput = () => { S.bits = +$('bits').value; cancelAnimationFrame(moved); moved = requestAnimationFrame(() => {
+  const c = classOf(S.bits); quant(); bands(); if (c !== F[S.q].c) { S.q = CLASS_FILE[c]; settle({}); }
+}); };
+
 // ---------- draw everything ----------
 function render() {
   const T = TYPES[S.t];
+  if (classOf(S.bits) !== F[S.q].c) S.bits = Q[F[S.q].c]; // a format was picked below, so the slider follows
+  quant();
   best = bestOf(S.m); cur = S.force ? P(S.m, S.force) : tryOn(S.e, S.m);
   fill('t1', Object.keys(TYPES), S.t, k => btn(k, false, Art.svg(k), two(TYPES[k].n, TYPES[k].d)));
   fill('t2', T.dev, S.h, k => btn(k, false, Art.svg(k), two(name(k).replace(/^Mac /, ''), DEV[k] ? DEV[k].mem : `${HW[k].mem} GB`)));
@@ -312,7 +337,7 @@ function render() {
     fill('bit', L, cur.q, k => btn(k, false, Art.svg(F[k].c), `<span class="w"><b>${F[k].n}</b><small>${gbs(sizeOf(S.m, k))}${L.length > 1 && badge(k, L) ? `, ${badge(k, L).toLowerCase()}` : ''}</small></span>`, L.length > 1 && badge(k, L) ? 'star' : '')); }
   fill('view', ['chart', 'grid'], S.view, k => btn(k, false, Art.svg(k), k === 'chart' ? 'Chart' : 'Grid'));
   $('chart').hidden = S.view !== 'chart'; $('grid').hidden = S.view !== 'grid';
-  models(); if (S.view === 'chart') AT[S.m] ? marks(S.m) : layout(); $('key').classList.toggle('rings', S.view === 'chart'); result(); pane(); trace(true);
+  models(); if (S.view === 'chart') AT[S.m] ? (bands(), marks(S.m)) : layout(); $('key').classList.toggle('rings', S.view === 'chart'); result(); pane(); trace(true);
 }
 click('t1', k => k !== S.t && setType(k)); click('t2', k => settle({h: k})); click('ram', k => settle({ram: +k})); click('grid', k => settle({m: k})); click('view', k => { S.view = k; render(); }); click('t3', setEngine); click('bit', k => { S.q = S.force = k; render(); });
 $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => btn(k, false, Art.svg(k), n).replace('aria-pressed="false"', 'role="tab"')).join('');
@@ -320,7 +345,7 @@ click('tabs', k => { S.tab = k; pane(true); });
 function motion() { document.body.classList.toggle('move', S.motion); $('motion').innerHTML = ic('motion') + (S.motion ? 'Motion on' : 'Motion off'); $('motion').setAttribute('aria-pressed', String(S.motion)); }
 $('motion').onclick = () => { S.motion = !S.motion; motion(); trace(false); };
 function boot(d) {
-  if (d && TYPES[d.t]) Object.assign(S, d); if (!F[S.q]) S.q = 'q4m'; if (!MB[S.view]) S.view = 'chart'; if (!F[S.force]) S.force = null; if (S.b !== 'all' && !BENCH[S.b]) S.b = 'all';
+  if (d && TYPES[d.t]) Object.assign(S, d); if (!F[S.q]) S.q = 'q4m'; if (!(S.bits >= 1 && S.bits <= 16)) S.bits = 4; if (!MB[S.view]) S.view = 'chart'; if (!F[S.force]) S.force = null; if (S.b !== 'all' && !BENCH[S.b]) S.b = 'all';
   motion(); render();
   let w = 0; new ResizeObserver(() => { const n = $('picker').offsetWidth + $('picker').offsetHeight * 1e4; if (n !== w) { w = n; trace(false); } }).observe($('picker'));
   let cw = 0; new ResizeObserver(() => { const n = $('chart').clientWidth; if (n && n !== cw) { cw = n; layout(); trace(false); } }).observe($('chart'));
