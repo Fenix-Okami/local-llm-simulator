@@ -34,6 +34,18 @@ function registry() {
   const reachable = new Set();
   assert.equal(new Set(devices.map(d=>d.h)).size,devices.length);
   assert.equal(new Set(PICK).size,PICK.length);
+  assert.deepEqual(Object.keys(EPOCH_NAMES).sort(),Object.keys(ECI).sort());
+  assert(Object.keys(ECI).every(m=>PICK.includes(m)));
+  for (const m of PICK) {
+    assert(MODELS[m].size>0 && contextLimit(m)>=131072);
+    if (!ECI[m]) continue;
+    const [score,low,high]=ECI[m];
+    assert(ECI[m].every(Number.isFinite) && low<=score && score<=high,m);
+  }
+  artifact('audit/epoch.csv',csv([['Model','Parameter count (billions, rounded)','Epoch AI model','ECI','Low','High','Source','Data','License'],
+    ...[...PICK].sort((a,b)=>MODELS[a].size-MODELS[b].size).map(m=>
+      [MODELS[m].n,MODELS[m].size,EPOCH_NAMES[m],...(ECI[m]||['','','']),SRC.eci[1],SRC.eciData[1],'https://creativecommons.org/licenses/by/4.0/'])
+  ]));
   for (const [e,v] of Object.entries(ENG)) {
     assert(v.date<=AS_OF && v.docs.length && v.repo && v.ref,e);
     assert(releaseURL(e).startsWith('https://github.com/'));
@@ -43,6 +55,10 @@ function registry() {
     assert(F[p.f].bits>0 && Q[F[p.f].c] && CONFIG[p.m],key);
     assert(p.bytes>0 && Number.isSafeInteger(p.bytes) && p.engines.length,key);
     assert(!p.table || p.table>0 && p.table<p.bytes,key);
+    if (MODELS[p.m].moe) {
+      assert(ROUTING[p.m]>0 && ROUTING[p.m]<1 && routedSize(p.m,p)>0 && routedSize(p.m,p)<p.bytes,key);
+      if (p.routedBytes) assert(SRC[p.routedSource]?.[1].startsWith('https://'));
+    }
     assert(p.lazy.every(e=>p.table && p.engines.includes(e)),key);
     assert.equal(p.engines.length,new Set(p.engines).size,key);
     assert(p.repo==='ollama' ? /^[0-9a-f]{64}$/.test(p.digest) : /^[0-9a-f]{40}$/.test(REVISIONS[p.repo]),key);
@@ -50,6 +66,8 @@ function registry() {
     if (p.extra) assert(p.table && fileURL(p,true)!==fileURL(p),key);
     if (p.kl!=null) assert(p.kl>=0 && QUALITY_SOURCES[p.study||p.m] &&
       (p.agree==null || p.agree>0 && p.agree<=100),key);
+    if (p.study==='ds4fit') assert(qualityStudy(p)?.[2] && p.targets>0 && p.agree>0 && p.agree<=100 &&
+      (p.kl>0 || p.logPpl>0),key);
     for (const e of p.engines) {
       assert(ENG[e],e);
       if (e==='pulsar') assert(PULSAR_DRAFT[p.m]?.[2]>0,key);
@@ -63,6 +81,8 @@ function registry() {
     assert(!r.range || r.range[0]<=r.tps && r.tps<=r.range[1],r.src);
     assert(!r.onlyRange || r.range?.length===2,r.src);
     assert(!r.f || PACK[r.m][r.f],r.src);
+    assert(!r.kvType || (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','F16'].includes(r.kvType)),r.src);
+    assert(!r.denseMask || (r.e==='llama' && r.m==='flash'),r.src);
     if (r.companion!=null) {
       const c=companionsOf(r.e,r.m)[r.companion], p=PACK[r.m][r.f];
       assert(r.draft && c[1]===p.repo && c[2]===REVISIONS[p.repo] && c[4]>0,r.src);
@@ -88,12 +108,14 @@ function registry() {
   }
   artifact('audit/builds.csv',csv([['Model','Build ID','Label','Nominal bits or bpw','Family','Engines before platform checks',
     'Weight bytes','Optional bundle bytes','Table bytes','Table may be mapped by','Part count','Revision or tag digest',
-    'Weight URL','Separate table','Tag aliases','KL','Agreement %','Quality source','Notes'],
+    'Weight URL','Separate table','Tag aliases','KL','Agreement %','Quality source','Notes','Log perplexity','Quality targets',
+    'Routed expert fraction per token','Routed weight bytes from header','Tensor source','Config'],
     ...packs.map(p=>[MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,F[p.f].bits,F[p.f].family,
       p.engines.map(e=>ENG[e].n).join(' / '),p.bytes,p.bundled,p.table,p.lazy.map(e=>ENG[e].n).join(' / '),
       p.repo==='ollama'?'':p.count||1,p.digest||REVISIONS[p.repo],fileURL(p),p.extra?fileURL(p,true):'',
-      p.aliases?.join(' / '),p.kl,p.agree,p.kl?QUALITY_SOURCES[p.study||p.m][2]:'',
-      [p.mix,p.patch,p.legacy?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. ')])
+      p.aliases?.join(' / '),p.kl,p.agree,qualityStudy(p)?.[2],
+      [p.mix,p.patch,p.legacy?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. '),p.logPpl,p.targets,
+      ROUTING[p.m],p.routedBytes,p.routedSource && SRC[p.routedSource][1],CONFIG[p.m]])
   ]));
   artifact('audit/companions.csv',csv([['Model','Engine','Role','Bytes','URL','Required by default'],
     ...Object.entries(COMPANIONS).flatMap(([key,entries])=>{
@@ -119,6 +141,13 @@ function regression() {
   deny('rtx4090','qwen27','llama','nvm');
   deny('rtx4090','qwen27','ik','q4xl');
   deny('rtx5090','ds41','ds4','dmx');
+  assert.equal(plan('box','spark','ds41','dtq2tq25','ds4',128).place,'ssd');
+  assert(canStream('mac','qwen4','ds4') && !canStream('box','qwen4','ds4'));
+  for (const m of ['mflash','nano','ds41']) {
+    assert(fidelity(m,'dtq2tq25').q>fidelity(m,'diq2xxsq2k').q);
+  }
+  const updated=plan('box','spark','mflash','diq2xxsq2k','ds4',128);
+  assert(updated.report.codeOnly && updated.tps===8.13 && updated.report.rows[0].slots===10240);
   assert.equal(formatsOf('ollama','kimi','rtx5090').length,0);
   assert(formatsOf('ollama','gem26','m4max').includes('olgnv'));
   assert(!formatsOf('ollama','gem26','halo').includes('olgnv'));
@@ -141,6 +170,18 @@ function regression() {
   assert(!plain.some(r=>r.tps===17.77 || r.offload || r.pp===r.tps));
   const forced=EVIDENCE.find(r=>r.src==='khadim' && r.tps===17.77);
   assert(forced.reason && !matchesReport(pair,forced));
+  const longKV=plan('gpu','rtx5090','qwen27','iq3xxs','llama',64,131072);
+  assert.equal(longKV.report.kvType,'Q8_0');
+  assert.equal(longKV.tps,58.4);
+  assert.equal(longKV.report.otherKV[0].tps,26.89);
+  assert.equal(otherKVSpeeds(longKV.report),'Q4_0 KV 26.89 tok/s');
+  const maxKV=plan('gpu','rtx5090','qwen27','uq4km','llama',64,262144);
+  assert(maxKV.place==='fit' && maxKV.tps===37.18 && maxKV.kv===8712.5/1024);
+  assert.equal(maxKV.report.otherKV[0].tps,14.95);
+  const streamedKV=plan('gpu','rtx3060','flash','gsq20','strata',64,262144,true);
+  assert(streamedKV.kvHost>0 && streamedKV.place==='ram' && streamedKV.draft && streamedKV.tps===37.4);
+  const consumer=plan('cpu','ddr5','qwen4','olq4m','llama',64);
+  assert(PACK.qwen4.olq4m.blob && consumer.place==='fit');
   const ram=plan('gpu','rtx3060','qwen4','uq4km','llama',32);
   assert.equal(ram.place,'ram');
   assert(ram.report.rows.every(r=>r.ram===32 && !r.draft));
@@ -168,16 +209,61 @@ function regression() {
   assert.equal(summarizeReports([{src:'a',tps:5},{src:'a',tps:5},{src:'b',tps:15}]).tps,10);
   assert.equal(summarizeReports([{src:'a',tps:1,range:[1,4],onlyRange:true},{src:'b',tps:15}]).tps,15);
   assert.equal(evaluateModel('ssd','gen4','gem31',16).best.place,'fit','Slow disk build beat a resident option');
+  const archive=plan('gpu','pro6000','flash','oldiq4xs','llama',96,131072);
+  assert(archive.manual && Math.abs(archive.tps-34.09092)<.0001);
+  assert.equal(plan('gpu','pro6000','flash','oldiq4xs','llama',64,131072).kind,'estimate');
+  assert(!plan('gpu','pro6000','flash','iq4xs','llama',96,131072).plain?.rows.some(r=>r.hostTable));
+  const disk=plan('gpu','rtx3060','flash','oldiq3xxs','llama',32);
+  assert(disk.tps===12.22 && disk.place==='ssd');
+  assert(disk.manual && disk.report.denseMask && disk.report.rows.every(r=>r.ram===32));
+  assert.equal(plan('cpu','ddr4','qwen4','uq4km','llama',128).tps,8.77);
+  assert.equal(plan('cpu','ddr5','qwen4','olq4m','llama',32).kind,'estimate');
+  assert.equal(plan('gpu','rtx5090','oss20','mx','llama',64,196608).why,'context');
+  assert(!atDepth({ctx:12062},16384) && atDepth({ctx:12062},12288));
+  assert(!atDepth({ctx:undefined},8192) && atDepth({ctx:8192},8192));
+  assert(!atDepth({ctx:11977},8192) && atDepth({ctx:199680},196608));
+  assert.equal(routedSize('q36',PACK.q36.q4xl)*ROUTING.q36,1921024*40*8);
+  const rates=['sata','gen3','gen4','gen5'].map(h=>plan('ssd',h,'q36','q4xl','infer',16).tps);
+  assert(rates.every((v,i)=>v>0 && (!i || v>rates[i-1])));
 }
 
 
+// Use only the fields available when the visitor has no matching report.
+// In particular, hide both the measured speed and any test-specific tuning.
+// The GB10 stress test overrides the free memory and context of its allocation.
+function blindTarget(x) {
+  const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional}=x;
+  return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional};
+}
+function memoryTest() {
+  const tests=[['Hardware','Model','Build ID','Runtime','Release','Reported depth','Budget','KV type',
+    'Expected KV MiB','Reported KV MiB','Budget MiB','Reported peak VRAM MiB','Absolute % error','Trial','Source']];
+  const errors=[];
+  for (const r of EVIDENCE.filter(r=>r.peakMiB && r.kvMiB && !r.reason && !r.offload && !r.draft)) {
+    // Never take measured cache allocation or peak VRAM as an input here.
+    // Q4_0 stores 18 bytes per 32 values, Q8_0 stores 34, FP16 stores 64.
+    const depth=Math.max(r.ctx,4096);
+    const p=allocation(keyOf(r.h),r.h,r.m,r.f,r.e,r.ram||64,depth);
+    const kvMiB=kvCache(r.m,depth)*1024*({Q4_0:18/64,Q8_0:34/64,F16:1}[r.kvType]||1);
+    const need=(p.weights+p.reserve)*1024+kvMiB;
+    const error=Math.abs(need/r.peakMiB-1)*100;
+    assert(Number.isFinite(error) && need<=p.fast*1024 && r.peakMiB<=HW[r.h].mem*1024);
+    errors.push(error);
+    tests.push([name(r.h),MODELS[r.m].n,r.m+'/'+r.f,ENG[r.e].n,r.ver,r.ctx,depth,r.kvType||'Assume FP16',
+      rounded(kvMiB),r.kvMiB,rounded(need),r.peakMiB,rounded(error),r.id,SRC[r.src][1]]);
+  }
+  artifact('audit/memory.csv',csv(tests));
+  const summary=[errors.length,+median(errors).toFixed(1),+quantile(errors,.9).toFixed(1)];
+  console.log('Peak VRAM',...summary);
+  return summary;
+}
 function validate() {
   const log = [['Split','Hardware','Host GB','Model','Engine','Format','Budget','Placement','Reports','Studies',
     'Observed tok/s','Physical prior','Prediction','Estimate low','Estimate high','Absolute % error','Source keys',
-    'Build ID','Tuned expert cache','Code only','Weight URL']];
+    'Build ID','Tuned expert cache','Code only','Weight URL','llama.cpp KV type','Legacy dense mask','Memory cap GiB']];
   const metrics=[];
-  const rowsOf = (examples, getFit) => examples.map(x=>{
-    const y=getFit(x)(x);
+  const rowsOf = (examples, getFit, cache=false) => examples.map(x=>{
+    const y=getFit(x)({...blindTarget(x),tuned:cache});
     return {x,y,err:Math.abs(y.tps/x.tps-1)*100};
   });
   function collect(label,rows,store=true) {
@@ -190,9 +276,9 @@ function validate() {
     console.log(...summary,'raw',pct(raw),'inside',pct(coverage)+'%');
     metrics.push(summary);
     if (store) for (const {x,y,err} of rows) {
-      log.push([label,name(x.h),x.place==='fit' && x.t==='gpu'?'':x.ram,MODELS[x.m].n,ENG[x.e].n,F[x.f].n,
+      log.push([label,name(x.h),x.rows[0].constrained || (x.place==='fit' && x.t==='gpu' && !x.rows.some(r=>r.hostTable))?'':x.ram,MODELS[x.m].n,ENG[x.e].n,F[x.f].n,
         x.depth,x.place,x.rows.length,x.n,...[x.tps,y.baseline,y.tps,y.lo,y.hi,err].map(rounded),
-        [...new Set(x.rows.map(r=>r.src))].join(' '),x.m+'/'+x.f,x.tuned,x.codeOnly,fileURL(PACK[x.m][x.f])]);
+        [...new Set(x.rows.map(r=>r.src))].join(' '),x.m+'/'+x.f,x.tuned,x.codeOnly,fileURL(PACK[x.m][x.f]),x.kvType,!!x.denseMask,x.cap]);
     }
   }
   // Hold out *every* row for each key, even if a different uploader measured it.
@@ -220,23 +306,39 @@ function validate() {
       for (const [place,label] of [['fit','Resident'],['ram','GPU with RAM'],['ssd','Disk streaming']]) {
         collect(label,result.filter(row=>row.x.place===place),false);
       }
+      collect('Tuned runs with settings hidden',result.filter(row=>row.x.tuned),false);
+      const cached=references.filter(x=>x.tuned);
+      assert(cached.every(x=>x.t==='gpu' && x.place==='ram' && x.e==='llama' && MODELS[x.m].moe));
+      collect('Expert cache trial',rowsOf(cached,x=>seeds.get(x.key),true));
     }
   }
   // A later collection wave. Avoid both combination and contributor overlap.
   // These sources informed debugging and are not an untouched final test.
-  const earlier = EVIDENCE.filter(r=>!r.check && !r.field && !r.wave3);
+  const earlier = EVIDENCE.filter(r=>!r.check && !r.field && !r.wave3 && !r.followup);
   const seen = new Set(referenceSet(earlier).map(x=>x.key));
   const check = referenceSet(EVIDENCE.filter(r=>r.check)).filter(x=>!seen.has(x.key));
   const studies = new Set(check.flatMap(x=>x.rows.map(studyOf)));
   const initial = referenceSet(earlier.filter(r=>!studies.has(studyOf(r))));
   const before = makeEstimator(initial);
   collect('Later collection',rowsOf(check,()=>before));
-  const previous = referenceSet(EVIDENCE.filter(r=>!r.wave3));
+  const previous = referenceSet(EVIDENCE.filter(r=>!r.wave3 && !r.followup));
   const previousKeys = new Set(previous.map(r=>r.key));
   const fresh = referenceSet(EVIDENCE.filter(r=>r.wave3)).filter(x=>!previousKeys.has(x.key));
   const latestStudies = new Set(fresh.flatMap(x=>x.rows.map(studyOf)));
   const previousFit = makeEstimator(previous.filter(x=>!x.rows.some(r=>latestStudies.has(studyOf(r)))));
   collect('Field follow-up',rowsOf(fresh,()=>previousFit));
+  const newTests=referenceSet(EVIDENCE.filter(r=>r.followup));
+  const newKeys=new Set(newTests.map(x=>x.key));
+  const newAuthors=new Set(newTests.flatMap(x=>x.rows.map(studyOf)));
+  const lastFit=makeEstimator(referenceSet(EVIDENCE.filter(r=>!newKeys.has(tupleKey(r))&&!newAuthors.has(studyOf(r)))));
+  collect('CPU and archived builds',rowsOf(newTests,()=>lastFit));
+  const laptopTests=[];
+  for (const batch of grouped(EVIDENCE.filter(r=>r.laptop),tupleKey).values()) {
+    const r=batch[0], p=allocation('cpu',r.h,r.m,r.f,r.e,r.ram);
+    assert(p.place==='fit' && batch.every(a=>a.reason && !matchesReport(p,a)));
+    laptopTests.push({...p,...summarizeReports(batch)});
+  }
+  collect('Desktop to laptop',rowsOf(laptopTests,r=>makeEstimator(references.filter(x=>x.key!==tupleKey(r)))));
   // PR 36149 artificially constrained free memory on the same GB10. Reserve
   // exactly that available memory. Do not train on this tuple or these tests.
   const stress=EVIDENCE.filter(r=>r.limitGiB);
@@ -246,14 +348,36 @@ function validate() {
     const r=rows[0], p=allocation('box',r.h,r.m,r.f,r.e,r.ram,16384);
     const kv=kvCache(r.m,r.ctx), need=p.need+kv-p.kv;
     assert(p.place==='fit' && rows.every(x=>x.reason && !matchesReport(p,x)));
-    restricted.push({...p,...summarizeReports(rows),fast:free,available:free,ram:free,depth:r.ctx,
+    restricted.push({...p,...summarizeReports(rows),fast:free,available:free,cap:free,depth:r.ctx,
       need,kv,place:need>free?'ssd':'fit'});
   }
   collect('GB10 free GiB stress test',rowsOf(restricted,()=>limitedFit));
+  // Satyajit's process limit was not the installed RAM. The same workstation
+  // processed two requests with prefetch, two without, then two in memory.
+  // There is no model for prefetch depth, so both capped cases use one rate.
+  const constrained=[];
+  const stressFit=makeEstimator(references.filter(x=>x.e!=='infer'));
+  for (const [mode,rows] of grouped(EVIDENCE.filter(r=>r.constrained),r=>r.constrained)) {
+    const r=rows[0], cap=mode==='D' ? undefined : 8;
+    const p=allocation('ssd',r.h,r.m,r.f,r.e,cap?16:64);
+    const kv=kvCache(r.m,r.ctx), need=p.need+kv-p.kv;
+    assert(rows.every(x=>x.reason && !matchesReport(p,x)));
+    assert(cap ? p.floor<=cap && p.place==='ssd' : p.place==='fit');
+    constrained.push({...p,...summarizeReports(rows),fast:cap||p.fast,available:cap||p.available,cap,depth:r.ctx,need,kv});
+  }
+  collect('InferSSD workstation',rowsOf(constrained,()=>stressFit));
+  const streams=references.filter(x=>x.rows.some(r=>r.streamcheck));
+  const streamFit=makeEstimator(references.filter(x=>x.e!=='ds4'));
+  collect('DwarfStar SSD update',rowsOf(streams,()=>streamFit));
   // Measure context extrapolation separately. A model may see short timings
   // of the same setup here, but no timing from any of the target depths.
+  const otherKV=[];
   for (const depth of Object.keys(DEPTHS).map(Number).slice(1)) {
     const tests=[];
+    // Short includes tests at 8192, so explicitly refit without the 8K
+    // window when testing that depth. Keep unknown depths in Short only.
+    const extrapolate=depth===8192 ?
+      makeEstimator(referenceSet(EVIDENCE.filter(r=>!atDepth(r,8192)))) : estimateSpeed;
     for (const rows of byTuple.values()) {
       const r=rows[0], t=keyOf(r.h);
       if (!r.e || !r.f) continue;
@@ -262,14 +386,17 @@ function validate() {
         const report=separateSettings(rows.filter(a=>!a.onlyRange && !a.draft && matchesReport(p,a)));
         if (!report) continue;
         tests.push({...p,...report});
-        if (p.place==='fit' && t==='gpu') break;
+        for (const alternative of report.otherKV||[]) otherKV.push({...p,...alternative});
+        if (report && p.place==='fit' && t==='gpu') break;
       }
     }
-    collect(DEPTHS[depth]+' from short runs',rowsOf(tests,()=>estimateSpeed));
+    collect(DEPTHS[depth]+' from short runs',rowsOf(tests,()=>extrapolate));
   }
+  collect('Alternate KV at long context',rowsOf(otherKV,r=>r.depth===8192 ?
+    makeEstimator(referenceSet(EVIDENCE.filter(x=>!atDepth(x,8192)))) : estimateSpeed));
   artifact('audit/validation.csv',csv(log));
   artifact('audit/validation.js','// Generated with node tools/audit.cjs --write. Label, cases, median and p90 absolute percentage errors.\nconst VALIDATION = '+
-    JSON.stringify(metrics,null,2)+';\n');
+    JSON.stringify(metrics,null,2)+';\nconst MEMORY_CHECK = '+JSON.stringify(memoryTest())+';\n');
 }
 
 // Evaluate the choice separately from the rate prediction. In each test the
@@ -290,7 +417,7 @@ function choicesTest() {
     for (const items of comparable.values()) {
       if (items.length<2) continue;
       const actual=items.map(x=>({...x,kind:'report',report:x,quality:fidelity(x.m,x.f)}));
-      const predicted=actual.map(x=>({...x,...fit(x),kind:'estimate',report:null}));
+      const predicted=actual.map(x=>({...x,...fit(blindTarget(x)),kind:'estimate',report:null}));
       for (const goal of Object.keys(GOALS)) {
         const rank=(a,b)=>comparePlans(a,b,goal);
         const pick=[...predicted].sort(rank)[0], oracle=[...actual].sort(rank)[0];
@@ -321,9 +448,34 @@ function main(){
   choicesTest();
   if(full) matrix(devices);
 }
-const programs = [registry,regression,validate,choicesTest,matrix,main].map(fn=>fn.toString()).join('\n');
+const programs = [registry,regression,blindTarget,memoryTest,validate,choicesTest,slider,matrix,main].map(fn=>fn.toString()).join('\n');
 const bindings = {assert,console,artifact,csv,rounded,full,exportDir,fs,path,csvLine};
 vm.compileFunction(source+'\n'+programs+'\nmain();',Object.keys(bindings))(...Object.values(bindings));
+
+function slider(all,goal) {
+  // Check the chart independently against the flat list of builds. For a tie,
+  // prefer the higher class. Missing and manual entries cannot win.
+  const nearest=(widths,bits)=>[...widths].sort((a,b)=>Math.abs(a-bits)-Math.abs(b-bits)||b-a)[0];
+  const list=Object.values(all.choices).flatMap(c=>c.list);
+  const classes=grouped(list,p=>Q[F[p.f].c]);
+  const engines=Object.entries(all.choices).map(([e,c])=>[e,new Set(c.list.map(p=>Q[F[p.f].c]))]);
+  const winners=new Map([...classes].map(([w,group])=>[w,group.filter(p=>p.place!=='no'&&!p.manual)
+    .sort((a,b)=>comparePlans(a,b,goal))[0]||null]));
+  for (let bits=1;bits<=16;bits++) {
+    const choice=atPrecision(all,bits,goal);
+    if (!list.length) { assert.equal(choice,all); continue; }
+    const width=nearest(classes.keys(),bits);
+    assert.equal(choice.target,width);
+    assert.equal(choice.best,winners.get(width));
+    assert.equal(nominalBits(choice.fallback),width);
+    for (const [e,widths] of engines) {
+      const c=choice.choices[e];
+      assert.equal(c.list,all.choices[e].list);
+      if (!widths.size) assert.equal(c.selected.why,'engine');
+      else assert.equal(nominalBits(c.selected),nearest(widths,bits));
+    }
+  }
+}
 
 function matrix(devices) {
   const depthKeys=Object.keys(DEPTHS).map(Number);
@@ -338,18 +490,30 @@ function matrix(devices) {
     'Preferred when drafting allowed','Balanced','Speed','Quality','Balanced with draft','Speed with draft','Quality with draft',
     'Main file','Table or draft','Speed sources','Quality KL','Quality study','Build ID',
     'Tuned expert cache','Code only','With draft download bytes','With draft working GiB',
-    'Other measured cache setting tok/s','Code tok/s','Assisted code tok/s'];
+    'Other measured cache setting tok/s','Code tok/s','Assisted code tok/s',
+    'Base KV type','Other measured base KV speeds','Assisted KV type','Other measured assisted KV speeds',
+    'Optional expert cache estimate','Cache estimate low','Cache estimate high',
+    'Agreement %','Log perplexity','Quality targets','KV budget type','Host KV GiB','Measured KV MiB'];
   const rejected=['Device','RAM (GB)','Model','Engine','Reason for no reviewed file'];
   const blocked=['Device','Model','Engine','Build ID','Build','Reason across all RAM and context settings'];
-  const files=exportDir && ['combinations.csv','unavailable.csv','unsupported.csv'].map((file,i)=>{
+  // Keep both detailed exports below the row limit of common spreadsheets.
+  const files=exportDir && ['combinations.csv','unavailable.csv','unsupported.csv','extra-context.csv'].map((file,i)=>{
     const fd=fs.openSync(path.join(exportDir,file),'w');
-    fs.writeSync(fd,csvLine([header,rejected,blocked][i]));
+    fs.writeSync(fd,csvLine([header,rejected,blocked,header][i]));
     return fd;
   });
   let configs=0;
   for (const {t,h} of devices) for (const ram of ramOptions(t,h)) {
     configs++;
-    let output='', exclusions='', wrongFormat='';
+    for (const depth of depthKeys) {
+      let previous=[Infinity,Infinity];
+      for (let bits=1;bits<=16;bits++) {
+        const bounds=limits(t,h,ram,bits,depth);
+        assert(bounds[0]>=0 && bounds[1]>=bounds[0] && bounds.every((n,i)=>n<=previous[i]));
+        previous=bounds;
+      }
+    }
+    let output='', moreOutput='', exclusions='', wrongFormat='';
     for (const m of PICK) {
       const builds=Object.keys(PACK[m]);
       const byEngine=new Map();
@@ -390,13 +554,19 @@ function matrix(devices) {
             count[p.place]++;
             assert(p.need>0 && p.size>0 && p.table>=0 && p.kv>0 && p.ram===ram && p.depth===depth,key);
             assert(Math.abs(p.need-p.weights-p.kv-p.reserve)<1e-6,key);
+            // A measured Q4/Q8 cache can be smaller than FP16 at a shorter
+            // context. Check monotonicity on like-for-like budget assumptions.
+            const nominal=p.layout ? allocation(t,h,m,p.f,e,ram,depth) : p;
             if (last.has(key)) {
-              assert(positions[p.place]>=positions[last.get(key).place] && p.need>=last.get(key).need,key);
+              assert(positions[nominal.place]>=positions[last.get(key).place] && nominal.need>=last.get(key).need,key);
             }
-            last.set(key,p);
+            last.set(key,nominal);
+            if (p.layout) assert(p.report?.kvType===p.kvMode && p.report.rows.every(r=>r.kvMiB && r.ctx===depth),key);
             if (p.place==='no') {
               assert(p.reason && p.tps===null && a.tps===null,key);
+              assert.equal(p.why==='context',depth>contextLimit(m),key);
             } else {
+              assert(depth<=contextLimit(m),key);
               assert(p.place!=='fit' || p.need<=p.fast,key);
               assert(p.place!=='ram' || t==='gpu' && p.need>p.fast && p.need<=p.available,key);
               assert(p.place!=='ssd' || canStream(t,m,e) && p.need>p.available && p.floor<=p.available,key);
@@ -411,10 +581,16 @@ function matrix(devices) {
                   assert(item.kind!=='estimate' && item.report.rows.length,key);
                   for (const r of item.report.rows) {
                     assert(!r.reason && !!r.draft===item.draft && tupleKey(r)===key && atDepth(r,depth),key);
+                    assert.equal(r.kvType,item.report.kvType,key);
                     if (item.place!=='fit') assert.equal(item.ram,r.ram);
                   }
                 } else assert(item.kind==='estimate' && item.prediction,key);
               }
+            }
+            const trial=cacheScenario(p);
+            if (trial) {
+              assert(!p.manual && p.kind==='estimate' && p.place==='ram' && e==='llama' && MODELS[m].moe,key);
+              assert(trial.lo>0 && trial.tps>=trial.lo && trial.hi>=trial.tps && Number.isFinite(trial.tps),key);
             }
             if (files) {
               const sources=[...new Set([...allReportRows(p.plain),...allReportRows(p.assisted)].map(x=>SRC[x.src][1]))].join(' ');
@@ -426,15 +602,20 @@ function matrix(devices) {
                 p.draft?'assisted only':p.kind,p.draft||p.kind==='range'?'':rounded(p.tps),
                 ...[p.draft?null:p.lo,p.draft?null:p.hi,p.assisted?.rangeOnly?null:p.assisted?.tps,p.assisted?.lo,p.assisted?.hi].map(rounded),
                 a.draft?'draft':a.kind,...modes.flat().map(s=>s.best && tupleKey(s.best)===key?'yes':''),
-                fileURL(pack),companion,sources,pack.kl,pack.kl ? QUALITY_SOURCES[pack.study||m][2] : '',m+'/'+p.f,
+                fileURL(pack),companion,sources,pack.kl,qualityStudy(pack)?.[2],m+'/'+p.f,
                 p.tuned,p.report?.codeOnly,a.draft?Math.round(a.size*1e9):'',a.draft?rounded(a.need):'',
-                ...[p.plain?.other,p.plain?.code,p.assisted?.code].map(x=>x&&!x.rangeOnly?rounded(x.tps):'')];
+                ...[p.plain?.other,p.plain?.code,p.assisted?.code].map(x=>x&&!x.rangeOnly?rounded(x.tps):''),
+                p.plain?.kvType,otherKVSpeeds(p.plain),p.assisted?.kvType,otherKVSpeeds(p.assisted),
+                ...[trial?.tps,trial?.lo,trial?.hi].map(rounded),pack.agree,pack.logPpl,pack.targets,
+                p.kvMode || 'FP16 budget',rounded(p.kvHost),p.layout?.kvMiB];
               assert.equal(row.length,header.length);
-              output+=csvLine(row);
+              if (MAIN_DEPTHS[depth]) output+=csvLine(row);
+              else moreOutput+=csvLine(row);
             }
           }
         }
         for (let i=0;i<modes.length;i++) for (let j=0;j<goals.length;j++) {
+          slider(modes[i][j],goals[j]);
           const {choices,best,fallback}=modes[i][j];
           assert(fallback);
           const eligible=Object.values(choices).flatMap(c=>c.list).filter(x=>x.place!=='no' && !x.manual);
@@ -453,6 +634,7 @@ function matrix(devices) {
       fs.writeSync(files[0],output);
       fs.writeSync(files[1],exclusions);
       fs.writeSync(files[2],wrongFormat);
+      fs.writeSync(files[3],moreOutput);
     }
   }
   if (files) for (const fd of files) fs.closeSync(fd);

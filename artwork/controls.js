@@ -18,6 +18,10 @@
     </g>`));
   });
 
+  // Two ways to show the models
+  add('chart', `<path d="M10 8V86H90" fill="none" stroke="#e2e7ef" stroke-width="8"/>
+    <circle cx="31" cy="62" r="9" fill="#25e2e6" stroke="#181e28" stroke-width="3"/><circle cx="50" cy="38" r="9" fill="#ff9d2e" stroke="#181e28" stroke-width="3"/><circle cx="76" cy="20" r="9" fill="#ff5470" stroke="#181e28" stroke-width="3"/>`);
+  add('grid', repeat(4, i=>`<rect x="${8+i%2*43}" y="${8+(i>>1)*43}" width="37" height="37" rx="6" fill="${['#25e2e6','#ff9d2e','#ff5470','#e2e7ef'][i]}" stroke="#181e28" stroke-width="3"/>`));
   add('quant', repeat(3, i=>`<g transform="translate(${8+i*28} ${53-i*21})">
     <rect width="22" height="${32+i*21}" rx="3" fill="${['#ff5470','#ff9d2e','#25e2e6'][i]}" stroke="#13151d" stroke-width="3"/>
   </g>`));

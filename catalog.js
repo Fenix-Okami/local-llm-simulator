@@ -2,6 +2,9 @@
 // Format = [name, nominal bits or EXL3/STQ rate, container or pack family].
 // A key identifies a recipe within a model. Similar labels in other containers are separate.
 const FORMATS = {
+  "oldq4xl": ["UD-Q4_K_XL · Aug 2026",4,"GGUF"],
+  "oldiq3xxs": ["UD-IQ3_XXS · Aug 2026",3,"GGUF"],
+  "oldiq4xs": ["UD-IQ4_XS · Aug 2026",4,"GGUF"],
   "ar4": ["AutoRound W4A16",4,"Safetensors"],
   "atad2549gbnomtp": ["AD-25.49GB-NoMTP",2,"Atomic GGUF"],
   "atad2764gbnomtp": ["AD-27.64GB-NoMTP",2,"Atomic GGUF"],
@@ -292,7 +295,7 @@ const FORMATS = {
   "olnvfp4mlx031": ["NVFP4 · MLX 0.31",4,"Ollama"],
   "olq4kmmtp": ["Q4_K_M · MTP",4,"Ollama"],
   "olq4ks": ["Q4_K_S",4,"Ollama"],
-  "olq4m": ["Q4_K_M",4,"Ollama"],
+  "olq4m": ["Q4_K_M · Ollama",4,"Ollama"],
   "olq8": ["Q8_0",8,"Ollama"],
   "olq80mtp": ["Q8_0 · MTP",8,"Ollama"],
   "olqatq40": ["QAT Q4_0",4,"Ollama"],
@@ -398,6 +401,7 @@ const COMPANIONS = {
 
 // HF repositories, including named branches where the weights live off main.
 const REVISIONS = {
+  "unsloth/Qwen3.8-Flash-Next-GGUF@824f539b2710e5a9e47af4952cf6578cf5ee8932": "824f539b2710e5a9e47af4952cf6578cf5ee8932",
   "AtomicChat/DeepSeek-V4.1-Flash-1214-GGUF": "257561e8cee63bcbc11fe03ec9e7bb78309d25bd",
   "AtomicChat/Inkling-2-Mini-GGUF": "47c07b050279e0ed91f31a5d5743784137cf90d8",
   "AtomicChat/Muse-Glimmer-1.5-30B-GGUF": "1ad9b8e7827f524ccdcf7db6ebb1155c8909b210",
@@ -1178,7 +1182,7 @@ const BUILDS = {
     mxfp4moe: ["llama infer mag colibri",21706144736,"unsloth/Qwen3.6-35B-A3B-GGUF","Qwen3.6-35B-A3B-MXFP4_MOE.gguf"],
     q4ks: ["llama infer ik mag",21486360192,"bartowski/Qwen_Qwen3.6-35B-A3B-GGUF","Qwen_Qwen3.6-35B-A3B-Q4_K_S.gguf"],
     q4m: ["llama infer ik mag",20542732576,"ggml-org/Qwen3.6-35B-A3B-GGUF","Qwen3.6-35B-A3B-Q4_K_M.gguf"],
-    q4xl: ["llama infer mag colibri",22360456160,"unsloth/Qwen3.6-35B-A3B-GGUF","Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf"],
+    q4xl: ["llama infer mag colibri",22360456160,"unsloth/Qwen3.6-35B-A3B-GGUF","Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",{"routedBytes":19671285760,"routedSource":"saty"}],
     std4xs: ["llama infer ik mag",19699553920,"bartowski/Qwen_Qwen3.6-35B-A3B-GGUF","Qwen_Qwen3.6-35B-A3B-IQ4_XS.gguf"],
     uiq4nl: ["llama infer ik mag colibri",18040888288,"unsloth/Qwen3.6-35B-A3B-GGUF","Qwen3.6-35B-A3B-UD-IQ4_NL.gguf"],
     uiq4nlxl: ["llama infer mag colibri",19500506080,"unsloth/Qwen3.6-35B-A3B-GGUF","Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf"],
@@ -1307,7 +1311,7 @@ const BUILDS = {
     m8: ["omlx",59883154624,"mlx-community/Qwen4-35B-A3B-8bit","",{"count":12,"table":21760487424,"lazy":"omlx"}],
     olgnv: ["ollama",35878201704,"ollama","qwen4:35b-a3b-nvfp4",{"min":"0.40.21","digest":"3586b16b4539c00b95fe3314a68008c45077540e0b490edea14495a1c22dcfb0","mlxRuntime":true,"table":11520324096,"lazy":"ollama"}],
     olnvfp4dflash2: ["ollama",36668528696,"ollama","qwen4:35b-a3b-dflash2-nvfp4",{"min":"0.40.22","mix":"Includes a DFlash2 draft model","digest":"43527c09f44fa6a1a93595f6f666bdd36de03411cb3eee8848dfc8c6f6087b56","mlxRuntime":true,"table":11520324096,"lazy":"ollama"}],
-    olq4m: ["ollama",36078191648,"ollama","qwen4:35b-a3b-q4_K_M",{"min":"0.40.21","digest":"2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd","bundled":902822112,"aliases":["qwen4:35b-a3b"],"table":14080315392,"lazy":"ollama","embedded":true}],
+    olq4m: ["ollama llama",36078191648,"ollama","qwen4:35b-a3b-q4_K_M",{"min":"0.40.21","digest":"2590105c1e3ff8b0af8a47323af2ad954b1d4d547ff93b56ec765f9967d397cd","bundled":902822112,"aliases":["qwen4:35b-a3b"],"table":14080315392,"lazy":"ollama llama","embedded":true,"blob":"daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5"}],
     olbf16: ["ollama",112810987616,"ollama","qwen4:35b-a3b-gguf-bf16",{"min":"0.40.21","digest":"4e15af4fac86adaf03a8f4749eca36438e280d748196703ce119f1ee44fe17d4","bundled":902822112,"aliases":["qwen4:35b-a3b-bf16"],"table":40960917504,"lazy":"ollama","embedded":true}],
     olbf16mlx: ["ollama",113646721584,"ollama","qwen4:35b-a3b-mlx-bf16",{"min":"0.40.21","digest":"c1783596f440b55f6fdcdd94a8a5d41f09f997106723cf190488f671d5817ef8","mlxRuntime":true,"table":40960937984}],
     o3e: ["omlx",30855842463,"mlx-community/Qwen4-35B-A3B-oQ3e-mtp","",{"count":7,"table":12800286722,"lazy":"omlx"}],
@@ -1325,9 +1329,9 @@ const BUILDS = {
   },
   nano: {
     bmx: ["basalt ada",59214119810,"jesdga/Mistral-5-Nano-Basalt","Mistral-5-Nano-Preview-MXFP4.basalt"],
-    diq2xxsq2k: ["ds4",36251665792,"antirez/mistral-5-nano-gguf","NemoChonk-Nano-95B-A7B-Preview-Q8_0-IQ2_XXS-Q2_K.gguf",{"target":"mistral5-nano-smallest"}],
+    diq2xxsq2k: ["ds4",36251665792,"antirez/mistral-5-nano-gguf","NemoChonk-Nano-95B-A7B-Preview-Q8_0-IQ2_XXS-Q2_K.gguf",{"target":"mistral5-nano-smallest","study":"ds4fit","agree":89.45,"targets":844,"logPpl":0.4662}],
     dstdq2k: ["ds4",39535805824,"antirez/mistral-5-nano-gguf","NemoChonk-Nano-95B-A7B-Preview-Q8_0-Q2_K.gguf",{"target":"mistral5-nano-compact"}],
-    dtq2tq25: ["ds4",36251665792,"antirez/mistral-5-nano-gguf","NemoChonk-Nano-95B-A7B-Preview-Q8_0-TQ2-TQ2_5-block.gguf",{"target":"mistral5-nano-tq2"}],
+    dtq2tq25: ["ds4",36251665792,"antirez/mistral-5-nano-gguf","NemoChonk-Nano-95B-A7B-Preview-Q8_0-TQ2-TQ2_5-block.gguf",{"target":"mistral5-nano-tq2","study":"ds4fit","agree":91.11,"targets":844,"logPpl":0.4374}],
     dmxfp4q2k: ["ds4",49023321472,"antirez/mistral-5-nano-gguf","NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4-Q2_K.gguf",{"target":"mistral5-nano-balanced"}],
     dmx: ["ds4",58510837120,"antirez/mistral-5-nano-gguf","NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4.gguf",{"target":"mistral5-nano-best"}],
     e212: ["exl",28284181015,"turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3@sc_2.12bpw","",{"count":4,"variant":"sc_2.12bpw"}],
@@ -1381,6 +1385,9 @@ const BUILDS = {
     vmx: ["vllm",65248893184,"openai/gpt-oss-120b","",{"count":15}],
   },
   flash: {
+    oldq4xl: ["llama",111334654784,"unsloth/Qwen3.8-Flash-Next-GGUF@824f539b2710e5a9e47af4952cf6578cf5ee8932","UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",{"table":28800138240,"count":4,"lazy":"llama","legacy":true,"embedded":true,"mix":"Historical Unsloth shards with lookup tensor in shard 2. The current revision has a different split"}],
+    oldiq3xxs: ["llama",81961823936,"unsloth/Qwen3.8-Flash-Next-GGUF@824f539b2710e5a9e47af4952cf6578cf5ee8932","UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00003.gguf",{"table":28800138240,"count":3,"lazy":"llama","legacy":true,"embedded":true,"mix":"Historical Unsloth shards with lookup tensor in shard 2. The current revision has a different split"}],
+    oldiq4xs: ["llama",93682584224,"unsloth/Qwen3.8-Flash-Next-GGUF@824f539b2710e5a9e47af4952cf6578cf5ee8932","UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",{"table":28800138240,"count":3,"lazy":"llama","legacy":true,"embedded":true,"mix":"Historical Unsloth shards with lookup tensor in shard 2. The current revision has a different split"}],
     atad384bpwiq4xsm64: ["llama",84930921024,"AtomicChat/Qwen3.8-Flash-Next-GGUF","Qwen3.8-Flash-Next-AD-3.84bpw-IQ4_XS-M64-00001-of-00003.gguf",{"kl":0.2277,"agree":82.68,"table":38400184512,"lazy":"llama","count":3}],
     atad427bpwq4kmm64: ["llama",94525391424,"AtomicChat/Qwen3.8-Flash-Next-GGUF","Qwen3.8-Flash-Next-AD-4.27bpw-Q4_K_M-M64-00001-of-00003.gguf",{"kl":0.0842,"agree":89.49,"table":38400184512,"lazy":"llama","count":3}],
     atad500bpwq5kmm64: ["llama",110525468224,"AtomicChat/Qwen3.8-Flash-Next-GGUF","Qwen3.8-Flash-Next-AD-5.00bpw-Q5_K_M-M64-00001-of-00003.gguf",{"kl":0.0837,"agree":89.55,"table":54400261312,"lazy":"llama","count":3}],
@@ -1446,9 +1453,9 @@ const BUILDS = {
     vbf: ["vllm",360000192888,"Qwen/Qwen3.8-Flash-Next","",{"count":131,"table":102400491520}],
   },
   mflash: {
-    diq2xxsq2k: ["ds4",143609595264,"antirez/mistral-5-flash-gguf","NemoChonk-Flash-422B-A24B-Preview-Q8_0-IQ2_XXS-Q2_K.gguf",{"target":"mistral5-flash-smallest"}],
+    diq2xxsq2k: ["ds4",143609595264,"antirez/mistral-5-flash-gguf","NemoChonk-Flash-422B-A24B-Preview-Q8_0-IQ2_XXS-Q2_K.gguf",{"target":"mistral5-flash-smallest","study":"ds4fit","agree":94.6,"targets":759,"logPpl":0.3743}],
     dstdq2k: ["ds4",158274979200,"antirez/mistral-5-flash-gguf","NemoChonk-Flash-422B-A24B-Preview-Q8_0-Q2_K.gguf",{"target":"mistral5-flash-balanced"}],
-    dtq2tq25: ["ds4",143609595264,"antirez/mistral-5-flash-gguf","NemoChonk-Flash-422B-A24B-Preview-Q8_0-TQ2-TQ2_5-layer.gguf",{"target":"mistral5-flash-tq2"}],
+    dtq2tq25: ["ds4",143609595264,"antirez/mistral-5-flash-gguf","NemoChonk-Flash-422B-A24B-Preview-Q8_0-TQ2-TQ2_5-layer.gguf",{"target":"mistral5-flash-tq2","study":"ds4fit","agree":95.52,"targets":759,"logPpl":0.363}],
     dmx: ["ds4",243008308608,"antirez/mistral-5-flash-gguf","NemoChonk-Flash-422B-A24B-Preview-Q8_0-MXFP4.gguf",{"target":"mistral5-flash-best"}],
     stdq2k: ["llama infer ik mag",192123067488,"ggml-org/NemoChonk-Flash-422B-A24B-Preview-GGUF","NemoChonk-Flash-422B-A24B-Preview-Q2_K-00001-of-00003.gguf",{"count":3}],
     mx: ["llama infer ik mag",233344687200,"ggml-org/NemoChonk-Flash-422B-A24B-Preview-GGUF","NemoChonk-Flash-422B-A24B-Preview-MXFP4-00001-of-00003.gguf",{"count":3}],
@@ -1501,8 +1508,8 @@ const BUILDS = {
     st225: ["basalt ada",334067602651,"florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt","DeepSeek-V4.1-Flash-1214-STQ-2.250bpw.basalt",{"table":161285000000,"lazy":"basalt ada"}],
     st275: ["basalt ada",368041465051,"florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt","DeepSeek-V4.1-Flash-1214-STQ-2.750bpw.basalt",{"table":161285000000,"lazy":"basalt ada"}],
     st325: ["basalt ada",402015327451,"florian862-art/DeepSeek-V4.1-Flash-1214-STQ-Basalt","DeepSeek-V4.1-Flash-1214-STQ-3.250bpw.basalt",{"table":161285000000,"lazy":"basalt ada"}],
-    diq2xxsq2k: ["ds4",365713686528,"antirez/deepseek-v4.1-flash-gguf","DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf",{"table":202758000000,"lazy":"ds4","target":"ds41f-q2"}],
-    dtq2tq25: ["ds4",365713686528,"antirez/deepseek-v4.1-flash-gguf","DeepSeek-V4.1-Flash-1214-TQ2-TQ2_5-layer.gguf",{"table":202758000000,"lazy":"ds4","target":"ds41f-tq2"}],
+    diq2xxsq2k: ["ds4",365713686528,"antirez/deepseek-v4.1-flash-gguf","DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf",{"table":202758000000,"lazy":"ds4","target":"ds41f-q2","study":"ds4fit","agree":86.44,"targets":46080,"kl":0.19293}],
+    dtq2tq25: ["ds4",365713686528,"antirez/deepseek-v4.1-flash-gguf","DeepSeek-V4.1-Flash-1214-TQ2-TQ2_5-layer.gguf",{"table":202758000000,"lazy":"ds4","target":"ds41f-tq2","study":"ds4fit","agree":87.4,"targets":46080,"kl":0.1647}],
     dmx: ["ds4",501602535168,"antirez/deepseek-v4.1-flash-gguf","DeepSeek-V4.1-Flash-1214-MXFP4-experts-00001-of-00009.gguf",{"table":202758032800,"lazy":"ds4","target":"ds41f-mxfp4","count":9}],
     uiq1m: ["llama infer mag colibri",250404355421,"unsloth/DeepSeek-V4.1-Flash-1214-GGUF","UD-IQ1_M/DeepSeek-V4.1-Flash-1214-UD-IQ1_M-00001-of-00005.gguf",{"table":110595290592,"lazy":"llama infer mag colibri","count":5}],
     uiq1s: ["llama infer mag colibri",232979612925,"unsloth/DeepSeek-V4.1-Flash-1214-GGUF","UD-IQ1_S/DeepSeek-V4.1-Flash-1214-UD-IQ1_S-00001-of-00005.gguf",{"table":110595290592,"lazy":"llama infer mag colibri","count":5}],

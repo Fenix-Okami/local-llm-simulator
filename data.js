@@ -1,6 +1,9 @@
 // Device profiles, model cards and public evaluation sources.
 // The engine matrix, file manifests and performance reports live in separate scripts.
 const SRC = {
+  m5disk:['Apple · M5 Max 8 TB SSD read/write ceiling','https://www.apple.com/newsroom/2026/03/apple-introduces-macbook-pro-with-all-new-m5-pro-and-m5-max/'],
+  eci:   ['Epoch AI, Epoch Capabilities Index', 'https://epoch.ai/benchmarks/eci'],
+  eciData:['Epoch AI, ECI scores and intervals (CSV)', 'https://epoch.ai/data/eci_scores.csv'],
   grel:  ['Google, Gemma releases', 'https://ai.google.dev/gemma/docs/releases?hl=en'],
   mrel:  ['Mistral, Mistral 5 Nano and Flash release notes', 'https://docs.mistral.ai/llms/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/llms.txt'],
   dsrel: ["Let's Data Science, DeepSeek V4.1 Flash 1214", 'https://letsdatascience.com/news/deepseek-releases-v41-flash-1214-with-open-weights-and-compu-e8a3ce5f'],
@@ -138,7 +141,7 @@ const HW = {
   m4pro:  {n:'Mac M4 Pro',    v:'Apple', mem:48, use:36, bw:273, p:'',uni:1},
   m5pro:  {n:'Mac M5 Pro',    v:'Apple', mem:64, use:48, bw:307, p:'',uni:1},
   m4max:  {n:'Mac M4 Max',    v:'Apple', mem:128,use:96, bw:546, p:'',uni:1},
-  m5max:  {n:'Mac M5 Max',    v:'Apple', mem:128,use:96, bw:614, p:'$5,099',uni:1},
+  m5max:  {n:'Mac M5 Max',    v:'Apple', mem:128,use:96, bw:614, p:'$5,099',uni:1,ssd:14.5},
   m3u:    {n:'Mac M3 Ultra',  v:'Apple', mem:512,use:384,bw:819, p:'',uni:1},
   m5u:    {n:'Mac M5 Ultra',  v:'Apple', mem:512,use:384,bw:1200,p:'',uni:1}
 };
@@ -204,6 +207,33 @@ function score(m, s) {
   return A.length ? {v: Math.round(mean(A.map(k => BENCH[k].v[m][0])) / topOf(of[0]) * 100), part: true, used: A} : null;
 }
 
+// Epoch Capabilities Index, read on 1 January 2027: score, then the low and high end of its interval.
+// Epoch has not scored gem12 or flash yet, so the chart lists them below the axis.
+const ECI = {
+  kimi: [161.21,159.02,163.71], ds41: [160.33,157.49,163.56], mflash: [160.05,157.7,162.75], glm54: [157.48,155.31,159.84],
+  nano: [156.97,154.75,159.42], muse30: [156.39,154.21,158.76], glm: [153.43,151.67,155.3], ink: [150.88,149.11,152.74],
+  qwen4: [150.69,148.6,152.84], qwen27: [150.66,148.91,152.49], gem31: [145.9,144.1,147.73], q36: [143.84,142,145.63],
+  gem26: [141.24,139.04,143.46], oss120: [139.6,137.79,141.35], oss20: [134.72,132.21,137.15]
+};
+// Exact row names in the public CSV. Scores describe the model, not each repack.
+const EPOCH_NAMES = {
+  kimi:'Kimi K3.1 Pro',
+  ds41:'DeepSeek V4.1 Flash 1214',
+  mflash:'Mistral 5 Flash Preview',
+  glm54:'GLM-5.4',
+  nano:'Mistral 5 Nano Preview',
+  muse30:'Muse Glimmer 1.5',
+  glm:'GLM-5.3-Flash',
+  ink:'Inkling 2 Mini',
+  qwen4:'Qwen4-35B-A3B',
+  qwen27:'Qwen 3.8 27B',
+  gem31:'Gemma 4 31B IT',
+  q36:'Qwen 3.6 35B-A3B',
+  gem26:'Gemma 4 26B A4B',
+  oss120:'gpt-oss-120b',
+  oss20:'gpt-oss-20b'
+};
+
 // ---- the picker -----------------------------------------------------------
 // Tier 1 and tier 2. bw for SSDs and RAM is GB/s. ram: fixed amount for servers.
 const DEV = {
@@ -213,7 +243,7 @@ const DEV = {
 };
 const TYPES = {
   ssd: {n:'SSD',d:'Model streams from disk',dev:['sata','gen3','gen4','gen5'],eng:['llama','colibri','infer','mag'],g:['Fits fully in RAM','Streams from the SSD','Will not run'],ram:16,rams:[16,32,64,128],home:['gen4','infer','qwen4']},
-  cpu: {n:'RAM and CPU only',d:'No graphics card',dev:['ddr4','ddr5','xeon','epyc'],eng:['llama','ik','ollama','colibri','mag','infer'],g:['Fits fully in RAM','Spills onto the SSD','Will not fit'],ram:64,rams:[16,32,64,128],home:['ddr5','llama','q36']},
+  cpu: {n:'RAM and CPU only',d:'No graphics card',dev:['ddr4','ddr5','xeon','epyc'],eng:['llama','ik','ollama','colibri','mag','infer'],g:['Fits fully in RAM','Spills onto the SSD','Will not fit'],ram:64,rams:[16,32,64,96,128],home:['ddr5','llama','q36']},
   box: {n:'AI mini PCs',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ik','ollama','vllm','strata','basalt','maya','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
   mac: {n:'Mac',d:'Apple silicon',dev:['m4pro','m5pro','m4max','m5max','m3u','m5u'],eng:['mlx','omlx','llama','ollama','pulsar','strata','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['m5max','omlx','qwen4']},
   gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],eng:['llama','ik','ollama','vllm','exl','strata','basalt','ada','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}

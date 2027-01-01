@@ -114,6 +114,10 @@ def check_tag(pack, engine, label, cache):
     size = sum(x["size"] for x in obj["layers"] if re.search("model|tensor", x["mediaType"]))
     extra = sum(x["size"] for x in obj["layers"] if x["mediaType"].endswith(("draft", "projector")))
     require(size == pack["bytes"] and extra == pack.get("bundled", 0), "weight bytes")
+    if pack.get("blob"):
+        weights = [x for x in obj["layers"] if x["mediaType"].endswith(".model")]
+        require(len(weights) == 1 and weights[0]["digest"] == "sha256:" + pack["blob"]
+                and cfg["model_format"] == "gguf", "standalone GGUF payload")
     if pack.get("mlxRuntime"):
         table = sum(x["size"] for x in obj["layers"]
                     if re.search(r"\.ngram_embedding\.|\.engram\.embed\.", x.get("name", "")))

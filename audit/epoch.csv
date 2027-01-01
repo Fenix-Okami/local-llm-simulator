@@ -1,0 +1,18 @@
+Model,"Parameter count (billions, rounded)",Epoch AI model,ECI,Low,High,Source,Data,License
+Gemma 4 12B,12,,,,,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+gpt-oss 20B,21,gpt-oss-20b,134.72,132.21,137.15,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Gemma 4 26B,25,Gemma 4 26B A4B,141.24,139.04,143.46,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Inkling 2 Mini,26,Inkling 2 Mini,150.88,149.11,152.74,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Qwen3.8 27B,27,Qwen 3.8 27B,150.66,148.91,152.49,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Muse Glimmer 1.5,30,Muse Glimmer 1.5,156.39,154.21,158.76,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Gemma 4 31B,31,Gemma 4 31B IT,145.9,144.1,147.73,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Qwen3.6 35B-A3B,35,Qwen 3.6 35B-A3B,143.84,142,145.63,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Qwen4 35B-A3B,35,Qwen4-35B-A3B,150.69,148.6,152.84,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Mistral 5 Nano,95,Mistral 5 Nano Preview,156.97,154.75,159.42,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+gpt-oss 120B,117,gpt-oss-120b,139.6,137.79,141.35,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Qwen3.8 Flash-Next,125,,,,,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+GLM-5.3 Flash,320,GLM-5.3-Flash,153.43,151.67,155.3,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Mistral 5 Flash,422,Mistral 5 Flash Preview,160.05,157.7,162.75,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+DeepSeek V4.1 Flash,552,DeepSeek V4.1 Flash 1214,160.33,157.49,163.56,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+GLM-5.4,754,GLM-5.4,157.48,155.31,159.84,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/
+Kimi K3.1 Pro,2800,Kimi K3.1 Pro,161.21,159.02,163.71,https://epoch.ai/benchmarks/eci,https://epoch.ai/data/eci_scores.csv,https://creativecommons.org/licenses/by/4.0/

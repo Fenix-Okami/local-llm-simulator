@@ -44,7 +44,7 @@ const ENG = {
   },
   strata: {
     n:'Strata', repo:'Niko1221/Strata', ref:'v0.2.49', date:'2027-01-01',
-    docs:['docs/MODELS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json'], t:'Mixtures in GPU and RAM',
+    docs:['docs/MODELS.md','docs/DETAILS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json'], t:'Mixtures in GPU and RAM',
     note:'Choose a native pack or a listed GGUF in setup. GSQ-RCO builds can need a separate lookup table. Qwen3.6 uses the MTP build on NVIDIA or AMD.'
   },
   basalt: {
@@ -69,8 +69,8 @@ const ENG = {
   },
   ds4: {
     n:'DwarfStar', repo:'antirez/ds4', ref:'18495dccf94a1f15c5e3442437dcfc01f1649859', date:'2026-12-30',
-    docs:['docs/MODELS.md','download_model.sh','docs/QWEN38_FLASH_NEXT.md'], t:'Custom GGUF layouts',
-    note:'Use the named DwarfStar downloads. Flash-Next uses the older files. The packaged GLM FP8 archive has no inference path. Disk streaming depends on the model and backend.'
+    docs:['docs/MODELS.md','download_model.sh','docs/SSD_STREAMING.md','gguf-tools/ds41-fit/README.md','docs/DGX_SPARK.md','docs/MISTRAL5.md','docs/QWEN38_FLASH_NEXT.md'], t:'Custom GGUF layouts',
+    note:'Use the named DwarfStar downloads. TQ2 needs a recent build. DeepSeek V4.1 can stream on one Spark. Qwen4 expert streaming requires Metal. Flash-Next uses older files. The GLM FP8 archive has no inference path.'
   },
   colibri: {
     n:'Colibri', repo:'JustVugg/colibri', ref:'v2.5.0', date:'2026-12-28',
@@ -133,9 +133,10 @@ function familyReason(e,m,h) {
   return '';
 }
 function packReason(e,h,p) {
+  if (e==='llama' && p.blob && keyOf(h)!=='cpu') return 'The registry GGUF was tested as a direct file on CPU only.';
   if (p.blackwell && !BLACKWELL.includes(h)) return 'This recipe targets Blackwell GPUs.';
   if (p.f === 'tw4' && h !== 'rtx3090') return 'The overlay recipe was reviewed on the RTX 3090 only.';
-  if (e === 'ds4' && p.m === 'ds41' && p.f !== 'diq2xxsq2k' && HW[h]?.v === 'NVIDIA') return 'Only the Q2 streaming path is documented for single-device CUDA.';
+  if (e === 'ds4' && p.m === 'ds41' && p.f === 'dmx' && HW[h]?.v === 'NVIDIA') return 'Only Q2 and TQ2 streaming were confirmed for DeepSeek V4.1 on single-device CUDA.';
   if (p.cpu && keyOf(h) !== 'cpu') return 'CPU layout only.';
   if (e==='ollama' && p.mlxRuntime && !['mac','gpu'].includes(keyOf(h)) && h!=='spark')
     return 'This tag uses the MLX runner. Only Apple silicon and CUDA are covered for this build.';
@@ -163,6 +164,7 @@ function unavailable(e,m,h,f) {
 // These labels describe strength of compatibility evidence, never speed.
 function supportLevel(e,m,f) {
   const pack = PACK[m][f];
+  if (e==='llama' && pack.blob) return 'Registry GGUF';
   if (pack.patch || pack.manual===e) return 'Custom setup';
   if (pack.convert) return 'Conversion required';
   if (pack.legacy) return 'Legacy file';

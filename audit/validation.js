@@ -2,69 +2,117 @@
 const VALIDATION = [
   [
     "Build combination",
-    264,
-    7.8,
-    32.8
+    275,
+    7.9,
+    35.1
   ],
   [
     "Resident",
-    234,
-    7.4,
-    30
+    241,
+    7.5,
+    30.3
   ],
   [
     "GPU with RAM",
-    27,
-    19.6,
-    93.9
+    28,
+    23.9,
+    98.2
   ],
   [
     "Disk streaming",
-    3,
-    41.5,
-    65.7
+    6,
+    17.3,
+    39.1
   ],
   [
-    "Entire device",
-    264,
-    9.8,
-    36.2
+    "Tuned runs with settings hidden",
+    7,
+    60.5,
+    69.7
   ],
   [
-    "Entire model",
-    264,
-    12.2,
-    36.4
-  ],
-  [
-    "Entire engine",
-    264,
-    12.4,
-    39.7
-  ],
-  [
-    "All contributing studies",
-    264,
-    10.2,
-    34.4
-  ],
-  [
-    "Later collection",
-    82,
-    8.1,
-    28.4
-  ],
-  [
-    "Field follow-up",
+    "Expert cache trial",
     7,
     23.1,
     47
   ],
   [
+    "Entire device",
+    275,
+    10,
+    39.3
+  ],
+  [
+    "Entire model",
+    275,
+    12.6,
+    39
+  ],
+  [
+    "Entire engine",
+    275,
+    12.7,
+    40.7
+  ],
+  [
+    "All contributing studies",
+    275,
+    10.3,
+    35.9
+  ],
+  [
+    "Later collection",
+    82,
+    7.3,
+    28.3
+  ],
+  [
+    "Field follow-up",
+    7,
+    31.9,
+    69.7
+  ],
+  [
+    "CPU and archived builds",
+    8,
+    22,
+    30.5
+  ],
+  [
+    "Desktop to laptop",
+    2,
+    10.9,
+    17.1
+  ],
+  [
     "GB10 free GiB stress test",
     3,
-    27.8,
-    53.7
+    28,
+    47.1
+  ],
+  [
+    "InferSSD workstation",
+    3,
+    32.2,
+    128.2
+  ],
+  [
+    "DwarfStar SSD update",
+    3,
+    10.3,
+    36.8
+  ],
+  [
+    "8K from short runs",
+    32,
+    2.4,
+    7.8
+  ],
+  [
+    "12K from short runs",
+    4,
+    3.7,
+    9
   ],
   [
     "16K from short runs",
@@ -73,21 +121,52 @@ const VALIDATION = [
     7.2
   ],
   [
+    "20K from short runs",
+    3,
+    16.8,
+    18.7
+  ],
+  [
     "32K from short runs",
-    27,
-    2.9,
-    14
+    28,
+    3,
+    11.2
   ],
   [
     "64K from short runs",
-    15,
-    3.8,
-    27.2
+    16,
+    3.7,
+    12.4
+  ],
+  [
+    "96K from short runs",
+    1,
+    12.3,
+    12.3
   ],
   [
     "128K from short runs",
-    16,
-    6.4,
-    34.5
+    17,
+    6.2,
+    25.4
+  ],
+  [
+    "192K from short runs",
+    2,
+    17.1,
+    24
+  ],
+  [
+    "256K from short runs",
+    1,
+    1.8,
+    1.8
+  ],
+  [
+    "Alternate KV at long context",
+    8,
+    37,
+    92.8
   ]
 ];
+const MEMORY_CHECK = [59,5.3,6.5];
