@@ -2,6 +2,12 @@
 // Edit this file to add hardware, models, engines or runs. The README explains the format.
 // Reported runs were collected from the public pages in SRC on 1 January 2027.
 const SRC = {
+  grel:  ['Google, Gemma releases', 'https://ai.google.dev/gemma/docs/releases?hl=en'],
+  mrel:  ['Mistral, Mistral 5 Nano and Flash release notes', 'https://docs.mistral.ai/llms/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/llms.txt'],
+  dsrel: ["Let's Data Science, DeepSeek V4.1 Flash 1214", 'https://letsdatascience.com/news/deepseek-releases-v41-flash-1214-with-open-weights-and-compu-e8a3ce5f'],
+  krel:  ['TechNode, Kimi K3.1 Pro weights', 'https://technode.com/2026/11/05/moonshot-ai-releases-kimi-k3-1-pro-model-weights/'],
+  zrel:  ['NYU Shanghai, GLM-5.4 weights', 'https://rits.shanghai.nyu.edu/ai/z-ai-releases-glm-5-4-weights-for-its-754b-loop-transformer/'],
+  irel:  ['Artificial Analysis, Inkling 2 Mini release', 'https://artificialanalysis.ai/articles/inkling-2-mini/?lid=sZxw5Sa9X3EBSFxq'],
   ud:    ['Unsloth, Qwen3.8 27B GGUF files', 'https://huggingface.co/unsloth/Qwen3.8-27B-GGUF'],
   ud36:  ['Unsloth, Qwen3.6 35B GGUF files', 'https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF'],
   ud4:   ['Unsloth, Qwen4 35B guide and sizes', 'https://unsloth.ai/docs/models/qwen4-35b-a3b'],
@@ -135,7 +141,7 @@ const HW = {
   m4max:  {n:'Mac M4 Max',    v:'Apple', mem:128,use:96, bw:546, p:'',uni:1},
   m5max:  {n:'Mac M5 Max',    v:'Apple', mem:128,use:96, bw:614, p:'$5,099',uni:1},
   m3u:    {n:'Mac M3 Ultra',  v:'Apple', mem:512,use:384,bw:819, p:'',uni:1},
-  m5u:    {n:'Mac M5 Ultra',  v:'Apple', mem:512,use:384,bw:1200,p:'$9,499',uni:1}
+  m5u:    {n:'Mac M5 Ultra',  v:'Apple', mem:512,use:384,bw:1200,p:'',uni:1}
 };
 
 // f16: GB at 16 bit for the part that must sit in fast memory. moe: active/total billions
@@ -584,22 +590,94 @@ function plan(t, h, m, q0, e, ram) {
   };
   R.tps = model(q, R.place); R.kind = R.place === 'fit' && base.run ? 'scaled' : 'guess'; R.run = base.run;
   if (kin) { const lay = R.place, k = model(kin.f, lay, t !== 'gpu' ? 0 : e === 'mag' ? 58 : e === 'maya' ? 122 : Infinity); /* the RAM those testers had */ if (k > 0) R.tps *= kin[5] / k; R.kind = 'scaled'; R.run = kin; }
+  // Ollama and ExLlamaV3 offload much like llama.cpp, so a spilled llama.cpp run is the better guide
+  else if (R.place === 'ram' && (e === 'ollama' || e === 'exl')) { const L = plan(t, h, m, q, 'llama', 1e4); if (L.place === 'ram' && L.run && has(L.run, 'r')) R.tps = L.tps * E.o, R.kind = 'scaled', R.run = L.run; }
   return slow(R);
 }
 const OFF = .45;
 
+// ---- words for the result card ------------------------------------------
+// One or two sentences about each device, engine and model
+const ABOUT = {
+  sata:'The slowest option. Every gigabyte takes about two seconds to read.',
+  gen3:'Reads half as fast as the PCIe 4 drives in most recent PCs.',
+  gen4:'What most recent PCs have. It reads 7 GB a second, and RAM is more than ten times faster.',
+  gen5:'The fastest home drives. RAM is still about six times faster.',
+  ddr4:'Two memory channels and no graphics card, so small mixtures are the sensible choice.',
+  ddr5:'Two memory channels and no graphics card. A fast card reads its memory about ten times quicker.',
+  xeon:'Two older server CPUs. Slow next to a graphics card, but with room for big mixtures.',
+  epyc:'Twelve memory channels make it faster than both AI boxes here, with three times the memory.',
+  rtx3060:'The cheapest card here. It holds small models fully, and bigger mixtures run with help from system RAM.',
+  rtx5060:'A new chip that reads NVFP4 natively, with the slowest memory of the RTX 50 cards here.',
+  rtx5070:'The same 16 GB as the 5060 Ti, with memory that is twice as fast.',
+  rtx5080:'Only a little faster than the 5070 Ti for this job, with the same 16 GB.',
+  rtx3090:'Old, but 24 GB of fast memory keeps it popular. It cannot use FP8 or NVFP4.',
+  rtx4090:'Fast memory with enough room for a 30B model at 4 bits. It runs FP8, but not NVFP4 at full speed.',
+  rtx5090:'The fastest memory on a home card. It also reads NVFP4 natively.',
+  pro6000:'A workstation card with the memory speed of a 5090 and three times the room.',
+  halo:'The processor and graphics share one pool of memory. Big mixtures fit, but big dense models are slow.',
+  spark:'A small NVIDIA box with one shared pool of memory. It holds about the same models as Strix Halo and also runs Basalt.',
+  m4pro:'Processor and graphics share the memory. Best with mixtures that use few weights for each token.',
+  m5pro:'Processor and graphics share the memory. A little faster than the M4 Pro, with more room here.',
+  m4max:'Twice the memory speed of the M4 Pro, and room for 100B class mixtures.',
+  m5max:'Twice the memory speed of the M5 Pro, and room for 100B class mixtures.',
+  m3u:'Enough memory for models that fit on no single graphics card.',
+  m5u:'The fastest memory of any Mac here, with room for huge models.',
+  llama:'Most home setups start here. It runs GGUF files on almost anything and can split a model between card and RAM.',
+  ik:'A fork of llama.cpp tuned for processors.',
+  ollama:'The easiest install. It is usually a bit slower than plain llama.cpp.',
+  vllm:'Built to serve many people at once. For one person it is close to llama.cpp, and it wants the whole model on the card.',
+  exl:'Uses its own EXL3 files, which lose less than GGUF at low bits.',
+  mlx:"Apple's own library. The server around it matters too, and oMLX is the fastest one I found.",
+  pulsar:'A Mac engine that drafts several tokens ahead. It supports only a few models.',
+  strata:'Made for mixtures that are bigger than the card. Busy experts stay on the card and the rest wait in RAM.',
+  basalt:'Written for RTX 50 class chips, with its own model files and drafting turned on.',
+  ada:'A port of Basalt for RTX 40 cards, which the original does not support.',
+  maya:'Spreads huge mixtures over the card, RAM and SSD, using its own set of files.',
+  mag:'Streams experts from RAM and SSD and reads GGUF files. Most speeds I found come from its makers.',
+  ds4:'A small C engine for a few big mixtures, aimed at Macs first.',
+  colibri:'Reads experts from disk, so it can run models far bigger than your memory, slowly.',
+  infer:'Streams from the SSD and tries to guess which experts are needed next.'
+};
+// Developers, and the size tiers by total parameters in billions
+const DEVS = {zai:'Z.ai',meta:'Meta',mistral:'Mistral',deepseek:'DeepSeek',qwen:'Alibaba',ink:'Thinking Machines',kimi:'Moonshot',gemma:'Google',openai:'OpenAI'};
+const TIERS = [['Small','Under 30B',30],['Medium','30B to 50B',50],['Large','90B to 180B',200],['Huge','Over 300B',1e9]];
+// Release date of the open weights, and a line for the card
+const INFO = {
+  glm54: ['2026-12-23',754,"Z.ai's newest flagship. At home it needs a 512 GB Mac.",'zrel'],
+  muse30:['2026-12-18',30,'The best model under 50B here for coding and tool calls. It also reads images and video.','aamuse'],
+  nano:  ['2026-12-17',95,'Near the top for tool calls. Few of its weights are active, so it copes well with RAM offloading.','mrel'],
+  mflash:['2026-12-17',422,'The best tool-calling score here, but too big for most homes.','mrel'],
+  ds41:  ['2026-12-14',552,'Close to the top on all three scores, if you have the memory. First released in September, and this is the December update.','dsrel'],
+  qwen4: ['2026-12-04',35,'The newest Qwen for home machines. It also has a 20B lookup table that can stay on the SSD.','aaq4'],
+  ink:   ['2026-11-20',26,'It runs its middle layers three times for each token, so it is slower than its size suggests.','irel'],
+  kimi:  ['2026-11-05',2800,'The best general and coding scores here, and by far the biggest download.','krel'],
+  flash: ['2026-08-26',125,'Built for a card with plenty of RAM behind it. It also has a 51B lookup table.','aaqfn'],
+  glm:   ['2026-08-26',320,'The smaller GLM, with an open MIT license. It starts to fit at 128 GB of memory.','aaglm'],
+  qwen27:['2026-08-14',27,'The model with the most published speeds here. Qwen4 35B has since replaced it.','aaq27'],
+  gem12: ['2026-06-03',12,'A good first model for a 12 GB card or a 16 GB laptop.','grel'],
+  q36:   ['2026-04-16',35,'Very fast, but old. Qwen4 35B has since replaced it.','aaq36'],
+  gem26: ['2026-03-31',25,'Close to the 31B in quality at about three times the speed. Weak at tool calls.','grel'],
+  gem31: ['2026-03-31',31,'The bigger Gemma. Weak at tool calls by today\'s standards.','grel'],
+  oss120:['2025-08-05',117,'Released in 4 bit and fast for its size, but it scores near zero on current agent tests.','aaoss'],
+  oss20: ['2025-08-05',21,'Released in 4 bit and very fast on a 16 GB card. Its scores are low by now.','aaoss']
+};
+for (const m in INFO) [MODELS[m].rel, MODELS[m].size, MODELS[m].d, MODELS[m].rs] = INFO[m];
+MODELS.ink.arch = 'Mixture, 26B, 3.4B active'; MODELS.glm54.arch = 'Mixture, 40B of 754B active'; MODELS.glm54.ctx = '1M'; MODELS.glm54.lic = 'GLM license';
+
 // ---- the recommended engine ----------------------------------------------
 // Start from the simple choice for the device. Another engine replaces it only when it is clearly faster,
 // and only if someone has published a speed for it with this model, or the model has to spill out of fast memory.
+// One engine at its best: the wanted format, or the largest smaller one that avoids a slow spill
+function tryEngine(t, h, m, want, e, ram) {
+  const good = p => p.place === 'fit' || p.place === 'ram', first = plan(t, h, m, want, e, ram);
+  if (first.why === 'engine' || first.place === 'fit') return first;
+  const L = formatsOf(e, m, h).reverse().filter(f => sizeOf(m, f) < first.gb).map(f => plan(t, h, m, f, e, ram));
+  return L.find(p => p.place === 'fit' && F[p.q].c === F[first.q].c) || !MODELS[m].moe && L.find(p => p.place === 'fit' && Q[F[p.q].c] >= 3) || good(first) && first || L.find(good) || first.place !== 'no' && first || L.find(p => p.place !== 'no') || first;
+}
 function bestEngine(t, h, m, want, ram) {
-  const moe = MODELS[m].moe, good = p => p.place === 'fit' || p.place === 'ram';
-  // For each engine: the wanted format, or the largest smaller one that avoids a slow spill
-  const tryOut = e => {
-    const first = plan(t, h, m, want, e, ram); if (first.why === 'engine' || first.place === 'fit') return first;
-    const L = formatsOf(e, m, h).reverse().filter(f => sizeOf(m, f) < first.gb).map(f => plan(t, h, m, f, e, ram));
-    return L.find(p => p.place === 'fit' && F[p.q].c === F[first.q].c) || !moe && L.find(p => p.place === 'fit' && Q[F[p.q].c] >= 3) || good(first) && first || L.find(good) || first.place !== 'no' && first || L.find(p => p.place !== 'no') || first;
-  };
-  const L = enginesOf(t, h).map(e => ({e, p: tryOut(e)})).filter(x => x.p.place !== 'no');
+  const moe = MODELS[m].moe;
+  const L = enginesOf(t, h).map(e => ({e, p: tryEngine(t, h, m, want, e, ram)})).filter(x => x.p.place !== 'no');
   if (!L.length) return null;
   const easy = {mac: 'mlx', ssd: 'infer'}[t] || 'llama', home = L.find(x => x.e === easy) || L.find(x => x.e === 'llama');
   const order = {fit: 0, ram: 1, ssd: 2}, need = {run: 1.2, scaled: 1.3, guess: 1.5};

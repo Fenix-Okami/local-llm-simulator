@@ -1,6 +1,6 @@
 # local-llm-simulator
 
-Pick your hardware, an inference engine and an open model, and watch it write at the speed people have reported.
+Pick your hardware, an open model and an inference engine, and watch it write at the speed people have reported.
 
 It is a static page with no build step. Open `index.html` in a browser, or serve the folder:
 
@@ -13,11 +13,12 @@ To host it on GitHub Pages, go to Settings, Pages, and deploy from the `main` br
 ## What it shows
 
 1. Hardware: SSD, RAM and CPU only, AI boxes, Mac, NVIDIA GPUs
-2. The exact device
-3. Engines that run on it, such as llama.cpp, Ollama, vLLM, MLX, Pulsar, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
-4. Open models, grouped into fits fully, needs RAM offloading and will not fit
+2. The exact device, and how much system RAM it has
+3. Open models in a grid: one row for each developer, one column for each size tier, newest on top. Each button says whether the model fits, needs RAM offloading or will not fit
+4. Engines, each with its speed for that model, such as llama.cpp, Ollama, vLLM, MLX, Pulsar, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
+5. Formats that engine can load: GGUF files such as Q4_K_M for llama.cpp, NVFP4 or FP8 for vLLM, oQ4e for MLX, and so on
 
-System RAM and the quant format can be changed, and the models move between groups. The format list follows the engine and the model: llama.cpp shows GGUF files such as Q4_K_M, vLLM shows NVFP4 or FP8, MLX shows oQ4e, and so on.
+The result card shows the speed, streams text at that speed, and then explains the hardware, the engine and the model.
 
 One engine is marked as recommended for the chosen hardware and model. Tabs below the picker cover quantization, benchmarks, setup commands and sources.
 
@@ -56,6 +57,8 @@ Runs live in `data.js`, in the `RUNS` list:
 
 - `hardware`, `model`, `engine` and `source` are keys from `HW`, `MODELS`, `ENG` and `SRC` in the same file. `bitClass` is one of `q2` to `q8` or `bf16`. The reported format is matched to a named one in `F`. Use `''` for an engine that was not stated, and `0` for an unknown prompt speed.
 - `flags`: `s` for speculative decoding added on top, `d` for engines that draft by default, `r` for runs that spill into system RAM or SSD.
+
+New models also need a line in `INFO` with the release date, size in billions and a short description. That decides where they sit in the grid.
 
 Add the page you took the number from to `SRC` first. Runs on plain RAM or a bare SSD go in the `COLD` list.
 

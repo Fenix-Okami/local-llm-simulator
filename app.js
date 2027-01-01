@@ -1,10 +1,10 @@
 {
 const $ = id => document.getElementById(id);
 const fmt = n => n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(1).replace(/\.0$/, '') : n >= .95 ? n.toFixed(1) : n.toFixed(2);
-const gbs = n => n >= 1000 ? (n / 1000).toFixed(2) + ' TB' : n >= 100 ? Math.round(n) + ' GB' : n.toFixed(1) + ' GB';
+const gbs = n => n >= 1000 ? (n / 1000).toFixed(2) + ' TB' : n >= 100 ? Math.round(n) + ' GB' : n.toFixed(1).replace('.0', '') + ' GB';
 const link = k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`;
 const hot = self.claude?.hot;
-const S = {t: 'gpu', h: 'rtx4090', e: 'llama', m: 'qwen27', q: 'q4m', ram: 64, tab: 'quant', b: 'all', os: /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches};
+const S = {t: 'gpu', h: 'rtx4090', e: 'llama', m: 'qwen27', q: 'q4m', ram: 64, tab: 'quant', b: 'all', pin: null, force: null, os: /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches};
 // Only one format in a list is called recommended, and the engine's own file wins
 const badge = (f, L) => F[f].b !== 'Recommended' || f === ['sb','ms','fitq','nv','iq4nl','o4','e4','q4xl'].find(x => L.includes(x)) ? F[f].b : '';
 const P = (m, q = S.q, e = S.e) => plan(S.t, S.h, m, q, e, S.ram);
@@ -22,55 +22,55 @@ function fill(id, keys, on, make) {
 }
 const click = (id, f) => { $(id).onclick = e => { const b = e.target.closest('.b'); if (b) f(b.dataset.k); }; };
 
-function set(p) {
-  Object.assign(S, p);
-  const T = TYPES[S.t];
-  if (p.t) { [S.h, S.e, S.m] = T.home; if (T.ram) S.ram = T.ram; if (S.t === 'mac') S.os = 'mac'; else if (S.os === 'mac') S.os = 'win'; }
-  if (!enginesOf(S.t, S.h).includes(S.e)) S.e = T.home[1];
-  // A new engine may not support the model: move to the first one that runs
-  if ((p.e || p.h) && P(S.m).why === 'engine') S.m = PICK.find(m => P(m).place === 'fit') || PICK.find(m => P(m).place !== 'no') || S.m;
-  render();
+// What the page would run for a model: the engine you picked if it can, otherwise the recommended one
+const bestOf = m => bestEngine(S.t, S.h, m, S.q, S.ram), tryOn = (e, m) => tryEngine(S.t, S.h, m, S.q, e, S.ram);
+function choose(m, b) {
+  if (S.pin) { const p = tryOn(S.pin, m); if (p.place !== 'no') return {e: S.pin, p}; }
+  return b || bestOf(m) || {e: TYPES[S.t].home[1], p: tryOn(TYPES[S.t].home[1], m)};
 }
-// Take the recommended engine, and its format when the wanted one would not run there
-function takeBest() { const b = best; if (!b) return; if (P(S.m, S.q, b.e).q !== b.p.q) S.q = b.p.q; S.e = b.e; render(); }
+// Everything above the engine was changed, so pick the engine again
+function settle(p) {
+  Object.assign(S, p, {force: null});
+  if (!enginesOf(S.t, S.h).includes(S.pin)) S.pin = null;
+  S.e = choose(S.m).e; render();
+}
+function setType(t) {
+  S.t = t; const T = TYPES[t]; S.h = T.home[0]; if (T.ram) S.ram = T.ram;
+  if (t === 'mac') S.os = 'mac'; else if (S.os === 'mac') S.os = 'win';
+  if (!enginesOf(t, S.h).includes(S.pin)) S.pin = null;
+  settle({m: choose(S.m).p.place === 'no' ? T.home[2] : S.m}); // keep the model when it still runs
+}
+function setEngine(e) { S.pin = e === best?.e ? null : e; S.e = e; S.force = null; render(); }
 
-// ---------- the model groups ----------
-const ORDER = {fit: 'm1', ram: 'm2', ssd: 'm2', no: 'm3'};
-for (const m of PICK) $('m3').insertAdjacentHTML('beforeend', btn(m, false, ic(MICON[m]), `${two(MODELS[m].n, '')}<span class="v"></span>`));
-const MB = Object.fromEntries([...$('m3').children].map(b => [b.dataset.k, b]));
-function models() {
-  const T = TYPES[S.t], all = PICK.map(m => [m, P(m)]), was = new Map(PICK.map(m => [m, MB[m].getBoundingClientRect()]));
-  const where = ([, p]) => p.why === 'engine' ? 'm4' : ORDER[p.place];
-  for (const g of ['m1', 'm2', 'm3', 'm4']) {
-    const L = all.filter(x => where(x) === g), el = $(g);
-    L.forEach(([m], i) => { if (el.children[i] !== MB[m]) el.insertBefore(MB[m], el.children[i] || null); });
-    el.parentElement.hidden = g === 'm4' && !L.length;
-    $('n' + g[1]).textContent = L.length ? '' : 'None with this setup';
-  }
-  for (const [m, p] of all) {
-    const b = MB[m]; b.setAttribute('aria-pressed', String(m === S.m));
-    b.querySelector('small').textContent = p.gb ? `${gbs(p.gb)}${p.q && p.q !== cur.q ? ', ' + F[p.q].n : ''}` : 'No file for ' + ENG[S.e].n;
-    b.querySelector('.v').innerHTML = p.place === 'no' ? (p.why === 'engine' ? '' : tooSlow(p) ? 'Too slow' : 'Too big') : `${p.kind === 'run' ? '' : '~'}${fmt(p.tps)}<small>tok/s</small>`;
-  }
-  $('g1').textContent = T.g[0]; $('g2').textContent = T.g[1]; $('g3').textContent = T.g[2]; $('g4').textContent = `Not supported by ${ENG[S.e].n}`;
-  $('g2i').innerHTML = ic(S.t === 'gpu' ? 'ram' : 'ssd');
-  // Buttons that changed group slide from their old place to the new one
-  if (S.motion && models.done) for (const m of PICK) { const a = was.get(m), z = MB[m].getBoundingClientRect(), x = a.left - z.left, y = a.top - z.top; if (a.width && (Math.abs(x) > 1 || Math.abs(y) > 1)) MB[m].animate([{transform: `translate(${x}px,${y}px)`}, {transform: 'none'}], {duration: 480, easing: 'cubic-bezier(.2,.9,.2,1)'}); }
-  models.done = 1;
+// ---------- the model grid: developers down, size tiers across, newest on top ----------
+const tierOf = m => TIERS.findIndex(t => MODELS[m].size < t[2]), newest = (a, b) => MODELS[b].rel.localeCompare(MODELS[a].rel);
+const MONTH = m => new Date(MODELS[m].rel + 'T12:00').toLocaleDateString('en-US', {month: 'short', year: 'numeric'});
+{
+  const rows = Object.keys(DEVS).map(d => [d, PICK.filter(m => MICON[m] === d).sort(newest)]).sort((a, b) => newest(a[1][0], b[1][0]));
+  $('grid').innerHTML = `<div class="dr dh"><span></span>${TIERS.map(t => `<div><b>${t[0]}</b><small>${t[1]}</small></div>`).join('')}</div>` + rows.map(([d, L]) => `<div class="dr" role="group" aria-label="${DEVS[d]}"><div class="dn">${ic(d)}<b>${DEVS[d]}</b></div>${TIERS.map((t, i) => `<div class="dc">${L.filter(m => tierOf(m) === i).map(m => btn(m, false, '', `<span class="w"><b>${MODELS[m].n}</b><span class="v"></span><small></small></span>`)).join('')}</div>`).join('')}</div>`).join('');
 }
-$('g1i').innerHTML = ic('fit'); $('g3i').innerHTML = ic('no'); $('g4i').innerHTML = ic('off');
+const MB = Object.fromEntries([...$('grid').querySelectorAll('.b')].map(b => [b.dataset.k, b]));
+const ICP = {fit: 'fit', ram: 'ram', ssd: 'ssd', no: 'no'}, short = p => p.place === 'no' ? (p.why === 'engine' ? 'Not supported' : tooSlow(p) ? 'Too slow' : 'Too big') : `${p.kind === 'run' ? '' : '~'}${fmt(p.tps)} <small>tok/s</small>`;
+function models() {
+  const T = TYPES[S.t], spill = S.t === 'gpu' ? [['ram', T.g[1]], ['ssd', 'Also needs the SSD']] : [['ssd', T.g[1]]];
+  for (const m of PICK) {
+    const b = MB[m], p = m === S.m ? cur : choose(m).p, sig = p.place + short(p), v = b.querySelector('.v');
+    b.setAttribute('aria-pressed', String(m === S.m)); b.dataset.p = p.place;
+    b.querySelector('.w > small').innerHTML = `<i>${TIERS[tierOf(m)][0]}, </i>${gbs(p.gb || sizeOf(m, formatsOf(S.t === 'mac' ? 'mlx' : 'llama', m, S.h)[0])).replace(/\.\d GB/, ' GB')}, ${MONTH(m)}`;
+    if (b.dataset.sig === sig) continue;
+    v.innerHTML = ic(ICP[p.place]) + `<span>${short(p)}</span>`;
+    if (S.motion && b.dataset.sig) v.animate([{opacity: 0, transform: 'translateX(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.9,.2,1)'});
+    b.dataset.sig = sig;
+  }
+  $('key').innerHTML = [['fit', T.g[0]], ...spill, ['no', T.g[2]]].map(([k, n]) => `<span class="k-${k}">${ic(ICP[k])}${n}</span>`).join('') + `<p>${S.pin ? `Speeds use ${ENG[S.pin].n} where it can run the model.` : 'Speeds use the recommended engine for each model.'}</p>`;
+}
 
 // ---------- the circuit trace from tier to tier ----------
 function trace(redraw) {
-  const box = $('picker'), at = el => { let x = 0, y = 0, n = el; while (n && n !== box) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return {l: x, x: x + Math.min(el.offsetWidth / 2, 60), t: y, b: y + el.offsetHeight}; };
-  const row = id => { const r = $(id).closest('.tier'); let y = 0, n = r; while (n && n !== box) { y += n.offsetTop; n = n.offsetParent; } return y; };
-  const pts = ['t1', 't2', 't3'].map(id => $(id).querySelector('[aria-pressed=true]')).concat(MB[S.m]).map(at);
-  const gap = ['t2', 't3', 'm1'].map(row), phone = innerWidth <= 1180;
-  // The last leg runs down the gutter beside the model list, so it never crosses a label
-  const left = phone ? -8 : at($('m1').closest('.tier').lastElementChild).l - 9;
-  const d = pts.slice(1).map((p, i) => { const a = pts[i];
-    if (i === 2) { const y = gap[2] - (phone ? 12 : 15), side = p.l - left < 12, end = side ? `V${(p.t + p.b) / 2 - 8}L${left + 8} ${(p.t + p.b) / 2}H${p.l + 4}` : `V${p.t - 13}L${left + 8} ${p.t - 5}H${p.x - 4}L${p.x} ${p.t - 1}V${p.t + 4}`; return `M${a.x} ${a.b - 4}V${y - 8}L${a.x - 8} ${y}H${left + 8}L${left} ${y + 8}${end}`; }
-    const y = gap[i] - (phone ? 12 : 15), dx = p.x - a.x, c = Math.min(8, Math.abs(dx) / 2), s = Math.sign(dx);
+  const box = $('picker'), at = el => { let x = 0, y = 0, n = el; while (n && n !== box) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } const w = el.offsetWidth; return {x: el === MB[S.m] ? x + w - 20 : x + Math.min(w / 2, 60), t: y, b: y + el.offsetHeight}; };
+  const row = el => { let y = 0, n = el.closest('.tier'); while (n && n !== box) { y += n.offsetTop; n = n.offsetParent; } return y; };
+  const on = ['t1', 't2'].map(id => $(id).querySelector('[aria-pressed=true]')).concat(MB[S.m], $('t3').querySelector('[aria-pressed=true]'), $('bitBox').hidden ? null : $('bit').querySelector('[aria-pressed=true]')).filter(Boolean), pts = on.map(at);
+  const d = pts.slice(1).map((p, i) => { const a = pts[i], y = row(on[i + 1]) - 13, dx = p.x - a.x, c = Math.min(8, Math.abs(dx) / 2), s = Math.sign(dx);
     return Math.abs(dx) < 2 ? `M${a.x} ${a.b - 4}V${p.t + 4}` : `M${a.x} ${a.b - 4}V${y - c}L${a.x + c * s} ${y}H${p.x - c * s}L${p.x} ${y + c}V${p.t + 4}`; });
   const T = $('trace'); T.innerHTML = d.map(x => `<path d="${x}"/><path class="pulse" d="${x}" visibility="hidden"/>`).join('');
   if (!S.motion) return;
@@ -112,7 +112,7 @@ function tween(el, to) { cancelAnimationFrame(el._r); const from = el._v || 0, t
 function result() {
   const p = cur, M = MODELS[S.m], ok = p.place !== 'no', H = HW[S.h], n = name(S.h), E = ENG[S.e];
   $('out').className = p.place;
-  $('who').innerHTML = `<span>${devArt(S.h)}${n}</span><span>${ic(S.e)}${E.n}</span><span>${ic(MICON[S.m])}${M.n}${p.q ? ', ' + F[p.q].n : ''}</span>`;
+  $('who').innerHTML = `<span>${n}</span><span>${M.n}</span><span>${E.n}${p.q ? ', ' + F[p.q].n : ''}</span>`;
   $('unit').hidden = !ok; $('unit').textContent = 'tokens per second' + (p.kind === 'run' ? '' : ', estimated');
   if (ok) tween($('num'), p.tps); else { cancelAnimationFrame($('num')._r); $('num')._v = 0; $('num').textContent = p.why === 'engine' ? 'Not supported' : tooSlow(p) ? 'Too slow' : 'Too big'; }
   const r = p.run, c = p.cold;
@@ -134,17 +134,33 @@ function result() {
   const nm = [S.t === 'gpu' ? 'Card' : 'Shared memory', 'RAM', miss], col = ['--c', '--a', '--r'];
   $('memT').innerHTML = p.gb ? a.map((g, i) => g > .05 ? `<span style="--x:var(${col[i]})">${nm[i]} ${gbs(g)}</span>` : '').filter(Boolean).join(' &nbsp; ') : '';
   $('memBar').parentElement.hidden = !p.gb;
-  // Recommended engine for this hardware and model
-  const B = best, same = B && B.e === S.e, X = B && B.p, rate = X && `${X.kind === 'run' ? '' : 'about '}${fmt(X.tps)} tokens per second`;
-  $('rec').hidden = !B;
-  if (B) $('rec').innerHTML = `<div>${ic('rec')}<p><b>${same ? `${ENG[B.e].n} is the recommended engine here` : `Recommended engine: ${ENG[B.e].n}`}</b>${B.home ? `${X.kind !== 'run' ? 'Estimated at' : /vendor/.test(X.run?.[9] || '') ? 'Its makers report' : 'Reported at'} ${fmt(X.tps)} tokens per second with ${F[X.q].n}, next to ${B.home.p.kind === 'run' ? '' : 'about '}${fmt(B.home.p.tps)} for ${ENG[B.home.e].n}.${ENG[B.e].d ? ` It drafts ahead and is newer software, so ${ENG[B.home.e].n} is the simpler start.` : ''}` : `${ENG[B.e].n} is well supported, and nothing I found is clearly faster for this model. It gives ${rate} with ${F[X.q].n}.`}</p></div>${same && p.q === X.q ? '' : `<button type="button" class="b" id="use">Use ${same ? F[X.q].n : ENG[B.e].n + ' with ' + F[X.q].n}</button>`}`;
+  // The three parts of the setup, each with a few words
+  const head = (art, kind, title, facts) => `${art}<div><small>${kind}</small><b>${title}</b><small>${facts.filter(Boolean).join(', ')}</small></div>`, d = DEV[S.h];
+  $('hH').innerHTML = head(devArt(S.h), 'Hardware', n, H ? [`${H.mem} GB`, `${H.bw.toLocaleString('en-US')} GB/s`, H.p] : [d.mem]);
+  const [onFast, onRam, onSsd] = p.parts || [], pool = H ? (H.uni ? H.use : H.mem) : (d.ram || S.ram) - 6, used = onFast + onRam;
+  let th = ABOUT[S.h];
+  if (!p.gb) th += '';
+  else if (p.place === 'fit') th += ` ${M.n} takes ${gbs(p.gb)} of the ${gbs(pool)} a model can use here${pool - p.gb > 1 ? `, which leaves about ${gbs(pool - p.gb)} for context` : ', so there is little room for context'}.`;
+  else if (p.place === 'ram') th += ` Only ${gbs(onFast)} of ${M.n} fits on the card. The other ${gbs(onRam)} waits in system RAM, which is about ${Math.round(H.bw / 90)} times slower.`;
+  else if (p.place === 'ssd') th += ` ${gbs(onSsd)} of ${M.n} does not fit in memory and has to come from the SSD.`;
+  else th += ` ${M.n} needs ${gbs(p.gb)}, which is too much for it.`;
+  $('tH').textContent = th;
+  const B = best, same = B && B.e === S.e, X = B && B.p;
+  $('hE').innerHTML = head(ic(S.e), 'Engine', E.n, [p.q && `${F[p.q].n} format`, same ? 'recommended here' : '']);
+  let te = ABOUT[S.e];
+  if (B && same) te += B.home ? ` I recommend it here because ${X.kind === 'run' ? /vendor/.test(X.run?.[9] || '') ? 'its makers report' : 'it is reported at' : 'I estimate'} ${fmt(X.tps)} tokens per second, next to ${B.home.p.kind === 'run' ? '' : 'about '}${fmt(B.home.p.tps)} for ${ENG[B.home.e].n}.${E.d ? ` ${ENG[B.home.e].n} is older software and simpler to start with.` : ''}` : ' I recommend it here because no engine with published speeds for this model is clearly faster.';
+  $('tE').textContent = te;
+  const offer = B && !(same && p.q === X.q); $('rec').hidden = !offer;
+  $('rec').innerHTML = !offer ? '' : `${same ? '' : `<p>${ic('rec')}<span>I recommend ${ENG[B.e].n} for this model, at ${X.kind === 'run' ? '' : 'about '}${fmt(X.tps)} tokens per second.</span></p>`}<button type="button" class="b" id="use">Use ${same ? F[X.q].n : ENG[B.e].n + ' with ' + F[X.q].n}</button>`;
+  $('hM').innerHTML = head(ic(MICON[S.m]), 'Model', M.n, [M.arch, M.ctx && `${M.ctx} context`, M.lic]);
+  $('tM').innerHTML = `${M.d} Released by ${M.by} in <a href="${SRC[M.rs][1]}" target="_blank" rel="noopener">${new Date(M.rel + 'T12:00').toLocaleDateString('en-US', {month: 'long', year: 'numeric'})}</a>.${p.gb ? ` ${M.moe ? `Only ${Math.round(M.act / M.tot * 100) || 1}% of it is active at a time, so each token reads about ${gbs(readGB(S.m, p.q))}` : `Each token reads all ${gbs(p.gb)}`} at ${F[p.q].n}.` : ''}`;
   $('score').innerHTML = Object.entries(SCORES).map(([k, x]) => { const v = score(S.m, k); return `<div><span>${ic(k)}${x.n}</span><div class="meter"><i style="--w:${v ? v.v : 0}%"></i></div><b>${v ? v.v + (v.part ? '*' : '') : 'No test'}</b></div>`; }).join('');
   sim.tps = ok ? p.tps : 0; $('dock').innerHTML = `<span class="dl">${ic(MICON[S.m])}<span>${M.n}</span><b>${ok ? (p.kind === 'run' ? '' : '~') + fmt(p.tps) + ' tok/s' : $('num').textContent}</b></span><span class="dt"><span id="dockT"></span></span>`;
   restart(); if (!ok) $('phase').textContent = 'Nothing to play'; $('again').hidden = !ok;
 }
 const label = () => { $('again').innerHTML = playing ? ic('pause') + 'Pause' : ic('play') + 'Play'; };
 $('again').onclick = () => { playing = !playing; label(); }; label();
-$('rec').onclick = e => { if (e.target.closest('#use')) takeBest(); };
+$('rec').onclick = e => { if (e.target.closest('#use')) { S.q = best.p.q; setEngine(best.e); } };
 
 // ---------- details ----------
 const TABS = {quant: ['bits', 'Quantization'], bench: ['bench', 'Benchmarks'], setup: ['term', 'Setup'], src: ['src', 'Sources']};
@@ -231,26 +247,30 @@ $('pane').onclick = e => {
 // ---------- draw everything ----------
 function render() {
   const T = TYPES[S.t];
-  cur = P(S.m); best = bestEngine(S.t, S.h, S.m, S.q, S.ram);
+  best = bestOf(S.m); cur = S.force ? P(S.m, S.force) : tryOn(S.e, S.m);
   fill('t1', Object.keys(TYPES), S.t, k => btn(k, false, typeArt(k), two(TYPES[k].n, TYPES[k].d)));
   fill('t2', T.dev, S.h, k => btn(k, false, devArt(k), two(name(k).replace(/^Mac /, ''), DEV[k] ? DEV[k].mem : `${HW[k].mem} GB`)));
-  fill('t3', enginesOf(S.t, S.h), S.e, k => btn(k, false, ic(k), two(ENG[k].n, ENG[k].t)));
+  fill('t3', enginesOf(S.t, S.h), S.e, k => btn(k, false, ic(k), two(ENG[k].n, ENG[k].t) + '<span class="v"></span>'));
   const ram = T.rams && !DEV[S.h]?.ram; $('ramBox').hidden = !ram;
   if (ram) fill('ram', T.rams, S.ram, k => btn(k, false, ramBtnArt(Math.log2(k / 8)), k + ' GB'));
-  for (const b of $('t3').children) { const on = best?.e === b.dataset.k; b.classList.toggle('pick', on); if (on !== !!b.querySelector('.tagb')) on ? b.insertAdjacentHTML('beforeend', `<span class="tagb">${ic('rec')}Recommended</span>`) : b.querySelector('.tagb').remove(); }
+  for (const b of $('t3').children) {
+    const k = b.dataset.k, on = best?.e === k, p = k === S.e ? cur : tryOn(k, S.m);
+    b.classList.toggle('pick', on); b.dataset.p = p.place; b.querySelector('.v').innerHTML = short(p);
+    if (on !== !!b.querySelector('.tagb')) on ? b.insertAdjacentHTML('beforeend', `<span class="tagb">${ic('rec')}Recommended</span>`) : b.querySelector('.tagb').remove();
+  }
   // Formats follow the engine, the model and the card
-  const L = formatsOf(S.e, S.m, S.h); $('bitBox').hidden = !L.length; $('bitL').textContent = 'Format';
+  const L = formatsOf(S.e, S.m, S.h); $('bitBox').hidden = !L.length;
   if (L.length) { const sig = S.e + S.m; if ($('bit').dataset.own !== sig) { $('bit').dataset.own = sig; $('bit').dataset.sig = ''; }
     fill('bit', L, cur.q, k => btn(k, false, bitArt(Q[F[k].c]), `<span class="w"><b>${F[k].n}</b><small>${gbs(sizeOf(S.m, k))}${L.length > 1 && badge(k, L) ? `, ${badge(k, L).toLowerCase()}` : ''}</small></span>`, L.length > 1 && badge(k, L) ? 'star' : '')); }
   models(); result(); pane(); trace(true);
 }
-click('t1', k => k !== S.t && set({t: k})); click('t2', k => set({h: k})); click('t3', k => k === best?.e && P(S.m, S.q, k).place === 'no' ? takeBest() : set({e: k})); click('ram', k => set({ram: +k})); click('bit', k => set({q: k})); click('groups', k => set({m: k}));
+click('t1', k => k !== S.t && setType(k)); click('t2', k => settle({h: k})); click('ram', k => settle({ram: +k})); click('grid', k => settle({m: k})); click('t3', setEngine); click('bit', k => { S.q = S.force = k; render(); });
 $('tabs').innerHTML = Object.entries(TABS).map(([k, [i, n]]) => btn(k, false, ic(i), n).replace('aria-pressed="false"', 'role="tab"')).join('');
 click('tabs', k => { S.tab = k; pane(true); });
 function motion() { document.body.classList.toggle('move', S.motion); $('motion').innerHTML = ic('motion') + (S.motion ? 'Motion on' : 'Motion off'); $('motion').setAttribute('aria-pressed', String(S.motion)); }
 $('motion').onclick = () => { S.motion = !S.motion; motion(); trace(false); };
 function boot(d) {
-  if (d && TYPES[d.t]) Object.assign(S, d); if (!F[S.q]) S.q = 'q4m'; if (S.b !== 'all' && !BENCH[S.b]) S.b = 'all';
+  if (d && TYPES[d.t]) Object.assign(S, d); if (!F[S.q]) S.q = 'q4m'; if (!F[S.force]) S.force = null; if (S.b !== 'all' && !BENCH[S.b]) S.b = 'all';
   motion(); render();
   let w = 0; new ResizeObserver(() => { const n = $('picker').offsetWidth + $('picker').offsetHeight * 1e4; if (n !== w) { w = n; trace(false); } }).observe($('picker'));
   document.fonts?.ready.then(() => trace(false));
