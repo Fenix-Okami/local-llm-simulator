@@ -2,17 +2,21 @@
 
 Pick your hardware, an open model and an inference engine, and watch it write at the speed people have reported.
 
-It is a static page with no build step. Open `index.html` in a browser, or serve the folder:
+[Open the simulator on GitHub Pages](https://fenix-okami.github.io/local-llm-simulator/)
+
+## Run locally
+
+The simulator is a static page with no build step. Open `index.html` in a browser or serve the folder with Python.
 
 ```
 python3 -m http.server 8000
 ```
 
-To host it on GitHub Pages, go to Settings, Pages, and deploy from the `main` branch, root folder.
+GitHub Pages serves the root of `main`. The `.nojekyll` file tells Pages to publish the static files directly.
 
 ## What it shows
 
-1. Hardware: SSD, RAM and CPU only, AI boxes, Mac, NVIDIA GPUs
+1. Hardware: SSD, RAM and CPU only, AI mini PCs, Mac, NVIDIA GPUs
 2. The exact device, and how much system RAM it has
 3. Open models in a grid: one row for each developer, one column for each size tier, newest on top. Each button says whether the model fits, needs RAM offloading or will not fit
 4. Engines, each with its speed for that model, such as llama.cpp, Ollama, vLLM, MLX, Pulsar, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
@@ -68,7 +72,24 @@ Add the page you took the number from to `SRC` first. Runs on plain RAM or a bar
 |---|---|
 | `data.js` | Hardware, models, engines, formats, runs, scores, sources and the estimate |
 | `app.js` | The picker, simulator and tabs |
-| `icons.js` | Icons and hardware drawings |
+| `icons.js` | Company marks and small interface icons |
+| `artwork/` | SVG illustrations, shared drawing helpers, color references and optional exporter |
 | `index.html`, `style.css` | Page and styles |
 
-Company logos belong to their owners. They come from the [lobehub](https://github.com/lobehub/lobe-icons) and [simple-icons](https://github.com/simple-icons/simple-icons) sets.
+## Illustrations
+
+Hardware illustrations use a 30° isometric view. Engines, provider logos and controls use flat 2D artwork. The model grid shows one logo per developer row. The result card, mobile dock and benchmark tables reuse it through `MODELS[model].by`. Each format uses the bit count of its class in `F` and `Q`. See the [color and product references](artwork/SOURCES.md).
+
+To reuse the drawings outside the simulator, run the optional exporter with Node.js. It writes individual SVG files grouped by category, with one file per provider in `providers/`, and includes the license and source notes.
+
+```
+node artwork/export.cjs ../illustrations
+```
+
+Run `node artwork/export.cjs` without a destination to check option coverage and SVG references. To add an illustration, register it with `Art.add` under the option key in the matching file in `artwork/`. RAM capacities use `ram` followed by the number of GB.
+
+## License
+
+The simulator and its original artwork are licensed under the [Apache License, Version 2.0](LICENSE).
+
+Third-party icons retain their respective licenses. Product names and logos belong to their owners. See [artwork sources and license notices](artwork/SOURCES.md) for details.

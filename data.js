@@ -467,7 +467,7 @@ const DEV = {
 const TYPES = {
   ssd: {n:'SSD',d:'Model streams from disk',dev:['sata','gen3','gen4','gen5'],eng:['llama','colibri','infer','mag'],g:['Fits fully in RAM','Streams from the SSD','Will not run'],ram:16,rams:[16,32,64,128],home:['gen4','infer','qwen4']},
   cpu: {n:'RAM and CPU only',d:'No graphics card',dev:['ddr4','ddr5','xeon','epyc'],eng:['llama','ik','ollama','colibri','mag'],g:['Fits fully in RAM','Spills onto the SSD','Will not fit'],ram:64,rams:[16,32,64,128],home:['ddr5','llama','q36']},
-  box: {n:'AI boxes',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ollama','vllm','strata','basalt','mag','ds4'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
+  box: {n:'AI mini PCs',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ollama','vllm','strata','basalt','mag','ds4'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
   mac: {n:'Mac',d:'Apple silicon',dev:['m4pro','m5pro','m4max','m5max','m3u','m5u'],eng:['mlx','llama','ollama','pulsar','strata','mag','ds4'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['m5max','mlx','qwen4']},
   gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],eng:['llama','ollama','vllm','exl','strata','basalt','ada','maya','mag'],g:['Fits fully on the card','Needs RAM offloading','Will not fit'],ram:64,rams:[32,64,128,256],home:['rtx4090','llama','qwen27']}
 };
@@ -606,7 +606,7 @@ const ABOUT = {
   ddr4:'Two memory channels and no graphics card, so small mixtures are the sensible choice.',
   ddr5:'Two memory channels and no graphics card. A fast card reads its memory about ten times quicker.',
   xeon:'Two older server CPUs. Slow next to a graphics card, but with room for big mixtures.',
-  epyc:'Twelve memory channels make it faster than both AI boxes here, with three times the memory.',
+  epyc:'Twelve memory channels make it faster than both AI mini PCs here, with three times the memory.',
   rtx3060:'The cheapest card here. It holds small models fully, and bigger mixtures run with help from system RAM.',
   rtx5060:'A new chip that reads NVFP4 natively, with the slowest memory of the RTX 50 cards here.',
   rtx5070:'The same 16 GB as the 5060 Ti, with memory that is twice as fast.',
@@ -616,7 +616,7 @@ const ABOUT = {
   rtx5090:'The fastest memory on a home card. It also reads NVFP4 natively.',
   pro6000:'A workstation card with the memory speed of a 5090 and three times the room.',
   halo:'The processor and graphics share one pool of memory. Big mixtures fit, but big dense models are slow.',
-  spark:'A small NVIDIA box with one shared pool of memory. It holds about the same models as Strix Halo and also runs Basalt.',
+  spark:'An NVIDIA AI mini PC with one shared pool of memory. It holds about the same models as Strix Halo and also runs Basalt.',
   m4pro:'Processor and graphics share the memory. Best with mixtures that use few weights for each token.',
   m5pro:'Processor and graphics share the memory. A little faster than the M4 Pro, with more room here.',
   m4max:'Twice the memory speed of the M4 Pro, and room for 100B class mixtures.',

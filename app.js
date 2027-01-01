@@ -46,8 +46,8 @@ function setEngine(e) { S.pin = e === best?.e ? null : e; S.e = e; S.force = nul
 const tierOf = m => TIERS.findIndex(t => MODELS[m].size < t[2]), newest = (a, b) => MODELS[b].rel.localeCompare(MODELS[a].rel);
 const MONTH = m => new Date(MODELS[m].rel + 'T12:00').toLocaleDateString('en-US', {month: 'short', year: 'numeric'});
 {
-  const rows = Object.keys(DEVS).map(d => [d, PICK.filter(m => MICON[m] === d).sort(newest)]).sort((a, b) => newest(a[1][0], b[1][0]));
-  $('grid').innerHTML = `<div class="dr dh"><span></span>${TIERS.map(t => `<div><b>${t[0]}</b><small>${t[1]}</small></div>`).join('')}</div>` + rows.map(([d, L]) => `<div class="dr" role="group" aria-label="${DEVS[d]}"><div class="dn">${ic(d)}<b>${DEVS[d]}</b></div>${TIERS.map((t, i) => `<div class="dc">${L.filter(m => tierOf(m) === i).map(m => btn(m, false, '', `<span class="w"><b>${MODELS[m].n}</b><span class="v"></span><small></small></span>`)).join('')}</div>`).join('')}</div>`).join('');
+  const rows = Object.values(DEVS).map(d => [d, PICK.filter(m => MODELS[m].by === d).sort(newest)]).sort((a, b) => newest(a[1][0], b[1][0]));
+  $('grid').innerHTML = `<div class="dr dh"><span></span>${TIERS.map(t => `<div><b>${t[0]}</b><small>${t[1]}</small></div>`).join('')}</div>` + rows.map(([d, L]) => `<div class="dr" role="group" aria-label="${d}"><div class="dn">${Art.svg(d)}<b>${d}</b></div>${TIERS.map((t, i) => `<div class="dc">${L.filter(m => tierOf(m) === i).map(m => btn(m, false, '', `<span class="w"><b>${MODELS[m].n}</b><span class="v"></span><small></small></span>`)).join('')}</div>`).join('')}</div>`).join('');
 }
 const MB = Object.fromEntries([...$('grid').querySelectorAll('.b')].map(b => [b.dataset.k, b]));
 const ICP = {fit: 'fit', ram: 'ram', ssd: 'ssd', no: 'no'}, short = p => p.place === 'no' ? (p.why === 'engine' ? 'Not supported' : tooSlow(p) ? 'Too slow' : 'Too big') : `${p.kind === 'run' ? '' : '~'}${fmt(p.tps)} <small>tok/s</small>`;
@@ -136,7 +136,7 @@ function result() {
   $('memBar').parentElement.hidden = !p.gb;
   // The three parts of the setup, each with a few words
   const head = (art, kind, title, facts) => `${art}<div><small>${kind}</small><b>${title}</b><small>${facts.filter(Boolean).join(', ')}</small></div>`, d = DEV[S.h];
-  $('hH').innerHTML = head(devArt(S.h), 'Hardware', n, H ? [`${H.mem} GB`, `${H.bw.toLocaleString('en-US')} GB/s`, H.p] : [d.mem]);
+  $('hH').innerHTML = head(Art.svg(S.h), 'Hardware', n, H ? [`${H.mem} GB`, `${H.bw.toLocaleString('en-US')} GB/s`, H.p] : [d.mem]);
   const [onFast, onRam, onSsd] = p.parts || [], pool = H ? (H.uni ? H.use : H.mem) : (d.ram || S.ram) - 6, used = onFast + onRam;
   let th = ABOUT[S.h];
   if (!p.gb) th += '';
@@ -146,16 +146,16 @@ function result() {
   else th += ` ${M.n} needs ${gbs(p.gb)}, which is too much for it.`;
   $('tH').textContent = th;
   const B = best, same = B && B.e === S.e, X = B && B.p;
-  $('hE').innerHTML = head(ic(S.e), 'Engine', E.n, [p.q && `${F[p.q].n} format`, same ? 'recommended here' : '']);
+  $('hE').innerHTML = head(Art.svg(S.e), 'Engine', E.n, [p.q && `${F[p.q].n} format`, same ? 'recommended here' : '']);
   let te = ABOUT[S.e];
   if (B && same) te += B.home ? ` I recommend it here because ${X.kind === 'run' ? /vendor/.test(X.run?.[9] || '') ? 'its makers report' : 'it is reported at' : 'I estimate'} ${fmt(X.tps)} tokens per second, next to ${B.home.p.kind === 'run' ? '' : 'about '}${fmt(B.home.p.tps)} for ${ENG[B.home.e].n}.${E.d ? ` ${ENG[B.home.e].n} is older software and simpler to start with.` : ''}` : ' I recommend it here because no engine with published speeds for this model is clearly faster.';
   $('tE').textContent = te;
   const offer = B && !(same && p.q === X.q); $('rec').hidden = !offer;
   $('rec').innerHTML = !offer ? '' : `${same ? '' : `<p>${ic('rec')}<span>I recommend ${ENG[B.e].n} for this model, at ${X.kind === 'run' ? '' : 'about '}${fmt(X.tps)} tokens per second.</span></p>`}<button type="button" class="b" id="use">Use ${same ? F[X.q].n : ENG[B.e].n + ' with ' + F[X.q].n}</button>`;
-  $('hM').innerHTML = head(ic(MICON[S.m]), 'Model', M.n, [M.arch, M.ctx && `${M.ctx} context`, M.lic]);
+  $('hM').innerHTML = head(modelArt(S.m), 'Model', M.n, [M.arch, M.ctx && `${M.ctx} context`, M.lic]);
   $('tM').innerHTML = `${M.d} Released by ${M.by} in <a href="${SRC[M.rs][1]}" target="_blank" rel="noopener">${new Date(M.rel + 'T12:00').toLocaleDateString('en-US', {month: 'long', year: 'numeric'})}</a>.${p.gb ? ` ${M.moe ? `Only ${Math.round(M.act / M.tot * 100) || 1}% of it is active at a time, so each token reads about ${gbs(readGB(S.m, p.q))}` : `Each token reads all ${gbs(p.gb)}`} at ${F[p.q].n}.` : ''}`;
-  $('score').innerHTML = Object.entries(SCORES).map(([k, x]) => { const v = score(S.m, k); return `<div><span>${ic(k)}${x.n}</span><div class="meter"><i style="--w:${v ? v.v : 0}%"></i></div><b>${v ? v.v + (v.part ? '*' : '') : 'No test'}</b></div>`; }).join('');
-  sim.tps = ok ? p.tps : 0; $('dock').innerHTML = `<span class="dl">${ic(MICON[S.m])}<span>${M.n}</span><b>${ok ? (p.kind === 'run' ? '' : '~') + fmt(p.tps) + ' tok/s' : $('num').textContent}</b></span><span class="dt"><span id="dockT"></span></span>`;
+  $('score').innerHTML = Object.entries(SCORES).map(([k, x]) => { const v = score(S.m, k); return `<div><span>${Art.svg(k)}${x.n}</span><div class="meter"><i style="--w:${v ? v.v : 0}%"></i></div><b>${v ? v.v + (v.part ? '*' : '') : 'No test'}</b></div>`; }).join('');
+  sim.tps = ok ? p.tps : 0; $('dock').innerHTML = `<span class="dl">${modelArt(S.m)}<span>${M.n}</span><b>${ok ? (p.kind === 'run' ? '' : '~') + fmt(p.tps) + ' tok/s' : $('num').textContent}</b></span><span class="dt"><span id="dockT"></span></span>`;
   restart(); if (!ok) $('phase').textContent = 'Nothing to play'; $('again').hidden = !ok;
 }
 const label = () => { $('again').innerHTML = playing ? ic('pause') + 'Pause' : ic('play') + 'Play'; };
@@ -163,7 +163,7 @@ $('again').onclick = () => { playing = !playing; label(); }; label();
 $('rec').onclick = e => { if (e.target.closest('#use')) { S.q = best.p.q; setEngine(best.e); } };
 
 // ---------- details ----------
-const TABS = {quant: ['bits', 'Quantization'], bench: ['bench', 'Benchmarks'], setup: ['term', 'Setup'], src: ['src', 'Sources']};
+const TABS = {quant: 'Quantization', bench: 'Benchmarks', setup: 'Setup', src: 'Sources'};
 const V = {
   quant() {
     const M = MODELS[S.m], E = ENG[S.e], rows = formatsOf(S.e, S.m, S.h).map(f => [f, P(S.m, f)]), max = Math.max(1, ...rows.map(r => r[1].place === 'no' ? 0 : r[1].tps));
@@ -175,23 +175,23 @@ const V = {
     <p class="lead" style="margin-top:14px">Format lists come from ${[...new Set([{vllm: 'vfmt', strata: 'strr', basalt: 'basr', ada: 'ada', maya: 'maya', ds4: 'ds4', colibri: 'coli', mag: 'magr', pulsar: 'pulsar', infer: 'infer'}[S.e], S.e === 'vllm' && 'vhw', E.fm === 'gguf' && 'ud', E.fm === 'gguf' && 'qpop'].filter(Boolean))].map(link).join(', ') || 'the files people share for this engine'}. Sizes without a published file are worked out from the bit width.</p>`;
   },
   bench() {
-    const pick = `<div class="picks" id="bp">${btn('all', S.b === 'all', ic('all'), 'Combined')}${Object.entries(BENCH).map(([k, b]) => btn(k, k === S.b, ic(k), b.n)).join('')}</div>`;
+    const pick = `<div class="picks" id="bp">${btn('all', S.b === 'all', Art.svg('all'), 'Combined')}${Object.entries(BENCH).map(([k, b]) => btn(k, k === S.b, Art.svg(k), b.n)).join('')}</div>`;
     if (S.b === 'all') {
       const sum = m => Object.keys(SCORES).reduce((t, k) => t + (score(m, k)?.v || 0), 0), L = [...PICK].sort((a, b) => sum(b) - sum(a)), by = k => SCORES[k].of.map(x => BENCH[x].n).join(' and ');
       return `${pick}<h3>Three combined scores</h3><p class="lead">100 means the best result among the models on this page, not a perfect score. General uses ${by('gen')}. Tool calling uses ${by('tool')}. Coding uses ${by('code')}. I do the averaging, and the test results come from Artificial Analysis.</p>
       <div class="trio th"><span></span><span>Model</span>${Object.entries(SCORES).map(([k, x]) => `<span>${x.n}</span>`).join('')}</div>
-      ${L.map(m => `<div class="trio ${m === S.m ? 'me' : ''}">${ic(MICON[m])}<span>${MODELS[m].n}</span>${Object.keys(SCORES).map(k => { const v = score(m, k); return `<div class="cell"><div class="meter"><i style="--w:${v ? v.v : 0}%"></i></div><b>${v ? v.v + (v.part ? '*' : '') : ''}</b></div>`; }).join('')}</div>`).join('')}
+      ${L.map(m => `<div class="trio ${m === S.m ? 'me' : ''}">${modelArt(m)}<span>${MODELS[m].n}</span>${Object.keys(SCORES).map(k => { const v = score(m, k); return `<div class="cell"><div class="meter"><i style="--w:${v ? v.v : 0}%"></i></div><b>${v ? v.v + (v.part ? '*' : '') : ''}</b></div>`; }).join('')}</div>`).join('')}
       <p class="lead" style="margin-top:14px">A star means some of the tests were not run on that model, so compare it loosely. Without AutomationBench, tool calling falls back on τ³-Banking and EnterpriseOps-Gym. A blank means no result. Scores are for the full size model at its highest thinking setting, and small formats can score lower.</p>
       <h3>Using it with Hermes Agent</h3><p class="lead">Look at tool calling first. Hermes Agent also needs at least 64,000 tokens of context, which takes extra memory on top of the model. The Setup tab has the settings. Source: ${link('hermes')}.</p>`;
     }
     const B = BENCH[S.b], L = Object.entries(B.v).filter(([m]) => PICK.includes(m)).sort((a, b) => b[1][0] - a[1][0]), none = PICK.filter(m => !B.v[m]).map(m => MODELS[m].n);
     return `${pick}<h3>${B.n}</h3><p class="lead">${B.g ? `Part of the ${SCORES[B.g].n.toLowerCase()} score${SCORES[B.g].alt.includes(S.b) ? ', but only for models without AutomationBench' : ''}. ` : ''}${B.d} ${L.some(x => x[1][1] === 'l') ? 'A star marks a score the lab reported for its own model. ' : ''}Scores are for the full size model.</p>
-    ${L.map(([m, [v, w]]) => `<div class="brow ${m === S.m ? 'me' : ''}">${ic(MICON[m])}<span>${MODELS[m].n}</span><div class="meter"><i style="--w:${v / B.max * 100}%"></i></div><span>${v}${B.u}${w === 'l' ? '*' : ''}</span></div>`).join('')}
+    ${L.map(([m, [v, w]]) => `<div class="brow ${m === S.m ? 'me' : ''}">${modelArt(m)}<span>${MODELS[m].n}</span><div class="meter"><i style="--w:${v / B.max * 100}%"></i></div><span>${v}${B.u}${w === 'l' ? '*' : ''}</span></div>`).join('')}
     <p class="lead" style="margin-top:14px">${none.length ? `I found no score for ${none.join(', ')}. ` : ''}Sources: ${B.src.map(link).join(', ')}.</p>`;
   },
   setup() {
     const s = steps();
-    return `<div class="picks" id="op">${[['win', 'win', 'Windows'], ['mac', 'apple', 'macOS'], ['linux', 'linux', 'Linux']].map(([k, i, n]) => btn(k, k === S.os, ic(i), n)).join('')}</div><h3>${ENG[S.e].n} with ${MODELS[S.m].n}</h3><p class="lead">${s.lead} I have not run these commands on every machine here, so check the project page if one fails.</p><ol class="steps">${s.list.map(([t, p, c]) => `<li><div><b>${t}</b><p>${p}</p></div>${c ? `<div class="code"><pre>${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre><button type="button" class="mini copy">${ic('copy')}<span>Copy</span></button></div>` : ''}</li>`).join('')}</ol>`;
+    return `<div class="picks" id="op">${[['win', 'win', 'Windows'], ['mac', 'apple', 'macOS'], ['linux', 'linux', 'Linux']].map(([k, i, n]) => btn(k, k === S.os, Art.svg(i), n)).join('')}</div><h3>${ENG[S.e].n} with ${MODELS[S.m].n}</h3><p class="lead">${s.lead} I have not run these commands on every machine here, so check the project page if one fails.</p><ol class="steps">${s.list.map(([t, p, c]) => `<li><div><b>${t}</b><p>${p}</p></div>${c ? `<div class="code"><pre>${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre><button type="button" class="mini copy">${ic('copy')}<span>Copy</span></button></div>` : ''}</li>`).join('')}</ol>`;
   },
   src() {
     const mine = HW[S.h] ? RUNS.filter(r => r[0] === S.h && PICK.includes(r[1])).map(r => [r[1], r[3], r[4], r[5], r[7], [has(r, 's') && 'speculative decoding', has(r, 'd') && 'drafting on', has(r, 'r') && 'not fully on the card', r[9]].filter(Boolean).join(', ')]) : COLD.filter(r => r[0] === S.h).map(r => [r[1], r[3], r[4], r[5], r[6], r[7]]);
@@ -248,11 +248,11 @@ $('pane').onclick = e => {
 function render() {
   const T = TYPES[S.t];
   best = bestOf(S.m); cur = S.force ? P(S.m, S.force) : tryOn(S.e, S.m);
-  fill('t1', Object.keys(TYPES), S.t, k => btn(k, false, typeArt(k), two(TYPES[k].n, TYPES[k].d)));
-  fill('t2', T.dev, S.h, k => btn(k, false, devArt(k), two(name(k).replace(/^Mac /, ''), DEV[k] ? DEV[k].mem : `${HW[k].mem} GB`)));
-  fill('t3', enginesOf(S.t, S.h), S.e, k => btn(k, false, ic(k), two(ENG[k].n, ENG[k].t) + '<span class="v"></span>'));
+  fill('t1', Object.keys(TYPES), S.t, k => btn(k, false, Art.svg(k), two(TYPES[k].n, TYPES[k].d)));
+  fill('t2', T.dev, S.h, k => btn(k, false, Art.svg(k), two(name(k).replace(/^Mac /, ''), DEV[k] ? DEV[k].mem : `${HW[k].mem} GB`)));
+  fill('t3', enginesOf(S.t, S.h), S.e, k => btn(k, false, Art.svg(k), two(ENG[k].n, ENG[k].t) + '<span class="v"></span>'));
   const ram = T.rams && !DEV[S.h]?.ram; $('ramBox').hidden = !ram;
-  if (ram) fill('ram', T.rams, S.ram, k => btn(k, false, ramBtnArt(Math.log2(k / 8)), k + ' GB'));
+  if (ram) fill('ram', T.rams, S.ram, k => btn(k, false, Art.svg('ram'+k), k + ' GB'));
   for (const b of $('t3').children) {
     const k = b.dataset.k, on = best?.e === k, p = k === S.e ? cur : tryOn(k, S.m);
     b.classList.toggle('pick', on); b.dataset.p = p.place; b.querySelector('.v').innerHTML = short(p);
@@ -261,11 +261,11 @@ function render() {
   // Formats follow the engine, the model and the card
   const L = formatsOf(S.e, S.m, S.h); $('bitBox').hidden = !L.length;
   if (L.length) { const sig = S.e + S.m; if ($('bit').dataset.own !== sig) { $('bit').dataset.own = sig; $('bit').dataset.sig = ''; }
-    fill('bit', L, cur.q, k => btn(k, false, bitArt(Q[F[k].c]), `<span class="w"><b>${F[k].n}</b><small>${gbs(sizeOf(S.m, k))}${L.length > 1 && badge(k, L) ? `, ${badge(k, L).toLowerCase()}` : ''}</small></span>`, L.length > 1 && badge(k, L) ? 'star' : '')); }
+    fill('bit', L, cur.q, k => btn(k, false, Art.svg(F[k].c), `<span class="w"><b>${F[k].n}</b><small>${gbs(sizeOf(S.m, k))}${L.length > 1 && badge(k, L) ? `, ${badge(k, L).toLowerCase()}` : ''}</small></span>`, L.length > 1 && badge(k, L) ? 'star' : '')); }
   models(); result(); pane(); trace(true);
 }
 click('t1', k => k !== S.t && setType(k)); click('t2', k => settle({h: k})); click('ram', k => settle({ram: +k})); click('grid', k => settle({m: k})); click('t3', setEngine); click('bit', k => { S.q = S.force = k; render(); });
-$('tabs').innerHTML = Object.entries(TABS).map(([k, [i, n]]) => btn(k, false, ic(i), n).replace('aria-pressed="false"', 'role="tab"')).join('');
+$('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => btn(k, false, Art.svg(k), n).replace('aria-pressed="false"', 'role="tab"')).join('');
 click('tabs', k => { S.tab = k; pane(true); });
 function motion() { document.body.classList.toggle('move', S.motion); $('motion').innerHTML = ic('motion') + (S.motion ? 'Motion on' : 'Motion off'); $('motion').setAttribute('aria-pressed', String(S.motion)); }
 $('motion').onclick = () => { S.motion = !S.motion; motion(); trace(false); };
