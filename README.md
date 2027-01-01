@@ -14,10 +14,28 @@ To host it on GitHub Pages, go to Settings, Pages, and deploy from the `main` br
 
 1. Hardware: SSD, RAM and CPU only, AI boxes, Mac, NVIDIA GPUs
 2. The exact device
-3. Engines that run on it, such as llama.cpp, Ollama, vLLM, MLX, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
+3. Engines that run on it, such as llama.cpp, Ollama, vLLM, MLX, Pulsar, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
 4. Open models, grouped into fits fully, needs RAM offloading and will not fit
 
-System RAM and bits per weight can be changed, and the models move between groups. Tabs below the picker cover quantization, benchmarks, setup commands and sources.
+System RAM and the quant format can be changed, and the models move between groups. The format list follows the engine and the model: llama.cpp shows GGUF files such as Q4_K_M, vLLM shows NVFP4 or FP8, MLX shows oQ4e, and so on.
+
+One engine is marked as recommended for the chosen hardware and model. Tabs below the picker cover quantization, benchmarks, setup commands and sources.
+
+## Combined scores
+
+General, tool calling and coding each run from 0 to 100, where 100 is the best model in this list. They come from tests run by Artificial Analysis, and the averaging is done here.
+
+| Score | Tests |
+|---|---|
+| General | AA Index, HLE-Diamond |
+| Tool calling | AutomationBench-AA. Models without it fall back on τ³-Banking and EnterpriseOps-Gym |
+| Coding | Terminal-Bench 4.1, FrontierCode-AA 2.0 |
+
+A star marks a score with tests missing.
+
+## How the recommended engine is chosen
+
+It starts from the simple choice: llama.cpp on a PC, MLX on a Mac and InferSSD on a bare SSD. Another engine replaces it when it keeps more of the model in fast memory, or when it is clearly faster: 1.2 times for a published run and 1.3 to 1.5 times for an estimate. It also needs a published speed for that model, unless a mixture model has to spill out of fast memory. The rule is `bestEngine` in `data.js`.
 
 ## How far to trust the numbers
 
@@ -33,10 +51,10 @@ System RAM and bits per weight can be changed, and the models move between group
 Runs live in `data.js`, in the `RUNS` list:
 
 ```js
-[hardware, model, quantClass, quantAsReported, engine, tokensPerSecond, promptTokensPerSecond, source, flags, note]
+[hardware, model, bitClass, formatAsReported, engine, tokensPerSecond, promptTokensPerSecond, source, flags, note]
 ```
 
-- `hardware`, `model`, `engine` and `source` are keys from `HW`, `MODELS`, `ENG` and `SRC` in the same file. Use `''` for an engine that was not stated, and `0` for an unknown prompt speed.
+- `hardware`, `model`, `engine` and `source` are keys from `HW`, `MODELS`, `ENG` and `SRC` in the same file. `bitClass` is one of `q2` to `q8` or `bf16`. The reported format is matched to a named one in `F`. Use `''` for an engine that was not stated, and `0` for an unknown prompt speed.
 - `flags`: `s` for speculative decoding added on top, `d` for engines that draft by default, `r` for runs that spill into system RAM or SSD.
 
 Add the page you took the number from to `SRC` first. Runs on plain RAM or a bare SSD go in the `COLD` list.
@@ -45,7 +63,7 @@ Add the page you took the number from to `SRC` first. Runs on plain RAM or a bar
 
 | File | What is in it |
 |---|---|
-| `data.js` | Hardware, models, engines, runs, sources and the estimate |
+| `data.js` | Hardware, models, engines, formats, runs, scores, sources and the estimate |
 | `app.js` | The picker, simulator and tabs |
 | `icons.js` | Icons and hardware drawings |
 | `index.html`, `style.css` | Page and styles |

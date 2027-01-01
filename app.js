@@ -4,9 +4,11 @@ const fmt = n => n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(1).re
 const gbs = n => n >= 1000 ? (n / 1000).toFixed(2) + ' TB' : n >= 100 ? Math.round(n) + ' GB' : n.toFixed(1) + ' GB';
 const link = k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`;
 const hot = self.claude?.hot;
-const S = {t: 'gpu', h: 'rtx4090', e: 'llama', m: 'qwen27', q: 'q4', ram: 64, tab: 'quant', b: 'gpqa', os: /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches};
-const P = (m, q = S.q) => plan(S.t, S.h, m, q, S.e, S.ram);
-let cur, playing = true;
+const S = {t: 'gpu', h: 'rtx4090', e: 'llama', m: 'qwen27', q: 'q4m', ram: 64, tab: 'quant', b: 'all', os: /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches};
+// Only one format in a list is called recommended, and the engine's own file wins
+const badge = (f, L) => F[f].b !== 'Recommended' || f === ['sb','ms','fitq','nv','iq4nl','o4','e4','q4xl'].find(x => L.includes(x)) ? F[f].b : '';
+const P = (m, q = S.q, e = S.e) => plan(S.t, S.h, m, q, e, S.ram);
+let cur, best, playing = true;
 const tooSlow = p => p.why === 'slow' && (S.t === 'ssd' || !(p.parts?.[2] > 0));
 
 // ---------- buttons ----------
@@ -29,6 +31,8 @@ function set(p) {
   if ((p.e || p.h) && P(S.m).why === 'engine') S.m = PICK.find(m => P(m).place === 'fit') || PICK.find(m => P(m).place !== 'no') || S.m;
   render();
 }
+// Take the recommended engine, and its format when the wanted one would not run there
+function takeBest() { const b = best; if (!b) return; if (P(S.m, S.q, b.e).q !== b.p.q) S.q = b.p.q; S.e = b.e; render(); }
 
 // ---------- the model groups ----------
 const ORDER = {fit: 'm1', ram: 'm2', ssd: 'm2', no: 'm3'};
@@ -45,7 +49,7 @@ function models() {
   }
   for (const [m, p] of all) {
     const b = MB[m]; b.setAttribute('aria-pressed', String(m === S.m));
-    b.querySelector('small').textContent = p.gb ? `${gbs(p.gb)}${p.q && p.q !== S.q && !MODELS[m].only4 ? ' at ' + Q[p.q].n : ''}` : gbs(sizeOf(m, quantsOf(m).includes('q4') ? 'q4' : quantsOf(m)[0]));
+    b.querySelector('small').textContent = p.gb ? `${gbs(p.gb)}${p.q && p.q !== cur.q ? ', ' + F[p.q].n : ''}` : 'No file for ' + ENG[S.e].n;
     b.querySelector('.v').innerHTML = p.place === 'no' ? (p.why === 'engine' ? '' : tooSlow(p) ? 'Too slow' : 'Too big') : `${p.kind === 'run' ? '' : '~'}${fmt(p.tps)}<small>tok/s</small>`;
   }
   $('g1').textContent = T.g[0]; $('g2').textContent = T.g[1]; $('g3').textContent = T.g[2]; $('g4').textContent = `Not supported by ${ENG[S.e].n}`;
@@ -61,7 +65,7 @@ function trace(redraw) {
   const box = $('picker'), at = el => { let x = 0, y = 0, n = el; while (n && n !== box) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return {l: x, x: x + Math.min(el.offsetWidth / 2, 60), t: y, b: y + el.offsetHeight}; };
   const row = id => { const r = $(id).closest('.tier'); let y = 0, n = r; while (n && n !== box) { y += n.offsetTop; n = n.offsetParent; } return y; };
   const pts = ['t1', 't2', 't3'].map(id => $(id).querySelector('[aria-pressed=true]')).concat(MB[S.m]).map(at);
-  const gap = ['t2', 't3', 'm1'].map(row), phone = innerWidth <= 760;
+  const gap = ['t2', 't3', 'm1'].map(row), phone = innerWidth <= 1180;
   // The last leg runs down the gutter beside the model list, so it never crosses a label
   const left = phone ? -8 : at($('m1').closest('.tier').lastElementChild).l - 9;
   const d = pts.slice(1).map((p, i) => { const a = pts[i];
@@ -88,13 +92,16 @@ When the model does not fit next to the processor, part of it waits in system me
 Nothing here leaves your machine. There is no account, no queue and no monthly bill.
 
 `;
-const TOK = TEXT.match(/\s*[A-Za-z]{1,7}|\s*[^A-Za-z\s]|\s+/g), GOAL = 500, sim = {t: 0, n: 0, tps: 0};
-function restart() { sim.t = sim.n = 0; $('old').textContent = $('hot').textContent = ''; $('prog').style.transform = 'scaleX(0)'; }
+const TOK = TEXT.match(/\s*[A-Za-z]{1,7}|\s*[^A-Za-z\s]|\s+/g), GOAL = 500, REST = 1.6, sim = {t: 0, n: 0, tps: 0, rest: 0};
+const words = (a, b) => { let s = ''; for (let i = a; i < b; i++) s += TOK[i % TOK.length]; return s; };
+function restart() { sim.t = sim.n = sim.rest = 0; $('old').textContent = $('hot').textContent = ''; const d = $('dockT'); if (d) d.textContent = ''; $('prog').style.transform = 'scaleX(0)'; }
+// The text is the result itself, so it streams on every screen and also with motion turned off. Pause stops it.
 function tick(dt) {
-  if (!sim.tps || !playing || sim.n >= GOAL) return;
+  if (!sim.tps || !playing) return;
+  if (sim.n >= GOAL) { if ((sim.rest += dt) > REST) restart(); return; }
   sim.t += Math.max(0, dt); const want = Math.min(GOAL, Math.floor(sim.t * sim.tps));
-  if (want > sim.n) { sim.n = want; const from = Math.max(0, want - 130), cut = Math.max(from, want - Math.max(1, Math.ceil(sim.tps / 14))), j = (a, b) => { let s = ''; for (let i = a; i < b; i++) s += TOK[i % TOK.length]; return s; };
-    $('old').textContent = j(from, cut); $('hot').textContent = j(cut, want); $('prog').style.transform = `scaleX(${want / GOAL})`; }
+  if (want > sim.n) { sim.n = want; const from = Math.max(0, want - 130), cut = Math.max(from, want - Math.max(1, Math.ceil(sim.tps / 14)));
+    $('old').textContent = words(from, cut); $('hot').textContent = words(cut, want); $('prog').style.transform = `scaleX(${want / GOAL})`; $('dockT').textContent = words(Math.max(0, want - 26), want).replace(/\s+/g, ' '); }
   $('phase').textContent = sim.n >= GOAL ? `500 tokens in ${dur(GOAL / sim.tps)}` : `${sim.n} of 500 tokens, ${sim.t.toFixed(1)} s`;
 }
 const dur = s => s >= 5400 ? (s / 3600).toFixed(1) + ' hours' : s >= 90 ? (s / 60).toFixed(1) + ' minutes' : s.toFixed(1) + ' seconds';
@@ -105,21 +112,21 @@ function tween(el, to) { cancelAnimationFrame(el._r); const from = el._v || 0, t
 function result() {
   const p = cur, M = MODELS[S.m], ok = p.place !== 'no', H = HW[S.h], n = name(S.h), E = ENG[S.e];
   $('out').className = p.place;
-  $('who').innerHTML = `<span>${devArt(S.h)}${n}</span><span>${ic(S.e)}${E.n}</span><span>${ic(MICON[S.m])}${M.n}${p.q ? ', ' + Q[p.q].n : ''}</span>`;
-  $('unit').hidden = !ok;
+  $('who').innerHTML = `<span>${devArt(S.h)}${n}</span><span>${ic(S.e)}${E.n}</span><span>${ic(MICON[S.m])}${M.n}${p.q ? ', ' + F[p.q].n : ''}</span>`;
+  $('unit').hidden = !ok; $('unit').textContent = 'tokens per second' + (p.kind === 'run' ? '' : ', estimated');
   if (ok) tween($('num'), p.tps); else { cancelAnimationFrame($('num')._r); $('num')._v = 0; $('num').textContent = p.why === 'engine' ? 'Not supported' : tooSlow(p) ? 'Too slow' : 'Too big'; }
   const r = p.run, c = p.cold;
   let k, note = '';
   if (!ok) k = ic('no') + `<span>${p.why === 'engine' ? `${E.n} does not list ${M.n}. Pick another engine above.` : p.why === 'slow' ? (!tooSlow(p) ? `It is bigger than the memory here. Streaming it from the SSD would take ${p.tps ? 'about ' + dur(1 / p.tps) : 'many seconds'} for each token.` : p.tps ? `It would take about ${dur(1 / p.tps)} for each token.` : 'It would take many seconds for each token.') : `It needs ${gbs(p.need)} and this setup has about ${gbs(p.got)} to give it.`}</span>`;
   else if (p.kind === 'run') k = ic('run') + `<span>Reported in ${link(r ? r[7] : c[6])}, with ${(r ? r[3] : c[3]).replace('not stated', 'an unstated quant')}${(r ? r[9] : c[7]) ? `. Note: ${r ? r[9] : c[7]}` : ''}.</span>`;
-  else if (p.kind === 'scaled' && (r || c)) k = ic('est') + `<span>Estimate, scaled from ${fmt(r ? r[5] : c[5])} tokens per second with ${ENG[r ? r[4] : c[4]]?.n || 'an unstated engine'} at ${Q[(r || c)[2]].n} in ${link(r ? r[7] : c[6])}.</span>`;
+  else if (p.kind === 'scaled' && (r || c)) k = ic('est') + `<span>Estimate, scaled from ${fmt(r ? r[5] : c[5])} tokens per second with ${ENG[r ? r[4] : c[4]]?.n || 'an unstated engine'} and ${F[(r || c).f].n} in ${link(r ? r[7] : c[6])}.</span>`;
   else k = ic('est') + `<span>Rough estimate from memory${p.place === 'ssd' ? ' and SSD' : ''} bandwidth. Nobody I found has published this exact setup.</span>`;
   $('kind').innerHTML = k;
   if (ok && E.d) note = `${E.n} guesses several tokens ahead by default, so its numbers are not like for like with llama.cpp.`;
   const sp = ok && !E.d && H && RUNS.find(x => x[0] === S.h && x[1] === S.m && x[4] === S.e && has(x, 's'));
   if (sp) note = `With speculative decoding turned on, ${fmt(sp[5])} tokens per second was reported in ${link(sp[7])}.`;
   if (S.t === 'ssd' && NEAR[S.m]) note = `${NEAR[S.m][0]} Source: ${link(NEAR[S.m][1])}.`;
-  if (S.t === 'gpu' && p.why === 'memory') note = ['maya', 'mag'].some(e => plan('gpu', S.h, S.m, S.q, e, S.ram).place === 'ssd') ? 'Magnitude or Project Maya can still run it by adding the SSD.' : 'Try fewer bits or more system RAM.';
+  if (S.t === 'gpu' && p.why === 'memory') note = ['maya', 'mag'].some(e => plan('gpu', S.h, S.m, S.q, e, S.ram).place === 'ssd') ? 'Magnitude or Project Maya can still run it by adding the SSD.' : 'Try a smaller format or more system RAM.';
   $('note').innerHTML = note;
   const a = p.parts || [0, 0, 0], cap = S.t === 'ssd' || S.t === 'cpu' ? Math.max(p.gb || 0, (DEV[S.h].ram || S.ram) - 6) : Math.max(p.gb || 0, H.use), miss = p.why === 'memory' ? 'Does not fit' : 'SSD';
   if (!$('memBar').childElementCount) $('memBar').innerHTML = '<i></i><i></i><i></i><i></i>';
@@ -127,25 +134,44 @@ function result() {
   const nm = [S.t === 'gpu' ? 'Card' : 'Shared memory', 'RAM', miss], col = ['--c', '--a', '--r'];
   $('memT').innerHTML = p.gb ? a.map((g, i) => g > .05 ? `<span style="--x:var(${col[i]})">${nm[i]} ${gbs(g)}</span>` : '').filter(Boolean).join(' &nbsp; ') : '';
   $('memBar').parentElement.hidden = !p.gb;
-  sim.tps = ok ? p.tps : 0; restart(); playing = true; $('phase').textContent = ok ? '' : 'Nothing to play'; $('again').hidden = !ok;
-  if (ok && !S.motion) { playing = false; sim.n = GOAL; $('old').textContent = TOK.slice(0, 120).join(''); $('phase').textContent = `500 tokens in ${dur(GOAL / p.tps)}`; }
-  $('dock').innerHTML = `${ic(MICON[S.m])}<span>${M.n}</span><b>${ok ? (p.kind === 'run' ? '' : '~') + fmt(p.tps) + ' tok/s' : $('num').textContent}</b>`;
+  // Recommended engine for this hardware and model
+  const B = best, same = B && B.e === S.e, X = B && B.p, rate = X && `${X.kind === 'run' ? '' : 'about '}${fmt(X.tps)} tokens per second`;
+  $('rec').hidden = !B;
+  if (B) $('rec').innerHTML = `<div>${ic('rec')}<p><b>${same ? `${ENG[B.e].n} is the recommended engine here` : `Recommended engine: ${ENG[B.e].n}`}</b>${B.home ? `${X.kind !== 'run' ? 'Estimated at' : /vendor/.test(X.run?.[9] || '') ? 'Its makers report' : 'Reported at'} ${fmt(X.tps)} tokens per second with ${F[X.q].n}, next to ${B.home.p.kind === 'run' ? '' : 'about '}${fmt(B.home.p.tps)} for ${ENG[B.home.e].n}.${ENG[B.e].d ? ` It drafts ahead and is newer software, so ${ENG[B.home.e].n} is the simpler start.` : ''}` : `${ENG[B.e].n} is well supported, and nothing I found is clearly faster for this model. It gives ${rate} with ${F[X.q].n}.`}</p></div>${same && p.q === X.q ? '' : `<button type="button" class="b" id="use">Use ${same ? F[X.q].n : ENG[B.e].n + ' with ' + F[X.q].n}</button>`}`;
+  $('score').innerHTML = Object.entries(SCORES).map(([k, x]) => { const v = score(S.m, k); return `<div><span>${ic(k)}${x.n}</span><div class="meter"><i style="--w:${v ? v.v : 0}%"></i></div><b>${v ? v.v + (v.part ? '*' : '') : 'No test'}</b></div>`; }).join('');
+  sim.tps = ok ? p.tps : 0; $('dock').innerHTML = `<span class="dl">${ic(MICON[S.m])}<span>${M.n}</span><b>${ok ? (p.kind === 'run' ? '' : '~') + fmt(p.tps) + ' tok/s' : $('num').textContent}</b></span><span class="dt"><span id="dockT"></span></span>`;
+  restart(); if (!ok) $('phase').textContent = 'Nothing to play'; $('again').hidden = !ok;
 }
-$('again').innerHTML = ic('replay') + 'Play again'; $('again').onclick = () => { playing = true; restart(); };
+const label = () => { $('again').innerHTML = playing ? ic('pause') + 'Pause' : ic('play') + 'Play'; };
+$('again').onclick = () => { playing = !playing; label(); }; label();
+$('rec').onclick = e => { if (e.target.closest('#use')) takeBest(); };
 
 // ---------- details ----------
 const TABS = {quant: ['bits', 'Quantization'], bench: ['bench', 'Benchmarks'], setup: ['term', 'Setup'], src: ['src', 'Sources']};
 const V = {
   quant() {
-    const M = MODELS[S.m], rows = quantsOf(S.m).filter(q => ENG[S.e].q.includes(q)).map(q => [q, P(S.m, q)]), max = Math.max(1, ...rows.map(r => r[1].place === 'no' ? 0 : r[1].tps)), L = Object.fromEntries(LADDER.map(l => [l.q, l]));
-    return `<h3>Fewer bits make ${M.n} smaller and usually faster</h3><p class="lead">${M.only4 ? 'This model ships in 4 bit only, so there is nothing to choose. ' : ''}Speed is for your setup above. Quality was measured on Qwen3.8 27B: how often the smaller file picks the same next word as the 16-bit original. Other models differ, and big mixtures often lose more at 2 and 3 bits. Quality data: ${link('vc')}.</p>
-    <div class="wrap"><table class="tb"><thead><tr><th>Bits</th><th>Size</th><th class="wh">Where it runs</th><th style="width:34%">Tokens per second</th><th></th><th>Same pick as 16-bit</th></tr></thead><tbody>${rows.map(([q, p]) => `<tr class="${q === cur.q ? 'me' : ''}"><td>${Q[q].bits}</td><td style="white-space:nowrap">${gbs(sizeOf(S.m, q))}</td><td class="wh">${{fit: 'Fits fully', ram: 'Card and RAM', ssd: 'Streams from SSD', no: p.why === 'engine' ? 'Not supported' : tooSlow(p) ? 'Too slow' : 'Will not fit'}[p.place]}</td><td><div class="meter ${p.place === 'fit' ? '' : 'am'}"><i style="--w:${p.place === 'no' ? 0 : p.tps / max * 100}%"></i></div></td><td>${p.place === 'no' ? '' : (p.kind === 'run' ? '' : '~') + fmt(p.tps)}</td><td>${L[q] ? L[q].top + '%' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    const M = MODELS[S.m], E = ENG[S.e], rows = formatsOf(S.e, S.m, S.h).map(f => [f, P(S.m, f)]), max = Math.max(1, ...rows.map(r => r[1].place === 'no' ? 0 : r[1].tps));
+    if (!rows.length) return `<h3>${E.n} does not run ${M.n}</h3><p class="lead">Pick another engine above to see its formats.</p>`;
+    // Quality was measured on GGUF files of Qwen3.8 27B. Sizes in between are read off the curve.
+    const L = LADDER.filter(l => l.top), near = f => { const g = F[f].r * 54.7, i = L.findIndex(l => l.gb >= g - .1), b = L[i], a = L[i - 1]; return Math.abs(b.gb - g) < .2 ? b.top + '%' : '~' + Math.round(a.top + (b.top - a.top) * (g - a.gb) / (b.gb - a.gb)) + '%'; }, gguf = f => F[f].tag && f !== 'mx' && !M.gbs && !M.only4;
+    return `<h3>${rows.length > 1 ? `Formats ${E.n} can load for ${M.n}` : `${E.n} runs ${M.n} in one format, ${F[rows[0][0]].n}`}</h3><p class="lead">Smaller formats save memory and usually run faster, but lose some accuracy. The list changes with the engine and the model. ${rows.some(r => gguf(r[0])) ? `The last column was measured on Qwen3.8 27B: how often the smaller file picks the same next word as the 16-bit original. Other models differ, and big mixtures often lose more at 2 and 3 bits. Quality data: ${link('vc')}.` : ''}</p>
+    <div class="wrap"><table class="tb"><thead><tr><th>Format</th><th>Size</th><th class="wh">Where it runs</th><th class="wm">Tokens per second</th><th></th><th>${rows.some(r => gguf(r[0])) ? 'Same pick as 16-bit' : ''}</th></tr></thead><tbody>${rows.map(([f, p]) => `<tr class="${f === cur.q ? 'me' : ''}"><td><b>${F[f].n}</b>${rows.length > 1 && badge(f, rows.map(r => r[0])) ? ` <em>${F[f].b}</em>` : ''}<small>${F[f].d}</small></td><td style="white-space:nowrap">${gbs(sizeOf(S.m, f))}</td><td class="wh">${{fit: 'Fits fully', ram: 'Card and RAM', ssd: 'Streams from SSD', no: tooSlow(p) ? 'Too slow' : 'Will not fit'}[p.place]}</td><td class="wm"><div class="meter ${p.place === 'fit' ? '' : 'am'}"><i style="--w:${p.place === 'no' ? 0 : p.tps / max * 100}%"></i></div></td><td>${p.place === 'no' ? '' : (p.kind === 'run' ? '' : '~') + fmt(p.tps)}</td><td>${gguf(f) ? near(f) : ''}</td></tr>`).join('')}</tbody></table></div>
+    <p class="lead" style="margin-top:14px">Format lists come from ${[...new Set([{vllm: 'vfmt', strata: 'strr', basalt: 'basr', ada: 'ada', maya: 'maya', ds4: 'ds4', colibri: 'coli', mag: 'magr', pulsar: 'pulsar', infer: 'infer'}[S.e], S.e === 'vllm' && 'vhw', E.fm === 'gguf' && 'ud', E.fm === 'gguf' && 'qpop'].filter(Boolean))].map(link).join(', ') || 'the files people share for this engine'}. Sizes without a published file are worked out from the bit width.</p>`;
   },
   bench() {
+    const pick = `<div class="picks" id="bp">${btn('all', S.b === 'all', ic('all'), 'Combined')}${Object.entries(BENCH).map(([k, b]) => btn(k, k === S.b, ic(k), b.n)).join('')}</div>`;
+    if (S.b === 'all') {
+      const sum = m => Object.keys(SCORES).reduce((t, k) => t + (score(m, k)?.v || 0), 0), L = [...PICK].sort((a, b) => sum(b) - sum(a)), by = k => SCORES[k].of.map(x => BENCH[x].n).join(' and ');
+      return `${pick}<h3>Three combined scores</h3><p class="lead">100 means the best result among the models on this page, not a perfect score. General uses ${by('gen')}. Tool calling uses ${by('tool')}. Coding uses ${by('code')}. I do the averaging, and the test results come from Artificial Analysis.</p>
+      <div class="trio th"><span></span><span>Model</span>${Object.entries(SCORES).map(([k, x]) => `<span>${x.n}</span>`).join('')}</div>
+      ${L.map(m => `<div class="trio ${m === S.m ? 'me' : ''}">${ic(MICON[m])}<span>${MODELS[m].n}</span>${Object.keys(SCORES).map(k => { const v = score(m, k); return `<div class="cell"><div class="meter"><i style="--w:${v ? v.v : 0}%"></i></div><b>${v ? v.v + (v.part ? '*' : '') : ''}</b></div>`; }).join('')}</div>`).join('')}
+      <p class="lead" style="margin-top:14px">A star means some of the tests were not run on that model, so compare it loosely. Without AutomationBench, tool calling falls back on τ³-Banking and EnterpriseOps-Gym. A blank means no result. Scores are for the full size model at its highest thinking setting, and small formats can score lower.</p>
+      <h3>Using it with Hermes Agent</h3><p class="lead">Look at tool calling first. Hermes Agent also needs at least 64,000 tokens of context, which takes extra memory on top of the model. The Setup tab has the settings. Source: ${link('hermes')}.</p>`;
+    }
     const B = BENCH[S.b], L = Object.entries(B.v).filter(([m]) => PICK.includes(m)).sort((a, b) => b[1][0] - a[1][0]), none = PICK.filter(m => !B.v[m]).map(m => MODELS[m].n);
-    return `<div class="picks" id="bp">${Object.entries(BENCH).map(([k, b]) => btn(k, k === S.b, ic(k), b.n)).join('')}</div><h3>${B.n}</h3><p class="lead">${B.d} A star marks a score the lab reported for its own model. The others were run by Artificial Analysis. Scores are for the full size model.</p>
+    return `${pick}<h3>${B.n}</h3><p class="lead">${B.g ? `Part of the ${SCORES[B.g].n.toLowerCase()} score${SCORES[B.g].alt.includes(S.b) ? ', but only for models without AutomationBench' : ''}. ` : ''}${B.d} ${L.some(x => x[1][1] === 'l') ? 'A star marks a score the lab reported for its own model. ' : ''}Scores are for the full size model.</p>
     ${L.map(([m, [v, w]]) => `<div class="brow ${m === S.m ? 'me' : ''}">${ic(MICON[m])}<span>${MODELS[m].n}</span><div class="meter"><i style="--w:${v / B.max * 100}%"></i></div><span>${v}${B.u}${w === 'l' ? '*' : ''}</span></div>`).join('')}
-    <p class="lead" style="margin-top:14px">I found no score for ${none.join(', ')}. Sources: ${B.src.map(link).join(', ')}.</p>`;
+    <p class="lead" style="margin-top:14px">${none.length ? `I found no score for ${none.join(', ')}. ` : ''}Sources: ${B.src.map(link).join(', ')}.</p>`;
   },
   setup() {
     const s = steps();
@@ -157,23 +183,24 @@ const V = {
     for (const r of RUNS) { if (/[srd]/.test(r[8] || '') || seen.has(r[0] + r[1])) continue; seen.add(r[0] + r[1]); const g = bandwidthGuess(r[0], r[1], r[0]); if (g) e.push(Math.abs(g / median(RUNS.filter(x => x[0] === r[0] && x[1] === r[1] && !/[srd]/.test(x[8] || '')).map(norm)) - 1)); }
     return `<h3>Published runs on ${name(S.h)}</h3><p class="lead">${mine.length ? 'These come from public posts and project pages with different prompts and builds, so small gaps mean little.' : 'I found no published run that used only this drive or memory, so every number here is an estimate.'}</p>
     ${mine.length ? `<div class="wrap"><table class="tb"><thead><tr><th>Model</th><th>Quant</th><th>Engine</th><th>Tok/s</th><th>Source</th><th>Notes</th></tr></thead><tbody>${mine.sort((a, b) => b[3] - a[3]).map(r => `<tr class="${r[0] === S.m ? 'me' : ''}"><td>${MODELS[r[0]].n}</td><td>${r[1]}</td><td>${ENG[r[2]]?.n || 'Not stated'}</td><td>${fmt(r[3])}</td><td>${link(r[4])}</td><td>${r[5] || ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
-    <details><summary>${ic('est')}How estimates work</summary><p class="lead">If someone ran the same model on the same machine at another bit width or engine, I scale that run. Otherwise I take other machines and adjust for memory bandwidth. Hiding each machine and guessing it from the rest gave a typical error of ${Math.round(median(e) * 100)}% across ${e.length} pairs, and the worst was off by ${Math.round(Math.max(...e) * 100)}%. Offloading and SSD numbers are much rougher and can be off by half or more, because they depend on how well an engine guesses which experts come next. They assume a DDR5 desktop and a 7 GB/s drive.</p></details>
+    <details><summary>${ic('est')}How estimates work</summary><p class="lead">If someone ran the same model on the same machine with another format or engine, I scale that run. Otherwise I take other machines and adjust for memory bandwidth. Hiding each machine and guessing it from the rest gave a typical error of ${Math.round(median(e) * 100)}% across ${e.length} pairs, and the worst was off by ${Math.round(Math.max(...e) * 100)}%. Offloading and SSD numbers are much rougher and can be off by half or more, because they depend on how well an engine guesses which experts come next. They assume a DDR5 desktop and a 7 GB/s drive.</p></details>
     <details><summary>${ic('src')}All ${Object.keys(SRC).length} sources</summary><ul class="srcs">${Object.keys(SRC).map(k => `<li>${link(k)}</li>`).join('')}</ul></details>`;
   }
 };
 function steps() {
   const M = MODELS[S.m], os = S.os, e = S.e, w = os === 'win', q = cur.q || S.q, mac = S.t === 'mac', nv = S.t === 'gpu' || S.h === 'spark';
-  const tag = M.only4 || !M.gg ? '' : ':' + (M.gbs ? {q2: 'Q2_K', q3: 'Q3_K_M', q4: 'Q4_K_M', q5: 'Q5_K_M', q6: 'Q6_K', q8: 'Q8_0', bf16: 'BF16'}[q] : Q[q].tag), repo = M.gg + tag, git = (u, d, c) => `git clone https://github.com/${u}\ncd ${d}\n${c}`;
+  const tag = M.only4 || !M.gg || !F[q].tag ? '' : ':' + (M.gbs || M.gguf?.[0] === 'iq4nl' ? F[q].tag.replace('UD-', '') : F[q].tag), repo = M.gg + tag, git = (u, d, c) => `git clone https://github.com/${u}\ncd ${d}\n${c}`;
   const hub = t => `<a href="https://huggingface.co/models?search=${encodeURIComponent(t)}" target="_blank" rel="noopener">Find one on Hugging Face</a>`, short = (M.hf || M.gg || M.n).split('/').pop().replace('-GGUF', '');
   const tagTip = 'The first run downloads the model. If the tag is not found, copy one from the file list on the model page.';
   const I = {
-    llama: [w ? 'winget install llama.cpp' : 'curl -LsSf https://llama.app/install.sh | sh', '', `llama serve -hf ${repo}`, tagTip + ' A chat page opens at localhost:8080.'],
+    llama: [w ? 'winget install llama.cpp' : 'curl -LsSf https://llama.app/install.sh | sh', '', `llama serve -hf ${repo} -c 64000`, tagTip + ' A chat page opens at localhost:8080.'],
     ik: [git('ikawrakow/ik_llama.cpp', 'ik_llama.cpp', 'cmake -B build\ncmake --build build --config Release -j'), 'You need Git, CMake and a C++ compiler.', `./build/bin/llama-server -m PATH_TO_MODEL.gguf`, `Download a GGUF file first. ${hub(short + ' GGUF')}.`],
     ollama: [w ? 'winget install Ollama.Ollama' : os === 'mac' ? 'brew install ollama\nollama serve' : 'curl -fsSL https://ollama.com/install.sh | sh', '', M.only4 ? `ollama run gpt-oss:${S.m === 'oss20' ? '20b' : '120b'}` : `ollama run hf.co/${repo}`, tagTip],
-    vllm: [S.h === 'halo' ? 'uv venv --python 3.14 --seed\nsource .venv/bin/activate\nuv pip install vllm --extra-index-url https://wheels.vllm.ai/rocm/' : 'uv venv --python 3.14 --seed\nsource .venv/bin/activate\nuv pip install vllm --torch-backend=auto', 'vLLM needs Linux, or WSL 2 on Windows.', `vllm serve ${q === 'bf16' && M.hf || M.only4 && M.hf || 'PASTE_REPO_NAME'} --max-model-len 16384`, `vLLM reads the bit width from the checkpoint. ${hub(short + (q === 'q8' ? ' FP8' : ' INT4'))}.`],
+    vllm: [S.h === 'halo' ? 'uv venv --python 3.14 --seed\nsource .venv/bin/activate\nuv pip install vllm --extra-index-url https://wheels.vllm.ai/rocm/' : 'uv venv --python 3.14 --seed\nsource .venv/bin/activate\nuv pip install vllm --torch-backend=auto', 'vLLM needs Linux, or WSL 2 on Windows.', `vllm serve ${q === 'bf16' && M.hf || M.only4 && M.hf || 'PASTE_REPO_NAME'} --max-model-len 64000`, `vLLM reads the format from the checkpoint. ${hub(short + ' ' + F[q].n)}.`],
     exl: [git('theroyallab/tabbyAPI', 'tabbyAPI', w ? 'start.bat' : './start.sh'), 'TabbyAPI is the usual server for ExLlamaV3.', `${w ? 'start.bat' : './start.sh'} --model-name PASTE_FOLDER_NAME`, `You need an EXL3 file. ${hub(short + ' exl3')}.`],
-    mlx: ['python3 -m venv ~/mlx\nsource ~/mlx/bin/activate\npip install mlx-lm', '', `mlx_lm.server --model ${M.mlx && q === 'q4' ? M.mlx : 'PASTE_REPO_NAME'}`, `You need an MLX version at ${Q[q].n}. ${hub('mlx-community ' + short)}.`],
-    strata: [w ? 'irm -TimeoutSec 120 https://github.com/Niko1221/Strata/releases/latest/download/install.ps1 | iex' : '', w ? 'Open a new terminal afterwards.' : `Get the installer from the <a href="https://github.com/Niko1221/Strata/releases/latest" target="_blank" rel="noopener">latest release</a>.`, 'strata launch', 'It offers a model pack that suits your memory.'],
+    mlx: ['python3 -m venv ~/mlx\nsource ~/mlx/bin/activate\npip install mlx-lm', '', `mlx_lm.server --model ${M.mlx && q === 'm4' ? M.mlx : 'PASTE_REPO_NAME'}`, `You need the ${F[q].n} version. ${hub((q[0] === 'o' ? 'oQ ' : 'mlx-community ') + short)}.`],
+    pulsar: ['', `Download the latest Mac build from <a href="https://github.com/loopai-hq/pulsar/releases" target="_blank" rel="noopener">its releases page</a> and unpack it. It needs an M3 or newer.`, './pulsar serve', 'Each release page lists the models it supports and the exact command.'],
+    strata: [w ? 'irm -TimeoutSec 120 https://github.com/Niko1221/Strata/releases/latest/download/install.ps1 | iex' : '', w ? 'Open a new terminal afterwards.' : `Get the installer from the <a href="https://github.com/Niko1221/Strata/releases/latest" target="_blank" rel="noopener">latest release</a>.`, 'strata launch', `It offers model packs that suit your memory. You picked ${F[q].n}.`],
     basalt: [git('jesdga95/basalt', 'basalt', 'cmake --workflow --preset release\nbin/basalt doctor'), 'Needs CUDA 13, a 580 or newer driver and CMake 3.30. Ready-made releases are on GitHub too.', 'bin/basalt serve --config basalt_config.json', `Basalt uses its own .basalt files. ${hub('jesdga Basalt')}, then put its path in the config file.`],
     ada: [git('KurrynDev13/Basalt-Ada', 'Basalt-Ada', 'cmake -S . -B build-ada -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=89\ncmake --build build-ada -j\npip install -r requirements.txt'), 'The original Basalt does not run on the RTX 4090, so use this port. Windows builds are on its releases page.', `${w ? '.\\bin\\basalt.exe' : './bin/basalt'} serve PATH_TO_MODEL.basalt --port 8080 --kv int8 --spec 8`, `It uses .basalt files. ${hub('jesdga Basalt')}.`],
     maya: [git('mw00/project-maya.git', 'project-maya', w ? 'START-MAYA.bat' : './setup.sh'), 'Setup asks which model you want and downloads it.', w ? 'START-MAYA.bat' : './maya.sh --calibrate', 'Calibrating once tunes it to your card. Then open 127.0.0.1:8080.'],
@@ -187,6 +214,9 @@ function steps() {
   const L = [[`Install ${ENG[e].n}`, I[1], I[0]], ['Start the model', I[3], I[2]]];
   if (nv && S.t === 'gpu') L.unshift(['Check your card', `You should see ${HW[S.h].mem} GB of memory.`, 'nvidia-smi']);
   if (cur.place === 'ram' && e === 'llama' && M.moe) L.push(['Keep experts in RAM', 'Add this to the start command if the card runs out of memory.', '-cmoe']);
+  // Hermes Agent talks to any OpenAI style server
+  const port = {llama: 8080, ik: 8080, ollama: 11434, vllm: 8000, mlx: 8080}[e];
+  if (port && cur.place !== 'no') L.push(['Connect Hermes Agent', `Optional. It needs at least 64,000 tokens of context.${e === 'ollama' ? ' Start Ollama with OLLAMA_CONTEXT_LENGTH=64000.' : e === 'vllm' ? ' Also turn on tool calling in vLLM with the parser for your model.' : e === 'ik' ? ' Add -c 64000 to the start command.' : ''} Put this in ~/.hermes/config.yaml. Source: ${link('hermes')}.`, `model:\n  default: "${e === 'ollama' ? (M.only4 ? `gpt-oss:${S.m === 'oss20' ? '20b' : '120b'}` : 'hf.co/' + repo) : 'MODEL_NAME_FROM_YOUR_SERVER'}"\n  provider: custom\n  base_url: "http://localhost:${port}/v1"\n  context_length: 64000`]);
   return {lead, list: L};
 }
 function pane(fresh) { const el = $('pane'); el.innerHTML = V[S.tab](); if (fresh && S.motion) el.animate([{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}], {duration: 300, easing: 'ease-out'});
@@ -201,27 +231,31 @@ $('pane').onclick = e => {
 // ---------- draw everything ----------
 function render() {
   const T = TYPES[S.t];
-  cur = P(S.m);
+  cur = P(S.m); best = bestEngine(S.t, S.h, S.m, S.q, S.ram);
   fill('t1', Object.keys(TYPES), S.t, k => btn(k, false, typeArt(k), two(TYPES[k].n, TYPES[k].d)));
   fill('t2', T.dev, S.h, k => btn(k, false, devArt(k), two(name(k).replace(/^Mac /, ''), DEV[k] ? DEV[k].mem : `${HW[k].mem} GB`)));
   fill('t3', enginesOf(S.t, S.h), S.e, k => btn(k, false, ic(k), two(ENG[k].n, ENG[k].t)));
   const ram = T.rams && !DEV[S.h]?.ram; $('ramBox').hidden = !ram;
   if (ram) fill('ram', T.rams, S.ram, k => btn(k, false, ramBtnArt(Math.log2(k / 8)), k + ' GB'));
-  fill('bit', Object.keys(Q), S.q, k => btn(k, false, bitArt(Q[k].bits), Q[k].bits));
+  for (const b of $('t3').children) { const on = best?.e === b.dataset.k; b.classList.toggle('pick', on); if (on !== !!b.querySelector('.tagb')) on ? b.insertAdjacentHTML('beforeend', `<span class="tagb">${ic('rec')}Recommended</span>`) : b.querySelector('.tagb').remove(); }
+  // Formats follow the engine, the model and the card
+  const L = formatsOf(S.e, S.m, S.h); $('bitBox').hidden = !L.length; $('bitL').textContent = 'Format';
+  if (L.length) { const sig = S.e + S.m; if ($('bit').dataset.own !== sig) { $('bit').dataset.own = sig; $('bit').dataset.sig = ''; }
+    fill('bit', L, cur.q, k => btn(k, false, bitArt(Q[F[k].c]), `<span class="w"><b>${F[k].n}</b><small>${gbs(sizeOf(S.m, k))}${L.length > 1 && badge(k, L) ? `, ${badge(k, L).toLowerCase()}` : ''}</small></span>`, L.length > 1 && badge(k, L) ? 'star' : '')); }
   models(); result(); pane(); trace(true);
 }
-click('t1', k => k !== S.t && set({t: k})); click('t2', k => set({h: k})); click('t3', k => set({e: k})); click('ram', k => set({ram: +k})); click('bit', k => set({q: k})); click('groups', k => set({m: k}));
+click('t1', k => k !== S.t && set({t: k})); click('t2', k => set({h: k})); click('t3', k => k === best?.e && P(S.m, S.q, k).place === 'no' ? takeBest() : set({e: k})); click('ram', k => set({ram: +k})); click('bit', k => set({q: k})); click('groups', k => set({m: k}));
 $('tabs').innerHTML = Object.entries(TABS).map(([k, [i, n]]) => btn(k, false, ic(i), n).replace('aria-pressed="false"', 'role="tab"')).join('');
 click('tabs', k => { S.tab = k; pane(true); });
 function motion() { document.body.classList.toggle('move', S.motion); $('motion').innerHTML = ic('motion') + (S.motion ? 'Motion on' : 'Motion off'); $('motion').setAttribute('aria-pressed', String(S.motion)); }
-$('motion').onclick = () => { S.motion = !S.motion; motion(); render(); };
+$('motion').onclick = () => { S.motion = !S.motion; motion(); trace(false); };
 function boot(d) {
-  if (d && TYPES[d.t]) Object.assign(S, d);
+  if (d && TYPES[d.t]) Object.assign(S, d); if (!F[S.q]) S.q = 'q4m'; if (S.b !== 'all' && !BENCH[S.b]) S.b = 'all';
   motion(); render();
   let w = 0; new ResizeObserver(() => { const n = $('picker').offsetWidth + $('picker').offsetHeight * 1e4; if (n !== w) { w = n; trace(false); } }).observe($('picker'));
   document.fonts?.ready.then(() => trace(false));
-  let see = true; new IntersectionObserver(e => { see = e[0].isIntersecting; $('dock').classList.toggle('on', !see); }).observe($('out'));
-  let last = performance.now(); const loop = t => { const dt = Math.min(.1, (t - last) / 1000); last = t; if (see) tick(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  new IntersectionObserver(e => $('dock').classList.toggle('on', !e[0].isIntersecting), {rootMargin: '0px 0px -120px'}).observe($('out'));
+  let last = performance.now(); const loop = t => { const dt = Math.min(.1, (t - last) / 1000); last = t; tick(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }
 hot?.snapshot(() => ({...S}));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data ?? {});

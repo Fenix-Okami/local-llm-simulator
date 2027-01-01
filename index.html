@@ -14,6 +14,7 @@
   <button id="motion" type="button" class="mini" aria-pressed="true"></button>
 </header>
 <main>
+<div id="sim">
   <div id="picker">
     <svg id="trace" aria-hidden="true"></svg>
     <section class="tier" aria-labelledby="l1"><h2 id="l1">Hardware</h2><div id="t1" class="row big"></div></section>
@@ -24,7 +25,7 @@
       <div>
         <div class="knobs">
           <div id="ramBox"><span id="ramL">System RAM</span><div id="ram" class="seg" role="group" aria-labelledby="ramL"></div></div>
-          <div><span id="bitL">Bits per weight</span><div id="bit" class="seg" role="group" aria-labelledby="bitL"></div></div>
+          <div id="bitBox"><span id="bitL">Format</span><div id="bit" class="seg" role="group" aria-labelledby="bitL"></div></div>
         </div>
         <div id="groups">
           <div class="grp fit"><h3><span id="g1i"></span><span id="g1"></span><i id="n1"></i></h3><div class="row mod" id="m1"></div></div>
@@ -45,7 +46,10 @@
     <div class="ctl"><span id="phase"></span><button type="button" class="mini" id="again"></button></div>
     <div class="mem"><div id="memBar"></div><p id="memT"></p></div>
     <p class="note" id="note"></p>
+    <div id="rec"></div>
+    <div class="score" id="score" role="group" aria-label="Combined benchmark scores, 100 is the best model here"></div>
   </aside>
+</div>
 
   <section id="more" aria-label="Details">
     <div class="tabs" id="tabs" role="tablist"></div>
