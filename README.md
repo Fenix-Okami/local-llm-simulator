@@ -12,7 +12,14 @@ The simulator is a static page with no build step. Open `index.html` in a browse
 python3 -m http.server 8000
 ```
 
-GitHub Pages serves the root of `main`. The `.nojekyll` file tells Pages to publish the static files directly.
+## Publish an update
+
+GitHub Pages serves the root of the `gh-pages` branch. The `.nojekyll` file tells Pages to publish the static files directly. To publish the latest version of `main` from GitHub, run these commands after your changes land on `main`.
+
+```sh
+git fetch origin main
+git push origin refs/remotes/origin/main:refs/heads/gh-pages
+```
 
 ## What it shows
 
