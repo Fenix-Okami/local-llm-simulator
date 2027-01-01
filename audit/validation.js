@@ -146,9 +146,9 @@ const VALIDATION = [
   ],
   [
     "128K from short runs",
-    17,
-    6.2,
-    25.4
+    18,
+    6.4,
+    56.4
   ],
   [
     "192K from short runs",
@@ -167,6 +167,18 @@ const VALIDATION = [
     8,
     37,
     92.8
+  ],
+  [
+    "Same targets from short runs",
+    40,
+    3.4,
+    11
+  ],
+  [
+    "Closest shorter preset",
+    40,
+    1.5,
+    5.8
   ]
 ];
 const MEMORY_CHECK = [59,5.3,6.5];

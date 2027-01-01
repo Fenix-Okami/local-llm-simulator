@@ -106,6 +106,13 @@ function fileURL(pack, companion = false) {
   const base = 'https://huggingface.co/'+repo+'/';
   return base+(path ? 'blob/' : 'tree/')+REVISIONS[pack.repo]+(path ? '/'+path.split('/').map(encodeURIComponent).join('/') : '');
 }
+// Paired lookup tables use pack.extra, even if the first filename contains
+// "-00001-of-00002". Only expand explicitly counted multipart GGUF files.
+function weightParts(pack) {
+  if (!pack.file) return [];
+  return Array.from({length:pack.count||1},(_,i)=>
+    pack.file.replace('-00001-of-','-'+String(i+1).padStart(5,'0')+'-of-'));
+}
 const companionsOf = (e,m) => COMPANIONS[e+'/'+m] || [];
 const companionURL = ([,repo,revision,file]) => 'https://huggingface.co/'+repo+'/blob/'+revision+'/'+file.split('/').map(encodeURIComponent).join('/');
 const sizeOf = (m,f) => PACK[m]?.[f]?.bytes / 1e9;

@@ -23,28 +23,33 @@ git push origin refs/remotes/origin/main:refs/heads/gh-pages
 
 ## Compare builds
 
-1. Choose a device and its memory. Set the context budget, your preference for speed or quality, and whether to consider measured drafting.
+1. Choose a device and its memory. Pick a context budget from Short to 256K, your preference for speed or quality, and whether to consider measured drafting. **More** reveals seven additional lengths.
 2. Choose a checkpoint. Use the score versus parameter count chart or switch to the grid grouped by developer and size.
 3. Inspect the suggested engine and exact file. Pick a different engine, precision or build to compare. A pinned engine stays selected while changing models.
-4. Use the detail tabs to see weight and companion links, per-build quality tests, engine releases, memory estimates, setup guidance and the original speed reports. Download the current comparison or the full report list in **Speed reports**.
+4. Use the detail tabs to see weight and companion links, per-build quality tests, engine releases, memory estimates, setup guidance and the original speed reports. Expand **All GGUF shards** in Setup for a multipart build or download the [complete parts list](audit/shards.csv). Download the current comparison or the full report list in **Speed reports**.
+5. Choose **Copy setup link** in the result to reopen the same selection. The link stores the configuration in the URL fragment. It includes the active tab, engine, file, context, precision and drafting preference. When the clipboard is unavailable, select and copy the displayed address.
+
+Try the [RTX 5090 cache comparison at 256K](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&ram=64&model=qwen27&engine=llama&build=uq4km&context=262144&tab=src), [a projection from 32K to 128K on the RTX 3090](https://fenix-okami.github.io/local-llm-simulator/#device=rtx3090&ram=64&model=flash&engine=llama&build=gsstd3xxs&context=131072&tab=src) or [a reported prefill failure](https://fenix-okami.github.io/local-llm-simulator/#device=rtx4090&ram=128&model=ds41&engine=maya&build=mayaxsiq1s&context=262144&tab=src). Scroll to **Speed reports** for individual runs and conditions.
 
 The simulated output uses a fixed text sample. All calculations run in the browser. The page does not load weights or send your configuration to a model server.
 
 ## Reading the chart
 
-The default view plots the [Epoch Capabilities Index](https://epoch.ai/benchmarks/eci) against total parameters on a logarithmic axis. Hover or focus a developer icon to inspect its model, score interval, file and decode speed. Click or tap to select it. The two models without an Epoch score appear below the axis. Overlapping icons have a leader back to the measured position.
+The default view plots the [Epoch Capabilities Index](https://epoch.ai/benchmarks/eci) against the model’s rounded parameter count on a logarithmic axis. Hover or focus an icon to see the score interval, file and decode speed. Select a model by clicking, tapping or pressing Enter. Where points overlap, a line connects the icon to its coordinates.
 
-The colored bands approximate capacity at the indicated bit width. Rings use actual build sizes and engine-specific memory rules. Auto ranks all builds. Move the 1–16 bit slider to compare the closest available precision. The file label tells you the actual quantization. Return to Auto to remove the constraint. Chart and Grid use the same selections.
+The [chart data](audit/epoch.csv) contains 15 published scores. Gemma 4 12B and Qwen3.8 Flash-Next appear below the axis because Epoch did not publish matching scores. Qwen4 and Flash-Next use parameter counts excluding their 20B and 51B lookup tables. The download and memory calculations account for the tables separately. Scores describe checkpoints. Individual weight files can perform differently.
+
+Colored bands approximate capacity at the indicated bit width. Rings use actual build sizes and engine-specific memory rules. Auto ranks all builds with a four-bit background guide. Move the 1–16 bit slider to compare the closest available precision. The file label gives the actual recipe. Select Auto to clear the constraint. Chart and Grid share the same selections.
 
 ## Evidence and limits
 
-The [1 January 2027 audit](AUDIT.md) covers 17 checkpoints, 16 engines, 24 hardware profiles, 786 builds and 1,713 source observations. The [compatibility matrix](audit/support.csv) records explicit engine support, loader matches and gaps. The [build list](audit/builds.csv) links to exact revisions or registry tags.
+The [1 January 2027 audit](AUDIT.md) covers 17 checkpoints, 16 engines, 24 hardware profiles, 789 builds and 1,787 source observations. The test enumerates **12,724,992 combinations**, including unsupported paths and memory failures. The [compatibility matrix](audit/support.csv) distinguishes engine support, loader matches and gaps. The [build list](audit/builds.csv) links to exact revisions or registry tags.
 
-**Reports** are single-stream generation rates for a matching device, model, engine and weight build. The page distinguishes individual observations, study medians, intervals and estimates. It keeps prefill, drafting and incompatible settings separate. Older source runs may use a different release. Setup commands and loader matches are still subject to drivers, device support and runtime configuration.
+**Reports** describe single-stream generation on a matching device, model, engine and weight build. The page distinguishes individual observations, study medians, intervals and estimates. [Field notes](audit/field.csv) cover failed requests and other hardware separately. It separates prefill, drafting and incompatible cache settings. See [all observations](audit/reports.csv) for tested versions, prompts and sources. A timing from an older release is historical evidence. The specific runtime, operating system, drivers and available memory still affect what runs today.
 
-**Estimates** use active weights, bandwidth, cache and placement, calibrated against related timings. On 264 held-out short-context comparisons the median absolute error was 7.8%. For the 27 GPU and RAM splits it was 19.6%. Disk streaming had only three comparable cases, with 41.5% median error. See the [validation data](audit/validation.csv) for the tails, harder holdouts and context projections.
+**Estimates** use active weights, bandwidth, cache and placement, calibrated against related timings. A longer prompt can use a shorter run from the same build and memory placement, with the source identified. Across 275 held-out short-context comparisons, median absolute percentage error was **7.9%** and the 90th percentile was **35.1%**. Median error was 7.5% for 241 resident cases, 23.9% for 28 splits between GPU and RAM and 17.3% for just six disk cases. These retrospective tests leave considerable uncertainty for offload. See the [prediction checks](audit/validation.csv), [long prompts](audit/context.csv) and [peak VRAM comparisons](audit/memory.csv).
 
-**Balanced** compares usable generation speed and likely fidelity for one checkpoint. It discounts uncertain predictions, low headroom and slow offload, and uses same-study quantization measurements when available. **Speed** and **Quality** adjust those priorities. The [method and ranking checks](AUDIT.md#what-balanced-optimizes) explain the assumptions.
+**Balanced** compares usable generation speed and likely fidelity for the selected checkpoint. It discounts uncertain predictions, tight fits and slow offload, and uses same-study quantization measurements where available. **Speed** and **Quality** change those priorities. The [method and ranking checks](AUDIT.md#what-balanced-optimizes) explain the assumptions and limits.
 
 ## Combined scores
 

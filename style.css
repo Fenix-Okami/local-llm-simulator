@@ -198,6 +198,8 @@ body:not(.move) *,body:not(.move) .b::before,body:not(.move) .b::after{transitio
 #file{position:relative;z-index:1;background:var(--k);padding-block:10px;font-size:14px;color:var(--d)}
 .inline{display:inline;color:var(--c);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font:inherit;overflow-wrap:anywhere}
 .inline:hover,a:hover{color:var(--y)}
+.setup-url{display:block;width:100%;min-width:0;padding:8px;border:1px solid var(--c);background:var(--k2);color:var(--t);font:inherit}
+.parts{margin-top:6px}.parts summary{font-size:15px}.parts a{display:block;padding:6px 0;font-size:14px}
 .inline[aria-pressed=true]{color:var(--y);font-weight:600}
 #pane .foot{margin-top:22px}
 #pane a,.tb td,.tb th{overflow-wrap:anywhere}

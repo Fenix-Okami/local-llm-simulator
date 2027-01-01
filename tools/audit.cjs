@@ -64,6 +64,12 @@ function registry() {
     assert(p.repo==='ollama' ? /^[0-9a-f]{64}$/.test(p.digest) : /^[0-9a-f]{40}$/.test(REVISIONS[p.repo]),key);
     assert(fileURL(p).startsWith('https://') && !fileURL(p).includes('undefined'),key);
     if (p.extra) assert(p.table && fileURL(p,true)!==fileURL(p),key);
+    if (p.file && p.count>1) {
+      const parts=weightParts(p);
+      assert(parts[0]===p.file && parts.length===p.count && new Set(parts).size===p.count);
+      assert(parts.every(file=>file.endsWith('-of-'+String(p.count).padStart(5,'0')+'.gguf')));
+    }
+    if (p.paired) assert(p.extra && weightParts(p).length===1);
     if (p.kl!=null) assert(p.kl>=0 && QUALITY_SOURCES[p.study||p.m] &&
       (p.agree==null || p.agree>0 && p.agree<=100),key);
     if (p.study==='ds4fit') assert(qualityStudy(p)?.[2] && p.targets>0 && p.agree>0 && p.agree<=100 &&
@@ -99,6 +105,17 @@ function registry() {
       rows.filter(r=>!r.draft).length,rows.filter(r=>r.draft).length,releaseURL(e),docsURL(e),CONFIG[m]]);
   }
   artifact('audit/support.csv',csv(table));
+  const notes=[['Engine','Model','Related build ID','Device or reference hardware','RAM (GB)','Minimum preset',
+    'Ineligible for automatic picks','Evidence','Source','Setup source']];
+  for (const r of FIELD_NOTES) {
+    assert(PACK[r.m][r.f].engines.includes(r.e) && SRC[r.src]);
+    if (!r.other) assert(r.h && formatsOf(r.e,r.m,r.h).includes(r.f) && DEPTHS[r.min] &&
+      ramOptions(keyOf(r.h),r.h).includes(r.ram));
+    else assert(!r.caution);
+    notes.push([ENG[r.e].n,MODELS[r.m].n,r.m+'/'+r.f,r.other||name(r.h),r.ram,r.min,
+      !!r.caution,r.note,SRC[r.src][1],r.setup && SRC[r.setup][1]]);
+  }
+  artifact('audit/field.csv',csv(notes));
   const raw=reportRows();
   assert(raw.length===EVIDENCE.length+1 && raw.every(r=>r.length===raw[0].length));
   artifact('audit/reports.csv',csv(raw));
@@ -116,6 +133,10 @@ function registry() {
       p.aliases?.join(' / '),p.kl,p.agree,qualityStudy(p)?.[2],
       [p.mix,p.patch,p.legacy?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. '),p.logPpl,p.targets,
       ROUTING[p.m],p.routedBytes,p.routedSource && SRC[p.routedSource][1],CONFIG[p.m]])
+  ]));
+  artifact('audit/shards.csv',csv([['Model','Build ID','Label','Part','Parts','File','Revision','URL'],
+    ...packs.filter(p=>p.file && p.count>1).flatMap(p=>weightParts(p).map((file,i)=>[
+      MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,i+1,p.count,file,REVISIONS[p.repo],fileURL({...p,file})]))
   ]));
   artifact('audit/companions.csv',csv([['Model','Engine','Role','Bytes','URL','Required by default'],
     ...Object.entries(COMPANIONS).flatMap(([key,entries])=>{
@@ -148,6 +169,17 @@ function regression() {
   }
   const updated=plan('box','spark','mflash','diq2xxsq2k','ds4',128);
   assert(updated.report.codeOnly && updated.tps===8.13 && updated.report.rows[0].slots===10240);
+  const maya=plan('gpu','rtx4090','nano','mayalmxfp4','maya',128,131072);
+  assert(maya.tps===1.8 && maya.report.rows[0].approx && maya.report.rows[0].ctx===127603);
+  assert.equal(plan('gpu','rtx4090','nano','mayalmxfp4','maya',128,262144).kind,'estimate');
+  for (const d of [131072,196608,262144]) {
+    const stalled=plan('gpu','rtx4090','ds41','mayaxsiq1s','maya',128,d);
+    assert(stalled.caution && stalled.manual && !stalled.report && rankPlan(stalled)===-Infinity);
+    assert(!plan('gpu','rtx4090','ds41','mayaxsiq1s','maya',192,d).caution);
+  }
+  assert(!plan('gpu','rtx4090','ds41','mayaxsiq1s','maya',128,65536).caution);
+  const intel=plan('gpu','rtx4090','nano','gsstd3xxs','infer',32);
+  assert(fieldNotes(intel).some(n=>n.other) && !intel.caution && intel.kind==='estimate');
   assert.equal(formatsOf('ollama','kimi','rtx5090').length,0);
   assert(formatsOf('ollama','gem26','m4max').includes('olgnv'));
   assert(!formatsOf('ollama','gem26','halo').includes('olgnv'));
@@ -235,6 +267,67 @@ function blindTarget(x) {
   const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional}=x;
   return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional};
 }
+function exactDepthTest() {
+  // Check that every otherwise eligible source row is reachable through the
+  // actual controls, including alternatives to the preferred cache setting.
+  const tests=[['Reports CSV row','Device','Reported RAM (GB)','Model','Engine','Tested version','Build ID',
+    'Reported tokens','Nearest preset','Drafting','KV type','Expert cache','Workload','Conditions','Trial',
+    'Reported tok/s','Range low','Range high','Placement at reported depth','Predicted tok/s','Estimate low',
+    'Estimate high','Absolute % error','Source key','Source URL','Weight URL','Study group',
+    'Short only tok/s','Short only absolute % error','Projection from preset','Projection from tok/s','Projection sources','Open setup']];
+  const errors=[], shortErrors=[], shortRows=new Set(references.flatMap(x=>x.rows));
+  let unmatched=0, extra=0;
+  for (const [i,r] of EVIDENCE.entries()) {
+    if (r.reason || r.peak || r.work==='structured') continue;
+    const t=keyOf(r.h), sizes=ramOptions(t,r.h);
+    const depth=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d))
+      .sort((a,b)=>Math.abs(a-r.ctx)-Math.abs(b-r.ctx))[0];
+    assert(depth,'Missing context preset for '+r.src+' at '+r.ctx);
+    // Use the reported RAM when available. A fully resident GPU test can
+    // also match a different host; prefer the closest available profile.
+    const preferred=r.ram || TYPES[t].ram || sizes[0];
+    const plans=sizes.map(ram=>plan(t,r.h,r.m,r.f,r.e,ram,depth,!!r.draft))
+      .sort((a,b)=>Math.abs(a.ram-preferred)-Math.abs(b.ram-preferred));
+    const p=plans.find(x=>allReportRows(r.draft?x.assisted:x.plain).includes(r));
+    if (!p) {
+      // Some tests forced experts onto the CPU when the weights fit on the
+      // GPU. They appear in the source list but cannot be marked resident.
+      assert(r.offload && plans.every(x=>x.place==='fit'),JSON.stringify(r));
+      unmatched++;
+      continue;
+    }
+    if (r.ctx==null || r.ctx<=8192) continue;
+    assert(!shortRows.has(r));
+    if (EXTRA_DEPTHS[depth]) extra++;
+    const sample=allocationAtTokens(t,r.h,r.m,r.f,r.e,r.ram||p.ram,r.ctx,r.draft?p.draftBytes:0);
+    assert(sample.place!=='no' && !(sample.place==='fit' && r.offload),JSON.stringify(r));
+    // Use the default cache and runtime, with no measured layout or tuning.
+    // Hide the entire target band, even if the raw depth differs slightly
+    // from the preset. Never invent a draft rate or range midpoint.
+    const target=blindTarget(sample);
+    const baseline=r.draft || r.onlyRange ? null : estimateSpeed(target);
+    const anchor=baseline && nearerRun(target,depth);
+    const y=anchor ? estimateSpeed(target,anchor) : baseline;
+    const shortErr=baseline ? 100*Math.abs(baseline.tps/r.tps-1) : null;
+    const err=y ? 100*Math.abs(y.tps/r.tps-1) : null;
+    if (y) {
+      assert(Number.isFinite(err) && y.lo>0 && y.lo<=y.tps && y.tps<=y.hi);
+      if (y.anchor) assert(y.anchor.rows.every(s=>s!==r && !atDepth(s,depth) && (s.ctx==null || s.ctx<r.ctx)));
+      errors.push(err);
+      shortErrors.push(shortErr);
+    }
+    tests.push([i+2,name(r.h),r.ram,MODELS[r.m].n,ENG[r.e].n,r.ver,r.m+'/'+r.f,r.ctx,DEPTHS[depth],
+      r.draft?'Assisted':'Base or unspecified',r.kvType,!!r.cache,r.work,r.test,r.id,r.onlyRange?'':r.tps,
+      r.range?.[0],r.range?.[1],sample.place,rounded(y?.tps),rounded(y?.lo),rounded(y?.hi),rounded(err),
+      r.src,SRC[r.src][1],fileURL(PACK[r.m][r.f]),studyOf(r),rounded(baseline?.tps),rounded(shortErr),
+      y?.anchor && DEPTHS[y.anchor.depth],rounded(y?.anchor?.tps),anchorSources(y?.anchor),
+      setupLink(p,{tab:'src',allowDraft:!!r.draft})]);
+  }
+  artifact('audit/context.csv',csv(tests));
+  console.log('Reported depths above 8K',tests.length-1,'extra presets',extra,'point comparisons',errors.length,
+    'median',median(errors).toFixed(1),'p90',quantile(errors,.9).toFixed(1),'unmatched forced splits',unmatched,
+    'short only',median(shortErrors).toFixed(1),quantile(shortErrors,.9).toFixed(1));
+}
 function memoryTest() {
   const tests=[['Hardware','Model','Build ID','Runtime','Release','Reported depth','Budget','KV type',
     'Expected KV MiB','Reported KV MiB','Budget MiB','Reported peak VRAM MiB','Absolute % error','Trial','Source']];
@@ -260,7 +353,8 @@ function memoryTest() {
 function validate() {
   const log = [['Split','Hardware','Host GB','Model','Engine','Format','Budget','Placement','Reports','Studies',
     'Observed tok/s','Physical prior','Prediction','Estimate low','Estimate high','Absolute % error','Source keys',
-    'Build ID','Tuned expert cache','Code only','Weight URL','llama.cpp KV type','Legacy dense mask','Memory cap GiB']];
+    'Build ID','Tuned expert cache','Code only','Weight URL','llama.cpp KV type','Legacy dense mask','Memory cap GiB',
+    'Projection from preset','Projection from tok/s','Projection sources']];
   const metrics=[];
   const rowsOf = (examples, getFit, cache=false) => examples.map(x=>{
     const y=getFit(x)({...blindTarget(x),tuned:cache});
@@ -278,7 +372,8 @@ function validate() {
     if (store) for (const {x,y,err} of rows) {
       log.push([label,name(x.h),x.rows[0].constrained || (x.place==='fit' && x.t==='gpu' && !x.rows.some(r=>r.hostTable))?'':x.ram,MODELS[x.m].n,ENG[x.e].n,F[x.f].n,
         x.depth,x.place,x.rows.length,x.n,...[x.tps,y.baseline,y.tps,y.lo,y.hi,err].map(rounded),
-        [...new Set(x.rows.map(r=>r.src))].join(' '),x.m+'/'+x.f,x.tuned,x.codeOnly,fileURL(PACK[x.m][x.f]),x.kvType,!!x.denseMask,x.cap]);
+        [...new Set(x.rows.map(r=>r.src))].join(' '),x.m+'/'+x.f,x.tuned,x.codeOnly,fileURL(PACK[x.m][x.f]),x.kvType,!!x.denseMask,x.cap,
+        y.anchor && DEPTHS[y.anchor.depth],rounded(y.anchor?.tps),anchorSources(y.anchor)]);
     }
   }
   // Hold out *every* row for each key, even if a different uploader measured it.
@@ -371,7 +466,7 @@ function validate() {
   collect('DwarfStar SSD update',rowsOf(streams,()=>streamFit));
   // Measure context extrapolation separately. A model may see short timings
   // of the same setup here, but no timing from any of the target depths.
-  const otherKV=[];
+  const otherKV=[], nearby=[];
   for (const depth of Object.keys(DEPTHS).map(Number).slice(1)) {
     const tests=[];
     // Short includes tests at 8192, so explicitly refit without the 8K
@@ -385,7 +480,15 @@ function validate() {
         const p=allocation(t,r.h,r.m,r.f,r.e,ram,depth);
         const report=separateSettings(rows.filter(a=>!a.onlyRange && !a.draft && matchesReport(p,a)));
         if (!report) continue;
-        tests.push({...p,...report});
+        const target={...p,...report};
+        tests.push(target);
+        const anchor=nearerRun(blindTarget(target));
+        if (anchor) {
+          assert(anchor.depth<depth && anchor.place===p.place && anchor.rows.every(s=>
+            !s.work && !s.draft && !s.cache && !atDepth(s,depth) && s.ctx<depth &&
+            !target.rows.includes(s) && tupleKey(s)===tupleKey(p)));
+          nearby.push(target);
+        }
         for (const alternative of report.otherKV||[]) otherKV.push({...p,...alternative});
         if (report && p.place==='fit' && t==='gpu') break;
       }
@@ -394,6 +497,8 @@ function validate() {
   }
   collect('Alternate KV at long context',rowsOf(otherKV,r=>r.depth===8192 ?
     makeEstimator(referenceSet(EVIDENCE.filter(x=>!atDepth(x,8192)))) : estimateSpeed));
+  collect('Same targets from short runs',rowsOf(nearby,()=>estimateSpeed));
+  collect('Closest shorter preset',rowsOf(nearby,()=>projectSpeed));
   artifact('audit/validation.csv',csv(log));
   artifact('audit/validation.js','// Generated with node tools/audit.cjs --write. Label, cases, median and p90 absolute percentage errors.\nconst VALIDATION = '+
     JSON.stringify(metrics,null,2)+';\nconst MEMORY_CHECK = '+JSON.stringify(memoryTest())+';\n');
@@ -444,11 +549,12 @@ function choicesTest() {
 function main(){
   const devices=registry();
   regression();
+  exactDepthTest();
   validate();
   choicesTest();
   if(full) matrix(devices);
 }
-const programs = [registry,regression,blindTarget,memoryTest,validate,choicesTest,slider,matrix,main].map(fn=>fn.toString()).join('\n');
+const programs = [registry,regression,blindTarget,exactDepthTest,memoryTest,validate,choicesTest,slider,matrix,main].map(fn=>fn.toString()).join('\n');
 const bindings = {assert,console,artifact,csv,rounded,full,exportDir,fs,path,csvLine};
 vm.compileFunction(source+'\n'+programs+'\nmain();',Object.keys(bindings))(...Object.values(bindings));
 
@@ -493,7 +599,8 @@ function matrix(devices) {
     'Other measured cache setting tok/s','Code tok/s','Assisted code tok/s',
     'Base KV type','Other measured base KV speeds','Assisted KV type','Other measured assisted KV speeds',
     'Optional expert cache estimate','Cache estimate low','Cache estimate high',
-    'Agreement %','Log perplexity','Quality targets','KV budget type','Host KV GiB','Measured KV MiB'];
+    'Agreement %','Log perplexity','Quality targets','KV budget type','Host KV GiB','Measured KV MiB',
+    'Reported failure','Failure source','Projection from preset','Projection from tok/s','Projection sources'];
   const rejected=['Device','RAM (GB)','Model','Engine','Reason for no reviewed file'];
   const blocked=['Device','Model','Engine','Build ID','Build','Reason across all RAM and context settings'];
   // Keep both detailed exports below the row limit of common spreadsheets.
@@ -584,7 +691,12 @@ function matrix(devices) {
                     assert.equal(r.kvType,item.report.kvType,key);
                     if (item.place!=='fit') assert.equal(item.ram,r.ram);
                   }
-                } else assert(item.kind==='estimate' && item.prediction,key);
+                } else {
+                  assert(item.kind==='estimate' && item.prediction,key);
+                  const anchor=item.prediction.anchor;
+                  if (anchor) assert(anchor.depth<depth && anchor.place===item.place &&
+                    anchor.rows.every(r=>tupleKey(r)===key && !r.draft && !r.onlyRange && !atDepth(r,depth)),key);
+                }
               }
             }
             const trial=cacheScenario(p);
@@ -593,6 +705,7 @@ function matrix(devices) {
               assert(trial.lo>0 && trial.tps>=trial.lo && trial.hi>=trial.tps && Number.isFinite(trial.tps),key);
             }
             if (files) {
+              const origin=p.prediction?.anchor;
               const sources=[...new Set([...allReportRows(p.plain),...allReportRows(p.assisted)].map(x=>SRC[x.src][1]))].join(' ');
               const companion = a.companion ? companionURL(a.companion) :
                 e==='pulsar' ? 'https://huggingface.co/'+PULSAR_DRAFT[m][0]+'/tree/'+PULSAR_DRAFT[m][1] :
@@ -607,7 +720,8 @@ function matrix(devices) {
                 ...[p.plain?.other,p.plain?.code,p.assisted?.code].map(x=>x&&!x.rangeOnly?rounded(x.tps):''),
                 p.plain?.kvType,otherKVSpeeds(p.plain),p.assisted?.kvType,otherKVSpeeds(p.assisted),
                 ...[trial?.tps,trial?.lo,trial?.hi].map(rounded),pack.agree,pack.logPpl,pack.targets,
-                p.kvMode || 'FP16 budget',rounded(p.kvHost),p.layout?.kvMiB];
+                p.kvMode || 'FP16 budget',rounded(p.kvHost),p.layout?.kvMiB,p.caution?.note,p.caution && SRC[p.caution.src][1],
+                origin && DEPTHS[origin.depth],rounded(origin?.tps),anchorSources(origin)];
               assert.equal(row.length,header.length);
               if (MAIN_DEPTHS[depth]) output+=csvLine(row);
               else moreOutput+=csvLine(row);

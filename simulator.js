@@ -67,12 +67,17 @@ function canStream(t,m,e) {
   return ['colibri','infer','mag','strata'].includes(e);
 }
 function allocation(t,h,m,f,e,ram,depth=4096,companionBytes=0,layout=null) {
+  return allocationAtTokens(t,h,m,f,e,ram,Object.hasOwn(DEPTHS,depth) ? depth : NaN,companionBytes,layout);
+}
+// The interface uses the listed budgets. The audit can also evaluate a
+// published token count without rounding it to a nearby preset.
+function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   const no = (why,reason) => ({t,h,m,f,e,ram,depth,place:'no',why,reason,tps:null});
   if (!TYPES[t]?.dev.includes(h)) return no('engine','Unknown device for this hardware class.');
   if (!PACK[m] || !ENG[e] || !formatsOf(e,m,h).includes(f))
     return no('engine',PACK[m] && ENG[e] ? unavailable(e,m,h,f) : 'No matching model and engine.');
   const r = capacity(h,ram), gpu = t==='gpu', host = t==='cpu'||t==='ssd';
-  if (!Number.isFinite(r) || r<=0 || !Number.isFinite(depth) || !Object.hasOwn(DEPTHS,depth))
+  if (!Number.isFinite(r) || r<=0 || !Number.isInteger(depth) || depth<=0)
     return no('budget','Missing or invalid memory or context setting.');
   const p = PACK[m][f], model = MODELS[m];
   // llama.cpp auto mode skips lazy reads on integrated Vulkan and CUDA
@@ -205,6 +210,12 @@ function traffic(p) {
   return {rate:1/seconds,active,cache,bw,seconds,storage,host};
 }
 const tupleKey = r => [r.h,r.m,r.e,r.f].join('/');
+const caseKey = r => [r.e,r.m,r.f].join('/');
+const fieldCases = grouped(FIELD_NOTES,caseKey);
+function fieldNotes(p) {
+  return (fieldCases.get(caseKey(p))||[]).filter(r=>r.other ||
+    (p.h===r.h && p.ram===r.ram && p.depth>=r.min));
+}
 const studyOf = r => r.study || r.src;
 const byTuple = grouped(EVIDENCE,tupleKey);
 const byDeviceModel = grouped(EVIDENCE,r=>r.h+'/'+r.m);
@@ -348,9 +359,9 @@ function makeEstimator(examples) {
     const models=[...grouped(observations,r=>r.m).values()].map(rs=>median(rs.map(r=>r.delta)));
     return [k,clamp(median(models),-.25,.25)*models.length/(models.length+1)];
   }));
-  function estimate(p) {
-    const anchor = p.depth>4096 && anchors.get(tupleKey(p))?.find(r=>
-      r.place===p.place && ((p.place==='fit' && !r.rows.some(x=>x.hostTable)) || p.ram===r.ram));
+  function estimate(p,nearby=null) {
+    const anchor = nearby || (p.depth>4096 && anchors.get(tupleKey(p))?.find(r=>
+      r.place===p.place && ((p.place==='fit' && !r.rows.some(x=>x.hostTable)) || p.ram===r.ram))) || null;
     const baseline = traffic(anchor ? {...p,tuned:anchor.tuned,denseMask:anchor.denseMask} : p);
     let correction=0, count=0, level=-1;
     const hierarchy = features(p).map(key=>params.get(key));
@@ -370,7 +381,7 @@ function makeEstimator(examples) {
     // Do the same for an architecture with no close model on this backend.
     if ((p.place==='ram' && (level<4 || count<4)) || (p.place==='fit' && level<3)) correction=0;
     if (level<5 && p.place==='fit') correction += effects.get(pairKey(p)) || 0;
-    // If a short-context timing exists for the same build and placement,
+    // If a shorter timing exists for the same build and placement,
     // project its slowdown with the changing attention and offload traffic.
     // Never treat this projection as a timing at the selected depth.
     const factor = anchor ? anchor.tps/anchor.raw : Math.exp(clamp(correction,-1.25,1.25));
@@ -388,6 +399,40 @@ function makeEstimator(examples) {
 }
 const references = referenceSet(EVIDENCE);
 const estimateSpeed = makeEstimator(references);
+
+// Keep this lookup outside calibration. The original short-only estimator
+// remains independently testable. Project forward only, never backward from
+// a longer prompt or across a change in placement, task or cache settings.
+const shorterRuns = new Map();
+for (const [key,rows] of byTuple) {
+  const candidates=rows.filter(r=>r.ctx>8192 && !r.reason && !r.draft && !r.work &&
+    !r.peak && !r.onlyRange && !r.cache && (!r.kvType || r.kvType==='F16'));
+  if (!candidates.length) continue;
+  const groups=[];
+  for (const depth of Object.keys(DEPTHS).map(Number).reverse()) {
+    if (depth<=8192) continue;
+    const group=candidates.filter(r=>atDepth(r,depth));
+    if (group.length) groups.push({depth,group});
+  }
+  shorterRuns.set(key,groups);
+}
+function nearerRun(p, targetPreset=p.depth) {
+  if (targetPreset<=12288) return null;
+  const groups=shorterRuns.get(tupleKey(p));
+  if (!groups) return null;
+  for (const {depth,group} of groups) {
+    if (depth>=targetPreset) continue;
+    const earlier=allocation(p.t,p.h,p.m,p.f,p.e,p.ram,depth);
+    if (earlier.place!==p.place) continue;
+    const sample=separateSettings(group.filter(r=>r.ctx<p.depth && matchesReport(earlier,r)));
+    if (!sample) continue;
+    const raw=traffic({...earlier,denseMask:sample.denseMask}).rate;
+    return {...earlier,...sample,raw};
+  }
+  return null;
+}
+const projectSpeed = p => estimateSpeed(p,nearerRun(p));
+const anchorSources = anchor => [...new Set(anchor?.rows.map(r=>SRC[r.src][1]))].join(' ');
 
 // A second scenario for unmeasured llama.cpp splits only. Automatic cache
 // sizing depends on free memory at startup. Never rank using this projection.
@@ -473,6 +518,12 @@ function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false) {
   const layout = depth>8192 && e==='llama' ? measuredLayouts.get([h,m,e,f,depth].join('/')) : null;
   const p = allocation(t,h,m,f,e,ram,depth,0,layout);
   if (p.place==='no') return p;
+  // A field failure can happen even when the static budget fits. Retain the
+  // conditional decode estimate but require a manual choice for those cases.
+  if (fieldCases.has(caseKey(p))) {
+    p.caution = fieldNotes(p).find(r=>r.caution);
+    if (p.caution) p.conditional=true;
+  }
   p.plain = reported(p);
   p.assisted = reported(p,true);
   // Pulsar's released path uses a matched drafter. Without a timing its
@@ -503,7 +554,7 @@ function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false) {
     p.hi = a.hi;
   } else {
     p.kind = 'estimate';
-    p.prediction = estimateSpeed(p);
+    p.prediction = projectSpeed(p);
     p.tuned = !!p.prediction.anchor?.tuned;
     p.tps = p.prediction.tps;
     p.lo = p.prediction.lo;
@@ -584,16 +635,29 @@ function atPrecision(all,bits,goal) {
   return {best,choices,fallback,target};
 }
 
+// Fragment links work when served under the repository's GitHub Pages path.
+// The audit pins a build. Copied links also remember automatic selection
+// and the current view so comparisons remain interactive after opening.
+const siteURL='https://fenix-okami.github.io/local-llm-simulator/';
+function setupLink(p,s={},base=siteURL) {
+  const values={device:p.h,ram:capacity(p.h,p.ram),model:p.m,engine:p.e,build:p.f,context:p.depth,
+    goal:s.goal!=='balanced'?s.goal:null,draft:(s.allowDraft??p.draft)?1:null,
+    bits:s.autoBits?null:s.bits,pin:s.pin===null?0:null,auto:s.force===null?1:null,
+    view:s.view==='grid'?'grid':null,tab:s.tab,bench:s.tab==='bench'?s.b:null,os:s.tab==='setup'?s.os:null};
+  return base+'#'+Object.entries(values).filter(([,v])=>v!=null)
+    .map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+}
+
 // Shared by the in-browser CSV and the independent audit export.
 function reportRows() {
   return [
     ['Device','RAM (GB)','Model','Engine','Tested build','Quantization','Generation tok/s','Range low','Range high','Prefill tok/s','Context','Drafting','Conditions','Context only reason','Source','Source URL','Trial','Reviewed file','Study group','Attribution','Build ID','Workload','Expert cache MiB','Draft file','Source key','llama.cpp KV type','Exact host RAM required for lookup table','Legacy dense mask',
-      'Peak VRAM MiB','Reported KV MiB','Resident KV tokens','DwarfStar cache slots'],
+      'Peak VRAM MiB','Reported KV MiB','Resident KV tokens','DwarfStar cache slots','Forced split'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
       PACK[r.m]?.[r.f] && fileURL(PACK[r.m][r.f]),studyOf(r),'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/AUDIT.md#credits',
       r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
-      r.peakMiB,r.kvMiB,r.kvResident,r.slots])
+      r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload])
   ];
 }

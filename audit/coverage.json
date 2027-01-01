@@ -136,13 +136,13 @@
       "ssd": 14502,
       "no": 11528,
       "unlisted": 932682,
-      "estimate": 116149,
-      "report": 56,
+      "estimate": 116148,
+      "report": 57,
       "summary": 1,
       "range": 0,
       "draft": 19,
       "picks": 8148,
-      "manual": 1051
+      "manual": 1052
     },
     "196608": {
       "fit": 57654,
@@ -156,7 +156,7 @@
       "range": 0,
       "draft": 11,
       "picks": 7092,
-      "manual": 1008
+      "manual": 1009
     },
     "262144": {
       "fit": 53800,
@@ -170,7 +170,7 @@
       "range": 0,
       "draft": 5,
       "picks": 7068,
-      "manual": 964
+      "manual": 965
     }
   }
 }

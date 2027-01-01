@@ -2,6 +2,12 @@
 // filters, CC BY 4.0 credits, and validation. The row's src is a key into SRC.
 // "reason" keeps historical or ambiguous records out of measurement and training.
 Object.assign(SRC, {
+  "mayaNanoRig": ["gsiolim-source · RTX 4090, Nano Maya-L setup","https://github.com/mw00/MayaEngine/issues/2277"],
+  "mayaNeedle": ["gsiolim-source · Maya v2.0.0 long retrieval","https://github.com/mw00/MayaEngine/issues/2278#issuecomment-8278900029"],
+  "mayaRetest": ["gsiolim-source · Maya v2.0.2 retest","https://github.com/mw00/MayaEngine/issues/2278#issuecomment-8290168713"],
+  "mayaStall": ["gsiolim-source · Maya v2.0.3 prefill failures","https://github.com/mw00/MayaEngine/issues/2495#issuecomment-8290504184"],
+  "inferNano": ["Chikati · InferSSD integrated GPU test","https://github.com/wici-ai/inferssd/issues/951#issuecomment-8056489633"],
+  "inferSmall": ["InferSSD · RTX 3080 10 GB comparison","https://github.com/wici-ai/inferssd/issues/342"],
   "adv": ["Local LLM Advisor · raw single-GPU measurements","https://huggingface.co/datasets/LocalLLMAdvisor/local-llm-advisor-benchmarks/blob/5344bd2819acb1fccb43814895a54f14c4e61955/own_measurements.csv"],
   "advst": ["Local LLM Advisor · Strata comparison","https://huggingface.co/datasets/LocalLLMAdvisor/local-llm-advisor-benchmarks/blob/5344bd2819acb1fccb43814895a54f14c4e61955/strata_measurements.csv"],
   "applex": ["Apple · distributed MLX, table 3","https://machinelearning.apple.com/research/mlx-distributed-inference"],
@@ -296,7 +302,23 @@ const QUALITY_SOURCES = {
   ds4fit: ["DwarfStar","MXFP4","https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/gguf-tools/ds41-fit/README.md"],
   avi: ["Avifenesh","BF16","https://huggingface.co/Avifenesh/Muse-Glimmer-1.5-30B-INT4-MLX/blob/8eda84afe2a68aeae0ae86eb9de95b2ad214fae2/README.md"]
 };
+// Successful loads without a decode measurement, failed prompts, and reports
+// from other hardware do not enter the numerical training data. A specific
+// failure can still disqualify an otherwise attractive automatic choice.
+const FIELD_NOTES = [
+  {e:'maya',m:'ds41',f:'mayaxsiq1s',h:'rtx4090',ram:128,min:131072,src:'mayaStall',caution:true,
+    note:'Windows, Maya v2.0.3, 88 GB expert budget. A short test passed. Prefill timed out at 127,603 tokens and failed its VRAM check at 249,603. Verify long prompts before relying on this build.'},
+  {e:'maya',m:'nano',f:'mayalmxfp4',h:'rtx4090',ram:128,min:131072,src:'mayaRetest',setup:'mayaNanoRig',
+    note:'The v2.0.0 retrieval test required a longer timeout. Both 127,603 and 249,603 tokens passed on v2.0.2 defaults. The retest reported total time and prefill without a new decode rate.'},
+  {e:'infer',m:'nano',f:'gsstd3xxs',src:'inferNano',other:'Core Ultra 5 325 · 32 GB · Windows Vulkan',
+    note:'On a Core Ultra 5 325 with 32 GB RAM, Windows Vulkan, the maintainer reported about 141 tok/s prefill and 8.7 tok/s decode for 4K in and 256 out. The report does not isolate drafting.'},
+  {e:'infer',m:'flash',f:'iq4xs',src:'inferSmall',other:'RTX 3080 10 GB · 32 GB RAM · NVMe',
+    note:'On an RTX 3080 10 GB with 32 GB RAM and NVMe, InferSSD 0.1.3 gave 15.67 tok/s warm without drafting. The reporter named IQ4_XS but did not identify a file revision.'},
+  {e:'llama',m:'flash',f:'gsq20',src:'inferSmall',other:'RTX 3080 10 GB · 32 GB RAM · NVMe',
+    note:'On an RTX 3080 10 GB with 32 GB RAM and NVMe, GSQ Q2_0 gave 9.86 tok/s alone and 14.09 tok/s with a one-layer MTP drafter.'}
+];
 const EVIDENCE = [
+  {"h":"rtx4090","m":"nano","e":"maya","f":"mayalmxfp4","tps":1.8,"approx":true,"src":"mayaNeedle","test":"Approximate · Windows · Threadripper 3990X · 262,144 window · needle retrieval · timeout extended · includes 40 reasoning tokens","ver":"v2.0.0","ram":128,"ctx":127603,"study":"gsiolim","work":"retrieval"},
   {"h":"spark","m":"oss20","e":"llama","f":"mx","tps":83.43,"src":"sparkr","test":"CUDA · tg32 / pp2048","pp":4505.82,"ver":"b7941","ram":128,"study":"llama"},
   {"h":"spark","m":"oss120","e":"llama","f":"mx","tps":58.72,"src":"sparkr","test":"CUDA · tg32 / pp2048","pp":2443.91,"ver":"b7941","ram":128,"study":"llama"},
   {"h":"rtx5090","m":"oss20","e":"llama","f":"mx","tps":282.51,"src":"oss","test":"tg128 / pp2048 · CUDA, micro-batch 2048","pp":9848.38,"ver":"a094f38 (6210)","study":"llama"},

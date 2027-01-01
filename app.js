@@ -23,7 +23,8 @@ const rateText = p => p.place==='no' ? blocked(p) : p.kind==='range' ?
 const short = p => p.place==='no' ? blocked(p) :
   `${esc(rateText(p))} <small>tok/s${p.draft?' D':''}</small>`;
 const interval = p => esc(fmt(p.lo))+'–'+esc(fmt(p.hi));
-const speedLabel = p => ({report:'Reported',summary:'Median',range:'Reported range',estimate:'Estimated'})[p.kind];
+const speedLabel = p => p.caution?'If prefill succeeds · estimated':
+  ({report:p.report?.rows.some(x=>x.approx)?'Approx. reported':'Reported',summary:'Median',range:'Reported range',estimate:'Estimated'})[p.kind];
 const badge = p => p && p.e===best?.e && p.f===best?.f;
 const buildName = p => ENG[p.e].n+' · '+F[p.f].n;
 const draftURL = m => 'https://huggingface.co/'+PULSAR_DRAFT[m][0]+'/tree/'+PULSAR_DRAFT[m][1];
@@ -341,6 +342,7 @@ function tween(el, to) { cancelAnimationFrame(el._r); const from = el._v || 0, t
 const openTab = (k,title) => `<button type="button" class="inline" data-open="${k}">${title}</button>`;
 function sourceSummary(p) {
   if (p.place==='no') return p.reason;
+  if (p.caution) return 'Prefill failed in a published test. Manual review only. '+openTab('src','View report');
   if (p.report) {
     const r = p.report, rows = r.rows.filter(x=>!x.onlyRange), n = rows.length;
     const details = p.kind==='summary' ? `${n} results from ${r.n} ${r.n===1?'study':'studies'} · ${interval(p)} tok/s` :
@@ -349,7 +351,7 @@ function sourceSummary(p) {
     return [details,r.codeOnly?'Code only':'',r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
   }
   const pred = p.prediction;
-  const label = pred.anchor ? 'Scaled from this build at short context' :
+  const label = pred.anchor ? 'Scaled from this build at '+(pred.anchor.depth===4096?'short context':DEPTHS[pred.anchor.depth]) :
     p.place==='ssd' ? 'Disk streaming is highly variable' :
     p.place==='ram' ? 'Host CPU and split matter' :
     pred.level<3 || p.t==='cpu' ? 'Limited comparable data' : 'Calibrated from related runs';
@@ -413,7 +415,8 @@ function result() {
   $('tH').textContent = p.need ? `${gib(p.need)} budget for ${gib(p.weights)} of weights, ${gib(p.kv)} of ${p.kvMode?p.kvMode+' ':''}cache and ${gib(p.reserve)} of runtime space.${p.kvHost?' The cache includes '+gib(p.kvHost)+' in host memory.':''}${p.table?' Another '+gib(p.table)+' of lookup data loads on demand.':''}` : ABOUT[S.h];
   memory(p);
   $('hE').innerHTML = head(Art.svg(S.e),'Engine',E.n,[external(releaseURL(S.e),versionOf(S.e)),q && supportLevel(S.e,S.m,p.f)]);
-  $('tE').innerHTML = p.f ? `${gbs(p.size)} · ${fileLinks(p)} · ${openTab('setup','Setup')}` : openTab('support','Check compatibility');
+  $('tE').innerHTML = (p.f ? `${gbs(p.size)} · ${fileLinks(p)} · ${openTab('setup','Setup')}` : openTab('support','Check compatibility'))+
+    ' · <button class="inline" type="button" id="share" aria-live="polite">Copy setup link</button>';
   const notes = [];
   const otherRate = r => (r.rangeOnly ? interval(r) : esc(fmt(r.tps)))+' tok/s'+
     (r.kvType?' with '+esc(r.kvType)+' KV':'')+(r.codeOnly?' on code':'');
@@ -426,7 +429,9 @@ function result() {
   if (p.report?.kvType && p.report.kvType!=='F16' && !p.kvMode) notes.push('The memory budget assumes FP16 KV.');
   if (p.layout) notes.push('Memory uses the reported KV allocation.');
   if (p.e==='pulsar' && ok && !p.draft) notes.push('Pulsar uses a drafter. Its speedup is unknown, so only the base rate is modeled.');
-  if (p.conditional) notes.push('Read the setup notes before using this build.');
+  if (p.caution) notes.push(esc(p.caution.note)+' '+link(p.caution.src));
+  else if (p.conditional) notes.push('Read the setup notes before using this build.');
+  if (p.report?.rows.some(r=>r.approx)) notes.push('Historical retrieval test. The later retest gives no new decode speed.');
   $('note').innerHTML = notes.join(' ');
   $('rec').innerHTML = recommendation(p);
   $('hM').innerHTML = head(modelArt(S.m),'Model',M.n,[M.arch,M.ctx+' context',M.lic]);
@@ -447,6 +452,62 @@ label();
 $('rec').onclick = event => { if (event.target.closest('#use')) settle({pin:null});
   if (event.target.closest('#removeWidth')) settle({pin:null,autoBits:true}); };
 
+
+// Only look up known catalog IDs from a link. Never copy arbitrary fragment
+// properties into state or interpolate them into a command or HTML.
+function sharedSetup() {
+  if (!location.hash.startsWith('#device=')) return null;
+  const query=new URLSearchParams(location.hash.slice(1));
+  const h=query.get('device'), t=keyOf(h), m=query.get('model');
+  if (!t || !PICK.includes(m)) return null;
+  const e=query.get('engine'), f=query.get('build');
+  const ram=+query.get('ram'), depth=+query.get('context'), bits=+query.get('bits');
+  const goal=query.get('goal'), tab=query.get('tab'), b=query.get('bench'), os=query.get('os');
+  if (!enginesOf(t,h).includes(e) || !ramOptions(t,h).includes(ram) || !Object.hasOwn(DEPTHS,depth) ||
+      (f && !formatsOf(e,m,h).includes(f))) return null;
+  const constrained=Number.isInteger(bits) && bits>=1 && bits<=16;
+  return {t,h,m,e,ram,depth,force:f||null,pin:query.get('pin')==='0'?null:e,
+    goal:Object.hasOwn(GOALS,goal)?goal:'balanced',allowDraft:query.get('draft')==='1',
+    bits:constrained?bits:4,autoBits:!constrained,view:query.get('view')==='grid'?'grid':'chart',
+    tab:Object.hasOwn(TABS,tab)?tab:'quant',b:b==='eci'||Object.hasOwn(BENCH,b)?b:'all',
+    os:['linux','mac','win'].includes(os)?os:t==='mac'?'mac':h==='spark'?'linux':/Win/.test(navigator.platform)?'win':'linux',
+    auto:query.get('auto')==='1'};
+}
+function restoreSetup() {
+  const d=sharedSetup();
+  if (!d) return false;
+  const {auto,...selection}=d;
+  Object.assign(S,selection);
+  // Keep a saved automatic selection dynamic if it is still the best choice.
+  if (auto) {
+    recompute();
+    const next=chosen(S.m);
+    if (next.e===d.e && next.f===d.force) S.force=null;
+  }
+  return true;
+}
+window.addEventListener('hashchange',()=>{ if (restoreSetup()) render(); });
+$('tE').addEventListener('click',async event=>{
+  const button=event.target.closest('#share');
+  if (!button) return;
+  const base=location.protocol==='file:'?siteURL:location.origin+location.pathname;
+  const url=setupLink(cur,S,base);
+  try {
+    await navigator.clipboard.writeText(url);
+    button.textContent='Link copied';
+    setTimeout(()=>{button.textContent='Copy setup link';},1800);
+  } catch {
+    if (!button.isConnected) return;
+    const field=document.createElement('input');
+    field.readOnly=true;
+    field.value=url;
+    field.setAttribute('aria-label','Setup link to copy');
+    field.className='setup-url';
+    button.replaceWith(field);
+    field.addEventListener('blur',()=>field.replaceWith(button),{once:true});
+    field.select();
+  }
+});
 
 // ---------- quantization, compatibility and source details ----------
 const TABS = {quant:'Quantization',support:'Engine support',src:'Speed reports',bench:'Benchmarks',setup:'Setup'};
@@ -531,6 +592,9 @@ function runTable(rows) {
       <td>${esc(notes.join(' · ')||'Settings unreported')}</td><td>${link(r.src)}${r.id?`<small>${esc(r.id)}</small>`:''}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
+function fieldNoteText(n) {
+  return (n.other?'Other hardware · ':'')+esc(n.note)+' '+link(n.src)+(n.setup?' · '+link(n.setup):'');
+}
 function reports() {
   const same = byDeviceModel.get(S.h+'/'+S.m)||[];
   const matches = [...allReportRows(cur.plain),...allReportRows(cur.assisted)];
@@ -545,7 +609,8 @@ function reports() {
   return `<h3>${name(S.h)} · ${MODELS[S.m].n} · ${ENG[S.e].n}</h3>
     <p class="lead">${desc} ${context} A window is the configured limit. The actual prompt can be shorter. Links identify the reviewed build. Versions and files may have changed since the run.</p>
     ${runTable(matches)}
-    ${ct ? `<p class="lead">The projection starts from ${exact(ct.tps)} tok/s for this build at short context. ${link(ct.rows[0].src)}</p>` : ''}
+    ${fieldNotes(cur).map(n=>`<p class="lead">${fieldNoteText(n)}</p>`).join('')}
+    ${ct ? `<p class="lead">The projection starts from ${exact(ct.tps)} tok/s for this build at ${ct.depth===4096?'short context':DEPTHS[ct.depth]}. ${[...new Set(ct.rows.map(r=>r.src))].map(link).join(' · ')}</p>` : ''}
     ${trial ? `<p class="lead">${trial} ${openTab('setup','Try this setup')}</p>` : ''}
     ${details('Other runs for this model',adjacent)}
     ${details('Other models on this device',rest)}
@@ -553,7 +618,7 @@ function reports() {
     <p class="lead">The model estimates one conversation from active weights, cache traffic, bandwidth and placement. Related short runs adjust the result. Ranges are sensitivity guides. CPU offload assumes dual-channel DDR5. Disk streaming uses 48% of a ${driveRate(S.t,S.h)} GB/s drive rating${S.h==='m5max'?' ('+link('m5disk')+')':''}. Cache misses and drive size can change this substantially.</p>
     ${validationSummary()}
     <p class="lead">Across ${MEMORY_CHECK[0]} RTX 5090 readings the memory budget differed from measured peak VRAM by ${MEMORY_CHECK[1]}% at the median and ${MEMORY_CHECK[2]}% at the 90th percentile. ${external(repoBase+'audit/memory.csv','Memory checks')}</p>
-    <p class="lead">${auditLink} · ${external(repoBase+'audit/validation.csv','Prediction errors')} · ${external(repoBase+'audit/recommendations.csv','Ranking checks')} · ${external(repoBase+'audit/legacy.csv','Original run review')}</p>
+    <p class="lead">${auditLink} · ${external(repoBase+'audit/validation.csv','Prediction errors')} · ${external(repoBase+'audit/context.csv','Reported context lengths')} · ${external(repoBase+'audit/recommendations.csv','Ranking checks')} · ${external(repoBase+'audit/legacy.csv','Original run review')}</p>
     <div class="exports"><button class="mini" type="button" id="reportCSV">Download all reports (CSV)</button><button class="mini" type="button" id="optionCSV">Download this comparison (CSV)</button></div>
     <p class="lead foot">Includes data from ${link('speedset')}, ${external('https://localllmadvisor.com','Local LLM Advisor')} and other contributors. ${external(repoBase+'AUDIT.md#credits','Sources, changes and licenses')}</p>
     <details><summary>${ic('src')}Source directory</summary><ul class="srcs">${Object.keys(SRC).map(k=>`<li>${link(k)}</li>`).join('')}</ul></details>`;
@@ -600,7 +665,15 @@ const V = {
   },
   setup() {
     const s = steps();
-    return `<div class="picks" id="op">${[['win', 'win', 'Windows'], ['mac', 'apple', 'macOS'], ['linux', 'linux', 'Linux']].map(([k, i, n]) => btn(k, k === S.os, Art.svg(i), n)).join('')}</div><h3>${ENG[S.e].n} with ${MODELS[S.m].n}</h3><p class="lead">${s.lead} Check the linked version and platform instructions before running any commands.</p><ol class="steps">${s.list.map(([t, p, c]) => `<li><div><b>${t}</b><p>${p}</p></div>${c ? `<div class="code"><pre>${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre><button type="button" class="mini copy">${ic('copy')}<span>Copy</span></button></div>` : ''}</li>`).join('')}</ol>`;
+    const items=s.list.map(([title,body,command,files])=>{
+      const code=command ? `<div class="code"><pre>${esc(command)}</pre><button type="button" class="mini copy">${ic('copy')}<span>Copy</span></button></div>` : '';
+      return `<li><div><b>${title}</b><p>${body}</p>${files||''}</div>${code}</li>`;
+    }).join('');
+    const systems=[['win','win','Windows'],['mac','apple','macOS'],['linux','linux','Linux']];
+    return `<div class="picks" id="op">${systems.map(([k,i,n])=>btn(k,k===S.os,Art.svg(i),n)).join('')}</div>
+      <h3>${ENG[S.e].n} with ${MODELS[S.m].n}</h3>
+      <p class="lead">${s.lead} Check the linked version and platform instructions before running any commands.</p>
+      <ol class="steps">${items}</ol>`;
   },
 };
 
@@ -608,13 +681,19 @@ function steps() {
   const {e,m,f,depth,place} = cur;
   const engine = ENG[e], os = S.os, mac = S.t==='mac', win = os==='win';
   const docs = external(docsURL(e),'compatibility guide');
-  if (place==='no') return {lead:cur.reason+' '+openTab('support','Check alternatives'),list:[]};
-  const pack = PACK[m][f], list = [], label = F[f].n;
+  const pack = PACK[m][f], list = [];
+  const parts=pack ? weightParts(pack) : [];
+  const files=parts.length>1 ? `<details class="parts"><summary>All ${parts.length} GGUF shards</summary>
+    ${parts.map(file=>external(fileURL({...pack,file}),file.split('/').pop())).join('')}</details>` : '';
+  if (place==='no') return {lead:cur.reason+' '+openTab('support','Check alternatives'),
+    list:files ? [['Weight files for reference',fileLinks(cur,true),null,files]] : []};
+  const label = F[f].n;
   const lead = `Allow ${gbs(cur.size)} for the listed weights and additional space for metadata, caches and any conversions. ${engine.note}`;
   if (mac!==(os==='mac') || (S.h==='spark' && os!=='linux')) return {
     lead:mac?'This is an Apple silicon configuration. Choose macOS.':S.h==='spark'?'DGX Spark uses Linux.':'Choose a matching desktop OS or change the device to a Mac.',list:[]
   };
   const guide = external('https://github.com/'+engine.repo+'/tree/'+engine.ref,'installation instructions');
+  if (cur.caution) list.push(['Check the reported failure',fieldNoteText(cur.caution)]);
   if (S.t==='gpu') list.push(['Check your card','Confirm that the selected GPU is visible and check its free VRAM.','nvidia-smi']);
   const setup = {
     llama:win?'winget install llama.cpp':'',
@@ -650,10 +729,7 @@ function steps() {
     const links=companions.map(c=>external(companionURL(c),c[0]+' · '+gbs(c[4]/1e9))).join(' · ');
     list.push(['Optional companion weights',links+'. Check the selected release and allocate extra memory when enabling these components.']);
   }
-  const sources = [pack.file,pack.extra,cur.companion?.[3]].filter(Boolean);
-  if (pack.count>1 && pack.file) {
-    for (let i=2;i<=pack.count;i++) sources.push(pack.file.replace('-00001-of-','-'+String(i).padStart(5,'0')+'-of-'));
-  }
+  const sources=[...parts,pack.extra,cur.companion?.[3]].filter(Boolean);
   const fetch = pack.file ? sources.map(s=>'"'+s+'"').join(' ') : '';
   let download = !chooser ? `hf download ${repo} ${fetch} --revision ${id} --local-dir "${root}"` : '';
   if (e==='ollama') download = 'ollama pull '+pack.file;
@@ -668,7 +744,7 @@ function steps() {
     (pack.file ? ' with this pinned file list.' : ' to fetch the full repository for the loader. It can contain optional files beyond the weight estimate.') :
     blob?'Use Ollama to fetch the GGUF and locate it in the local store. Confirm that the printed path ends with sha256-'+pack.blob+' and is readable. Keep the same shell open to run llama.cpp directly.' :
     e==='ollama'?'Tags may change. Check the registry before downloading.':'Match the file and precision in the project installer.';
-  list.push(['Get '+label,info+' '+tool,download]);
+  list.push(['Get '+label,info+' '+tool,download,files]);
   if (pack.paired && !chooser) {
     const sibling = pack.file.replace('00001-of-00002','00002-of-00002');
     list.push(['Pair the lookup table','For a numbered-shard loader, place the selected table beside shard one with the second shard name. A hard link avoids duplicating the file on the same volume.',
@@ -753,20 +829,22 @@ function exportReports() {
 }
 function exportOptions() {
   const rows = [['Device','RAM (GB)','Model','Context budget','Preference','Target bits','Engine','Version','Quantization','Support','Status','Download GB','Budget GiB','Speed basis','Drafting','Decode tok/s','Low','High','Recommendation','File URL','Companion','Source URLs','KL','Quality source','llama.cpp KV type','Other measured KV speeds','Other KV source URLs','Optional expert cache estimate','Cache estimate low','Cache estimate high','Agreement %','Log perplexity','Quality targets',
-    'KV budget type','Host KV GiB','Measured KV MiB']];
+    'KV budget type','Host KV GiB','Measured KV MiB','Reported failure','Failure source','Build ID',
+    'Projection from preset','Projection from tok/s','Projection sources']];
   for (const [e,E] of Object.entries(ENG)) {
     const prefix=[name(S.h),capacity(S.h,S.ram),MODELS[S.m].n,S.depth,GOALS[S.goal].name,S.autoBits?"Auto":S.bits,E.n,versionOf(e)];
     const list=comparison.choices[e]?.list||[];
     if (!list.length) rows.push([...prefix,'','Unconfirmed',unavailable(e,S.m,S.h)]);
     for (const p of list) {
-      const pack=PACK[p.m][p.f], trial=cacheScenario(p);
+      const pack=PACK[p.m][p.f], trial=cacheScenario(p), anchor=p.prediction?.anchor;
       rows.push([...prefix,F[p.f].n,supportLevel(e,p.m,p.f),p.reason || placeText[p.place],p.size,+p.need.toFixed(3),
         speedLabel(p),p.draft,p.kind==='range'?'':p.tps,p.lo,p.hi,badge(p),fileURL(pack),
         e==='pulsar'?draftURL(p.m):p.companion?companionURL(p.companion):pack.extra?fileURL(pack,true):'',
         [...new Set(p.report?.rows.map(r=>SRC[r.src][1]))].join(' '),pack.kl,qualityStudy(pack)?.[2],
         p.report?.kvType,otherKVSpeeds(p.report),[...new Set(p.report?.otherKV?.flatMap(x=>x.rows.map(r=>SRC[r.src][1])))].join(' '),
         trial?.tps,trial?.lo,trial?.hi,pack.agree,pack.logPpl,pack.targets,
-        p.kvMode || 'FP16 budget',p.kvHost,p.layout?.kvMiB]);
+        p.kvMode || 'FP16 budget',p.kvHost,p.layout?.kvMiB,p.caution?.note,p.caution && SRC[p.caution.src][1],p.m+'/'+p.f,
+        anchor && DEPTHS[anchor.depth],anchor?.tps,anchorSources(anchor)]);
     }
   }
   csv([S.h,S.m,S.depth,'builds'].join('-')+'.csv',rows);
@@ -881,7 +959,11 @@ function render() {
   trace(true);
 }
 click('t1',k=>k!==S.t && setType(k));
-click('t2',k=>settle({h:k,...(k==='spark'?{os:'linux'}:{})}));
+click('t2',k=>{
+  const options=ramOptions(S.t,k);
+  const ram=options.includes(S.ram)?S.ram:options.includes(TYPES[S.t].ram)?TYPES[S.t].ram:options[0];
+  settle({h:k,ram,...(k==='spark'?{os:'linux'}:{})});
+});
 click('ram',k=>settle({ram:+k}));
 click('depth',k=>{ S.depth=+k; render(); });
 $('extraDepth').innerHTML='<option value="" disabled>More</option>'+Object.entries(EXTRA_DEPTHS)
@@ -911,7 +993,7 @@ $('tabs').onkeydown=event=>{
 function motion() { document.body.classList.toggle('move', S.motion); $('motion').innerHTML = ic('motion') + (S.motion ? 'Motion on' : 'Motion off'); $('motion').setAttribute('aria-pressed', String(S.motion)); }
 $('motion').onclick = () => { S.motion = !S.motion; motion(); trace(false); };
 function boot(d) {
-  if (d && TYPES[d.t]?.dev.includes(d.h) && PICK.includes(d.m)) Object.assign(S,d);
+  if (!restoreSetup() && d && TYPES[d.t]?.dev.includes(d.h) && PICK.includes(d.m)) Object.assign(S,d);
   if (!F[S.force]) S.force=null;
   if (!Number.isInteger(S.bits) || S.bits<1 || S.bits>16) S.bits=4;
   if (S.view!=='grid') S.view='chart';
