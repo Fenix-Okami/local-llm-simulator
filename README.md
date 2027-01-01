@@ -25,7 +25,7 @@ git push origin refs/remotes/origin/main:refs/heads/gh-pages
 
 1. Hardware: SSD, RAM and CPU only, AI mini PCs, Mac, NVIDIA GPUs
 2. The exact device, and how much system RAM it has
-3. Open models in a grid: one row for each developer, one column for each size tier, newest on top. Each button says whether the model fits, needs RAM offloading or will not fit
+3. Open models on a chart: Epoch AI score up, total parameters across (log scale). Pick a model by its dot or its label. Each one says whether the model fits, needs RAM offloading or will not fit. A switch shows the same models as a grid of developers by size tier, newest on top
 4. Engines, each with its speed for that model, such as llama.cpp, Ollama, vLLM, MLX, Pulsar, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
 5. Formats that engine can load: GGUF files such as Q4_K_M for llama.cpp, NVFP4 or FP8 for vLLM, oQ4e for MLX, and so on
 
@@ -71,6 +71,8 @@ Runs live in `data.js`, in the `RUNS` list:
 
 New models also need a line in `INFO` with the release date, size in billions and a short description. That decides where they sit in the grid.
 
+The chart reads `ECI`: the score, then the low and high end of its interval, from the [Epoch Capabilities Index](https://epoch.ai/benchmarks/eci). Models without a line there are listed below the axis.
+
 Add the page you took the number from to `SRC` first. Runs on plain RAM or a bare SSD go in the `COLD` list.
 
 ## Files
@@ -85,7 +87,7 @@ Add the page you took the number from to `SRC` first. Runs on plain RAM or a bar
 
 ## Illustrations
 
-Hardware illustrations use a 30° isometric view. Engines, provider logos and controls use flat 2D artwork. The model grid shows one logo per developer row. The result card, mobile dock and benchmark tables reuse it through `MODELS[model].by`. Each format uses the bit count of its class in `F` and `Q`. See the [color and product references](artwork/SOURCES.md).
+Hardware illustrations use a 30° isometric view. Engines, provider logos and controls use flat 2D artwork. The model grid shows one logo per developer row. The model chart, result card, mobile dock and benchmark tables reuse it through `MODELS[model].by`. Each format uses the bit count of its class in `F` and `Q`. See the [color and product references](artwork/SOURCES.md).
 
 To reuse the drawings outside the simulator, run the optional exporter with Node.js. It writes individual SVG files grouped by category, with one file per provider in `providers/`, and includes the license and source notes.
 
@@ -96,6 +98,8 @@ node artwork/export.cjs ../illustrations
 Run `node artwork/export.cjs` without a destination to check option coverage and SVG references. To add an illustration, register it with `Art.add` under the option key in the matching file in `artwork/`. RAM capacities use `ram` followed by the number of GB.
 
 ## License
+
+Epoch scores are from Epoch AI, read on 1 January 2027.
 
 The simulator and its original artwork are licensed under the [Apache License, Version 2.0](LICENSE).
 

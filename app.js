@@ -4,7 +4,7 @@ const fmt = n => n >= 100 ? Math.round(n).toString() : n >= 10 ? n.toFixed(1).re
 const gbs = n => n >= 1000 ? (n / 1000).toFixed(2) + ' TB' : n >= 100 ? Math.round(n) + ' GB' : n.toFixed(1).replace('.0', '') + ' GB';
 const link = k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`;
 const hot = self.claude?.hot;
-const S = {t: 'gpu', h: 'rtx4090', e: 'llama', m: 'qwen27', q: 'q4m', ram: 64, tab: 'quant', b: 'all', pin: null, force: null, os: /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches};
+const S = {t: 'gpu', h: 'rtx4090', e: 'llama', m: 'qwen27', q: 'q4m', ram: 64, tab: 'quant', b: 'all', view: 'chart', pin: null, force: null, os: /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux', motion: !matchMedia('(prefers-reduced-motion: reduce)').matches};
 // Only one format in a list is called recommended, and the engine's own file wins
 const badge = (f, L) => F[f].b !== 'Recommended' || f === ['sb','ms','fitq','nv','iq4nl','o4','e4','q4xl'].find(x => L.includes(x)) ? F[f].b : '';
 const P = (m, q = S.q, e = S.e) => plan(S.t, S.h, m, q, e, S.ram);
@@ -49,27 +49,81 @@ const MONTH = m => new Date(MODELS[m].rel + 'T12:00').toLocaleDateString('en-US'
   const rows = Object.values(DEVS).map(d => [d, PICK.filter(m => MODELS[m].by === d).sort(newest)]).sort((a, b) => newest(a[1][0], b[1][0]));
   $('grid').innerHTML = `<div class="dr dh"><span></span>${TIERS.map(t => `<div><b>${t[0]}</b><small>${t[1]}</small></div>`).join('')}</div>` + rows.map(([d, L]) => `<div class="dr" role="group" aria-label="${d}"><div class="dn">${Art.svg(d)}<b>${d}</b></div>${TIERS.map((t, i) => `<div class="dc">${L.filter(m => tierOf(m) === i).map(m => btn(m, false, '', `<span class="w"><b>${MODELS[m].n}</b><span class="v"></span><small></small></span>`)).join('')}</div>`).join('')}</div>`).join('');
 }
-const MB = Object.fromEntries([...$('grid').querySelectorAll('.b')].map(b => [b.dataset.k, b]));
+const mapOf = id => Object.fromEntries([...$(id).querySelectorAll('.b')].map(b => [b.dataset.k, b]));
+
+// ---------- the model chart: Epoch score up, total parameters across ----------
+const BY_SIZE = [...PICK].sort((a, b) => MODELS[a].size - MODELS[b].size), count = n => n >= 1000 ? n / 1000 + 'T' : n + 'B';
+$('labels').innerHTML = BY_SIZE.map(m => btn(m, false, modelArt(m), `<span class="w"><b>${MODELS[m].n}</b><span class="v"></span></span>`)).join('');
+const MB = {grid: mapOf('grid'), chart: mapOf('labels')}, DOT = {};
+function layout() {
+  const W = $('chart').clientWidth; if (!W) return;
+  const phone = W < 560, H = phone ? 720 : 560, L = phone ? 32 : 44, R = 10, T = 30, B = T + H, strip = B + 86;
+  const ys = Object.values(ECI).map(e => e[0]), y0 = Math.floor((Math.min(...ys) - 1) / 5) * 5, y1 = Math.ceil((Math.max(...ys) + 1) / 5) * 5;
+  const x0 = Math.log10(10), x1 = Math.log10(4000), X = n => L + (Math.log10(n) - x0) / (x1 - x0) * (W - L - R), Y = v => B - (v - y0) / (y1 - y0) * H;
+  let s = '';
+  for (let v = y0; v <= y1; v += 5) s += `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (const n of [10, 30, 100, 300, 1000, 3000]) s += `<line class="gl" x1="${X(n)}" x2="${X(n)}" y1="${T}" y2="${B}"/><text x="${X(n)}" y="${B + 19}" text-anchor="${n === 10 ? 'start' : 'middle'}">${count(n)}</text>`;
+  s += `<text class="at" x="0" y="14">Epoch AI score</text><text class="at" x="${W - R}" y="${B + 41}" text-anchor="end">Total parameters, log scale</text><text class="at" x="0" y="${B + 41}">${phone ? 'No score yet' : 'No Epoch score yet'}</text>`;
+  // Put each label near its dot, without covering other labels or dots
+  const P = BY_SIZE.map(m => { const b = MB.chart[m], e = ECI[m]; return {m, b, e, x: X(MODELS[m].size), y: e ? Y(e[0]) : strip, w: b.offsetWidth, h: b.offsetHeight}; });
+  const over = (a, b, g) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l) + g) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t) + g);
+  const side = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x), cross = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  const hits = (p, q, k) => [0, .25, .5, .75, 1].some(t => { const x = p.x + (q.x - p.x) * t, y = p.y + (q.y - p.y) * t; return x > k.l && x < k.r && y > k.t && y < k.b; });
+  const opts = p => { const o = []; for (const d of [9, 18, 30, 46, 66, 90, 120, 155]) for (let i = 0; i < 24; i++) { const c = Math.cos(i * Math.PI / 12), n = Math.sin(i * Math.PI / 12), k = d + Math.min(p.w / 2 / Math.max(1e-6, Math.abs(c)), p.h / 2 / Math.max(1e-6, Math.abs(n))), x = p.x + c * k, y = p.y + n * k, a = {l: x - p.w / 2, r: x + p.w / 2, t: y - p.h / 2, b: y + p.h / 2, d};
+    a.q = {x: Math.max(a.l, Math.min(a.r, p.x)), y: Math.max(a.t, Math.min(a.b, p.y))}; if (a.l >= L - 4 && a.r <= W && a.t >= T - 6 && a.b <= B - 3) o.push(a); } return o; };
+  const up = P.filter(p => p.e), C = up.map(opts);
+  const fixed = new Map(C.flat().map(a => [a, 0]));
+  up.forEach((p, i) => { for (const a of C[i]) fixed.set(a, a.d * 1.5 + 900 * up.filter(q => q.x > a.l - 8 && q.x < a.r + 8 && q.y > a.t - 8 && q.y < a.b + 8).length); });
+  const pair = (p, a, q, b) => over(a, b, 5) * 2 + (hits(p, a.q, b) ? 500 : 0) + (hits(q, b.q, a) ? 500 : 0) + (cross(p, a.q, q, b.q) ? 300 : 0);
+  // Improve one label at a time, from several starting orders, and keep the cleanest result
+  let low = 1e9, win;
+  for (let go = 0; go < 6; go++) {
+    const at = up.map(() => null), order = up.map((_, i) => (i * [1, 2, 4, 7, 8, 11][go] + go) % up.length); let sum = 0;
+    for (let pass = 0; pass < 6; pass++) { sum = 0; for (const i of new Set([...order, ...up.keys()])) { let best = 1e9; for (const a of C[i]) { let c = fixed.get(a); for (let j = 0; j < up.length && c < best; j++) if (j !== i && at[j]) c += pair(up[i], a, up[j], at[j]); if (c < best) { best = c; at[i] = a; } } sum += best; } }
+    if (sum < low) { low = sum; win = at; }
+  }
+  up.forEach((p, i) => { p.at = win[i]; });
+  for (const p of P) if (!p.e) { const l = Math.max(0, Math.min(W - p.w, p.x - 14)); p.at = {l, r: l + p.w, t: strip + 14, b: strip + 14 + p.h, q: {x: p.x, y: strip + 14}}; }
+  for (const p of P) { p.b.style.left = p.at.l + 'px'; p.b.style.top = p.at.t + 'px'; s += `<path class="ld" data-k="${p.m}" d="M${p.x} ${p.y}L${p.at.q.x} ${p.at.q.y}"/>`; }
+  for (const p of P) s += `<g class="dot" data-k="${p.m}" transform="translate(${p.x} ${p.y})">${p.e ? `<path class="ci" d="M0 ${Y(p.e[2]) - p.y}V${Y(p.e[1]) - p.y}"/>` : ''}<circle class="hit" r="14"/><circle class="c" r="6"/><rect class="s" x="-5.5" y="-5.5" width="11" height="11" transform="rotate(45)"/></g>`;
+  const end = strip + 14 + Math.max(...P.map(p => p.h)); $('plot').setAttribute('viewBox', `0 0 ${W} ${end}`); $('plot').style.height = $('labels').style.height = end + 'px'; $('plot').innerHTML = s;
+  $('plot').querySelectorAll('.dot').forEach(g => DOT[g.dataset.k] = g); marks(S.m);
+}
+// Line up the dots with the buttons, and say what the chart shows for one model
+function marks(m) {
+  for (const k in DOT) { DOT[k].dataset.p = MB.chart[k].dataset.p; DOT[k].classList.toggle('me', k === S.m); DOT[k].classList.toggle('on', k === m); }
+  for (const l of $('plot').querySelectorAll('.ld')) l.classList.toggle('on', l.dataset.k === m);
+  for (const k of new Set([S.m, m])) DOT[k]?.parentNode.append(DOT[k]);
+  const M = MODELS[m], e = ECI[m], active = M.moe ? `, ${M.act}B of them active at a time` : '';
+  $('read').innerHTML = `<b>${M.n}</b> has ${M.size.toLocaleString('en-US')}B parameters${active}. ${e ? `Its Epoch score is ${e[0].toFixed(1)}, with a likely range of ${e[1].toFixed(1)} to ${e[2].toFixed(1)}.` : 'Epoch has not scored it yet.'}<small>The score combines over 50 benchmarks, and GPT-5 is set to 150. Source: ${link('eci')}. Parameter counts leave out the lookup tables in Qwen4 (20B) and Flash-Next (51B).</small>`;
+}
+{
+  const c = $('chart'), at = e => e.target.closest('[data-k]')?.dataset.k;
+  let seen; const show = m => { if (m !== seen) marks(seen = m); };
+  c.onclick = e => { const k = at(e); if (k) { seen = k; settle({m: k}); } };
+  c.onpointerover = e => e.pointerType === 'mouse' && at(e) && show(at(e)); c.onpointerleave = () => show(S.m);
+  c.onfocusin = e => at(e) && show(at(e)); c.onfocusout = () => show(S.m);
+}
 const ICP = {fit: 'fit', ram: 'ram', ssd: 'ssd', no: 'no'}, short = p => p.place === 'no' ? (p.why === 'engine' ? 'Not supported' : tooSlow(p) ? 'Too slow' : 'Too big') : `${p.kind === 'run' ? '' : '~'}${fmt(p.tps)} <small>tok/s</small>`;
 function models() {
   const T = TYPES[S.t], spill = S.t === 'gpu' ? [['ram', T.g[1]], ['ssd', 'Also needs the SSD']] : [['ssd', T.g[1]]];
   for (const m of PICK) {
-    const b = MB[m], p = m === S.m ? cur : choose(m).p, sig = p.place + short(p), v = b.querySelector('.v');
+    const p = m === S.m ? cur : choose(m).p, sig = p.place + short(p); for (const b of [MB.grid[m], MB.chart[m]]) { const v = b.querySelector('.v'), sub = b.querySelector('.w > small');
     b.setAttribute('aria-pressed', String(m === S.m)); b.dataset.p = p.place;
-    b.querySelector('.w > small').innerHTML = `<i>${TIERS[tierOf(m)][0]}, </i>${gbs(p.gb || sizeOf(m, formatsOf(S.t === 'mac' ? 'mlx' : 'llama', m, S.h)[0])).replace(/\.\d GB/, ' GB')}, ${MONTH(m)}`;
+    if (sub) sub.innerHTML = `<i>${TIERS[tierOf(m)][0]}, </i>${gbs(p.gb || sizeOf(m, formatsOf(S.t === 'mac' ? 'mlx' : 'llama', m, S.h)[0])).replace(/\.\d GB/, ' GB')}, ${MONTH(m)}`;
     if (b.dataset.sig === sig) continue;
     v.innerHTML = ic(ICP[p.place]) + `<span>${short(p)}</span>`;
     if (S.motion && b.dataset.sig) v.animate([{opacity: 0, transform: 'translateX(-8px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.9,.2,1)'});
-    b.dataset.sig = sig;
+    b.dataset.sig = sig; }
   }
   $('key').innerHTML = [['fit', T.g[0]], ...spill, ['no', T.g[2]]].map(([k, n]) => `<span class="k-${k}">${ic(ICP[k])}${n}</span>`).join('') + `<p>${S.pin ? `Speeds use ${ENG[S.pin].n} where it can run the model.` : 'Speeds use the recommended engine for each model.'}</p>`;
 }
 
 // ---------- the circuit trace from tier to tier ----------
 function trace(redraw) {
-  const box = $('picker'), at = el => { let x = 0, y = 0, n = el; while (n && n !== box) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } const w = el.offsetWidth; return {x: el === MB[S.m] ? x + w - 20 : x + Math.min(w / 2, 60), t: y, b: y + el.offsetHeight}; };
+  const box = $('picker'), at = el => { let x = 0, y = 0, n = el; while (n && n !== box) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } const w = el.offsetWidth; return {x: el === MB.grid[S.m] ? x + w - 20 : el === MB.chart[S.m] ? x + w / 2 : x + Math.min(w / 2, 60), t: y, b: y + el.offsetHeight}; };
   const row = el => { let y = 0, n = el.closest('.tier'); while (n && n !== box) { y += n.offsetTop; n = n.offsetParent; } return y; };
-  const on = ['t1', 't2'].map(id => $(id).querySelector('[aria-pressed=true]')).concat(MB[S.m], $('t3').querySelector('[aria-pressed=true]'), $('bitBox').hidden ? null : $('bit').querySelector('[aria-pressed=true]')).filter(Boolean), pts = on.map(at);
+  const on = ['t1', 't2'].map(id => $(id).querySelector('[aria-pressed=true]')).concat(MB[S.view][S.m], $('t3').querySelector('[aria-pressed=true]'), $('bitBox').hidden ? null : $('bit').querySelector('[aria-pressed=true]')).filter(Boolean), pts = on.map(at);
   const d = pts.slice(1).map((p, i) => { const a = pts[i], y = row(on[i + 1]) - 13, dx = p.x - a.x, c = Math.min(8, Math.abs(dx) / 2), s = Math.sign(dx);
     return Math.abs(dx) < 2 ? `M${a.x} ${a.b - 4}V${p.t + 4}` : `M${a.x} ${a.b - 4}V${y - c}L${a.x + c * s} ${y}H${p.x - c * s}L${p.x} ${y + c}V${p.t + 4}`; });
   const T = $('trace'); T.innerHTML = d.map(x => `<path d="${x}"/><path class="pulse" d="${x}" visibility="hidden"/>`).join('');
@@ -153,7 +207,7 @@ function result() {
   const offer = B && !(same && p.q === X.q); $('rec').hidden = !offer;
   $('rec').innerHTML = !offer ? '' : `${same ? '' : `<p>${ic('rec')}<span>I recommend ${ENG[B.e].n} for this model, at ${X.kind === 'run' ? '' : 'about '}${fmt(X.tps)} tokens per second.</span></p>`}<button type="button" class="b" id="use">Use ${same ? F[X.q].n : ENG[B.e].n + ' with ' + F[X.q].n}</button>`;
   $('hM').innerHTML = head(modelArt(S.m), 'Model', M.n, [M.arch, M.ctx && `${M.ctx} context`, M.lic]);
-  $('tM').innerHTML = `${M.d} Released by ${M.by} in <a href="${SRC[M.rs][1]}" target="_blank" rel="noopener">${new Date(M.rel + 'T12:00').toLocaleDateString('en-US', {month: 'long', year: 'numeric'})}</a>.${p.gb ? ` ${M.moe ? `Only ${Math.round(M.act / M.tot * 100) || 1}% of it is active at a time, so each token reads about ${gbs(readGB(S.m, p.q))}` : `Each token reads all ${gbs(p.gb)}`} at ${F[p.q].n}.` : ''}`;
+  $('tM').innerHTML = `${M.d} ${ECI[S.m] ? `Epoch AI scores it ${ECI[S.m][0].toFixed(1)}. ` : ''}Released by ${M.by} in <a href="${SRC[M.rs][1]}" target="_blank" rel="noopener">${new Date(M.rel + 'T12:00').toLocaleDateString('en-US', {month: 'long', year: 'numeric'})}</a>.${p.gb ? ` ${M.moe ? `Only ${Math.round(M.act / M.tot * 100) || 1}% of it is active at a time, so each token reads about ${gbs(readGB(S.m, p.q))}` : `Each token reads all ${gbs(p.gb)}`} at ${F[p.q].n}.` : ''}`;
   $('score').innerHTML = Object.entries(SCORES).map(([k, x]) => { const v = score(S.m, k); return `<div><span>${Art.svg(k)}${x.n}</span><div class="meter"><i style="--w:${v ? v.v : 0}%"></i></div><b>${v ? v.v + (v.part ? '*' : '') : 'No test'}</b></div>`; }).join('');
   sim.tps = ok ? p.tps : 0; $('dock').innerHTML = `<span class="dl">${modelArt(S.m)}<span>${M.n}</span><b>${ok ? (p.kind === 'run' ? '' : '~') + fmt(p.tps) + ' tok/s' : $('num').textContent}</b></span><span class="dt"><span id="dockT"></span></span>`;
   restart(); if (!ok) $('phase').textContent = 'Nothing to play'; $('again').hidden = !ok;
@@ -262,18 +316,21 @@ function render() {
   const L = formatsOf(S.e, S.m, S.h); $('bitBox').hidden = !L.length;
   if (L.length) { const sig = S.e + S.m; if ($('bit').dataset.own !== sig) { $('bit').dataset.own = sig; $('bit').dataset.sig = ''; }
     fill('bit', L, cur.q, k => btn(k, false, Art.svg(F[k].c), `<span class="w"><b>${F[k].n}</b><small>${gbs(sizeOf(S.m, k))}${L.length > 1 && badge(k, L) ? `, ${badge(k, L).toLowerCase()}` : ''}</small></span>`, L.length > 1 && badge(k, L) ? 'star' : '')); }
-  models(); result(); pane(); trace(true);
+  fill('view', ['chart', 'grid'], S.view, k => btn(k, false, Art.svg(k), k === 'chart' ? 'Chart' : 'Grid'));
+  $('chart').hidden = S.view !== 'chart'; $('grid').hidden = S.view !== 'grid';
+  models(); if (S.view === 'chart') DOT[S.m] ? marks(S.m) : layout(); result(); pane(); trace(true);
 }
-click('t1', k => k !== S.t && setType(k)); click('t2', k => settle({h: k})); click('ram', k => settle({ram: +k})); click('grid', k => settle({m: k})); click('t3', setEngine); click('bit', k => { S.q = S.force = k; render(); });
+click('t1', k => k !== S.t && setType(k)); click('t2', k => settle({h: k})); click('ram', k => settle({ram: +k})); click('grid', k => settle({m: k})); click('view', k => { S.view = k; render(); }); click('t3', setEngine); click('bit', k => { S.q = S.force = k; render(); });
 $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => btn(k, false, Art.svg(k), n).replace('aria-pressed="false"', 'role="tab"')).join('');
 click('tabs', k => { S.tab = k; pane(true); });
 function motion() { document.body.classList.toggle('move', S.motion); $('motion').innerHTML = ic('motion') + (S.motion ? 'Motion on' : 'Motion off'); $('motion').setAttribute('aria-pressed', String(S.motion)); }
 $('motion').onclick = () => { S.motion = !S.motion; motion(); trace(false); };
 function boot(d) {
-  if (d && TYPES[d.t]) Object.assign(S, d); if (!F[S.q]) S.q = 'q4m'; if (!F[S.force]) S.force = null; if (S.b !== 'all' && !BENCH[S.b]) S.b = 'all';
+  if (d && TYPES[d.t]) Object.assign(S, d); if (!F[S.q]) S.q = 'q4m'; if (!MB[S.view]) S.view = 'chart'; if (!F[S.force]) S.force = null; if (S.b !== 'all' && !BENCH[S.b]) S.b = 'all';
   motion(); render();
   let w = 0; new ResizeObserver(() => { const n = $('picker').offsetWidth + $('picker').offsetHeight * 1e4; if (n !== w) { w = n; trace(false); } }).observe($('picker'));
-  document.fonts?.ready.then(() => trace(false));
+  let cw = 0; new ResizeObserver(() => { const n = $('chart').clientWidth; if (n && n !== cw) { cw = n; layout(); trace(false); } }).observe($('chart'));
+  document.fonts?.ready.then(() => { layout(); trace(false); });
   new IntersectionObserver(e => $('dock').classList.toggle('on', !e[0].isIntersecting), {rootMargin: '0px 0px -120px'}).observe($('out'));
   let last = performance.now(); const loop = t => { const dt = Math.min(.1, (t - last) / 1000); last = t; tick(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 }

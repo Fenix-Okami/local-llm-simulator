@@ -28,6 +28,7 @@ const groups = {
   providers: Object.fromEntries(providers.map(name => [name, name])),
   memory: Object.fromEntries(capacities.map(n => ['ram'+n, n+' GB'])),
   precision: Object.fromEntries(Object.entries(Q).map(([k, bits]) => [k, bits+'-bit'])),
+  views: {chart:'Chart', grid:'Grid'},
   tabs: {quant:'Quantization', bench:'Benchmarks', setup:'Setup', src:'Sources'},
   benchmarks: {all:'Combined', ...names(BENCH)},
   scores: names(SCORES),

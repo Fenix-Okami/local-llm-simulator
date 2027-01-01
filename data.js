@@ -2,6 +2,7 @@
 // Edit this file to add hardware, models, engines or runs. The README explains the format.
 // Reported runs were collected from the public pages in SRC on 1 January 2027.
 const SRC = {
+  eci:   ['Epoch AI, Epoch Capabilities Index', 'https://epoch.ai/benchmarks/eci'],
   grel:  ['Google, Gemma releases', 'https://ai.google.dev/gemma/docs/releases?hl=en'],
   mrel:  ['Mistral, Mistral 5 Nano and Flash release notes', 'https://docs.mistral.ai/llms/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/llms.txt'],
   dsrel: ["Let's Data Science, DeepSeek V4.1 Flash 1214", 'https://letsdatascience.com/news/deepseek-releases-v41-flash-1214-with-open-weights-and-compu-e8a3ce5f'],
@@ -661,6 +662,14 @@ const INFO = {
   gem31: ['2026-03-31',31,'The bigger Gemma. Weak at tool calls by today\'s standards.','grel'],
   oss120:['2025-08-05',117,'Released in 4 bit and fast for its size, but it scores near zero on current agent tests.','aaoss'],
   oss20: ['2025-08-05',21,'Released in 4 bit and very fast on a 16 GB card. Its scores are low by now.','aaoss']
+};
+// Epoch Capabilities Index, read on 1 January 2027: score, then the low and high end of its interval.
+// Epoch has not scored gem12 or flash yet, so the chart lists them below the axis.
+const ECI = {
+  kimi: [161.21,159.02,163.71], ds41: [160.33,157.49,163.56], mflash: [160.05,157.7,162.75], glm54: [157.48,155.31,159.84],
+  nano: [156.97,154.75,159.42], muse30: [156.39,154.21,158.76], glm: [153.43,151.67,155.3], ink: [150.88,149.11,152.74],
+  qwen4: [150.69,148.6,152.84], qwen27: [150.66,148.91,152.49], gem31: [145.9,144.1,147.73], q36: [143.84,142,145.63],
+  gem26: [141.24,139.04,143.46], oss120: [139.6,137.79,141.35], oss20: [134.72,132.21,137.15]
 };
 for (const m in INFO) [MODELS[m].rel, MODELS[m].size, MODELS[m].d, MODELS[m].rs] = INFO[m];
 MODELS.ink.arch = 'Mixture, 26B, 3.4B active'; MODELS.glm54.arch = 'Mixture, 40B of 754B active'; MODELS.glm54.ctx = '1M'; MODELS.glm54.lic = 'GLM license';
