@@ -25,7 +25,7 @@ git push origin refs/remotes/origin/main:refs/heads/gh-pages
 
 1. Hardware: SSD, RAM and CPU only, AI mini PCs, Mac, NVIDIA GPUs
 2. The exact device, and how much system RAM it has
-3. Open models on a chart: Epoch AI score up, total parameters across (log scale). Pick a model by its dot or its label. Each one says whether the model fits, needs RAM offloading or will not fit. A switch shows the same models as a grid of developers by size tier, newest on top
+3. Open models on a chart: Epoch AI score up, total parameters across (log scale). Each model is its developer's icon, and the ring around it says whether the model fits, needs RAM offloading or will not fit. Hover to see the name and speed, click to pick it. A switch shows the same models as a grid of developers by size tier, newest on top
 4. Engines, each with its speed for that model, such as llama.cpp, Ollama, vLLM, MLX, Pulsar, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
 5. Formats that engine can load: GGUF files such as Q4_K_M for llama.cpp, NVFP4 or FP8 for vLLM, oQ4e for MLX, and so on
 
