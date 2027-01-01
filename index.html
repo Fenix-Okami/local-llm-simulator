@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Local LLM simulator</title>
+<meta name="description" content="Pick your hardware, inference engine and open model, and watch it write at the reported tokens per second.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Local LLM simulator</h1>
+  <button id="motion" type="button" class="mini" aria-pressed="true"></button>
+</header>
+<main>
+  <div id="picker">
+    <svg id="trace" aria-hidden="true"></svg>
+    <section class="tier" aria-labelledby="l1"><h2 id="l1">Hardware</h2><div id="t1" class="row big"></div></section>
+    <section class="tier" aria-labelledby="l2"><h2 id="l2">Which one</h2><div id="t2" class="row dev"></div></section>
+    <section class="tier" aria-labelledby="l3"><h2 id="l3">Engine</h2><div id="t3" class="row eng"></div></section>
+    <section class="tier" aria-labelledby="l4">
+      <h2 id="l4">Model</h2>
+      <div>
+        <div class="knobs">
+          <div id="ramBox"><span id="ramL">System RAM</span><div id="ram" class="seg" role="group" aria-labelledby="ramL"></div></div>
+          <div><span id="bitL">Bits per weight</span><div id="bit" class="seg" role="group" aria-labelledby="bitL"></div></div>
+        </div>
+        <div id="groups">
+          <div class="grp fit"><h3><span id="g1i"></span><span id="g1"></span><i id="n1"></i></h3><div class="row mod" id="m1"></div></div>
+          <div class="grp spill"><h3><span id="g2i"></span><span id="g2"></span><i id="n2"></i></h3><div class="row mod" id="m2"></div></div>
+          <div class="grp none"><h3><span id="g3i"></span><span id="g3"></span><i id="n3"></i></h3><div class="row mod" id="m3"></div></div>
+          <div class="grp unsup"><h3><span id="g4i"></span><span id="g4"></span><i id="n4"></i></h3><div class="row mod" id="m4"></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside id="out" aria-label="Result">
+    <div class="who" id="who"></div>
+    <div class="big"><b id="num">0</b><span id="unit">tokens per second</span></div>
+    <p class="kind" id="kind"></p>
+    <div class="screen"><p id="txt"><span id="old"></span><span id="hot"></span></p></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="ctl"><span id="phase"></span><button type="button" class="mini" id="again"></button></div>
+    <div class="mem"><div id="memBar"></div><p id="memT"></p></div>
+    <p class="note" id="note"></p>
+  </aside>
+
+  <section id="more" aria-label="Details">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="pane" role="tabpanel" tabindex="0"></div>
+  </section>
+</main>
+<a id="dock" href="#out"></a>
+<script src="icons.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
