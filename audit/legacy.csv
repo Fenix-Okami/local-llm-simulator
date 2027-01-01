@@ -1,0 +1,271 @@
+Row (0-based),Device,Model,Original quant,Original engine,Old decode tok/s,Old prefill tok/s,Old flags,Old source,Review decision,Updated source
+0,rtx5090,qwen8,Q4_K_XL,llama,145.3,6956,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+1,pro6000,qwen8,Q4_K_XL,llama,140.6,7588,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+2,rtx4090,qwen8,Q4_K_XL,llama,104.3,,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+3,rtx5080,qwen8,Q4_K_XL,llama,94.1,,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+4,rtx5070,qwen8,Q4_K_XL,llama,87.5,,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+5,rtx3090,qwen8,Q4_K_XL,llama,87.5,2572,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+6,rtx5060,qwen8,Q4_K_XL,llama,51.4,1448,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+7,rtx3060,qwen8,Q4_K_XL,llama,42,,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+8,r9700,qwen8,FP16,vllm,27.7,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+9,rtx5090,gem12,not stated,llama,142,,,https://getrigbase.com/gpus/rtx-5090/,Verified report,https://llamabench.ai/browse/rtx5090/gemma-4-12b-it
+10,rtx4090,gem12,QAT Q4_0,llama,99.7,,,https://getrigbase.com/gpus/rtx-4090/,Verified report,https://measuredlocally.com/rtx-4090-desktop.html
+11,rtx5070,gem12,QAT Q4_0,llama,92.5,,,https://getrigbase.com/gpus/rtx-5070-ti/,Verified report,https://measuredlocally.com/rtx-5070-ti-desktop.html
+12,rtx3060,gem12,not stated,llama,38.5,,,https://getrigbase.com/gpus/rtx-3060-12gb/,Verified report,https://llamabench.ai/browse/rtx3060/gemma-4-12b-it
+13,halo,gem12,QAT Q4_0,llama,25.9,,,https://getrigbase.com/gpus/strix-halo/,64 GB ZBook,https://measuredlocally.com/strix-halo.html
+14,halo,gem12,BF16,llama,8.36,178,,https://github.com/huppiflupp/strix-halo-llm-speeds,Verified report,https://github.com/huppiflupp/strix-halo-llm-speeds/blob/main/models.csv
+15,rtx5090,oss20,MXFP4,llama,282.5,9848,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+16,pro6000,oss20,MXFP4,llama,286.9,11522,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+17,rtx4090,oss20,MXFP4,llama,222,8022,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+18,rtx5080,oss20,MXFP4,llama,204.9,7477,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+19,rtx5070,oss20,MXFP4,llama,189.5,6340,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+20,rtx3090,oss20,MXFP4,llama,161.8,5171,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+21,rtx5060,oss20,MXFP4,llama,111.5,3839,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+22,rtx3060,oss20,MXFP4,llama,30.6,2230,r,https://github.com/ggml-org/llama.cpp/discussions/15396,Host RAM and CPU differ across offload setups,https://github.com/ggml-org/llama.cpp/discussions/15396
+23,r9700,oss20,not stated,llama,163.3,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+24,b70,oss20,MXFP4,llama,134.2,,,https://getrigbase.com/gpus/intel-arc-pro-b70/,Outside current selector,
+25,halo,oss20,MXFP4,llama,67.2,,,https://getrigbase.com/gpus/strix-halo/,64 GB ZBook,https://measuredlocally.com/strix-halo.html
+26,spark,oss20,MXFP4,llama,83.4,4506,,https://github.com/ggml-org/llama.cpp/blob/master/benches/dgx-spark/dgx-spark.md,Verified report,https://github.com/ggml-org/llama.cpp/blob/v1.3.0/benches/dgx-spark/dgx-spark.md
+27,m4max,oss20,MXFP4,llama,92.4,1277,,https://github.com/ggml-org/llama.cpp/discussions/15396,"36 GB Mac, different memory profile",https://github.com/ggml-org/llama.cpp/discussions/15396
+28,m3u,oss20,MXFP4,llama,115.5,2816,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+29,rtx5090,gem26,Q4_K_M,llama,232.4,,,https://getrigbase.com/gpus/rtx-5090/,Verified report,https://getrigbase.com/builds/rtx-5090-windows-qwen38-ornith-gemma4-kgptalkie/
+30,rtx5090,gem26,Q4_K_M,ollama,186,,,https://ai-muninn.com/en/blog/dgx-spark-gemma4-4-machines-4-models-bandwidth,Verified report,https://ai-muninn.com/en/blog/dgx-spark-gemma4-4-machines-4-models-bandwidth
+31,rtx4090,gem26,UD-IQ4_XS,llama,161.4,,,https://getrigbase.com/gpus/rtx-4090/,Verified report,https://measuredlocally.com/rtx-4090-desktop.html
+32,rtx5080,gem26,UD-Q4_K_XL,llama,162,4919,,https://llamaperf.com/model/gemma-4,"Aggregate without a recoverable individual hardware, recipe and engine record",
+33,rtx5070,gem26,UD-IQ4_XS,llama,59.4,,r,https://getrigbase.com/gpus/rtx-5070-ti/,Verified report,https://measuredlocally.com/rtx-5070-ti-desktop.html
+34,rtx5060,gem26,4-bit,,95.2,3476,,https://llamaperf.com/model/gemma-4,"Aggregate without a recoverable individual hardware, recipe and engine record",
+35,b70,gem26,UD-Q8_K_XL,llama,122.2,,,https://getrigbase.com/gpus/intel-arc-pro-b70/,Outside current selector,
+36,halo,gem26,QAT Q4_0,llama,65.8,1785,,https://github.com/huppiflupp/strix-halo-llm-speeds,Verified report,https://github.com/huppiflupp/strix-halo-llm-speeds/blob/main/models.csv
+37,halo,gem26,4-bit,ollama,51.8,,,https://getrigbase.com/gpus/strix-halo/,4-bit recipe unspecified,https://getrigbase.com/gpus/strix-halo/
+38,halo,gem26,F16,ollama,21.1,,,https://github.com/huppiflupp/strix-halo-llm-speeds,The text says F16 but the tag says BF16. Exact precision unconfirmed.,https://github.com/huppiflupp/strix-halo-llm-speeds
+39,spark,gem26,Q4_K_M,ollama,39,,,https://ai-muninn.com/en/blog/dgx-spark-gemma4-4-machines-4-models-bandwidth,ASUS GX10 with the same GB10 chip,https://ai-muninn.com/en/blog/dgx-spark-gemma4-4-machines-4-models-bandwidth
+40,spark,gem26,FP8,vllm,38.9,,,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503,"Online FP8 conversion of Google weights, different from the pre-quantized pack",https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503
+41,spark,gem26,BF16,vllm,23.7,3105,,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503,Verified report,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503
+42,m4max,gem26,4-bit,,88.1,1408,,https://llamaperf.com/model/gemma-4,"Aggregate without a recoverable individual hardware, recipe and engine record",
+43,m5max,gem26,4-bit,,113,2645,,https://llamaperf.com/model/gemma-4,"Aggregate without a recoverable individual hardware, recipe and engine record",
+44,m3u,gem26,4-bit,,87.8,2595,,https://llamaperf.com/model/gemma-4,"Aggregate without a recoverable individual hardware, recipe and engine record",
+45,rtx3090,qwen27,Q4_K_M,llama,43.6,1516,,https://dev.to/tps_bench_ff02724955399bc/qwen38-27b-q4km-on-an-rtx-4090-489-toks-and-our-first-scored-run-4j4d,Verified report,https://tpsbench.com/benchmarks/model/qwen3-8-27b
+46,rtx3090,qwen27,Q5_K_M,llama,36.7,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+47,rtx3090,qwen27,Q6_K,llama,34,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+48,rtx3090,qwen27,W4A16,vllm,32.6,,,https://getrigbase.com/gpus/rtx-3090/,Verified report,https://alexander-ollman.github.io/qwen3.8-on-rtx3090/log.html
+49,rtx4090,qwen27,Q4_K_M,llama,48.9,3424,,https://dev.to/tps_bench_ff02724955399bc/qwen38-27b-q4km-on-an-rtx-4090-489-toks-and-our-first-scored-run-4j4d,Verified report,https://tpsbench.com/benchmarks/model/qwen3-8-27b
+50,rtx4090,qwen27,Q5_K_M,llama,41.8,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+51,rtx4090,qwen27,Q6_K,llama,38.7,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+52,rtx4090,qwen27,W4A16,vllm,54.3,,,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/,Verified report,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/
+53,rtx4090,qwen27,Q4_K_M,ollama,39.9,,,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/,Verified report,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/
+54,rtx5090,qwen27,Q4_K_M,llama,77.7,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+55,rtx5090,qwen27,Q6_K,llama,62.3,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+56,rtx5090,qwen27,Q8_0,llama,50.8,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+57,rtx5090,qwen27,W4A16,vllm,85.7,,,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/,Verified report,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/
+58,rtx5090,qwen27,Q4_K_M,ollama,76.8,,,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/,Verified report,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/
+59,pro6000,qwen27,AD-Q4_K_M,,67,,,https://note.com/hacklog_stealth/n/n5d80db68f3f0?hl=en,Secondary rates · runtime unconfirmed,https://note.com/hacklog_stealth/n/n5d80db68f3f0?hl=en
+60,pro6000,qwen27,AD-Q5_K_M,,57,,,https://note.com/hacklog_stealth/n/n5d80db68f3f0?hl=en,Secondary rates · runtime unconfirmed,https://note.com/hacklog_stealth/n/n5d80db68f3f0?hl=en
+61,pro6000,qwen27,AD-Q6_K,,49,,,https://note.com/hacklog_stealth/n/n5d80db68f3f0?hl=en,Secondary rates · runtime unconfirmed,https://note.com/hacklog_stealth/n/n5d80db68f3f0?hl=en
+62,pro6000,qwen27,Q8_0,,50,,,https://note.com/hacklog_stealth/n/n5d80db68f3f0?hl=en,Secondary rates · runtime unconfirmed,https://note.com/hacklog_stealth/n/n5d80db68f3f0?hl=en
+63,rtx5080,qwen27,UD-Q3_K_XL,llama,55.7,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+64,rtx5080,qwen27,UD-IQ4_XS,llama,53,,,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+65,rtx5070,qwen27,4-bit,,54.7,,,https://llamaperf.com/model/qwen3-8,"Aggregate without a recoverable individual hardware, recipe and engine record",
+66,rtx5060,qwen27,UD-IQ4_XS,llama,27.6,,,https://getrigbase.com/gpus/rtx-5060-ti-16gb/,Verified report,https://github.com/ggml-org/llama.cpp/discussions/30328
+67,rtx3060,qwen27,not stated,llama,5.2,,r,https://getrigbase.com/gpus/rtx-3060-12gb/,Quant and host RAM unspecified,https://getrigbase.com/gpus/rtx-3060-12gb/
+68,rx7900,qwen27,4-bit,llama,38.6,,,https://llamaperf.com/engine/llama-cpp,Outside current selector,
+69,r9700,qwen27,UD-Q4_K_XL,llama,26.7,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+70,r9700,qwen27,UD-Q5_K_M,llama,24.5,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+71,r9700,qwen27,UD-Q6_K,llama,23.2,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+72,r9700,qwen27,Q4_K_M,ollama,30,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+73,r9700,qwen27,AWQ INT4,vllm,22,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+74,b70,qwen27,Q4_K_M,llama,27.8,,,https://getrigbase.com/gpus/intel-arc-pro-b70/,Outside current selector,
+75,halo,qwen27,UD-Q3_K_XL,llama,15.8,,,https://getrigbase.com/gpus/strix-halo/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+76,halo,qwen27,UD-Q4_K_M,llama,12.8,,,https://getrigbase.com/gpus/strix-halo/,Verified report,https://valerian.dtdg.fr/blog/2026/amd-strix-halo-llm-benchmark-follow-up/
+77,halo,qwen27,UD-Q6_K,llama,9.7,,,https://getrigbase.com/gpus/strix-halo/,Verified report,https://kingy.ai/blog/qwen3-8-27b-best-quantization-gguf/
+78,halo,qwen27,Q8_0,llama,7.8,,,https://getrigbase.com/gpus/strix-halo/,Verified report,https://howquant.dev/benchmarks/strix-halo-rocm-vs-vulkan/
+79,spark,qwen27,4-bit,,11.6,,,https://llamaperf.com/gpu/dgx-spark,"Aggregate without a recoverable individual hardware, recipe and engine record",
+80,m5max,qwen27,4-bit,mlx,31.8,,,https://getrigbase.com/gpus/apple-m5-max/,Verified report,https://github.com/bluehawana/qwen4-35b-a3b-m5max-eval
+81,m5u,qwen27,4-bit,,50,1800,,https://llamaperf.com/model/qwen3-8,"Aggregate without a recoverable individual hardware, recipe and engine record",
+82,m5u,qwen27,MXFP8,ollama,47.2,,,https://getrigbase.com/gpus/apple-m5-ultra/,96 GB · 64 cores,https://getrigbase.com/gpus/apple-m5-ultra/
+83,m5u,qwen27,BF16,mlx,19.7,,,https://getrigbase.com/gpus/apple-m5-ultra/,Verified report,https://machinelearning.apple.com/research/mlx-distributed-inference
+84,m3u,qwen27,BF16,mlx,12.5,,,https://getrigbase.com/gpus/apple-m3-ultra/,Verified report,https://machinelearning.apple.com/research/mlx-distributed-inference
+85,rtx4090,muse30,UD-Q4_K_XL,llama,53.7,,,https://getrigbase.com/gpus/rtx-4090/,Glimmer 1.0 is a different checkpoint,
+86,m5u,muse30,Meta INT4,llama,54,,,https://getrigbase.com/gpus/apple-m5-ultra/,96 GB Mac,https://getrigbase.com/gpus/apple-m5-ultra/
+87,m5max,muse30,4.7 bpw,mlx,23.8,,,https://getrigbase.com/gpus/apple-m5-max/,36 GB Mac · compact layout,https://getrigbase.com/gpus/apple-m5-max/
+88,m5max,muse30,oQ8e,mlx,18,,,https://getrigbase.com/gpus/apple-m5-max/,Verified plain oMLX session,https://omlx.ai/benchmarks/performance/vp99lsl2
+89,halo,muse30,Q4_K_M,llama,12.4,357,,https://github.com/huppiflupp/strix-halo-llm-speeds,Glimmer 1.0 is a different model revision,
+90,rtx5090,gem31,Q4_K_M,llama,71.3,,,https://getrigbase.com/gpus/rtx-5090/,Verified report,https://localllmadvisor.com/can-run/gemma-4-31b-on-rtx-5090-32gb.html
+91,rtx5090,gem31,Q4_K_M,ollama,62,,,https://ai-muninn.com/en/blog/dgx-spark-gemma4-4-machines-4-models-bandwidth,Verified report,https://ai-muninn.com/en/blog/dgx-spark-gemma4-4-machines-4-models-bandwidth
+92,rtx4090,gem31,not stated,llama,43.8,,,https://getrigbase.com/gpus/rtx-4090/,Verified report,https://llamabench.ai/browse/rtx4090/gemma-4-31b-it
+93,halo,gem31,Q4_K_M,llama,11.3,,,https://getrigbase.com/gpus/strix-halo/,Verified report,https://valerian.dtdg.fr/blog/2026/amd-strix-halo-llm-benchmark-follow-up/
+94,halo,gem31,Q6_K,llama,8.1,,,https://getrigbase.com/gpus/strix-halo/,Verified report,https://valerian.dtdg.fr/blog/2026/amd-strix-halo-llm-benchmark-follow-up/
+95,halo,gem31,Q8_0,llama,6.5,,,https://getrigbase.com/gpus/strix-halo/,Verified report,https://valerian.dtdg.fr/blog/2026/amd-strix-halo-llm-benchmark-follow-up/
+96,halo,gem31,Q4_K_M,ollama,9.7,,,https://github.com/huppiflupp/strix-halo-llm-speeds,Verified report,https://github.com/huppiflupp/strix-halo-llm-speeds/blob/main/models.csv
+97,spark,gem31,Q4_K_M,ollama,9,,,https://ai-muninn.com/en/blog/dgx-spark-gemma4-4-machines-4-models-bandwidth,ASUS GX10 with the same GB10 chip,https://ai-muninn.com/en/blog/dgx-spark-gemma4-4-machines-4-models-bandwidth
+98,spark,gem31,AWQ INT4,vllm,10.6,,,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503,Verified report,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503
+99,spark,gem31,AWQ INT8,vllm,6.5,,,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503,Verified report,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503
+100,spark,gem31,BF16,vllm,3.7,,,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503,Verified report,https://forums.developer.nvidia.com/t/gemma-4-day-1-inference-on-nvidia-dgx-spark-preliminary-benchmarks/365503
+101,m5max,gem31,Q4_K_M,ollama,15,168,,https://llamaperf.com/model/gemma-4,Long context · prompt depth unknown,https://llamaperf.com/report/ab331bf6-fce5-40a3-a6c7-8e5e3f8ddb04
+102,rtx5090,q36,Q4_K_M,llama,274,,,https://getrigbase.com/gpus/rtx-5090/,Two RTX 5090 cards,
+103,rtx4090,q36,Q4_K_M,llama,160.6,,,https://getrigbase.com/gpus/rtx-4090/,Verified report,https://llm-speed.com/r/r_m6j1zxwvp-f
+104,rtx3090,q36,Q4_K_M,llama,162.2,,,https://getrigbase.com/gpus/rtx-3090/,Verified report,https://insiderllm.com/guides/nemotron-3-5-bolt-24gb-rtx-3090/
+105,pro6000,q36,NVFP4,vllm,261,,,https://getrigbase.com/gpus/rtx-pro-6000/,Max-Q with tuned kernels,https://ure.us/articles/m5-ultra-vs-rtx-pro-6000/
+106,r9700,q36,Q4_K_M,llama,117.7,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+107,r9700,q36,Q5_K_M,llama,109.7,,,https://getrigbase.com/gpus/radeon-ai-pro-r9700/,Outside current selector,
+108,rx7900,q36,UD-Q4_K_XL,llama,87.2,,,https://getrigbase.com/gpus/radeon-rx-7900-xtx/,Outside current selector,
+109,b70,q36,GPTQ INT4,vllm,120,,,https://getrigbase.com/gpus/intel-arc-pro-b70/,Outside current selector,
+110,halo,q36,Q4_K_M,llama,62,,,https://getrigbase.com/gpus/strix-halo/,Unsloth Q4_K_M described as dynamic · exact recipe unconfirmed,https://vitorpontual.com/posts/two-ai-boxes-3-the-benchmarks/
+111,halo,q36,Q8_0,llama,54,,,https://getrigbase.com/gpus/strix-halo/,Verified report,https://vitorpontual.com/posts/two-ai-boxes-3-the-benchmarks/
+112,halo,q36,4-bit,ollama,54.4,,,https://getrigbase.com/gpus/strix-halo/,4-bit recipe unspecified,https://getrigbase.com/gpus/strix-halo/
+113,spark,q36,NVFP4,vllm,78.1,,,https://dev.to/rigbase/what-gpu-do-you-need-for-qwen38-qwen36-gemma-4-and-gpt-oss-locally-measured-oct-2026-1eg6,Verified report,https://ctala.github.io/local-llm-agentic-workflows/benchmarks/
+114,m4max,q36,4-bit,mlx,140.3,,,https://getrigbase.com/gpus/apple-m4-max/,Verified plain oMLX session,https://omlx.ai/benchmarks/performance/ll4z3gvn
+115,m5max,q36,4-bit,mlx,145.8,,,https://getrigbase.com/gpus/apple-m5-max/,36 GB Mac · unspecified recipe,https://getrigbase.com/gpus/apple-m5-max/
+116,m5u,q36,4-bit,mlx,157,,,https://getrigbase.com/gpus/apple-m5-ultra/,256 GB · bare MLX kernel,https://ure.us/articles/m5-ultra-vs-rtx-pro-6000/
+117,m5u,q36,UD-Q4_K_XL,llama,134,,,https://getrigbase.com/gpus/apple-m5-ultra/,256 GB Mac,https://ure.us/articles/m5-ultra-vs-rtx-pro-6000/
+118,rtx5090,qwen4,4-bit,llama,169,,,https://www.artificialignorance.net/qwen4-35b-a3b-vs-qwen3-8-27b/,Verified report,https://unsloth.ai/docs/models/qwen4
+119,rtx4090,qwen4,Q4_K_M,llama,136.2,,,https://llamaperf.com/model/qwen4,"Aggregate without a recoverable individual hardware, recipe and engine record",
+120,rtx3090,qwen4,4-bit,,167.2,,,https://llamaperf.com/model/qwen4,"Aggregate without a recoverable individual hardware, recipe and engine record",
+121,rtx5080,qwen4,Ollama default,ollama,68.4,,r,https://getrigbase.com/gpus/rtx-5080/,Custom wrapper,https://github.com/Wuller/ollama-qwen4-moe-rtx5080
+122,rtx5060,qwen4,IQ4_XS,llama,60,,r,https://llamaperf.com/model/qwen4,"Aggregate without a recoverable individual hardware, recipe and engine record",
+123,halo,qwen4,UD-Q4_K_XL,llama,51.8,,,https://getrigbase.com/gpus/strix-halo/,PaoAI with a separate PLE file,
+124,m5max,qwen4,UD-Q4_K_XL,llama,91.2,,,https://getrigbase.com/gpus/apple-m5-max/,Verified report,https://unsloth.ai/docs/models/qwen4
+125,m5max,qwen4,4-bit,ollama,90,,,https://getrigbase.com/gpus/apple-m5-max/,64 GB Mac · unspecified recipe,https://getrigbase.com/gpus/apple-m5-max/
+126,m5max,qwen4,oQ4e,mlx,123.9,,,https://getrigbase.com/gpus/apple-m5-max/,64 GB Mac · 40 GPU cores,https://omlx.ai/benchmarks/performance/apu2i15u
+127,m5max,qwen4,oQ6e,mlx,121.6,,,https://getrigbase.com/gpus/apple-m5-max/,Verified plain oMLX session,https://omlx.ai/benchmarks/performance/0lt6dd06
+128,m4max,qwen4,oQ4e,mlx,118.7,,,https://getrigbase.com/gpus/apple-m4-max/,48 GB Mac · 40 GPU cores,https://omlx.ai/benchmarks/performance/32i8nj70
+129,m4max,qwen4,oQ6e,mlx,105.8,,,https://getrigbase.com/gpus/apple-m4-max/,Verified plain oMLX session,https://omlx.ai/benchmarks/performance/jfvxkycv
+130,m3u,qwen4,oQ4e,mlx,141.4,,,https://getrigbase.com/gpus/apple-m3-ultra/,96 GB Mac · 60 GPU cores,https://omlx.ai/benchmarks/performance/hozi2h9v
+131,m3u,qwen4,oQ6e,mlx,127.8,,,https://getrigbase.com/gpus/apple-m3-ultra/,256 GB Mac · 60 GPU cores,https://omlx.ai/benchmarks/performance/fw9hwsea
+132,m5u,qwen4,oQ6e,mlx,148.7,,,https://getrigbase.com/gpus/apple-m5-ultra/,96 GB Mac · 80 GPU cores,https://omlx.ai/benchmarks/performance/o0u05bvs
+133,pro6000,llama70,Q4_K_XL,llama,28.2,,,https://www.hardware-corner.net/gpu-ranking-local-llm/,Outside current selector,
+134,spark,llama70,Q4_K_M,ollama,4.4,,,https://computingforgeeks.com/dgx-spark-vs-strix-halo-vs-mac-studio/,Outside current selector,
+135,halo,llama70,Q4_K_M,llama,5,,,https://getrigbase.com/gpus/strix-halo/,Outside current selector,
+136,m3u,llama70,not stated,llama,14.1,,,https://getrigbase.com/gpus/apple-m3-ultra/,Outside current selector,
+137,m5u,llama70,4-bit,mlx,25.2,,,https://getrigbase.com/gpus/apple-m5-ultra/,Outside current selector,
+138,pro6000,oss120,MXFP4,llama,196.3,5518,,https://github.com/ggml-org/llama.cpp/discussions/15396,Verified report,https://github.com/ggml-org/llama.cpp/discussions/15396
+139,halo,oss120,MXFP4,llama,56.6,720,,https://computingforgeeks.com/dgx-spark-vs-strix-halo-vs-mac-studio/,Verified report,https://kyuz0.github.io/amd-strix-halo-toolboxes/results.json
+140,spark,oss120,MXFP4,llama,58.7,2444,,https://github.com/ggml-org/llama.cpp/blob/master/benches/dgx-spark/dgx-spark.md,Verified report,https://github.com/ggml-org/llama.cpp/blob/v1.3.0/benches/dgx-spark/dgx-spark.md
+141,spark,oss120,MXFP4,ollama,41.1,,,https://computingforgeeks.com/dgx-spark-vs-strix-halo-vs-mac-studio/,Verified report,https://ollama.com/blog/nvidia-spark-performance
+142,m5max,oss120,4-bit,mlx,114,,,https://llamaperf.com/model/gpt-oss,Reported runtime was mlxcel,
+143,m5u,oss120,MXFP4,mlx,121.4,,,https://getrigbase.com/gpus/apple-m5-ultra/,256 GB Mac · MXFP4-Q8,https://getrigbase.com/gpus/apple-m5-ultra/
+144,m5u,oss120,MXFP4,ollama,95,,,https://getrigbase.com/gpus/apple-m5-ultra/,96 GB Mac · 64 cores,https://getrigbase.com/gpus/apple-m5-ultra/
+145,rtx3090,oss120,Q4_K_M,llama,18.1,,r,https://getrigbase.com/gpus/rtx-3090/,12-slot Timebench run with NVMe paging. No isolated single-session timing.,
+146,pro6000,flash,IQ3_S,llama,102.9,,,https://getrigbase.com/gpus/rtx-pro-6000/,Verified report,https://research.strata2signal.com/flash-next-on-three-cards/
+147,halo,flash,i1-Q4_K_M,llama,30.6,,,https://getrigbase.com/gpus/strix-halo/,Modified checkpoint,
+148,m5max,flash,UD-IQ4_XS,llama,44.4,,,https://getrigbase.com/gpus/apple-m5-max/,Verified report,https://heretik.io/qwen38-flash-next-mtp-macbook/
+149,m5max,flash,oQ4e,mlx,50,,,https://getrigbase.com/gpus/apple-m5-max/,Only a cross-context range was reported,https://heretik.io/qwen38-flash-next-mtp-macbook/
+150,m5u,flash,UD-Q4_K_XL,llama,46.1,,,https://getrigbase.com/gpus/apple-m5-ultra/,256 GB Mac,https://getrigbase.com/gpus/apple-m5-ultra/
+151,rtx5090,flash,4-bit,,40,1250,r,https://llamaperf.com/model/qwen3-8,"Aggregate without a recoverable individual hardware, recipe and engine record",
+152,rtx4090,flash,4-bit,,33.6,1944,r,https://llamaperf.com/model/qwen3-8,"Aggregate without a recoverable individual hardware, recipe and engine record",
+153,rtx3090,flash,4-bit,,18,190,r,https://llamaperf.com/model/qwen3-8,"Aggregate without a recoverable individual hardware, recipe and engine record",
+154,r9700,flash,4-bit,,31.3,1002,r,https://llamaperf.com/model/qwen3-8,Outside current selector,
+155,rtx3060,flash,4-bit,,24,175,r,https://llamaperf.com/model/qwen3-8,"Aggregate without a recoverable individual hardware, recipe and engine record",
+156,rtx3090,qwen27,Q4_K_M,llama,50.9,,s,https://dev.to/rigbase/what-gpu-do-you-need-for-qwen38-qwen36-gemma-4-and-gpt-oss-locally-measured-oct-2026-1eg6,Reported in secondary comparison · exact file unconfirmed,https://getrigbase.com/builds/rtx-3090-qwen38-27b-openjet-megakernel/
+157,rtx4090,qwen27,Q4_K_M,ollama,76.2,,s,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/,Assisted report,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/
+158,rtx5090,qwen27,Q4_K_M,ollama,129.7,,s,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/,Assisted report,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/
+159,rtx5090,qwen27,W4A16,vllm,135.3,,s,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/,Assisted report,https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/
+160,rtx5090,qwen27,Q4_K_M,llama,136.7,,s,https://getrigbase.com/gpus/rtx-5090/,Assisted report,https://kgptalkie.com/tutorials/llm-benchmarking/qwen-3-8-27b-llama-cpp-speed-settings
+161,rtx5060,qwen27,UD-IQ4_XS,llama,50.2,,s,https://getrigbase.com/gpus/rtx-5060-ti-16gb/,Assisted report,https://github.com/ggml-org/llama.cpp/discussions/30328
+162,pro6000,qwen27,NVFP4,vllm,150,,s,https://getrigbase.com/gpus/rtx-pro-6000/,Modified checkpoint on a Max-Q variant,
+163,b70,qwen27,GPTQ INT4,vllm,66,,s,https://getrigbase.com/gpus/intel-arc-pro-b70/,Outside current selector,
+164,halo,qwen27,Q6_K,llama,18,,s,https://dev.to/rigbase/what-gpu-do-you-need-for-qwen38-qwen36-gemma-4-and-gpt-oss-locally-measured-oct-2026-1eg6,Different Q6_K build,https://sleepingrobots.com/dreams/qwen38-mtp-strix-halo/
+165,spark,qwen27,not stated,vllm,19,,s,https://dev.to/rigbase/what-gpu-do-you-need-for-qwen38-qwen36-gemma-4-and-gpt-oss-locally-measured-oct-2026-1eg6,Quant unconfirmed,https://ctala.github.io/local-llm-agentic-workflows/benchmarks/
+166,m4max,qwen27,oQ4e,mlx,53.3,274,s,https://llamaperf.com/model/qwen3-8,"Aggregate without a recoverable individual hardware, recipe and engine record",
+167,rtx5090,qwen4,4-bit,llama,224,,s,https://www.artificialignorance.net/qwen4-35b-a3b-vs-qwen3-8-27b/,Assisted report,https://unsloth.ai/docs/models/qwen4
+168,m5max,qwen4,4-bit,llama,119,,s,https://www.artificialignorance.net/qwen4-35b-a3b-vs-qwen3-8-27b/,Assisted report,https://unsloth.ai/docs/models/qwen4
+169,rx7900,q36,UD-Q4_K_XL,llama,135.2,,s,https://getrigbase.com/gpus/radeon-rx-7900-xtx/,Outside current selector,
+170,spark,flash,NVFP4 mix,vllm,43.8,,s,https://forums.developer.nvidia.com/t/fitting-qwen3-8-flash-next-180b-onto-one-dgx-spark-44-tok-s-at-four-bits/382117,Custom dense FP8 conversion and product-quantized draft head,https://forums.developer.nvidia.com/t/fitting-qwen3-8-flash-next-180b-onto-one-dgx-spark-44-tok-s-at-four-bits/382117
+171,m4pro,q36,MLX 4-bit,mlx,94.7,,,https://getrigbase.com/gpus/apple-m4-pro/,Verified plain oMLX session,https://omlx.ai/benchmarks/performance/x6c3ef5a
+172,m4pro,qwen4,MLX 4-bit,mlx,85.3,,,https://getrigbase.com/gpus/apple-m4-pro/,Verified plain oMLX session,https://omlx.ai/benchmarks/performance/uibcbe4p
+173,m5pro,gem26,MLX 4-bit,mlx,85.1,,,https://getrigbase.com/gpus/apple-m5-pro/,Verified report,https://huggingface.co/datasets/pratikgx/1000-rewrites-later/blob/3ad6fe5d5ad7b77d6f22210cb8a2da6025873b55/summary.csv
+174,m5pro,q36,MLX 4-bit,mlx,100.2,,,https://getrigbase.com/gpus/apple-m5-pro/,Verified report,https://huggingface.co/datasets/pratikgx/1000-rewrites-later/blob/3ad6fe5d5ad7b77d6f22210cb8a2da6025873b55/summary.csv
+175,m5pro,q36,oQ6e,mlx,33.9,,,https://getrigbase.com/gpus/apple-m5-pro/,Corrected model to Qwen4 and engine to oMLX,https://omlx.ai/benchmarks/performance/j3d89yd9
+176,m5pro,qwen27,MLX 4-bit,mlx,17.7,,,https://getrigbase.com/gpus/apple-m5-pro/,Verified report,https://huggingface.co/datasets/pratikgx/1000-rewrites-later/blob/3ad6fe5d5ad7b77d6f22210cb8a2da6025873b55/summary.csv
+177,m5pro,qwen4,UD-Q4_K_M,llama,52.5,,,https://getrigbase.com/gpus/apple-m5-pro/,48 GB Mac · 16 cores,https://getrigbase.com/gpus/apple-m5-pro/
+178,m5pro,muse30,QAT INT4,mlx,16.4,,,https://getrigbase.com/gpus/apple-m5-pro/,Verified report,https://huggingface.co/Avifenesh/Muse-Glimmer-1.5-30B-INT4-MLX/blob/8eda84afe2a68aeae0ae86eb9de95b2ad214fae2/README.md
+179,m5pro,muse30,Q4_K,llama,18.2,,,https://getrigbase.com/gpus/apple-m5-pro/,Verified report,https://huggingface.co/datasets/pratikgx/muse-glimmer-15-30b-m5-pro-mac-mini-bench/blob/96fd27d2c43888e0590c3cf4ec1e9e3efcbcc384/results/muse-glimmer-15-perf-summary.csv
+180,m5pro,muse30,oQ8e,mlx,9.8,,,https://getrigbase.com/gpus/apple-m5-pro/,Verified report,https://huggingface.co/datasets/pratikgx/muse-glimmer-15-30b-m5-pro-mac-mini-bench/blob/96fd27d2c43888e0590c3cf4ec1e9e3efcbcc384/results/muse-glimmer-15-perf-summary.csv
+181,halo,qwen4,Q8_0,llama,40.4,971,,https://lilting.ch/en/articles/qwen4-35b-a3b-evo-x2-m1max-test,"64 GB EVO-X2, different memory profile",https://lilting.ch/en/articles/qwen4-35b-a3b-evo-x2-m1max-test
+182,spark,nano,MXFP4,llama,36.1,,,https://dev.classmethod.jp/en/articles/dgx-spark-mistral-5-nano-first-touch/,Different GGUF and fakerybakery fork,https://dev.classmethod.jp/en/articles/dgx-spark-mistral-5-nano-first-touch/
+183,spark,nano,MXFP4,ds4,34.6,,,https://www.contextstudios.ai/local-ai/antirez--ds4-mistral5-nano-mxfp4-1x-spark,Verified report,https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/docs/MISTRAL5.md
+184,halo,nano,MXFP4,ds4,32.9,,,https://www.contextstudios.ai/local-ai/antirez--ds4-mistral5-nano-mxfp4-strixhalo.md,Verified report,https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/docs/MISTRAL5.md
+185,halo,nano,MXFP4,llama,31,,,https://localaimaster.com/blog/mistral-5-nano-local-setup,Verified report,https://github.com/ggml-org/llama.cpp/pull/35314
+186,m5max,nano,MXFP4,ds4,69.6,1187,,https://www.contextstudios.ai/local-ai/antirez--ds4-mistral5-nano-mxfp4-m5max,Verified report,https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/docs/MISTRAL5.md
+187,spark,glm,UD-Q2_K_XL,llama,17.7,,,https://dev.classmethod.jp/en/articles/dgx-spark-glm-5-3-flash-first-touch/,"Unsloth fork, before upstream support",https://dev.classmethod.jp/en/articles/dgx-spark-glm-5-3-flash-first-touch/
+188,spark,glm,UD-IQ3_XXS,llama,15.2,,,https://dev.classmethod.jp/en/articles/dgx-spark-glm-5-3-flash-first-touch/,"Unsloth fork, before upstream support",https://dev.classmethod.jp/en/articles/dgx-spark-glm-5-3-flash-first-touch/
+189,halo,glm,IQ2_XXS,llama,30.4,,,https://github.com/huppiflupp/strix-halo-llm-speeds,Custom a4 requant and local Vulkan patches,https://github.com/huppiflupp/strix-halo-llm-speeds
+190,m5u,ds41,2-bit S,,58.9,,,https://ai.satyajit.si/articles/inferssd-and-local-code,Local Code on a 512 GB Mac is a different engine,
+191,m3u,ds41,not stated,mlx,49,,,https://getrigbase.com/gpus/apple-m3-ultra/,Unspecified quant and checkpoint revision,https://getrigbase.com/gpus/apple-m3-ultra/
+192,m3u,mflash,not stated,mlx,15.5,,,https://atomic.chat/blog/guides/how-to-run-mistral-5-flash-locally,Inferencer.app benchmark,
+193,m5u,mflash,oQ4e,mlx,61.8,,,https://getrigbase.com/gpus/apple-m5-ultra/,Hardware capacity and drafting unconfirmed,https://getrigbase.com/gpus/apple-m5-ultra/
+194,rtx5090,gem12,FP8,basalt,215,11999,d,https://basaltllm.com/engine/,Replaced leaderboard peak with pinned per-prompt tests,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/gemma4.md
+195,rtx5090,gem26,NVFP4,basalt,435.2,22510,d,https://basaltllm.com/engine/,Replaced leaderboard peak with pinned per-prompt tests,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/gemma4.md
+196,rtx5090,gem31,NVFP4,basalt,135.3,6893,d,https://basaltllm.com/engine/,Replaced leaderboard peak with pinned per-prompt tests,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/gemma4.md
+197,rtx5090,qwen27,NVFP4,basalt,242.5,14013,d,https://basaltllm.com/engine/,Replaced leaderboard peak with pinned per-prompt tests,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/qwen38-27b.md
+198,rtx5090,q36,NVFP4,basalt,628,29567,d,https://basaltllm.com/engine/,Replaced leaderboard peak with pinned per-prompt tests,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/qwen36-35b-a3b.md
+199,rtx5090,muse30,NVFP4,basalt,263.2,13049,d,https://basaltllm.com/engine/,Replaced leaderboard peak with pinned per-prompt tests,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/museglimmer.md
+200,rtx5090,flash,NVFP4,basalt,180,6492,rd,https://senn-tech.com/en/blog/basalt-inference-engine-rtx-5090-numbers,Early conversion. Exact current pack and draft settings differ.,https://senn-tech.com/en/blog/basalt-inference-engine-rtx-5090-numbers
+201,rtx5090,flash,NVFP4,strata,123,4129,rd,https://senn-tech.com/en/blog/basalt-inference-engine-rtx-5090-numbers,Early conversion. Exact current pack and draft settings differ.,https://senn-tech.com/en/blog/basalt-inference-engine-rtx-5090-numbers
+202,rtx5090,nano,MXFP4,basalt,860.1,18997,rd,https://basaltllm.com/engine/,Peak submission without an identified prompt or host memory,https://basaltllm.com/engine/
+203,rtx5090,flash,IQ3_S,basalt,227,,rd,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/,Prior Basalt conversion is absent from current pack list. Source states a range only.,
+204,rtx5090,flash,IQ3_S,strata,183,,rd,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/,Host capacity unconfirmed for expert offload,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/
+205,rtx5090,flash,Q2_0,basalt,388,,rd,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/,Prior Basalt conversion is absent from current pack list. Source states a range only.,
+206,rtx5090,flash,Q2_0,strata,241,,rd,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/,Host capacity unconfirmed for expert offload,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/
+207,rtx5060,qwen4,NVFP4,basalt,404.1,11066,rd,https://basaltllm.com/engine/,Peak submission without an identified prompt or host memory,https://basaltllm.com/engine/
+208,rtx5080,qwen4,NVFP4,basalt,610.3,13613,rd,https://basaltllm.com/engine/,Peak submission without an identified prompt or host memory,https://basaltllm.com/engine/
+209,rtx4090,qwen4,NVFP4,ada,276,15400,rd,https://tekblueprint.org/recipes/basalt-ada-qwen4-35b-rtx4090/,Assisted report,https://tekblueprint.org/recipes/basalt-ada-qwen4-35b-rtx4090/
+210,rtx4090,flash,IQ3_XXS,ada,163,6341,rd,https://github.com/antoinewakim/Basalt-4090,Cited Basalt-4090 fork no longer shows these numbers. Separate from Basalt-Ada.,
+211,rtx4090,flash,IQ3_XXS,strata,147,5279,rd,https://github.com/antoinewakim/Basalt-4090,Cited Basalt-4090 fork no longer shows these numbers. Separate from Basalt-Ada.,
+212,rtx3090,flash,IQ3_XXS,strata,118.9,2187,rd,https://insiderllm.com/guides/strata-vs-llama-cpp-rtx-3090/,Assisted report,https://insiderllm.com/guides/strata-vs-llama-cpp-rtx-3090/
+213,rtx3090,flash,IQ3_XXS,llama,19.1,753,r,https://insiderllm.com/guides/strata-vs-llama-cpp-rtx-3090/,Verified report,https://insiderllm.com/guides/strata-vs-llama-cpp-rtx-3090/
+214,rtx3060,flash,IQ3_XXS,strata,41.5,945,rd,https://insiderllm.com/guides/strata-vs-llama-cpp-rtx-3090/,Assisted report,https://insiderllm.com/guides/strata-vs-llama-cpp-rtx-3090/
+215,rtx5060,flash,IQ3_S,strata,48.2,343,rd,https://github.com/Niko1221/Strata/blob/main/docs/COMMUNITY_BENCHMARKS.md,Assisted report,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/bench-results/2026-10-09-community-rtx-5060ti-wsl2-iq3_s-0141/README.md
+216,rtx5060,flash,IQ3_XXS,llama,9.3,,r,https://ga5in.com/blog/2026-08-28-qwen-flash-next-ngram-paging,Verified report,https://ga5in.com/blog/2026-08-28-qwen-flash-next-ngram-paging
+217,halo,flash,UD-IQ4_XS,strata,59.2,969,d,https://github.com/Niko1221/Strata/blob/main/docs/COMMUNITY_BENCHMARKS.md,Assisted report,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/bench-results/2026-10-09-community-strix-halo-laptop-70w/README.md
+218,halo,flash,IQ3_XXS,strata,53.5,,d,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/,Assisted report,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/
+219,halo,flash,Q2_0,strata,60,,d,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/,Assisted report,https://akitaonrails.com/en/2026/10/27/llm-benchmark-best-open-source-llms-for-home-hardware/
+220,rtx3060,q36,UD-Q5_K_XL,llama,64.4,,r,https://github.com/RustingStudio/RustingStrata/blob/main/docs/BENCHMARKS.md,"Corrected to UD-Q5_K_M with MTP weights, drafting off",https://github.com/RustingStudio/RustingStrata/blob/eb1f8621daf150f189c3402dc114fd9e3d4f773f/docs/results/comparisons.md
+221,rtx3060,q36,Q3_K_M,llama,67.5,,r,https://github.com/RustingStudio/RustingStrata/blob/main/docs/BENCHMARKS.md,Verified report,https://github.com/RustingStudio/RustingStrata/blob/eb1f8621daf150f189c3402dc114fd9e3d4f773f/docs/results/comparisons.md
+222,rtx3060,q36,Q2,llama,68.4,,r,https://github.com/RustingStudio/RustingStrata/blob/main/docs/BENCHMARKS.md,Verified report,https://github.com/RustingStudio/RustingStrata/blob/eb1f8621daf150f189c3402dc114fd9e3d4f773f/docs/results/comparisons.md
+223,rtx3060,flash,IQ2_XS,llama,25.6,,r,https://github.com/RustingStudio/RustingStrata/blob/main/docs/BENCHMARKS.md,Verified report,https://github.com/RustingStudio/RustingStrata/blob/eb1f8621daf150f189c3402dc114fd9e3d4f773f/docs/results/comparisons.md
+224,spark,ds41,IQ2_XXS,mag,44,,rd,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+225,rtx5090,ds41,IQ2_XXS,mag,29,,rd,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+226,m5pro,ds41,IQ2_XXS,mag,15,,rd,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+227,rtx3090,ds41,IQ2_XXS,mag,15,,rd,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+228,rtx3060,ds41,IQ2_XXS,mag,6,,rd,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+229,spark,flash,Q2_0,mag,92,,d,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+230,rtx5090,flash,Q2_0,mag,92,,rd,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+231,m5pro,flash,Q2_0,mag,56,,rd,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+232,spark,glm,2-bit,mag,36,,d,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+233,rtx5090,qwen4,NVFP4,mag,241,,d,https://explainx.ai/blog/magnitude-expert-streaming-ssd-ram-deepseek-v4-1-flash-single-gpu-github-trending-december-2026,Superseded by primary vendor table with version and hardware,https://magnitude.dev/benchmarks
+234,rtx5090,glm,EXL3 3.05 bpw,maya,30.1,,rd,https://getrigbase.com/gpus/rtx-5090/,Earlier Project Maya format,https://dev.to/seppegadeyne/four-big-local-llms-on-one-rtx-5090-and-128-gb-of-ram-benchmarked-side-by-side-2h8j
+235,rtx5090,ds41,Maya-S,maya,24.9,,rd,https://getrigbase.com/gpus/rtx-5090/,Earlier Project Maya format,https://dev.to/seppegadeyne/four-big-local-llms-on-one-rtx-5090-and-128-gb-of-ram-benchmarked-side-by-side-2h8j
+236,rtx5090,ink,NVFP4,vllm,158.2,,,https://petronellatech.com/ai/llm-benchmarks/models/inkling-2-mini/,Verified report,https://petronellatech.com/ai/llm-benchmarks/models/inkling-2-mini/
+237,rtx5090,ink,NVFP4,basalt,351.2,,d,https://basaltllm.com/engine/,Replaced leaderboard peak with pinned per-prompt tests,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/inkling2.md
+238,rtx3090,ink,W4A16,vllm,73.5,,,https://getrigbase.com/gpus/rtx-3090/,Recipe uses an Ampere overlay,https://github.com/tonyd2wild/Inkling-2-Mini-W4A16-RTX3090
+239,halo,ink,UD-Q4_K_XL,llama,23.9,,,https://petronellatech.com/ai/llm-benchmarks/models/inkling-2-mini/,"Ryzen AI Max+ PRO 495 with 192 GB, different APU",https://petronellatech.com/ai/llm-benchmarks/models/inkling-2-mini/
+240,m5max,ink,MLX 4-bit,mlx,91.6,,,https://llmcheck.net/models/inkling-2-mini-on-m5-max/,Rapid-MLX benchmark,
+241,m5max,ink,oQ4e,mlx,71.7,,,https://llmcheck.net/models/inkling-2-mini-on-m5-max/,Verified plain oMLX session,https://omlx.ai/benchmarks/performance/qntr6kml
+242,m5pro,ink,IQ4_NL,llama,30,,,https://getrigbase.com/gpus/apple-m5-pro/,Verified report,https://huggingface.co/datasets/pratikgx/inkling-2-mini-m5-pro-mac-mini-bench/blob/02cb3e4526c6645efc575d84c0b960e11cadbec3/results.csv
+243,m5max,ink,Pulsar default,pulsar,197,,d,https://getrigbase.com/gpus/apple-m5-max/,Assisted report,https://github.com/loopai-hq/pulsar/blob/v1.6.3/docs/BENCHMARKS.md
+244,m5max,qwen4,MLX 4-bit,pulsar,473,,d,https://getrigbase.com/gpus/apple-m5-max/,Assisted report,https://github.com/loopai-hq/pulsar/blob/v1.6.3/docs/BENCHMARKS.md
+245,m5max,muse30,Meta INT4,pulsar,222,,d,https://getrigbase.com/gpus/apple-m5-max/,Assisted report,https://github.com/loopai-hq/pulsar/blob/v1.6.3/docs/BENCHMARKS.md
+246,m5u,glm54,MLX 4-bit,mlx,13.9,,,https://llmcheck.net/blog/glm-5-4-mac/,Exact MLX build and loader patch unconfirmed,https://omlx.ai/benchmarks/performance/d6ys549m
+247,m3u,glm54,4-bit,mlx,10.8,,,https://llmcheck.net/blog/glm-5-4-mac/,Inferencer.app benchmark,
+248,m5u,muse30,MLX 4-bit,mlx,57.2,,,https://getrigbase.com/gpus/apple-m5-ultra/,No memory or exact recipe given in release notes,https://getrigbase.com/gpus/apple-m5-ultra/
+249,spark,qwen4,FP8,vllm,43.7,,,https://hwbusters.com/systems/qwen4-benchmarks-dgx-spark-rtx-5090/,Assisted report,https://hwbusters.com/systems/qwen4-benchmarks-dgx-spark-rtx-5090/
+250,rtx5090,qwen27,NVFP4,llama,84.8,,,https://getrigbase.com/gpus/rtx-5090/,Verified report,https://huggingface.co/LibertAIDAI/Qwen3.8-27B-NVFP4-GGUF
+251,halo,nano,MXFP4 and BF16,llama,19.8,,,https://getrigbase.com/gpus/strix-halo/,Larger custom mixed precision weights,
+252,rtx5060,flash,IQ3_XXS,basalt,342,,rd,https://getrigbase.com/gpus/rtx-5060-ti-16gb/,Dual GPUs (5090 + 5060 Ti),
+253,rtx5060,flash,UD-IQ4_XS,basalt,300,,rd,https://getrigbase.com/gpus/rtx-5060-ti-16gb/,Dual GPUs (5090 + 5060 Ti),
+254,rtx5060,flash,NVFP4,basalt,307,,rd,https://getrigbase.com/gpus/rtx-5060-ti-16gb/,Dual GPUs (5090 + 5060 Ti),
+255,rtx5060,flash,Q8_0,basalt,112,,rd,https://getrigbase.com/gpus/rtx-5060-ti-16gb/,Dual GPUs (5090 + 5060 Ti),
+256,rtx5060,flash,Q2_0,strata,93,,rd,https://getrigbase.com/gpus/rtx-5060-ti-16gb/,External GPU · draft settings unclear,https://stefanosomenzi.com/strata-rtx-5060-ti-16gb-vram-q2-0/
+257,rtx5090,muse30,4-bit,mag,376,,d,https://getrigbase.com/gpus/rtx-5090/,No matching Muse 1.5 rows on the current vendor table,https://magnitude.dev/benchmarks
+258,rtx3090,muse30,4-bit,mag,159,,d,https://getrigbase.com/gpus/rtx-3090/,No matching Muse 1.5 rows on the current vendor table,https://magnitude.dev/benchmarks
+259,spark,ds41,Q8_0,llama,1.6,2.7,r,https://www.x-cmd.com/install/inferssd/,Older DeepSeek 1017 checkpoint · llama.cpp fork,https://github.com/wici-ai/inferssd/blob/261229.900/docs/benchmarks/methodology.md
+260,xeon,q36,UD-Q4_K_XL,ik,26.6,,r,https://retakedata.com/posts/2026/10/cpu-llm-benchmark/,Historical file. Current ik_llama.cpp warns against Unsloth XL.,https://retakedata.com/data/cpu-llm-study-2026/benchmarks.csv
+261,xeon,oss20,MXFP4,ik,31,,r,https://retakedata.com/posts/2026/10/cpu-llm-benchmark/,Verified report,https://retakedata.com/data/cpu-llm-study-2026/benchmarks.csv
+262,xeon,oss120,not stated,ik,20,,r,https://retakedata.com/posts/2026/10/cpu-llm-benchmark/,Verified report,https://retakedata.com/data/cpu-llm-study-2026/benchmarks.csv
+263,xeon,oss120,not stated,llama,16.1,,r,https://retakedata.com/posts/2026/10/cpu-llm-benchmark/,Verified report,https://retakedata.com/data/cpu-llm-study-2026/benchmarks.csv
+264,xeon,qwen27,not stated,ik,7,,r,https://retakedata.com/posts/2026/10/cpu-llm-benchmark/,The local filename lacks a repository and revision. Q4_K_M comes in several builds.,https://retakedata.com/data/cpu-llm-study-2026/benchmarks.csv
+265,ddr5,q36,not stated,colibri,6,,r,https://raw.githubusercontent.com/JustVugg/colibri/main/README.md,Legacy preset without a matching GGUF recipe,https://github.com/JustVugg/colibri/blob/v2.5.0/docs/guide.md
+266,ddr5,qwen4,UD-Q4_K_XL,colibri,11.3,,r,https://raw.githubusercontent.com/JustVugg/colibri/main/README.md,DDR generation and drafting mode unconfirmed,https://github.com/JustVugg/colibri/blob/v2.5.0/docs/guide.md
+267,ddr5,flash,UD-IQ2_XS,colibri,7.9,,r,https://raw.githubusercontent.com/JustVugg/colibri/main/README.md,DDR generation and drafting mode unconfirmed,https://github.com/JustVugg/colibri/blob/v2.5.0/docs/guide.md
+268,gen4,q36,UD-Q4_K_XL,infer,5,,r,https://ai.satyajit.si/articles/inferssd-and-local-code,Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.,https://ai.satyajit.si/articles/inferssd-and-local-code
+269,gen4,kimi,MXFP4,colibri,0.11,,r,https://raw.githubusercontent.com/JustVugg/colibri/main/README.md,Kimi K3 is not K3.1 Pro. Storage was virtualized.,

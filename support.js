@@ -1,0 +1,197 @@
+// A capability audit, not a claim that every listed combination has been run.
+// Release and source links refer to the reviewed revisions, never a moving main.
+const AS_OF = '2027-01-01';
+const ENG = {
+  llama: {
+    n:'llama.cpp', repo:'ggml-org/llama.cpp', ref:'v1.3.0', date:'2026-12-31',
+    docs:['src/llama-arch.cpp','tools/quantize/README.md','src/llama-model.cpp','docs/moe-cache.md','docs/speculative.md'],
+    t:'GGUF on CPU or GPU', note:'Keep every numbered shard together. The loader can split layers, map large tables on demand and cache experts. The disk-backed expert cache needs a GPU and unlocked memory mapping.'
+  },
+  ik: {
+    n:'ik_llama.cpp', repo:'ikawrakow/ik_llama.cpp', ref:'f68c64b7e967d54e85968103ca7fdd1f4884aed2', date:'2026-12-31',
+    docs:['README.md','src/llama-arch.cpp'], t:'CPU and CUDA kernels',
+    note:'Use AVX2 or newer, ARM NEON or CUDA. The fork has its own IQ_K formats and warns against Unsloth _XL files. Its Metal and Vulkan paths are outside this audit.'
+  },
+  ollama: {
+    n:'Ollama', repo:'ollama/ollama', ref:'v0.40.26', date:'2026-12-24',
+    docs:['docs/gpu.mdx','docs/import.mdx','server/sched.go','cmake/mlx/CMakePresets.json','mlxrunner/model/qwen4_exp/ple_host.go','mlxrunner/model/deepseek_v41/engram_host.go'], t:'Local library tags',
+    note:'Local tags can change. GGUF and Safetensors use different runners. The MLX profile covers Apple silicon and supported CUDA 13 installations. Equivalent weight payloads are grouped.'
+  },
+  vllm: {
+    n:'vLLM', repo:'vllm-project/vllm', ref:'v0.36.0', date:'2026-12-25',
+    docs:['vllm/model_executor/models/registry.py','docs/features/quantization/README.md','vllm/model_executor/layers/quantization/__init__.py'],
+    t:'CUDA serving', note:'Single-GPU CUDA profile with a short context. Weight-only INT4, FP8, MXFP4 and ModelOpt NVFP4 have different kernel requirements. Multi-user throughput is excluded.'
+  },
+  exl: {
+    n:'ExLlamaV3', repo:'turboderp-org/exllamav3', ref:'v1.7.6', date:'2026-12-25',
+    docs:['README.md','exllamav3/architecture'], t:'EXL3 checkpoints',
+    note:'Download the exact EXL3 branch. The rate is in bits per weight. Some branches use different output-head or lookup-table precision. MoE experts can move to the CPU.'
+  },
+  mlx: {
+    n:'MLX-LM', repo:'ml-explore/mlx-lm', ref:'v0.32.2', date:'2026-10-16',
+    docs:['mlx_lm/models','mlx_lm/utils.py'], t:'Apple silicon',
+    note:'This is the released MLX-LM text loader. The format needs a matching model module. Separate MLX-VLM and oMLX runs have their own runtime and settings.'
+  },
+  omlx: {
+    n:'oMLX', repo:'jundot/omlx', ref:'v0.8.10rc1', stable:'v0.8.9', date:'2027-01-01',
+    docs:['README.md','omlx/patches','omlx/patches/mlx_vlm_qwen4_exp_compat/residency.py','omlx/model_settings.py'], t:'Mixed precision on Mac',
+    note:'The current release candidate includes patches for newer architectures. The last stable release is v0.8.9. Match the oQ recipe, including its suffix, before comparing results.'
+  },
+  pulsar: {
+    n:'Pulsar', repo:'loopai-hq/pulsar', ref:'v1.6.3', date:'2027-01-01',
+    docs:['README.md','docs/BENCHMARKS.md'], t:'Drafting on Mac',
+    note:'M3 or newer and macOS 26.4 or later. Use the listed checkpoint and its matched drafter. The single-request result can vary substantially between code and prose.'
+  },
+  strata: {
+    n:'Strata', repo:'Niko1221/Strata', ref:'v0.2.49', date:'2027-01-01',
+    docs:['docs/MODELS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json'], t:'Mixtures in GPU and RAM',
+    note:'Choose a native pack or a listed GGUF in setup. GSQ-RCO builds can need a separate lookup table. Qwen3.6 uses the MTP build on NVIDIA or AMD.'
+  },
+  basalt: {
+    n:'Basalt', repo:'jesdga95/basalt', ref:'v0.12.0', date:'2026-12-28',
+    docs:['README.md','docs/models/index.md','docs/arm64.md'], t:'Blackwell and Spark',
+    note:'Requires Blackwell SM 120 or 121. Use a .basalt pack, including any embedded draft weights. GLM requires conversion. Qwen3.6 is a deprecated opt-in.'
+  },
+  ada: {
+    n:'Basalt-Ada', repo:'KurrynDev13/Basalt-Ada', ref:'v0.12.0-ada.3', date:'2026-12-31',
+    docs:['README.md','docs/models/index.md'], t:'Ada graphics cards',
+    note:'This fork targets Ada SM 89. It has its own kernels for Basalt packs. Speeds from the Blackwell build are kept separate.'
+  },
+  maya: {
+    n:'Project Maya', repo:'mw00/MayaEngine', ref:'v2.0.3', date:'2027-01-01',
+    docs:['docs/MODELS.md','maya_app/install/_hf_catalog.py','docs/MEMORY.md','docs/LEGACY_MODELS.md','models/production-catalogue.json'], t:'Maya tiers and FITQ',
+    note:'Use Maya Core 2 and its matching tier, tokenizer and companions. Older Flash-Next results used the retired runtime.'
+  },
+  mag: {
+    n:'Magnitude', repo:'magnitudedev/magnitude', ref:'@magnitudedev/cli@0.3.60', date:'2026-12-30',
+    docs:['inference/catalog/models.json','docs/models.mdx'], t:'GGUF across memory tiers',
+    note:'The engine lists supported GGUF families and can move experts between the GPU, RAM and disk. Run its local assessment for a final fit check.'
+  },
+  ds4: {
+    n:'DwarfStar', repo:'antirez/ds4', ref:'18495dccf94a1f15c5e3442437dcfc01f1649859', date:'2026-12-30',
+    docs:['docs/MODELS.md','download_model.sh','docs/QWEN38_FLASH_NEXT.md'], t:'Custom GGUF layouts',
+    note:'Use the named DwarfStar downloads. Flash-Next uses the older files. The packaged GLM FP8 archive has no inference path. Disk streaming depends on the model and backend.'
+  },
+  colibri: {
+    n:'Colibri', repo:'JustVugg/colibri', ref:'v2.5.0', date:'2026-12-28',
+    docs:['README.md','docs/benchmarks.md','docs/kimi_k3.md'], t:'Stream from NVMe',
+    note:'Uses model-specific readers on CPU, Metal, Vulkan or CUDA. Large mixtures can read experts from local storage. The original Kimi K3.1 Pro checkpoint needs about 1.56 TB.'
+  },
+  infer: {
+    n:'InferSSD', repo:'wici-ai/inferssd', ref:'261229.900', date:'2026-12-29',
+    docs:['docs/models/compatibility.md','README.md','docs/models/deepseek-v41-engram.md'], t:'Cache routed experts',
+    note:'Supports native GGUF loaders. Expert streaming applies to mixtures. Dense models in this profile need enough RAM or GPU memory for the weights.'
+  }
+};
+const versionOf = e => {
+  const r = ENG[e].ref;
+  return r.startsWith('@') ? r.slice(r.lastIndexOf('@')+1) : r.length === 40 ? r.slice(0,8) : r;
+};
+const releaseURL = (e, ref = ENG[e].ref) =>
+  'https://github.com/' + ENG[e].repo + (ref.length === 40 ? '/commit/' : '/releases/tag/') + ref;
+const docsURL = (e, file = ENG[e].docs[0]) =>
+  'https://github.com/' + ENG[e].repo + (/\.[a-z]+$/.test(file) ? '/blob/' : '/tree/') + ENG[e].ref + '/' + file;
+const classOf = bits => Object.keys(Q).reduce((a,b) => Math.abs(Q[b]-bits) < Math.abs(Q[a]-bits) ? b : a);
+const F = Object.fromEntries(Object.entries(FORMATS).map(([id,[n,bits,family]]) =>
+  [id, {n,bits,family,c:classOf(bits)}]));
+const PACK = Object.fromEntries(PICK.map(m => [m, Object.fromEntries(
+  Object.entries(BUILDS[m]).map(([f,[engines,bytes,repo,file,details = {}]]) => [f, {
+    m, f, engines:engines.split(' '), bytes, repo, file, ...details, lazy:details.lazy?.split(' ') || []
+  }])
+)]));
+function fileURL(pack, companion = false) {
+  if (pack.repo === 'ollama') return 'https://ollama.com/library/'+pack.file;
+  const [repo] = pack.repo.split('@');
+  const path = companion ? pack.extra : pack.file;
+  const base = 'https://huggingface.co/'+repo+'/';
+  return base+(path ? 'blob/' : 'tree/')+REVISIONS[pack.repo]+(path ? '/'+path.split('/').map(encodeURIComponent).join('/') : '');
+}
+const companionsOf = (e,m) => COMPANIONS[e+'/'+m] || [];
+const companionURL = ([,repo,revision,file]) => 'https://huggingface.co/'+repo+'/blob/'+revision+'/'+file.split('/').map(encodeURIComponent).join('/');
+const sizeOf = (m,f) => PACK[m]?.[f]?.bytes / 1e9;
+const keyOf = h => Object.keys(TYPES).find(t => TYPES[t].dev.includes(h));
+const BLACKWELL = ['rtx5060','rtx5070','rtx5080','rtx5090','pro6000','spark'];
+const ADA_PLUS = ['rtx4090',...BLACKWELL];
+const platformReason = (t,h,e) => {
+  if (!TYPES[t]?.dev.includes(h) || !TYPES[t].eng.includes(e)) return 'No reviewed backend for this hardware class.';
+  if (e === 'basalt' && !BLACKWELL.includes(h)) return 'Requires a Blackwell GPU.';
+  if (e === 'ada' && h !== 'rtx4090') return 'Requires an Ada GPU.';
+  if (e === 'ds4' && t === 'gpu' && !ADA_PLUS.includes(h)) return 'This CUDA profile starts with Ada.';
+  if (e === 'vllm' && h === 'halo') return 'This serving profile uses CUDA.';
+  if (e === 'ik' && h === 'halo') return 'Only the CPU and CUDA paths are reviewed for this fork.';
+  if (e === 'maya' && h === 'spark') return 'The reviewed Core 2 Linux packages require x86-64. The Spark run uses an earlier engine.';
+  if (e === 'infer' && h === 'spark') return 'The ARM64 CUDA path has not been confirmed here.';
+  return '';
+};
+const enginesOf = (t,h) => TYPES[t].eng.filter(e => !platformReason(t,h,e));
+function familyReason(e,m,h) {
+  if (e === 'strata' && m === 'q36' && HW[h]?.v === 'Apple') return 'Strata lists NVIDIA and AMD only for Qwen3.6.';
+  if (e === 'maya' && m === 'flash') return 'Flash-Next requires legacy Maya.';
+  if (e === 'ik' && ['glm54','kimi'].includes(m)) return 'The reviewed registry lacks this architecture revision.';
+  if (e === 'ollama' && ['kimi','glm','glm54'].includes(m)) return 'No local tag was found in the library. Cloud tags are excluded.';
+  if (e === 'mlx' && !Object.values(PACK[m]).some(p => p.engines.includes(e))) return 'No matching checkpoint was verified for released MLX-LM. Check oMLX separately.';
+  return '';
+}
+function packReason(e,h,p) {
+  if (p.blackwell && !BLACKWELL.includes(h)) return 'This recipe targets Blackwell GPUs.';
+  if (p.f === 'tw4' && h !== 'rtx3090') return 'The overlay recipe was reviewed on the RTX 3090 only.';
+  if (e === 'ds4' && p.m === 'ds41' && p.f !== 'diq2xxsq2k' && HW[h]?.v === 'NVIDIA') return 'Only the Q2 streaming path is documented for single-device CUDA.';
+  if (p.cpu && keyOf(h) !== 'cpu') return 'CPU layout only.';
+  if (e==='ollama' && p.mlxRuntime && !['mac','gpu'].includes(keyOf(h)) && h!=='spark')
+    return 'This tag uses the MLX runner. Only Apple silicon and CUDA are covered for this build.';
+  if (e==='vllm') {
+    if (/NVFP4|MXFP8/.test(F[p.f].n) && !BLACKWELL.includes(h)) return 'Only the native Blackwell path was reviewed for this file.';
+    if (/FP8/.test(F[p.f].n) && !ADA_PLUS.includes(h)) return 'This FP8 profile requires Ada or newer.';
+  }
+  return '';
+}
+const formatIndex = new Map();
+function formatsOf(e,m,h) {
+  const key = [e,m,h].join('/');
+  if (!formatIndex.has(key)) {
+    const allowed = PACK[m] && ENG[e] && !platformReason(keyOf(h),h,e) && !familyReason(e,m,h);
+    const items = allowed ? Object.values(PACK[m]).filter(p => p.engines.includes(e) && !packReason(e,h,p)) : [];
+    formatIndex.set(key, Object.freeze(items.sort((a,b) => a.bytes-b.bytes).map(p => p.f)));
+  }
+  return formatIndex.get(key);
+}
+function unavailable(e,m,h,f) {
+  return platformReason(keyOf(h),h,e) || familyReason(e,m,h) ||
+    (PACK[m]?.[f]?.engines.includes(e) && packReason(e,h,PACK[m][f])) ||
+    'No matching build was confirmed in the reviewed release.';
+}
+// These labels describe strength of compatibility evidence, never speed.
+function supportLevel(e,m,f) {
+  const pack = PACK[m][f];
+  if (pack.patch || pack.manual===e) return 'Custom setup';
+  if (pack.convert) return 'Conversion required';
+  if (pack.legacy) return 'Legacy file';
+  if (['basalt','ada'].includes(e) && m === 'q36') return 'Opt-in pack';
+  if (pack.listed === e) return 'Listed by engine';
+  if (['llama','mag','mlx','vllm'].includes(e) || (e === 'ik' && F[f].family === 'GGUF')) return 'Loader match';
+  if (e === 'infer' && !['ds41','mflash','glm','flash','nano','q36','qwen4','muse30','ink'].includes(m)) return 'Loader match';
+  if (e === 'omlx' && F[f].family === 'MLX') return 'Loader match';
+  if (e === 'colibri' && ['GGUF','GSQ-RCO'].includes(F[f].family)) return 'Loader match';
+  return e === 'ollama' ? 'Registry tag' : 'Engine pack';
+}
+
+// Model configuration sources for the attention and sizing assumptions.
+const CONFIG = {
+  gem12: 'https://huggingface.co/google/gemma-4-12B-it/blob/43c9d014b231474fa7212dbb48a762566c2b255d/config.json',
+  oss20: 'https://huggingface.co/openai/gpt-oss-20b/blob/6cee5e81ee83917806bbde320786a8fb61efebee/config.json',
+  gem26: 'https://huggingface.co/google/gemma-4-26B-A4B-it/blob/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/config.json',
+  ink: 'https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c/config.json',
+  qwen27: 'https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/config.json',
+  muse30: 'https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/config.json',
+  gem31: 'https://huggingface.co/google/gemma-4-31B-it/blob/842da3794eaa0b77d5f08bae87a17459d91ff475/config.json',
+  q36: 'https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/345d467b117d1fd5eda9b879a5988de9ae5f47a7/config.json',
+  qwen4: 'https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json',
+  nano: 'https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/001e8a39c5a0559a4da5683056bcc5547f0a2a18/params.json',
+  oss120: 'https://huggingface.co/openai/gpt-oss-120b/blob/b5c939de8f754692c1647ca79fbf85e8c1e70f8a/config.json',
+  flash: 'https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/812d96e10a0dd82b69d749e68693698cf6c36daa/config.json',
+  mflash: 'https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/5941d164b2d55751022d52304750b9878eafac29/params.json',
+  glm: 'https://huggingface.co/zai-org/GLM-5.3-Flash/blob/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/config.json',
+  ds41: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/config.json',
+  glm54: 'https://huggingface.co/zai-org/GLM-5.4/blob/76230bee7e48092fc83695c3eace8090793b94c8/config.json',
+  kimi: 'https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/c51ef0766d2cef8b78c972f97710245f9866c939/config.json',
+};

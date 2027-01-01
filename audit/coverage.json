@@ -1,0 +1,78 @@
+{
+  "configs": 82,
+  "builds": 786,
+  "engines": 16,
+  "perDepth": 1031232,
+  "totals": {
+    "4096": {
+      "fit": 72231,
+      "ram": 29972,
+      "ssd": 13904,
+      "no": 8552,
+      "unlisted": 906573,
+      "estimate": 115141,
+      "report": 296,
+      "summary": 667,
+      "range": 3,
+      "draft": 318,
+      "picks": 8124,
+      "manual": 986
+    },
+    "16384": {
+      "fit": 71364,
+      "ram": 30500,
+      "ssd": 13944,
+      "no": 8851,
+      "unlisted": 906573,
+      "estimate": 115469,
+      "report": 339,
+      "summary": 0,
+      "range": 0,
+      "draft": 21,
+      "picks": 8124,
+      "manual": 968
+    },
+    "32768": {
+      "fit": 69976,
+      "ram": 31414,
+      "ssd": 14060,
+      "no": 9209,
+      "unlisted": 906573,
+      "estimate": 115363,
+      "report": 81,
+      "summary": 6,
+      "range": 0,
+      "draft": 31,
+      "picks": 8112,
+      "manual": 950
+    },
+    "65536": {
+      "fit": 67177,
+      "ram": 33488,
+      "ssd": 14275,
+      "no": 9719,
+      "unlisted": 906573,
+      "estimate": 114880,
+      "report": 42,
+      "summary": 18,
+      "range": 0,
+      "draft": 14,
+      "picks": 8112,
+      "manual": 890
+    },
+    "131072": {
+      "fit": 61753,
+      "ram": 37324,
+      "ssd": 14202,
+      "no": 11380,
+      "unlisted": 906573,
+      "estimate": 113223,
+      "report": 43,
+      "summary": 13,
+      "range": 0,
+      "draft": 19,
+      "picks": 7956,
+      "manual": 827
+    }
+  }
+}

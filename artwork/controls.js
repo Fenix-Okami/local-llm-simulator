@@ -9,8 +9,9 @@
     add(q, `<rect x="2" y="2" width="92" height="92" rx="10" fill="#0e131c" stroke="#6a7382" stroke-width="2"/>
       ${repeat(16,i=>`<rect x="${7+i%4*21}" y="${7+Math.floor(i/4)*21}" width="18" height="18" rx="3" fill="${i<bits?'#25e2e6':'#424958'}"/>`)}`);
   }
-  [16,32,64,128,256].forEach((ram,n) => {
-    add('ram'+ram, repeat(n+1, i=>`<g transform="translate(4 ${40+n*9-i*18})">
+  [16,32,64,96,128,192,256].forEach((ram,n) => {
+    const step = Math.min(18, 76 / (n || 1));
+    add('ram'+ram, repeat(n+1, i=>`<g transform="translate(4 ${40+(n/2-i)*step})">
       <rect width="88" height="15" rx="3" fill="#12603e" stroke="#080c0b" stroke-width="3"/>
       <path d="M9 7H81" stroke="#84d5ab" stroke-dasharray="15 4" stroke-linecap="butt" stroke-width="8"/>
       <path d="M9 14H39M49 14H79" stroke="#f1c067" stroke-width="4"/>
@@ -20,6 +21,12 @@
   add('quant', repeat(3, i=>`<g transform="translate(${8+i*28} ${53-i*21})">
     <rect width="22" height="${32+i*21}" rx="3" fill="${['#ff5470','#ff9d2e','#25e2e6'][i]}" stroke="#13151d" stroke-width="3"/>
   </g>`));
+  add('support', `
+    <rect x="5" y="10" width="86" height="76" rx="9" fill="#13151d" stroke="#95a0b4" stroke-width="4"/>
+    <path d="M9 35H88M9 60H88M34 13V84M62 13V84" stroke="#505d72" stroke-width="3"/>
+    <path d="M15 23L20 28L27 18M42 48L47 53L55 43M70 73L75 78L82 68M70 23L75 28L82 18" fill="none" stroke="#25e2e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M15 48H26M42 73H54" stroke="#ff9d2e" stroke-width="5" stroke-linecap="round"/>
+  `);
   add('bench', `
     <path d="M24 20H6Q7 47 31 49M72 20H90Q89 47 65 49" fill="none" stroke="#e5811b" stroke-width="8"/>
     <path d="M20 10H76Q74 50 55 58V68H68L74 84H22L28 68H41V58Q22 50 20 10Z" fill="#ffae38" stroke="#793e13" stroke-width="3"/>

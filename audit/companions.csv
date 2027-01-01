@@ -1,0 +1,27 @@
+Model,Engine,Role,Bytes,URL,Required by default
+Qwen4 35B-A3B,Project Maya,MTP,2006805984,https://huggingface.co/peasantsmith/Qwen4-35B-A3B-Maya-GGUF/blob/0297d65f17075c2cffae431aecc988bc05bd722c/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf,No
+Qwen4 35B-A3B,Project Maya,Vision,902822144,https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-BF16.gguf,No
+Inkling 2 Mini,Project Maya,DSpark,402278560,https://huggingface.co/peasantsmith/Inkling-2-Mini-Maya-GGUF/blob/37027719327de5f574684b525ad88fe50c4ff222/drafter/dspark-Inkling-2-Mini-Q8_0.gguf,No
+Inkling 2 Mini,Project Maya,Vision,641805760,https://huggingface.co/peasantsmith/Inkling-2-Mini-Maya-GGUF/blob/7ab64bac7090c9f77df551ac0fac98119494a2a5/vision/mmproj-Inkling-2-Mini-BF16.gguf,No
+Mistral 5 Nano,Project Maya,Vision,3339266208,https://huggingface.co/peasantsmith/NemoChonk-Nano-95B-A7B-Preview-Maya-GGUF/blob/f8440a01dc6b9e546ccb53e55a2a86999c087141/vision/mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf,No
+GLM-5.3 Flash,Project Maya,DFlash2,697017248,https://huggingface.co/Anbeeld/GLM-5.3-Flash-DFlash2-GGUF/blob/f3569acb7f9cee95e66d24442d75536eb00ab842/GLM-5.3-Flash-DFlash2-Q4_K_M.gguf,No
+DeepSeek V4.1 Flash,Project Maya,DSpark,4251725568,https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF/blob/44a69fda788a7faacb54b71e49fdbe35244bcbaa/dspark/dspark-xs2.bin,No
+DeepSeek V4.1 Flash,Project Maya,Vision,970536960,https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF/blob/44a69fda788a7faacb54b71e49fdbe35244bcbaa/vision/vision.bin,No
+Muse Glimmer 1.5,ExLlamaV3,DFlash2,5544328424,https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant/blob/f8417c127ef82fd30337acd210ea2a89c9f9f65c/model.safetensors,No
+Qwen3.8 27B,ExLlamaV3,DFlash2,1156474612,https://huggingface.co/igor255/Qwen3.8-27B-DFlash2-EXL3-4.00bpw/blob/cbf4643e71496b266f590885f9a792e8db02e814/model.safetensors,No
+gpt-oss 20B,llama.cpp,EAGLE-3,921488000,https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/blob/41e8a94d15d62070b36cf4553a0250717ecf46b8/eagle3-gpt-oss-20b-Q8_0.gguf,No
+gpt-oss 120B,llama.cpp,EAGLE-3,849103296,https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/blob/f59990363fbbb67f01bce03e5e7bf0929e3e320b/eagle3-gpt-oss-120b-Q8_0.gguf,No
+Gemma 4 26B,llama.cpp,MTP,461766816,https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/blob/c099eb48e663fd284577b04978a94ffccb261841/mtp-gemma-4-26B-A4B-it.gguf,No
+Gemma 4 12B,llama.cpp,MTP,465109248,https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/blob/fc034cfff751157913579611efad8462ac1be606/mtp-gemma-4-12b-it.gguf,No
+Gemma 4 31B,llama.cpp,MTP,514687104,https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/blob/c1ac76e99d5513b141e8adde7288b85c3f9c32ec/MTP/mtp-gemma-4-31B-it-Q8_0.gguf,No
+Inkling 2 Mini,llama.cpp,DSpark,503889952,https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/dspark-Inkling-2-Mini-Q8_0.gguf,No
+Muse Glimmer 1.5,llama.cpp,DFlash,1883987232,https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/3fd47b689ebdc2e160b537717cae869a85e1811a/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf,No
+Qwen3.8 27B,llama.cpp,MTP,1369590656,https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/MTP/mtp-Qwen3.8-27B-Q4_0.gguf,No
+Qwen4 35B-A3B,llama.cpp,MTP,2006805984,https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf,No
+Qwen4 35B-A3B,llama.cpp,DFlash,240357440,https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda/MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf,No
+Qwen3.8 27B,Pulsar,Draft,3848817896,https://huggingface.co/incoai/Qwen3.8-27B-DFlash2/tree/015e795645c74b1a0eeef3b570031fb62e769bc5,Yes
+Qwen3.6 35B-A3B,Pulsar,Draft,1052513456,https://huggingface.co/incoai/Qwen3.6-35B-A3B-DFlash2/tree/51ef7b6923ad6c14cb1bb41c37a9041446496ab6,Yes
+Qwen3.8 Flash-Next,Pulsar,Draft,1206140008,https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2/tree/a22a1744e85c17364dcc54a6a420af7135d4c7f6,Yes
+Qwen4 35B-A3B,Pulsar,Draft,790326352,https://huggingface.co/prexon-ai/Qwen4-35B-A3B-NVFP4-DFlash2/tree/cd691eb869d3301c057e181b5dc7ba9b82cd74ef,Yes
+Inkling 2 Mini,Pulsar,Draft,989975616,https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/tree/4f9088ea66c21f2b99ed657d1941c306b03e84d2,Yes
+Muse Glimmer 1.5,Pulsar,Draft,1750416504,https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4-assistant/tree/1966a87abdb368b106ae19d1382667ecf6d0b928,Yes

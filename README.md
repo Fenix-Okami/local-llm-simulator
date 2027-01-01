@@ -1,6 +1,6 @@
 # local-llm-simulator
 
-Pick your hardware, an open model and an inference engine, and watch it write at the speed people have reported.
+Compare local models on your hardware. Choose a context length and see which engines and quantizations fit, how quickly they might generate text and where the numbers came from.
 
 [Open the simulator on GitHub Pages](https://fenix-okami.github.io/local-llm-simulator/)
 
@@ -21,17 +21,24 @@ git fetch origin main
 git push origin refs/remotes/origin/main:refs/heads/gh-pages
 ```
 
-## What it shows
+## Compare builds
 
-1. Hardware: SSD, RAM and CPU only, AI mini PCs, Mac, NVIDIA GPUs
-2. The exact device, and how much system RAM it has
-3. Open models in a grid: one row for each developer, one column for each size tier, newest on top. Each button says whether the model fits, needs RAM offloading or will not fit
-4. Engines, each with its speed for that model, such as llama.cpp, Ollama, vLLM, MLX, Pulsar, ExLlamaV3, Strata, Basalt, Basalt-Ada, Magnitude and Colibri
-5. Formats that engine can load: GGUF files such as Q4_K_M for llama.cpp, NVFP4 or FP8 for vLLM, oQ4e for MLX, and so on
+1. Choose a device and its memory. Set the context budget, your preference for speed or quality, and whether to consider measured drafting.
+2. Choose a checkpoint. The grid groups models by developer and size.
+3. Inspect the suggested engine and exact file. Pick a different engine, precision or build to compare. A pinned engine stays selected while changing models.
+4. Use the detail tabs to see weight and companion links, per-build quality tests, engine releases, memory estimates, setup guidance and the original speed reports. Download the current comparison or the full report list in **Speed reports**.
 
-The result card shows the speed, streams text at that speed, and then explains the hardware, the engine and the model.
+The simulated output uses a fixed text sample. All calculations run in the browser. The page does not load weights or send your configuration to a model server.
 
-One engine is marked as recommended for the chosen hardware and model. Tabs below the picker cover quantization, benchmarks, setup commands and sources.
+## Evidence and limits
+
+The [1 January 2027 audit](AUDIT.md) covers 17 checkpoints, 16 engines, 24 hardware profiles, 786 builds and 1,713 source observations. The [compatibility matrix](audit/support.csv) records explicit engine support, loader matches and gaps. The [build list](audit/builds.csv) links to exact revisions or registry tags.
+
+**Reports** are single-stream generation rates for a matching device, model, engine and weight build. The page distinguishes individual observations, study medians, intervals and estimates. It keeps prefill, drafting and incompatible settings separate. Older source runs may use a different release. Setup commands and loader matches are still subject to drivers, device support and runtime configuration.
+
+**Estimates** use active weights, bandwidth, cache and placement, calibrated against related timings. On 264 held-out short-context comparisons the median absolute error was 7.8%. For the 27 GPU and RAM splits it was 19.6%. Disk streaming had only three comparable cases, with 41.5% median error. See the [validation data](audit/validation.csv) for the tails, harder holdouts and context projections.
+
+**Balanced** compares usable generation speed and likely fidelity for one checkpoint. It discounts uncertain predictions, low headroom and slow offload, and uses same-study quantization measurements when available. **Speed** and **Quality** adjust those priorities. The [method and ranking checks](AUDIT.md#what-balanced-optimizes) explain the assumptions.
 
 ## Combined scores
 
@@ -45,43 +52,19 @@ General, tool calling and coding each run from 0 to 100, where 100 is the best m
 
 A star marks a score with tests missing.
 
-## How the recommended engine is chosen
+## Maintaining the simulator
 
-It starts from the simple choice: llama.cpp on a PC, MLX on a Mac and InferSSD on a bare SSD. Another engine replaces it when it keeps more of the model in fast memory, or when it is clearly faster: 1.2 times for a published run and 1.3 to 1.5 times for an estimate. It also needs a published speed for that model, unless a mixture model has to spill out of fast memory. The rule is `bestEngine` in `data.js`.
+The [review instructions](AUDIT.md#reproduce-the-review) cover adding evidence, checking upstream versions and files, testing all combinations, regenerating the CSVs and exporting an offline matrix.
 
-## How far to trust the numbers
-
-- A number without `~` comes from a published run, and the page links to it.
-- A number with `~` is an estimate. It is scaled from a run on the same machine, or worked out from memory bandwidth.
-- Offloading, SSD and CPU-only estimates are rough and can be off by half or more.
-- Strata, Basalt and similar engines draft several tokens ahead by default, so they are not like for like with llama.cpp.
-- The setup commands come from project pages and have not been tested on every machine.
-- Runs were collected on 1 January 2027. This field moves fast, so check the sources.
-
-## Adding a run
-
-Runs live in `data.js`, in the `RUNS` list:
-
-```js
-[hardware, model, bitClass, formatAsReported, engine, tokensPerSecond, promptTokensPerSecond, source, flags, note]
-```
-
-- `hardware`, `model`, `engine` and `source` are keys from `HW`, `MODELS`, `ENG` and `SRC` in the same file. `bitClass` is one of `q2` to `q8` or `bf16`. The reported format is matched to a named one in `F`. Use `''` for an engine that was not stated, and `0` for an unknown prompt speed.
-- `flags`: `s` for speculative decoding added on top, `d` for engines that draft by default, `r` for runs that spill into system RAM or SSD.
-
-New models also need a line in `INFO` with the release date, size in billions and a short description. That decides where they sit in the grid.
-
-Add the page you took the number from to `SRC` first. Runs on plain RAM or a bare SSD go in the `COLD` list.
-
-## Files
-
-| File | What is in it |
+| File | Contents |
 |---|---|
-| `data.js` | Hardware, models, engines, formats, runs, scores, sources and the estimate |
-| `app.js` | The picker, simulator and tabs |
-| `icons.js` | Company marks and small interface icons |
-| `artwork/` | SVG illustrations, shared drawing helpers, color references and optional exporter |
-| `index.html`, `style.css` | Page and styles |
+| `data.js` | Devices, checkpoints, model scores and source keys |
+| `catalog.js`, `support.js` | Weight metadata, engine revisions, platform and loader checks |
+| `evidence.js` | Speed observations and quantization studies |
+| `simulator.js` | Memory, evidence matching, speed estimation and ranking |
+| `tools/`, `audit/` | Reproducible tests, registry checks, exports and validation |
+| `app.js`, `index.html`, `style.css` | Interface, text simulation and downloads |
+| `icons.js`, `artwork/` | SVG artwork, references and optional exporter |
 
 ## Illustrations
 
@@ -99,4 +82,4 @@ Run `node artwork/export.cjs` without a destination to check option coverage and
 
 The simulator and its original artwork are licensed under the [Apache License, Version 2.0](LICENSE).
 
-Third-party icons retain their respective licenses. Product names and logos belong to their owners. See [artwork sources and license notices](artwork/SOURCES.md) for details.
+Benchmark contributors and their terms are listed in the [data credits](AUDIT.md#credits). Third-party icons retain their respective licenses. Product names and logos belong to their owners. See [artwork sources and license notices](artwork/SOURCES.md) for details.

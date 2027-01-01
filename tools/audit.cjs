@@ -1,0 +1,468 @@
+#!/usr/bin/env node
+// The tests use exactly the scripts loaded by index.html. No package install.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname,'..');
+const source = ['data','catalog','support','evidence','simulator'].map(file=>
+  fs.readFileSync(path.join(root,file+'.js'),'utf8')).join('\n');
+const flags = new Set(process.argv.slice(2));
+const write = flags.has('--write');
+const full = !flags.has('--quick');
+const exportDir = process.env.SIMULATOR_EXPORT;
+if (exportDir) fs.mkdirSync(exportDir,{recursive:true});
+function artifact(file,body) {
+  const target = path.join(root,file);
+  if (write) fs.writeFileSync(target,body);
+  else assert.ok(fs.existsSync(target) && fs.readFileSync(target,'utf8')===body,
+    file+' is stale. Review the inputs, then run node tools/audit.cjs --write.');
+}
+function csvLine(row) {
+  return row.map(v=>{
+    const text=String(v??'');
+    if (typeof v==='string' && /^[=+\-@\t\r]/.test(text)) return '"\''+text.replaceAll('"','""')+'"';
+    return /[",\n\r]/.test(text) ? '"'+text.replaceAll('"','""')+'"' : text;
+  }).join(',')+'\n';
+}
+const csv = rows => rows.map(csvLine).join('');
+const rounded = n => Number.isFinite(n) ? +n.toFixed(5) : '';
+function registry() {
+  const devices = Object.entries(TYPES).flatMap(([t,T])=>T.dev.map(h=>({t,h})));
+  const packs = PICK.flatMap(m=>Object.values(PACK[m]));
+  const reachable = new Set();
+  assert.equal(new Set(devices.map(d=>d.h)).size,devices.length);
+  assert.equal(new Set(PICK).size,PICK.length);
+  for (const [e,v] of Object.entries(ENG)) {
+    assert(v.date<=AS_OF && v.docs.length && v.repo && v.ref,e);
+    assert(releaseURL(e).startsWith('https://github.com/'));
+  }
+  for (const p of packs) {
+    const key=p.m+'/'+p.f;
+    assert(F[p.f].bits>0 && Q[F[p.f].c] && CONFIG[p.m],key);
+    assert(p.bytes>0 && Number.isSafeInteger(p.bytes) && p.engines.length,key);
+    assert(!p.table || p.table>0 && p.table<p.bytes,key);
+    assert(p.lazy.every(e=>p.table && p.engines.includes(e)),key);
+    assert.equal(p.engines.length,new Set(p.engines).size,key);
+    assert(p.repo==='ollama' ? /^[0-9a-f]{64}$/.test(p.digest) : /^[0-9a-f]{40}$/.test(REVISIONS[p.repo]),key);
+    assert(fileURL(p).startsWith('https://') && !fileURL(p).includes('undefined'),key);
+    if (p.extra) assert(p.table && fileURL(p,true)!==fileURL(p),key);
+    if (p.kl!=null) assert(p.kl>=0 && QUALITY_SOURCES[p.study||p.m] &&
+      (p.agree==null || p.agree>0 && p.agree<=100),key);
+    for (const e of p.engines) {
+      assert(ENG[e],e);
+      if (e==='pulsar') assert(PULSAR_DRAFT[p.m]?.[2]>0,key);
+      assert(devices.some(({h})=>formatsOf(e,p.m,h).includes(p.f)),'unreachable '+key+'/'+e);
+      reachable.add(key+'/'+e);
+    }
+  }
+  for (const r of EVIDENCE) {
+    assert(SRC[r.src]?.[1].startsWith('https://') && PICK.includes(r.m) && keyOf(r.h),JSON.stringify(r));
+    assert(Number.isFinite(r.tps) && r.tps>0 && (!r.pp || r.pp>0),r.src);
+    assert(!r.range || r.range[0]<=r.tps && r.tps<=r.range[1],r.src);
+    assert(!r.onlyRange || r.range?.length===2,r.src);
+    assert(!r.f || PACK[r.m][r.f],r.src);
+    if (r.companion!=null) {
+      const c=companionsOf(r.e,r.m)[r.companion], p=PACK[r.m][r.f];
+      assert(r.draft && c[1]===p.repo && c[2]===REVISIONS[p.repo] && c[4]>0,r.src);
+    }
+    assert(r.reason || r.e && r.f && formatsOf(r.e,r.m,r.h).includes(r.f),r.src);
+  }
+  assert.equal(EVIDENCE.length,new Set(EVIDENCE.map(r=>JSON.stringify(r))).size,'Duplicate observation');
+  const table = [['Model','Engine','Revision','Matched builds','Families','Devices with matching loader','Direct standard rows','Direct assisted rows','Release','Engine source','Config']];
+  for (const m of PICK) for (const [e,E] of Object.entries(ENG)) {
+    const builds=Object.values(PACK[m]).filter(p=>p.engines.includes(e));
+    const rows=EVIDENCE.filter(r=>r.m===m && r.e===e && !r.reason && !r.peak && r.work!=='structured');
+    table.push([MODELS[m].n,E.n,E.ref,builds.length,[...new Set(builds.map(p=>F[p.f].family))].join(' / '),
+      devices.filter(d=>formatsOf(e,m,d.h).length).map(d=>name(d.h)).join(' / '),
+      rows.filter(r=>!r.draft).length,rows.filter(r=>r.draft).length,releaseURL(e),docsURL(e),CONFIG[m]]);
+  }
+  artifact('audit/support.csv',csv(table));
+  const raw=reportRows();
+  assert(raw.length===EVIDENCE.length+1 && raw.every(r=>r.length===raw[0].length));
+  artifact('audit/reports.csv',csv(raw));
+  for (const m of PICK) for (const e of Object.keys(ENG)) {
+    const labels=Object.values(PACK[m]).filter(p=>p.engines.includes(e)).map(p=>F[p.f].n);
+    assert.equal(labels.length,new Set(labels).size,'ambiguous build label '+m+'/'+e);
+  }
+  artifact('audit/builds.csv',csv([['Model','Build ID','Label','Nominal bits or bpw','Family','Engines before platform checks',
+    'Weight bytes','Optional bundle bytes','Table bytes','Table may be mapped by','Part count','Revision or tag digest',
+    'Weight URL','Separate table','Tag aliases','KL','Agreement %','Quality source','Notes'],
+    ...packs.map(p=>[MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,F[p.f].bits,F[p.f].family,
+      p.engines.map(e=>ENG[e].n).join(' / '),p.bytes,p.bundled,p.table,p.lazy.map(e=>ENG[e].n).join(' / '),
+      p.repo==='ollama'?'':p.count||1,p.digest||REVISIONS[p.repo],fileURL(p),p.extra?fileURL(p,true):'',
+      p.aliases?.join(' / '),p.kl,p.agree,p.kl?QUALITY_SOURCES[p.study||p.m][2]:'',
+      [p.mix,p.patch,p.legacy?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. ')])
+  ]));
+  artifact('audit/companions.csv',csv([['Model','Engine','Role','Bytes','URL','Required by default'],
+    ...Object.entries(COMPANIONS).flatMap(([key,entries])=>{
+      const [e,m]=key.split('/');
+      return entries.map(c=>[MODELS[m].n,ENG[e].n,c[0],c[4],companionURL(c),'No']);
+    }),
+    ...Object.entries(PULSAR_DRAFT).map(([m,[repo,rev,bytes]])=>[
+      MODELS[m].n,ENG.pulsar.n,'Draft',bytes,'https://huggingface.co/'+repo+'/tree/'+rev,'Yes'])
+  ]));
+  console.log(packs.length,'builds,',reachable.size,'engine/build matches,',table.length-1,'model/engine pairs,',EVIDENCE.length,'source rows');
+  return devices;
+}
+
+function regression() {
+  // Never substitute a plausible load for an unsupported combination.
+  const deny = (h,m,e,f)=>assert.equal(plan(keyOf(h),h,m,f,e,256).place,'no',h+'/'+m+'/'+e+'/'+f);
+  deny('rtx3090','qwen27','vllm','nvm');
+  deny('rtx4090','qwen4','basalt','bgnv');
+  deny('spark','glm','maya','mayasv2iq2xxs');
+  deny('m5max','qwen4','mlx','m4text');
+  deny('m4max','q36','strata','mtq4xl');
+  deny('rtx4090','glm54','ik','q4m');
+  deny('rtx4090','qwen27','llama','nvm');
+  deny('rtx4090','qwen27','ik','q4xl');
+  deny('rtx5090','ds41','ds4','dmx');
+  assert.equal(formatsOf('ollama','kimi','rtx5090').length,0);
+  assert(formatsOf('ollama','gem26','m4max').includes('olgnv'));
+  assert(!formatsOf('ollama','gem26','halo').includes('olgnv'));
+  assert(!formatsOf('ollama','gem26','ddr5').includes('olgnv'));
+  assert.equal(allocation('gpu','rtx3060','gem26','olgnv','ollama',128).place,'no');
+  assert.equal(allocation('gpu','rtx3090','gem26','olgnv','ollama',128).place,'fit');
+  assert(PACK.qwen4.olgnv.table>1e10 && PACK.qwen4.olgnv.lazy.includes('ollama'));
+  assert(PACK.q36.olq4m.bytes > PACK.q36.olq4kmmtp.bytes);
+  assert(allocation('mac','m4max','qwen4','olq4m','ollama',128).table>13);
+  assert.equal(allocation('box','halo','qwen4','olq4m','ollama',128).table,0);
+  assert.equal(formatsOf('mlx','qwen4','m5max').length,0);
+  assert(formatsOf('omlx','qwen4','m5max').includes('o6e'));
+  assert(formatsOf('vllm','qwen27','rtx5090').includes('nvm'));
+  assert.equal(plan('gpu','rtx4090','gem12','q4m','llama',0).place,'no');
+  assert.equal(plan('cpu','ddr5','gem12','q4m','llama',64,-1).place,'no');
+  const pair=plan('gpu','rtx5090','qwen27','iq3xxs','llama',64);
+  const plain=pair.report.rows.filter(r=>r.src==='khadim');
+  assert(plain.some(r=>r.tps===106.74 && r.ctx===0));
+  assert(plain.some(r=>r.tps===102.45 && r.ctx===4096));
+  assert(!plain.some(r=>r.tps===17.77 || r.offload || r.pp===r.tps));
+  const forced=EVIDENCE.find(r=>r.src==='khadim' && r.tps===17.77);
+  assert(forced.reason && !matchesReport(pair,forced));
+  const ram=plan('gpu','rtx3060','qwen4','uq4km','llama',32);
+  assert.equal(ram.place,'ram');
+  assert(ram.report.rows.every(r=>r.ram===32 && !r.draft));
+  const bigger=plan('gpu','rtx3060','qwen4','uq4km','llama',128);
+  assert(!bigger.report || bigger.report.rows.every(r=>r.ram===128));
+  assert.equal(reported({...ram,depth:131072}),null);
+  const table=plan('gpu','rtx3090','qwen4','gsiq3s','llama',64);
+  const bf=plan('gpu','rtx3090','qwen4','gsiq3stb','llama',64);
+  assert(table.size<bf.size && Math.abs(table.weights-bf.weights)<1e-6);
+  assert(table.table && bf.table && table.table<bf.table);
+  const draft=plan('gpu','rtx3060','qwen4','olq4m','ollama',32,4096,true);
+  assert(draft.assisted && draft.plain && !draft.draft,'Slower drafting');
+  const prose=plan('gpu','rtx4090','oss20','mx','llama',64,4096,true);
+  assert(!prose.draft && prose.assisted.tps===213.268 && prose.assisted.code.tps===328.901);
+  const tuned=plan('gpu','rtx5090','flash','q4xl','llama',192);
+  assert(tuned.tuned && tuned.tps===62.82 && Math.abs(tuned.plain.other.tps-32.435)<1e-8);
+  assert.equal(allocation('gpu','rtx5090','glm','q3k','llama',32).place,'ssd');
+  assert.equal(allocation('box','spark','glm','q3k','llama',128).place,'ssd');
+  const withHelper=plan('gpu','rtx4090','ink','uq4km','llama',64,4096,true);
+  const noHelper=plan('gpu','rtx4090','ink','uq4km','llama',64);
+  assert(withHelper.draft && withHelper.companion[0]==='DSpark' && withHelper.need>noHelper.need);
+  assert.equal(Math.round((withHelper.size-noHelper.size)*1e9),withHelper.companion[4]);
+  const test=makeEstimator([])(ram);
+  assert.equal(test.tps,test.baseline,'An empty training set must reduce to the physical prior');
+  assert.equal(summarizeReports([{src:'a',tps:5},{src:'a',tps:5},{src:'b',tps:15}]).tps,10);
+  assert.equal(summarizeReports([{src:'a',tps:1,range:[1,4],onlyRange:true},{src:'b',tps:15}]).tps,15);
+  assert.equal(evaluateModel('ssd','gen4','gem31',16).best.place,'fit','Slow disk build beat a resident option');
+}
+
+
+function validate() {
+  const log = [['Split','Hardware','Host GB','Model','Engine','Format','Budget','Placement','Reports','Studies',
+    'Observed tok/s','Physical prior','Prediction','Estimate low','Estimate high','Absolute % error','Source keys',
+    'Build ID','Tuned expert cache','Code only','Weight URL']];
+  const metrics=[];
+  const rowsOf = (examples, getFit) => examples.map(x=>{
+    const y=getFit(x)(x);
+    return {x,y,err:Math.abs(y.tps/x.tps-1)*100};
+  });
+  function collect(label,rows,store=true) {
+    if (!rows.length) return;
+    const errors=rows.map(r=>r.err);
+    const pct=x=>+x.toFixed(1);
+    const summary=[label,rows.length,pct(median(errors)),pct(quantile(errors,.9))];
+    const raw=median(rows.map(r=>Math.abs(r.y.baseline/r.x.tps-1)*100));
+    const coverage=100*rows.filter(r=>r.y.lo<=r.x.tps && r.x.tps<=r.y.hi).length/rows.length;
+    console.log(...summary,'raw',pct(raw),'inside',pct(coverage)+'%');
+    metrics.push(summary);
+    if (store) for (const {x,y,err} of rows) {
+      log.push([label,name(x.h),x.place==='fit' && x.t==='gpu'?'':x.ram,MODELS[x.m].n,ENG[x.e].n,F[x.f].n,
+        x.depth,x.place,x.rows.length,x.n,...[x.tps,y.baseline,y.tps,y.lo,y.hi,err].map(rounded),
+        [...new Set(x.rows.map(r=>r.src))].join(' '),x.m+'/'+x.f,x.tuned,x.codeOnly,fileURL(PACK[x.m][x.f])]);
+    }
+  }
+  // Hold out *every* row for each key, even if a different uploader measured it.
+  for (const [name,key] of Object.entries({
+    'Build combination':r=>r.key,
+    'Entire device':r=>r.h,
+    'Entire model':r=>r.m,
+    'Entire engine':r=>r.e,
+    'All contributing studies':r=>[...new Set(r.rows.map(studyOf))].sort().join(' ')
+  })) {
+    const seeds=new Map();
+    const result=rowsOf(references,r=>{
+      const k=key(r);
+      if (!seeds.has(k)) {
+        const papers=new Set(r.rows.map(studyOf));
+        const train=references.filter(x=>name==='All contributing studies'?
+          !x.rows.some(s=>papers.has(studyOf(s))):key(x)!==k);
+        assert(!train.some(x=>x===r));
+        seeds.set(k,makeEstimator(train));
+      }
+      return seeds.get(k);
+    });
+    collect(name,result);
+    if (name==='Build combination') {
+      for (const [place,label] of [['fit','Resident'],['ram','GPU with RAM'],['ssd','Disk streaming']]) {
+        collect(label,result.filter(row=>row.x.place===place),false);
+      }
+    }
+  }
+  // A later collection wave. Avoid both combination and contributor overlap.
+  // These sources informed debugging and are not an untouched final test.
+  const earlier = EVIDENCE.filter(r=>!r.check && !r.field && !r.wave3);
+  const seen = new Set(referenceSet(earlier).map(x=>x.key));
+  const check = referenceSet(EVIDENCE.filter(r=>r.check)).filter(x=>!seen.has(x.key));
+  const studies = new Set(check.flatMap(x=>x.rows.map(studyOf)));
+  const initial = referenceSet(earlier.filter(r=>!studies.has(studyOf(r))));
+  const before = makeEstimator(initial);
+  collect('Later collection',rowsOf(check,()=>before));
+  const previous = referenceSet(EVIDENCE.filter(r=>!r.wave3));
+  const previousKeys = new Set(previous.map(r=>r.key));
+  const fresh = referenceSet(EVIDENCE.filter(r=>r.wave3)).filter(x=>!previousKeys.has(x.key));
+  const latestStudies = new Set(fresh.flatMap(x=>x.rows.map(studyOf)));
+  const previousFit = makeEstimator(previous.filter(x=>!x.rows.some(r=>latestStudies.has(studyOf(r)))));
+  collect('Field follow-up',rowsOf(fresh,()=>previousFit));
+  // PR 36149 artificially constrained free memory on the same GB10. Reserve
+  // exactly that available memory. Do not train on this tuple or these tests.
+  const stress=EVIDENCE.filter(r=>r.limitGiB);
+  const limitedFit=makeEstimator(references.filter(x=>tupleKey(x)!==tupleKey(stress[0])));
+  const restricted=[];
+  for (const [free,rows] of grouped(stress,r=>r.limitGiB)) {
+    const r=rows[0], p=allocation('box',r.h,r.m,r.f,r.e,r.ram,16384);
+    const kv=kvCache(r.m,r.ctx), need=p.need+kv-p.kv;
+    assert(p.place==='fit' && rows.every(x=>x.reason && !matchesReport(p,x)));
+    restricted.push({...p,...summarizeReports(rows),fast:free,available:free,ram:free,depth:r.ctx,
+      need,kv,place:need>free?'ssd':'fit'});
+  }
+  collect('GB10 free GiB stress test',rowsOf(restricted,()=>limitedFit));
+  // Measure context extrapolation separately. A model may see short timings
+  // of the same setup here, but no timing from any of the target depths.
+  for (const depth of Object.keys(DEPTHS).map(Number).slice(1)) {
+    const tests=[];
+    for (const rows of byTuple.values()) {
+      const r=rows[0], t=keyOf(r.h);
+      if (!r.e || !r.f) continue;
+      for (const ram of ramOptions(t,r.h)) {
+        const p=allocation(t,r.h,r.m,r.f,r.e,ram,depth);
+        const report=separateSettings(rows.filter(a=>!a.onlyRange && !a.draft && matchesReport(p,a)));
+        if (!report) continue;
+        tests.push({...p,...report});
+        if (p.place==='fit' && t==='gpu') break;
+      }
+    }
+    collect(DEPTHS[depth]+' from short runs',rowsOf(tests,()=>estimateSpeed));
+  }
+  artifact('audit/validation.csv',csv(log));
+  artifact('audit/validation.js','// Generated with node tools/audit.cjs --write. Label, cases, median and p90 absolute percentage errors.\nconst VALIDATION = '+
+    JSON.stringify(metrics,null,2)+';\n');
+}
+
+// Evaluate the choice separately from the rate prediction. In each test the
+// estimator has never seen the given device and model in combination. Only
+// compare tested, unassisted builds with the same placement and workload class.
+function choicesTest() {
+  const table=[['Device','Model','Host GB','Placement','Code only','Files','Goal',
+    'Predicted pick','Predicted tok/s','Actual tok/s','Build selected with actual speeds',
+    'Best actual tok/s for goal','Same choice','Utility loss %','Fastest observed tok/s']];
+  const summarize={};
+  const byPair=grouped(references,x=>x.h+'/'+x.m);
+  for (const [pair,group] of byPair) {
+    if (group.length<2) continue;
+    const fit=makeEstimator(references.filter(x=>x.h+'/'+x.m!==pair));
+    const comparable=grouped(group.filter(x=>!x.conditional),x=>[
+      x.place,x.t==='gpu' && x.place==='fit'?'':x.ram,x.codeOnly
+    ].join('/'));
+    for (const items of comparable.values()) {
+      if (items.length<2) continue;
+      const actual=items.map(x=>({...x,kind:'report',report:x,quality:fidelity(x.m,x.f)}));
+      const predicted=actual.map(x=>({...x,...fit(x),kind:'estimate',report:null}));
+      for (const goal of Object.keys(GOALS)) {
+        const rank=(a,b)=>comparePlans(a,b,goal);
+        const pick=[...predicted].sort(rank)[0], oracle=[...actual].sort(rank)[0];
+        const test=actual.find(x=>x.key===pick.key);
+        const loss=Math.max(0,100*(1-Math.exp(rankPlan(test,goal)-rankPlan(oracle,goal))));
+        assert(Number.isFinite(loss) && loss<=100);
+        const format=x=>ENG[x.e].n+' / '+F[x.f].n;
+        table.push([name(pick.h),MODELS[pick.m].n,pick.t==='gpu' && pick.place==='fit'?'':pick.ram,
+          pick.place,pick.codeOnly,actual.length,goal,format(pick),rounded(pick.tps),rounded(test.tps),format(oracle),
+          rounded(oracle.tps),pick.key===oracle.key,rounded(loss),rounded(Math.max(...actual.map(x=>x.tps)))]);
+        (summarize[goal] ||= []).push({loss,same:pick.key===oracle.key});
+      }
+    }
+  }
+  for (const [goal,tests] of Object.entries(summarize)) {
+    const losses=tests.map(x=>x.loss);
+    console.log(goal,tests.length,'pools, same pick',tests.filter(x=>x.same).length,
+      'within 5% utility',losses.filter(v=>v<=5).length,
+      'median loss',median(losses).toFixed(2),'p90',quantile(losses,.9).toFixed(2));
+  }
+  artifact('audit/recommendations.csv',csv(table));
+}
+
+function main(){
+  const devices=registry();
+  regression();
+  validate();
+  choicesTest();
+  if(full) matrix(devices);
+}
+const programs = [registry,regression,validate,choicesTest,matrix,main].map(fn=>fn.toString()).join('\n');
+const bindings = {assert,console,artifact,csv,rounded,full,exportDir,fs,path,csvLine};
+vm.compileFunction(source+'\n'+programs+'\nmain();',Object.keys(bindings))(...Object.values(bindings));
+
+function matrix(devices) {
+  const depthKeys=Object.keys(DEPTHS).map(Number);
+  const goals=Object.keys(GOALS);
+  const engines=Object.keys(ENG);
+  const totals=Object.fromEntries(depthKeys.map(d=>[d,{fit:0,ram:0,ssd:0,no:0,unlisted:0,
+    estimate:0,report:0,summary:0,range:0,draft:0,picks:0,manual:0}]));
+  const positions={fit:1,ram:2,ssd:3,no:4};
+  const header=['Device','RAM (GB)','Model','Context','Engine','Revision','Format','File','Support',
+    'Download bytes','Working GiB','Cache GiB','Reserve GiB','Lazy GiB','Placement','Reason',
+    'Base rate type','Base tok/s','Low','High','Assisted tok/s','Assisted low','Assisted high',
+    'Preferred when drafting allowed','Balanced','Speed','Quality','Balanced with draft','Speed with draft','Quality with draft',
+    'Main file','Table or draft','Speed sources','Quality KL','Quality study','Build ID',
+    'Tuned expert cache','Code only','With draft download bytes','With draft working GiB',
+    'Other measured cache setting tok/s','Code tok/s','Assisted code tok/s'];
+  const rejected=['Device','RAM (GB)','Model','Engine','Reason for no reviewed file'];
+  const blocked=['Device','Model','Engine','Build ID','Build','Reason across all RAM and context settings'];
+  const files=exportDir && ['combinations.csv','unavailable.csv','unsupported.csv'].map((file,i)=>{
+    const fd=fs.openSync(path.join(exportDir,file),'w');
+    fs.writeSync(fd,csvLine([header,rejected,blocked][i]));
+    return fd;
+  });
+  let configs=0;
+  for (const {t,h} of devices) for (const ram of ramOptions(t,h)) {
+    configs++;
+    let output='', exclusions='', wrongFormat='';
+    for (const m of PICK) {
+      const builds=Object.keys(PACK[m]);
+      const byEngine=new Map();
+      for (const e of engines) {
+        const listed = new Set(formatsOf(e,m,h));
+        byEngine.set(e,listed);
+        if (!listed.size && exportDir) exclusions+=csvLine([name(h),ram,MODELS[m].n,ENG[e].n,unavailable(e,m,h)]);
+        for (const f of builds) {
+          const pack=PACK[m][f];
+          const valid = pack.engines.includes(e) && !platformReason(t,h,e) && !familyReason(e,m,h) && !packReason(e,h,pack);
+          assert.equal(listed.has(f),valid,'platform mismatch '+[h,m,e,f]);
+          if (valid) continue;
+          if (files && ram===ramOptions(t,h)[0]) wrongFormat+=csvLine([name(h),MODELS[m].n,
+            ENG[e].n,m+'/'+f,F[f].n,unavailable(e,m,h,f)]);
+          for (const depth of depthKeys) {
+            totals[depth].unlisted++;
+            const p=plan(t,h,m,f,e,ram,depth);
+            assert(p.place==='no' && p.why==='engine' && p.reason && p.tps===null);
+          }
+        }
+      }
+      const last=new Map();
+      for (const depth of depthKeys) {
+        const count=totals[depth];
+        const modes=[false,true].map(allowed=>goals.map(goal=>evaluateModel(t,h,m,ram,depth,goal,allowed)));
+        const plans=modes[0][0];
+        const allowed=modes[1][0];
+        assert.equal(Object.keys(plans.choices).length,enginesOf(t,h).length);
+        const seen=new Set();
+        for (const [e,choice] of Object.entries(plans.choices)) {
+          assert.equal(choice.list.length,byEngine.get(e).size);
+          if (!choice.list.length) assert(choice.selected.why==='engine' && choice.selected.reason);
+          for (let idx=0;idx<choice.list.length;idx++) {
+            const p=choice.list[idx], a=allowed.choices[e].list[idx], pack=PACK[m][p.f];
+            const key=tupleKey(p);
+            assert(!seen.has(key) && key===tupleKey(a) && byEngine.get(e).has(p.f),key);
+            seen.add(key);
+            count[p.place]++;
+            assert(p.need>0 && p.size>0 && p.table>=0 && p.kv>0 && p.ram===ram && p.depth===depth,key);
+            assert(Math.abs(p.need-p.weights-p.kv-p.reserve)<1e-6,key);
+            if (last.has(key)) {
+              assert(positions[p.place]>=positions[last.get(key).place] && p.need>=last.get(key).need,key);
+            }
+            last.set(key,p);
+            if (p.place==='no') {
+              assert(p.reason && p.tps===null && a.tps===null,key);
+            } else {
+              assert(p.place!=='fit' || p.need<=p.fast,key);
+              assert(p.place!=='ram' || t==='gpu' && p.need>p.fast && p.need<=p.available,key);
+              assert(p.place!=='ssd' || canStream(t,m,e) && p.need>p.available && p.floor<=p.available,key);
+              assert(!p.conditional || p.manual,key);
+              count[p.kind]++;
+              if (p.manual) count.manual++;
+              if (a.draft) count.draft++;
+              for (const item of [p,a]) {
+                assert(Number.isFinite(item.tps) && item.tps>0 && item.lo>0 && item.hi>=item.tps && item.tps>=item.lo,key);
+                assert(item.quality.q>0 && item.quality.q<=1,key);
+                if (item.report) {
+                  assert(item.kind!=='estimate' && item.report.rows.length,key);
+                  for (const r of item.report.rows) {
+                    assert(!r.reason && !!r.draft===item.draft && tupleKey(r)===key && atDepth(r,depth),key);
+                    if (item.place!=='fit') assert.equal(item.ram,r.ram);
+                  }
+                } else assert(item.kind==='estimate' && item.prediction,key);
+              }
+            }
+            if (files) {
+              const sources=[...new Set([...allReportRows(p.plain),...allReportRows(p.assisted)].map(x=>SRC[x.src][1]))].join(' ');
+              const companion = a.companion ? companionURL(a.companion) :
+                e==='pulsar' ? 'https://huggingface.co/'+PULSAR_DRAFT[m][0]+'/tree/'+PULSAR_DRAFT[m][1] :
+                pack.extra ? fileURL(pack,true) : '';
+              const row=[name(h),ram,MODELS[m].n,depth,ENG[e].n,ENG[e].ref,F[p.f].n,pack.file||pack.repo,supportLevel(e,m,p.f),
+                Math.round(p.size*1e9),...[p.need,p.kv,p.reserve,p.table].map(rounded),p.place,p.reason,
+                p.draft?'assisted only':p.kind,p.draft||p.kind==='range'?'':rounded(p.tps),
+                ...[p.draft?null:p.lo,p.draft?null:p.hi,p.assisted?.rangeOnly?null:p.assisted?.tps,p.assisted?.lo,p.assisted?.hi].map(rounded),
+                a.draft?'draft':a.kind,...modes.flat().map(s=>s.best && tupleKey(s.best)===key?'yes':''),
+                fileURL(pack),companion,sources,pack.kl,pack.kl ? QUALITY_SOURCES[pack.study||m][2] : '',m+'/'+p.f,
+                p.tuned,p.report?.codeOnly,a.draft?Math.round(a.size*1e9):'',a.draft?rounded(a.need):'',
+                ...[p.plain?.other,p.plain?.code,p.assisted?.code].map(x=>x&&!x.rangeOnly?rounded(x.tps):'')];
+              assert.equal(row.length,header.length);
+              output+=csvLine(row);
+            }
+          }
+        }
+        for (let i=0;i<modes.length;i++) for (let j=0;j<goals.length;j++) {
+          const {choices,best,fallback}=modes[i][j];
+          assert(fallback);
+          const eligible=Object.values(choices).flatMap(c=>c.list).filter(x=>x.place!=='no' && !x.manual);
+          assert.equal(!!best,eligible.length>0);
+          if (best) {
+            assert(!best.conditional && !best.manual && (i || !best.draft));
+            assert.equal(choices[best.e].selected,best);
+            const value=rankPlan(best,goals[j]);
+            assert(Number.isFinite(value) && eligible.every(x=>value>=rankPlan(x,goals[j])));
+            count.picks++;
+          }
+        }
+      }
+    }
+    if (files) {
+      fs.writeSync(files[0],output);
+      fs.writeSync(files[1],exclusions);
+      fs.writeSync(files[2],wrongFormat);
+    }
+  }
+  if (files) for (const fd of files) fs.closeSync(fd);
+  const builds=PICK.flatMap(m=>Object.keys(PACK[m])).length;
+  const perDepth=configs*builds*engines.length;
+  for (const c of Object.values(totals)) {
+    assert.equal(c.fit+c.ram+c.ssd+c.no+c.unlisted,perDepth);
+    assert.equal(c.fit+c.ram+c.ssd,c.report+c.summary+c.range+c.estimate);
+  }
+  console.log(configs,'device / memory settings,',perDepth*depthKeys.length,'combinations checked');
+  console.table(totals);
+  artifact('audit/coverage.json',JSON.stringify({configs,builds,engines:engines.length,perDepth,totals},null,2)+'\n');
+}

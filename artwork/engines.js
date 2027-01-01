@@ -32,6 +32,10 @@
   add('mlx', chip + `
     <path d="M16 70V29L27 46L37 29V70M46 28V68H57M61 29L80 68M80 29L61 68" fill="none" stroke="#fafafa" stroke-width="5" stroke-linejoin="miter"/>
     <path d="M22 20H74M22 77H74" stroke="#7f8796" opacity=".6"/>`);
+  // oMLX's monochrome bird, simplified for the small control.
+  add('omlx', `<path fill="#fff" stroke="#16171b" stroke-width="3" fill-rule="evenodd"
+    d="M21 60Q31 47 33 27C34 14 42 7 53 7Q63 7 70 14C76 20 82 18 85 21Q85 22 81 24C73 28 72 32 75 38C84 55 86 70 72 82C79 83 82 88 73 89Q66 90 56 87Q38 92 16 87Q10 85 15 82Q24 77 28 66C42 63 52 53 51 39Q51 36 49 36Q47 36 47 40C47 54 31 63 21 60ZM57 20a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z"/>`);
+
   // Pulsar's dark-mode bolt with a dark outline for the selected button.
   const bolt = 'M54 8L20 52H44L42 88L76 44H52Z';
   add('pulsar', `<path d="${bolt}" fill="#171717" stroke="#171717" stroke-width="12"/>

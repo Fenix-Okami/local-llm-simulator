@@ -1,0 +1,454 @@
+// One active conversation. Disk sizes are decimal GB. Allocations use binary GiB.
+// A profile is a working budget, not the largest context advertised by the model.
+const GiB = 2 ** 30;
+const DEPTHS = {4096:'Short', 16384:'16K', 32768:'32K', 65536:'64K', 131072:'128K'};
+const clamp = (x,lo,hi) => Math.max(lo,Math.min(x,hi));
+const sum = xs => xs.reduce((a,b) => a+b,0);
+function quantile(xs, q) {
+  if (!xs.length) return null;
+  const a = [...xs].sort((x,y) => x-y);
+  const point = (a.length-1)*q, l = Math.floor(point);
+  return a[l]+(a[Math.ceil(point)]-a[l])*(point-l);
+}
+const median = xs => quantile(xs,.5);
+function grouped(xs, key) {
+  const groups = new Map();
+  for (const x of xs) {
+    const k = key(x);
+    if (!groups.has(k)) groups.set(k,[]);
+    groups.get(k).push(x);
+  }
+  return groups;
+}
+const capacity = (h,ram) => DEV[h]?.ram || (HW[h]?.uni ? HW[h].mem : +ram);
+const ramOptions = (t,h) => DEV[h]?.ram ? [DEV[h].ram] : TYPES[t].rams || [HW[h].mem];
+
+// Estimated KV cache in GiB. For grouped-query attention, each token stores
+// both K and V in FP16. Windowed layers only retain their local attention span.
+// Latent, recurrent and indexed attention are approximations (see AUDIT.md).
+function kvCache(m, depth) {
+  const groupedKV = (layers, heads, dim, window=depth) =>
+    layers * heads * dim * 4 * Math.min(depth,window);
+  const bytes = {
+    gem12: groupedKV(8,1,512) + groupedKV(40,8,256,1024),
+    gem26: groupedKV(5,2,512) + groupedKV(25,8,256,1024),
+    gem31: groupedKV(10,4,512) + groupedKV(50,16,256,1024),
+    oss20: groupedKV(12,8,64) + groupedKV(12,8,64,128),
+    oss120: groupedKV(18,8,64) + groupedKV(18,8,64,128),
+    muse30: groupedKV(13,2,128) + groupedKV(39,2,128,2048),
+    ink: groupedKV(8,8,128) + groupedKV(40,8,128,1024),
+    qwen27: groupedKV(16,4,256),
+    q36: groupedKV(10,2,256),
+    qwen4: groupedKV(10,2,256) + 10*64*depth,
+    flash: groupedKV(12,2,256) + 12*64*depth,
+    nano: groupedKV(8,1,256) + 8*256*depth,
+    mflash: groupedKV(12,1,256) + 12*256*depth,
+    glm: 11*2*(512+128)*depth,
+    glm54: 78*2*(512+64+128)*depth + 28*2*576*Math.min(depth,128),
+    ds41: 2*(4*512+8*128)*depth + groupedKV(40,1,512,128),
+    kimi: 24*2*(512+64+128)*depth
+  };
+  return bytes[m]/GiB;
+}
+const isConditional = (e,p) => Boolean(p.manual===e || p.patch || p.legacy || p.convert || (['basalt','ada'].includes(e) && p.m==='q36'));
+const splitEngines = ['llama','ik','ollama','mag','infer','colibri','strata','maya','basalt','ada','exl'];
+function canStream(t,m,e) {
+  // The desktop SSD profile models CPU file paging. The explicit expert
+  // cache requires a GPU backend and unlocked mmap for disk-backed experts.
+  if (e==='llama') return t==='ssd' || (!!MODELS[m].moe && ['gpu','mac','box'].includes(t));
+  if (!MODELS[m].moe) return false;
+  if (e==='ds4') return ['glm','ds41','mflash','nano'].includes(m);
+  if (e==='maya') return ['ds41','glm','nano'].includes(m);
+  return ['colibri','infer','mag','strata'].includes(e);
+}
+function allocation(t,h,m,f,e,ram,depth=4096,companionBytes=0) {
+  const no = (why,reason) => ({t,h,m,f,e,ram,depth,place:'no',why,reason,tps:null});
+  if (!TYPES[t]?.dev.includes(h)) return no('engine','Unknown device for this hardware class.');
+  if (!PACK[m] || !ENG[e] || !formatsOf(e,m,h).includes(f))
+    return no('engine',PACK[m] && ENG[e] ? unavailable(e,m,h,f) : 'No matching model and engine.');
+  const r = capacity(h,ram), gpu = t==='gpu', host = t==='cpu'||t==='ssd';
+  if (!Number.isFinite(r) || r<=0 || !Number.isFinite(depth) || !Object.hasOwn(DEPTHS,depth))
+    return no('budget','Missing or invalid memory or context setting.');
+  const p = PACK[m][f], model = MODELS[m];
+  // llama.cpp auto mode skips lazy reads on integrated Vulkan and CUDA
+  // devices without mmap. Metal supports noncontiguous mappings per file.
+  const autoLazy = (e==='llama' || (e==='ollama' && !p.mlxRuntime));
+  const onDemand = p.lazy.includes(e) && !(autoLazy && (t==='box' || p.table<=4*GiB));
+  const bytes = p.bytes;
+  const table = onDemand ? (p.table || 0)/GiB : 0;
+  const draftBytes = e==='pulsar' ? PULSAR_DRAFT[m][2] : companionBytes;
+  const weights = (bytes+draftBytes)/GiB-table;
+  const kv = kvCache(m,depth);
+  const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
+  const reserve = engineReserve + weights*({vllm:.055,omlx:.05,mlx:.04,exl:.03}[e] || .018);
+  const need = weights+kv+reserve;
+  const freeHost = Math.max(0, r - clamp(.13*r,4,16));
+  const fast = host ? freeHost : HW[h].use;
+  // Both Basalt guides require every Qwen3.6 expert on a single card.
+  const residentOnly = p.mlxRuntime || (m==='q36' && ['basalt','ada'].includes(e));
+  const split = gpu && !residentOnly && splitEngines.includes(e) && (model.moe || ['llama','ik','ollama','infer','mag','colibri'].includes(e));
+  const second = split ? freeHost : 0;
+  const available = fast + second;
+  const a = {t,h,m,f,e,ram:r,depth,need,kv,reserve,weights,table,fast,second,available,
+    size:(bytes+draftBytes+(p.bundled||0)-(p.draftSize && companionBytes ? p.draftSize : 0))/1e9,
+    draftBytes, conditional:isConditional(e,p)};
+  // Integer alignment and the exact split chosen by the runtime can affect borderline fits.
+  if (need<=fast) return {...a,place:'fit'};
+  const gpuFloor = Math.min(weights,({ds41:5.8,glm:5,flash:4.5,nano:4,ink:3.5})[m] || Math.min(5,.14*weights));
+  const pinned = ['basalt','ada','strata','maya','exl','ds4'].includes(e);
+  if (gpu && pinned && gpuFloor+kv+engineReserve>fast)
+    return {...a,...no('vram','The GPU budget is too small for the shared layers, cache and runtime.')};
+  if (need<=available) return {...a,place:'ram'};
+  if (canStream(t,m,e)) {
+    // Keep the non-streamable trunk and a minimal hot set. Colibri can map
+    // portions of the non-expert tensors on Kimi, unlike normal MoE layouts.
+    const trunk = Math.min(weights, ({
+      qwen4:5,q36:5,ink:6,gem26:5,oss20:4,oss120:5,nano:6,flash:7,
+      mflash:15,ds41:10,glm:11,glm54:24,kimi:e==='colibri'?21:48
+    })[m] || Math.min(6,.22*weights));
+    const floor = kv+engineReserve+trunk + Math.min(4,.04*weights);
+    if (available>=floor) return {...a,place:'ssd',floor};
+    return {...a,...no('size','The estimated working set exceeds available memory even with disk streaming.'),floor};
+  }
+  return {...a,...no('size',gpu && !split ? 'The reviewed path needs more GPU memory.' : 'This setup needs more memory than the selected hardware provides.')};
+}
+
+// Traffic model for one output token. Reading a routed expert costs bandwidth
+// only when the router selects it. Looking up an embedding reads a few rows,
+// even when the entire table counts against the memory budget.
+function traffic(p) {
+  const {h,m,e,f,t,weights,need,fast,available,place,kv} = p;
+  const model = MODELS[m], pack = PACK[m][f], moe = !!model.moe;
+  const cpu = t==='cpu' || t==='ssd', gpu = t==='gpu';
+  const bw = t==='ssd' ? DEV.ddr5.bw : (HW[h]||DEV[h]).bw;
+  const main = pack.bytes - (pack.table || 0);
+  let active = main/1e9 * (moe ? model.act/model.tot : .96);
+  // Quantized MoEs often retain more precise embeddings and shared projections.
+  // Account for those fixed costs, especially in extreme low-bit expert packs.
+  if (moe) active = Math.max(active, model.act*.40) + Math.min(.75, .10*model.act);
+  const shortCache = kvCache(m,Math.min(p.depth,8192));
+  // Sparse / indexed attention reads a subset at long depth.
+  const sparse = ['qwen4','nano','flash','mflash','glm','ds41','glm54','kimi'].includes(m);
+  const cache = (sparse ? shortCache+.2*(kv-shortCache) : kv)*GiB/1e9;
+  const bits = F[f].bits;
+  const unpack = bits<2 ? .63 : bits<3 ? .78 : bits<4 ? .91 : 1;
+  const efficiency = cpu ? (moe?.35:.63) : moe?.63:.81;
+  const rate = bw*efficiency*unpack;
+  const launch = (cpu ? .008 : gpu ? .00055 : .0012)*(moe ? 3.3 : 1);
+  // Cold expert misses are expensive even when the transfer is small. For a
+  // discrete GPU assume dual-channel DDR5 and a Gen4 drive unless specified.
+  const spill = clamp((need-fast)/weights,0,1);
+  // Layer splits execute a roughly proportional share on the CPU. Specialized
+  // hot-expert caches retain frequently used weights, so their miss probability
+  // drops faster than the fraction of weights held off-card. This is a prior,
+  // not a measured hit rate. Treat mixed llama.cpp tuning more conservatively.
+  const cached = moe && (p.tuned || (e==='llama' && place==='ssd' && !cpu) ||
+    ['strata','maya','basalt','ada','mag','colibri','infer'].includes(e));
+  const locality = cached ? 4 : moe ? 1.5 : 1;
+  const inRam = Math.pow(spill,locality);
+  const diskFraction = clamp((need-available)/weights,0,1);
+  const onDisk = place==='ssd' ? Math.pow(diskFraction,moe ? 1.7 : 1) : 0;
+  const hostRate = DEV.ddr5.bw*.53*unpack;
+  const io = (t==='ssd' ? DEV[h].bw : DEV.gen4.bw) * .48;
+  const slowShare = gpu ? Math.max(onDisk,inRam) : onDisk;
+  const device = (active*(1-slowShare)+cache)/rate;
+  const host = gpu ? active*(slowShare-onDisk)/hostRate : 0;
+  const storage = active*onDisk/io;
+  // Even a small spill has to synchronize dispatch between GPU and CPU.
+  // Use a fixed allowance for that round trip across all split layers.
+  const sync = gpu && spill>0 ? (cached ? .0015 : .006) : 0;
+  const seconds = device+host+storage+launch+sync;
+  return {rate:1/seconds,active,cache,bw,seconds,storage,host};
+}
+const tupleKey = r => [r.h,r.m,r.e,r.f].join('/');
+const studyOf = r => r.study || r.src;
+const byTuple = grouped(EVIDENCE,tupleKey);
+const byDeviceModel = grouped(EVIDENCE,r=>r.h+'/'+r.m);
+function atDepth(r, depth) {
+  if (depth<=8192) return r.ctx==null || r.ctx<=8192;
+  return r.ctx!=null && Math.abs(r.ctx-depth)<=.13*depth;
+}
+function matchesReport(p,r) {
+  if (tupleKey(p)!==tupleKey(r) || r.reason || p.place==='no' || !atDepth(r,p.depth) || r.peak || r.work==='structured') return false;
+  if (r.offload && p.place==='fit') return false;
+  if (p.place!=='fit' && r.ram!==p.ram) return false;
+  if (p.t!=='gpu' && r.ram && r.ram!==p.ram) return false;
+  return true;
+}
+// Within one study collapse repeats first. A reported interval is preserved in
+// the table; its midpoint only represents it in summaries, never as an observation.
+function summarizeReports(rows) {
+  if (!rows.length) return null;
+  const points = rows.filter(r=>!r.onlyRange);
+  const values = [...grouped(points.length ? points : rows,studyOf).values()].map(rs=>
+    median(rs.map(r=>r.onlyRange ? median(r.range) : r.tps)));
+  return {rows, n:values.length, tps:median(values), tuned:rows.every(r=>r.cache),
+    codeOnly:rows.every(r=>r.work==='coding'),
+    lo:Math.min(...rows.map(r=>r.range?.[0] ?? r.tps)),
+    hi:Math.max(...rows.map(r=>r.range?.[1] ?? r.tps)),
+    rangeOnly:rows.every(r=>r.onlyRange)};
+}
+// A manually configured llama.cpp expert cache changes execution. Keep its
+// readings separate, even when every other field in a study is identical.
+function cacheSettings(rows) {
+  const base = summarizeReports(rows.filter(r=>!r.cache));
+  const tuned = summarizeReports(rows.filter(r=>r.cache));
+  if (!base || !tuned) return base || tuned;
+  const faster = !tuned.rangeOnly && tuned.tps>base.tps;
+  return {...(faster ? tuned : base), other:faster ? base : tuned};
+}
+function separateSettings(rows) {
+  const general = cacheSettings(rows.filter(r=>r.work!=='coding'));
+  const code = cacheSettings(rows.filter(r=>r.work==='coding'));
+  return general && code ? {...general,code} : general || code;
+}
+const allReportRows = report => !report ? [] : [...report.rows, ...allReportRows(report.other),
+  ...allReportRows(report.code)];
+function reported(p, assisted=false) {
+  return separateSettings((byTuple.get(tupleKey(p))||[]).filter(r=>
+    !!r.draft===assisted && matchesReport(p,r)));
+}
+// Each calibration unit is a device/model/engine/format (plus RAM for splits).
+// Repeated benchmark uploads, depth sweeps and different prompts cannot create
+// extra votes for that combination. Assisted and long-context runs stay separate.
+function referenceSet(rows) {
+  const examples = [];
+  for (const set of grouped(rows,tupleKey).values()) {
+    const r = set[0], t=keyOf(r.h);
+    if (!t || !r.e || !r.f) continue;
+    const plain = set.filter(s=>!s.draft && !s.reason && !s.onlyRange);
+    if (!plain.length) continue;
+    // RAM is part of the target for offload. When holding one target out,
+    // remove every RAM size for that hardware/model/engine/build key.
+    for (const ram of ramOptions(t,r.h)) {
+      const p = allocation(t,r.h,r.m,r.f,r.e,ram,4096);
+      if (p.place==='no') continue;
+      const sample = separateSettings(plain.filter(s=>matchesReport(p,s)));
+      if (sample) {
+        const raw = traffic({...p,tuned:sample.tuned}).rate;
+        examples.push({...p,...sample,raw,key:tupleKey(p),err:Math.log(sample.tps/raw)});
+      }
+      if (t==='gpu' && p.place==='fit') break;
+    }
+  }
+  return examples;
+}
+// Robust multiplicative corrections. More specific groups shrink toward their
+// broader parents when there are few independent combinations. The fit uses
+// only reference rows passed to this function, including during validation.
+function makeEstimator(examples) {
+  const buckets = new Map();
+  function features(p) {
+    const arch = MODELS[p.m].moe ? 'moe' : 'dense';
+    const backend = p.t==='box' ? p.h : p.t;
+    const loc = p.place==='ram' ?
+      (p.tuned || ['strata','maya','basalt','ada','mag','colibri','infer'].includes(p.e) ? 'cache' : 'cpu-split') : p.place;
+    return [loc,loc+'/'+arch,loc+'/'+backend+'/'+arch,
+      loc+'/'+backend+'/'+p.m,loc+'/'+p.h+'/'+p.m,
+      loc+'/'+p.h+'/'+p.m+'/'+p.e].map((v,i)=>i+'|'+v);
+  }
+  for (const r of examples) {
+    for (const key of features(r)) {
+      if (!buckets.has(key)) buckets.set(key,[]);
+      buckets.get(key).push(r.err);
+    }
+  }
+  const params = new Map([...buckets].map(([key,v])=>[key,{n:v.length,center:median(v)}]));
+  const anchors = grouped(examples,tupleKey);
+  // Matched runtime comparisons remove much of the variation in the host
+  // memory, model and file. Count a model once even with many quantizations.
+  // Limit any transfer to the same machine, placement and architecture.
+  const pairKey = p => [p.h,p.place,MODELS[p.m].moe?'moe':'dense',p.e].join('/');
+  const matched = new Map();
+  for (const group of grouped(examples,p=>[p.h,p.m,p.f,p.ram,p.place].join('/')).values()) {
+    if (group.length<2) continue;
+    const center=median(group.map(p=>Math.log(p.tps)));
+    for (const p of group) {
+      if (!group.some(other=>other.e!==p.e &&
+        other.rows.some(r=>p.rows.some(s=>studyOf(r)===studyOf(s))))) continue;
+      const key=pairKey(p);
+      if (!matched.has(key)) matched.set(key,[]);
+      matched.get(key).push({m:p.m,delta:Math.log(p.tps)-center});
+    }
+  }
+  const effects = new Map([...matched].map(([k,observations])=>{
+    const models=[...grouped(observations,r=>r.m).values()].map(rs=>median(rs.map(r=>r.delta)));
+    return [k,clamp(median(models),-.25,.25)*models.length/(models.length+1)];
+  }));
+  function estimate(p) {
+    const anchor = p.depth>8192 && anchors.get(tupleKey(p))?.find(r=>
+      r.place===p.place && (p.place==='fit' || p.ram===r.ram));
+    const baseline = traffic(anchor?.tuned ? {...p,tuned:true} : p);
+    let correction=0, count=0, level=-1;
+    const hierarchy = features(p).map(key=>params.get(key));
+    hierarchy.forEach((bucket,i)=>{
+      if (!bucket) return;
+      // Several nested keys can describe the same observations. Pool those
+      // only once. One or two neighbouring points give weak evidence.
+      if (bucket.n===hierarchy[i+1]?.n) return;
+      const prior = p.place==='fit' ? [20,12,6,3,2,1.5][i] : 6;
+      const weight = bucket.n/(bucket.n+prior);
+      correction += weight*(bucket.center-correction);
+      count=bucket.n;
+      level=i;
+    });
+    // Machine-specific offload behaviour varies more than the useful
+    // cross-device signal. Leave the physical prior alone for sparse splits.
+    // Do the same for an architecture with no close model on this backend.
+    if ((p.place==='ram' && (level<4 || count<4)) || (p.place==='fit' && level<3)) correction=0;
+    if (level<5 && p.place==='fit') correction += effects.get(pairKey(p)) || 0;
+    // If a short-context timing exists for the same build and placement,
+    // project its slowdown with the changing attention and offload traffic.
+    // Never treat this projection as a timing at the selected depth.
+    const factor = anchor ? anchor.tps/anchor.raw : Math.exp(clamp(correction,-1.25,1.25));
+    // A single sequence without speculative decoding cannot read more
+    // effective weight and KV bytes per second than the memory interface.
+    const roof = baseline.bw/(baseline.active+baseline.cache);
+    const tps = Math.min(roof,baseline.rate*factor);
+    const uncertainty = p.place==='ssd' ? 5 : p.place==='ram' ? 3.5 :
+      p.t==='cpu' || level<3 ? 2 : level<4 || count<3 ? 1.65 : 1.4;
+    const spread = uncertainty*(p.depth>8192?1.3:1)*(p.conditional?1.25:1);
+    return {tps,lo:tps/spread,hi:Math.min(roof,tps*spread),level,count,
+      baseline:baseline.rate,anchor,roof};
+  }
+  return estimate;
+}
+const references = referenceSet(EVIDENCE);
+const estimateSpeed = makeEstimator(references);
+
+// Recommendations compare builds of the same model. These are preferences,
+// never benchmark scores or percentages of task performance retained.
+const GOALS = {
+  balanced: {name:'Balanced', speed:.52},
+  speed: {name:'Speed', speed:.87},
+  quality: {name:'Quality', speed:.18}
+};
+const nativeFour = ['oss20','oss120','nano','mflash','ds41','kimi'];
+function qualityPrior(bits) {
+  const curve = [[1,.10],[2,.34],[3,.64],[4,.86],[5,.94],[6,.98],[8,.995],[16,1]];
+  for (let i=1;i<curve.length;i++) {
+    const [x0,y0] = curve[i-1], [x1,y1] = curve[i];
+    if (bits<=x1) return y0+(y1-y0)*clamp((bits-x0)/(x1-x0),0,1);
+  }
+  return 1;
+}
+const qualityIndex = new Map();
+function fidelity(m,f) {
+  const pack = PACK[m][f];
+  if (qualityIndex.has(pack)) return qualityIndex.get(pack);
+  const cap = nativeFour.includes(m) ? 4 : 16;
+  const bits = Math.min(cap,F[f].bits);
+  let q = qualityPrior(bits);
+  let compared = false;
+  if (pack.kl>0) {
+    // Compare divergence only within the same checkpoint, reference and corpus.
+    // A halving of KL carries at most one nominal precision step before blending.
+    const peers = Object.values(PACK[m]).filter(p=>p.kl>0 && p.study===pack.study);
+    const anchor = median(peers.filter(p=>F[p.f].c==='q4').map(p=>p.kl));
+    if (anchor && peers.length>1) {
+      const step = clamp(4+Math.log2(anchor/pack.kl),Math.max(1,bits-1),Math.min(cap,bits+1));
+      q = .6*q+.4*qualityPrior(step);
+      compared = true;
+    }
+  }
+  const value = {q:clamp(q/qualityPrior(cap),0,1),compared,cap};
+  qualityIndex.set(pack,value);
+  return value;
+}
+function rankPlan(p,goal='balanced') {
+  if (p.place==='no' || p.conditional) return -Infinity;
+  const weight = GOALS[goal].speed;
+  // Compare a risk-adjusted speed. A sparse estimate is discounted farther
+  // than an observed result, and extreme peaks have diminishing returns.
+  const cautious = p.kind==='estimate' ? p.tps*Math.pow(p.lo/p.tps,.38)
+    : (p.kind==='range' ? p.lo : p.tps) * (p.report.codeOnly ? .8 : 1);
+  const pace = cautious/(cautious+18);
+  const headroom = (p.place==='fit' ? p.fast : p.available)-p.need;
+  const tight = p.place==='ssd' ? 0 : .04*clamp(1-headroom/Math.max(1,.06*p.need),0,1);
+  const placement = p.place==='ssd' ? .12 : p.place==='ram' ? .025 : 0;
+  const observed = p.kind==='estimate' ? 0 : p.kind==='range' ? .009 :
+    (p.report.codeOnly ? .012 : .032) + (p.report.n>1 ? .006 : 0);
+  const confidence = p.quality.compared ? .006 : 0;
+  // A weighted geometric mean keeps an unusably slow, high-precision
+  // build from scoring well on precision alone. Allow low-bit alternatives.
+  return weight*Math.log(pace) + (1-weight)*Math.log(.15+.85*p.quality.q)
+    + observed + confidence - tight - placement;
+}
+function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false) {
+  const p = allocation(t,h,m,f,e,ram,depth);
+  if (p.place==='no') return p;
+  p.plain = reported(p);
+  p.assisted = reported(p,true);
+  // Pulsar's released path uses a matched drafter. Without a timing its
+  // projection gets no speculative multiplier and is left out of auto picks.
+  const improves = p.assisted && (!p.plain || (p.assisted.codeOnly===p.plain.codeOnly &&
+    (p.assisted.rangeOnly ? p.assisted.lo : p.assisted.tps)>p.plain.tps));
+  p.draft = !!p.assisted && (e==='pulsar' || (allowDraft && improves));
+  if (p.draft && e!=='pulsar') {
+    const index = p.assisted.rows[0].companion;
+    const companion = index!=null && p.assisted.rows.every(r=>r.companion===index) ?
+      companionsOf(e,m)[index] : null;
+    const extra = companion?.[4] || PACK[m][f].draftSize;
+    if (extra) {
+      const withDraft = allocation(t,h,m,f,e,ram,depth,extra);
+      if (p.assisted.rows.every(r=>matchesReport(withDraft,r))) {
+        Object.assign(p,withDraft,{companion});
+      } else p.draft = false;
+    }
+  }
+  p.report = p.draft ? p.assisted : p.plain;
+  p.tuned = !!p.report?.tuned;
+  if (p.report) {
+    const a = p.report, points = a.rows.filter(r=>!r.onlyRange);
+    p.kind = a.rangeOnly ? 'range' : points.length>1 ? 'summary' : 'report';
+    p.tps = a.tps;
+    p.lo = a.lo;
+    p.hi = a.hi;
+  } else {
+    p.kind = 'estimate';
+    p.prediction = estimateSpeed(p);
+    p.tuned = !!p.prediction.anchor?.tuned;
+    p.tps = p.prediction.tps;
+    p.lo = p.prediction.lo;
+    p.hi = p.prediction.hi;
+  }
+  p.quality = fidelity(m,f);
+  p.manual = p.conditional || (e==='pulsar' && (!p.draft || !allowDraft));
+  return p;
+}
+function comparePlans(a,b,goal='balanced') {
+  const score = rankPlan(b,goal)-rankPlan(a,goal);
+  return score || a.size-b.size || TYPES[a.t].eng.indexOf(a.e)-TYPES[b.t].eng.indexOf(b.e)
+    || a.f.localeCompare(b.f);
+}
+// Surface manual-only and blocked paths for inspection, with no automatic
+// switch to a similar architecture, a cloud model or another precision.
+function evaluateModel(t,h,m,ram,depth=4096,goal='balanced',allowDraft=false) {
+  const choices = {};
+  let best = null;
+  for (const e of enginesOf(t,h)) {
+    const list = formatsOf(e,m,h).map(f=>plan(t,h,m,f,e,ram,depth,allowDraft));
+    const order = (a,b)=>comparePlans(a,b,goal);
+    const ready = list.filter(p=>p.place!=='no' && !p.manual);
+    const top = ready.sort(order)[0];
+    if (top && (!best || order(top,best)<0)) best = top;
+    const selected = top || list.find(p=>p.place!=='no') || list[0] || allocation(t,h,m,null,e,ram,depth);
+    choices[e] = {list,top,selected};
+  }
+  const all = Object.values(choices).map(c=>c.selected);
+  const fallback = all.find(p=>p.place!=='no') ||
+    all.filter(p=>p.f).sort((a,b)=>a.need-b.need)[0] || all[0];
+  return {best,choices,fallback};
+}
+
+// Shared by the in-browser CSV and the independent audit export.
+function reportRows() {
+  return [
+    ['Device','RAM (GB)','Model','Engine','Tested build','Quantization','Generation tok/s','Range low','Range high','Prefill tok/s','Context','Drafting','Conditions','Context only reason','Source','Source URL','Trial','Reviewed file','Study group','Attribution','Build ID','Workload','Expert cache MiB','Draft file','Source key'],
+    ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
+      r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
+      r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
+      PACK[r.m]?.[r.f] && fileURL(PACK[r.m][r.f]),studyOf(r),'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/AUDIT.md#credits',
+      r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src])
+  ];
+}

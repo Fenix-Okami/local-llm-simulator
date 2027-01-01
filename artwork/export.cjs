@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 
 // Load the same classic scripts as the page, without needing a browser.
 const context = vm.createContext();
-for (const file of ['../icons', '../data', 'draw', 'graphics', 'computers', 'boards', 'engines', 'models', 'controls']) {
+for (const file of ['../icons', '../data', '../catalog', '../support', 'draw', 'graphics', 'computers', 'boards', 'engines', 'models', 'controls']) {
   const filename = join(__dirname, file + '.js');
   vm.runInContext(readFileSync(filename, 'utf8'), context, {filename});
 }
@@ -28,7 +28,7 @@ const groups = {
   providers: Object.fromEntries(providers.map(name => [name, name])),
   memory: Object.fromEntries(capacities.map(n => ['ram'+n, n+' GB'])),
   precision: Object.fromEntries(Object.entries(Q).map(([k, bits]) => [k, bits+'-bit'])),
-  tabs: {quant:'Quantization', bench:'Benchmarks', setup:'Setup', src:'Sources'},
+  tabs: {quant:'Quantization', support:'Engine support', bench:'Benchmarks', setup:'Setup', src:'Speed reports'},
   benchmarks: {all:'Combined', ...names(BENCH)},
   scores: names(SCORES),
   systems: {win:'Windows', apple:'macOS', linux:'Linux'}

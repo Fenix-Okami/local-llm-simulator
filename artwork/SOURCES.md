@@ -17,6 +17,7 @@ Hardware uses a common 30° isometric view. Engines, model providers and control
 | [Ollama](https://ollama.com/) and [vLLM](https://github.com/vllm-project/vllm) | Monochrome llama and folded gold `#FDB515` and blue `#30A2FF` V. |
 | [ExLlamaV3](https://github.com/turboderp-org/exllamav3) | Cat and mug in `#212830`, `#C0C0C0` and `#BC9A45`. |
 | [MLX](https://github.com/ml-explore/mlx) | Original silicon package with an MLX monogram. |
+| [oMLX](https://github.com/jundot/omlx/blob/v0.8.10rc1/apps/omlx-web/omlx_web/static/favicon.svg) | Simplified white bird silhouette from the dark-mode favicon. |
 | [Pulsar](https://github.com/loopai-hq/pulsar/blob/main/server/favicon.svg) | The server favicon's lightning bolt combines the light and dark theme colors `#171717` and `#ECECEC` so it stays visible on both button backgrounds. |
 | [Strata](https://github.com/Niko1221/Strata) | Pale `#EEF1F3` and mint `#34D399` stacked bars. |
 | [Basalt](https://basaltllm.com/favicon.svg) and [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) | Slate hexagons with an orange `#F2662B` center. The letter A identifies the fork. |

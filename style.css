@@ -150,3 +150,52 @@ body:not(.move) *,body:not(.move) .b::before,body:not(.move) .b::after{transitio
   .trio{column-gap:5px;grid-template-columns:20px minmax(0,1fr) repeat(3,46px)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Context, direct build selection and linked evidence */
+.options{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;position:relative;z-index:1;margin-top:12px;background:var(--k)}
+.options .knob{margin:0}
+.options .seg .b{padding:5px 12px;min-height:38px}
+.draft{display:inline-flex;align-items:center;gap:8px;min-height:36px;color:var(--d);font-size:14px;cursor:pointer}
+.draft input{margin:0;accent-color:var(--y);width:17px;height:17px}
+.draft:has(input:checked){color:var(--y)}
+.eng .b .w small,.who span,.part a,.note,.kind,.srcs li,#file,.steps li{overflow-wrap:anywhere}
+.eng .b .w small{font-size:12px;line-height:1.25;margin:2px 0}
+.eng .v,#grid .v{flex-wrap:wrap}
+#num.range{font-size:45px}
+#classes{margin-bottom:10px;position:relative;z-index:1;background:var(--k)}
+#bit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr));gap:6px}
+#bit .b{width:100%;padding:9px 11px}
+#bit .b b,#bit .b small{white-space:normal;overflow-wrap:anywhere}
+#file{position:relative;z-index:1;background:var(--k);padding-block:10px;font-size:14px;color:var(--d)}
+.inline{display:inline;color:var(--c);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font:inherit;overflow-wrap:anywhere}
+.inline:hover,a:hover{color:var(--y)}
+.inline[aria-pressed=true]{color:var(--y);font-weight:600}
+#pane .foot{margin-top:22px}
+#pane a,.tb td,.tb th{overflow-wrap:anywhere}
+.tb .select-file{font:600 16px/1.25 var(--h);min-height:32px}
+.tb .wm{width:16%}
+.quants{min-width:690px}.quants td:first-child{width:23%}.quants td:nth-child(3){width:14%}.quants td:nth-child(5){width:15%}
+.checks,.runs{table-layout:fixed;min-width:870px}
+.checks th:nth-child(1){width:18%}.checks th:nth-child(2),.checks th:nth-child(3){width:17%}
+.checks td,.runs td{font-size:15px;line-height:1.4}
+.checks td:last-child{color:var(--d)}
+.runs th:first-child{width:18%}.runs th:nth-child(2){width:17%}.runs th:nth-child(3),.runs th:nth-child(4){width:9%}.runs th:nth-child(5){width:28%}
+.tb td small{margin-top:3px}
+.exports{display:flex;flex-wrap:wrap;gap:8px}
+.exports .mini{color:var(--c);background:var(--k2);border:1px solid var(--ln)}
+.exports .mini:hover{border-color:var(--y);color:var(--y)}
+#more{scroll-margin-top:15px}
+@media(max-width:760px){
+  .options .seg .b{min-height:42px;padding:5px 11px}
+  .options .knob{gap:5px 10px}
+  #bit{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quants{min-width:540px}.quants td:first-child{width:26%}.quants td:nth-child(3){width:18%}
+  #classes .b{padding-inline:8px;gap:4px}
+  .tabs .b{min-height:44px;font-size:15px;gap:7px;padding:6px 11px}
+  .tabs .art{width:22px}
+}
+@media(max-width:420px){
+  .options .seg .b{padding:4px 9px}
+  #num.range{font-size:38px}
+  .tabs{gap:6px}
+}
