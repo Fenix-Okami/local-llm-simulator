@@ -12,10 +12,10 @@
         <rect width="4" height="4" fill="#0b0c10"/><path d="M1 0v4" stroke="#303136" stroke-width="1.1"/>
       </pattern>
       <g id="screw"><circle r="1.7" fill="#090a0e" stroke="#9b9ca1" stroke-width=".5"/><path d="M-.7 0H.7M0-.7V.7" stroke="#808186" stroke-width=".55"/></g>`;
-  function rotor(count, badge) {
+  function rotor(count, badge, graphite) {
     return `<g id="blade">
-        <path d="M-6-7Q-10-23 7-32Q13-31 18-27Q5-17 3-6Z" fill="#343c47" stroke="#090b0e" stroke-width=".7"/>
-        <path d="M-6-8Q-10-23 7-32L11-31Q-4-22-6-8Z" fill="#546171"/>
+        <path d="M-6-7Q-10-23 7-32Q13-31 18-27Q5-17 3-6Z" fill="${graphite?'#202023':'#343c47'}" stroke="#090b0e" stroke-width=".7"/>
+        <path d="M-6-8Q-10-23 7-32L11-31Q-4-22-6-8Z" fill="${graphite?'#555458':'#546171'}"/>
         <path d="M-6-8Q-10-23 7-31.6" fill="none" stroke="#c9d0d9" opacity=".55" stroke-width=".7"/>
       </g>
       <g id="wheel">${repeat(count, i => use('blade', 'rotate(' + i * 360/count + ')'))}</g>
@@ -24,7 +24,7 @@
         <circle r="32.7" fill="#010204" stroke="#373942"/>
       </g>
       <g id="cap">
-        <circle r="10.8" fill="#252934" stroke="#7b858e" stroke-width="1.4"/>
+        <circle r="10.8" fill="${graphite?'#222224':'#252934'}" stroke="#7b858e" stroke-width="1.4"/>
         <circle r="8.6" fill="none" stroke="#a8abb0" opacity=".14"/>
         ${badge ? '<path fill="#cfd1d4" d="M-5-3H4L1 0H-2L-5 3ZM5 3H-2L1 1H3L5-1Z"/>' : '<path fill="#ffffff" opacity=".14" d="M-9-1A9 9 0 0 1 7-6L1-1Z"/>'}
       </g>`;
@@ -35,7 +35,7 @@
     `<text x="${x}" y="${y}" fill="${color}" font-family="Arial,sans-serif" font-size="${size}" font-weight="bold" letter-spacing=".4">${name}</text>`;
 
   function card(key, {label, trim, depth, front, fans, blades, partner, pro, scale=1, top}) {
-    const defs = paints + (fans.length ? rotor(blades, partner) : '');
+    const defs = paints + (fans.length ? rotor(blades, partner, key.startsWith('rtx30') && !partner) : '');
     const rail = `
       <rect width="198" height="${depth}" fill="#444952" stroke="#a3a9b2" stroke-width="1.4"/>
       <rect x="7" y="2" width="66" height="${depth-4}" fill="url(#fins)"/>
@@ -131,6 +131,15 @@
     fans:[[43,.976]],blades:9,label:'RTX 3080 Ti'});
   card('rtx3090', {depth:28, trim:'#a49f96',
     front:split(false, true), fans:[[43, 1]], blades:9, label:'RTX 3090'});
+  card('rtx3090ti', {depth:29, trim:'#a69d98', top:tiEdge('#a19893'),
+    front:split(false,true)+`
+      <path d="M108 40L128 13Q132 7 142 7H187Q192 7 192 13V68Q192 73 186 73H142Q132 73 128 67Z" fill="#1d1d1f" stroke="#4d4948"/>
+      <path d="M71 3Q78 5 85 15L99 36L116 14Q123 4 132 3H183" fill="none" stroke="#fffaf5" stroke-width="1.5"/>
+      <path d="M66 76Q74 76 79 69L99 42L119 68Q124 76 131 76" fill="none" stroke="#dbd5d2" stroke-width="2"/>
+      <path d="M98 34L102 34L107 40L102 46L98 46L93 40Z" fill="#726d6a"/>
+      <path d="M98 35H102L106 40H94Z" fill="#ede6e0"/>
+      <path d="M6 13V9Q6 5 11 5H63M9 75H65" stroke="#ccc6c3" fill="none" stroke-width="1.5"/>`,
+    fans:[[43,1.004]], blades:9, label:'RTX 3090 Ti'});
   card('rtx4090', {depth:31, trim:'#c9bda9',
     front:split(false), fans:[[154, 1.034]], blades:7, label:'RTX 4090'});
   card('rtx4080', {depth:30, trim:'#bdb7ab',

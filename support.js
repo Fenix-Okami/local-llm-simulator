@@ -112,6 +112,17 @@ const ENG = {
     docs:['README.md','docs/benchmarks.md','docs/kimi_k3.md','docs/qwen36.md','docs/qwen38.md','docs/inkling.md','docs/nemochonk.md','c/tools/convert_nemochonk_int4.py'], t:'Stream from NVMe',
     note:'Uses model-specific readers on CPU, Metal, Vulkan or CUDA. Large mixtures can read experts from local storage. The original Kimi K3.1 Pro checkpoint needs about 1.56 TB.'
   },
+  ninfer: {
+    n:'NInfer-all', repo:'iamwavecut/ninfer-all', ref:'2027-01-02.8', date:'2027-01-02',
+    commit:'30c8c028e1118f7eb787194aa976e7099753b6a1',
+    docs:['docs/models.md','docs/gpus.md','docs/serving.md','catalog/models.json','docs/memory.md',
+      'docs/gpu-comparison.md','docs/performance/gpu-comparison-2026-12.md','docs/qwen4-validation.md',
+      'docs/qwen4-35b-a3b.md','docs/server-options.md','docs/performance/methodology.md',
+      'docs/muse-glimmer.md','docs/mistral5.md','docs/performance/field-reports.md',
+      'docs/release-archive-linux.md','docs/release-archive-windows.md','site/logo.svg'],
+    t:'Native CUDA files',
+    note:'NInfer-all loads its own .ninfer files. Some models use a second lookup table. The server selects a draft method and can move routed experts to RAM or disk.'
+  },
   infer: {
     n:'InferSSD', repo:'wici-ai/inferssd', ref:'261229.900', date:'2026-12-29',
     docs:['docs/models/compatibility.md','README.md','docs/models/deepseek-v41-engram.md'], t:'Cache routed experts',
@@ -181,6 +192,7 @@ const BLACKWELL = [...GEFORCE50,...MOBILE_GPUS.filter(h=>!ADA_GPUS.includes(h)),
   ...GPU_FAMILIES.pro.filter(h=>h.startsWith('pro')),'spark'];
 const ADA_PLUS = [...ADA_GPUS,...BLACKWELL];
 const platformReason = (t,h,e) => {
+  if (e==='ninfer' && h==='spark') return 'NInfer-all has no SM 12.1 build for GB10.';
   if (!TYPES[t]?.dev.includes(h) || !TYPES[t].eng.includes(e)) return 'No reviewed backend for this hardware class.';
   if (e === 'basalt' && !BLACKWELL.includes(h)) return 'Requires a Blackwell GPU.';
   if (e === 'ada' && !ADA_GPUS.includes(h)) return 'Requires an Ada GPU.';

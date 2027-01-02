@@ -1,0 +1,27 @@
+Reports CSV row,Device,Model,Build ID,Context,Source URL
+7225,Mac M4 Max,Gemma 4 12B,gem12/m8,4096,https://omlx.ai/benchmarks/performance/2swrsrsx
+7781,Mac M4 Max,Gemma 4 12B,gem12/m8,4096,https://omlx.ai/benchmarks/performance/g6ds2hya
+8265,Mac M5 Max,Gemma 4 31B,gem31/m6,4096,https://omlx.ai/benchmarks/performance/s6g733ck
+8327,Mac M5 Max,Gemma 4 31B,gem31/m6,4096,https://omlx.ai/benchmarks/performance/thfomb5x
+7639,Mac M4 Pro,Inkling 2 Mini,ink/m4,4096,https://omlx.ai/benchmarks/performance/cl9u3tcz
+7409,Mac M5 Pro,Inkling 2 Mini,ink/m4,4096,https://omlx.ai/benchmarks/performance/7ecgihgc
+7636,Mac M5 Pro,Inkling 2 Mini,ink/m4,4096,https://omlx.ai/benchmarks/performance/cjvt7ct1
+7717,Mac M5 Pro,Inkling 2 Mini,ink/m4,4096,https://omlx.ai/benchmarks/performance/eg2x2qbr
+7085,Mac M3 Ultra,Qwen3.8 27B,qwen27/m8,4096,https://omlx.ai/benchmarks/performance/0avfzhmg
+7269,Mac M3 Ultra,Qwen3.8 27B,qwen27/m8,4096,https://omlx.ai/benchmarks/performance/3hw4xvh2
+7572,Mac M3 Ultra,Qwen3.8 27B,qwen27/m8,4096,https://omlx.ai/benchmarks/performance/b4ctwuw5
+8067,Mac M3 Ultra,Qwen3.8 27B,qwen27/m8,4096,https://omlx.ai/benchmarks/performance/n9y0cne9
+8416,Mac M3 Ultra,Qwen3.8 27B,qwen27/m8,4096,https://omlx.ai/benchmarks/performance/vbpljlq3
+7150,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/1l5b1ybw
+7268,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/3hkiug4d
+7509,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/9fqwsner
+7531,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/a2pwseg8
+7602,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/bv036pd5
+7866,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/i7aub46e
+8249,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/rwjdvu9y
+8517,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/xertojwc
+8535,Mac M5 Pro,Qwen3.8 27B,qwen27/m4,4096,https://omlx.ai/benchmarks/performance/xr8u4l0q
+7096,Mac M3 Ultra,gpt-oss 120B,oss120/mmx4,4096,https://omlx.ai/benchmarks/performance/0ein643i
+7790,Mac M3 Ultra,gpt-oss 120B,oss120/mmx4,4096,https://omlx.ai/benchmarks/performance/gdv896u2
+7767,Mac M4 Pro,gpt-oss 20B,oss20/mmx4,4096,https://omlx.ai/benchmarks/performance/fpgd85qj
+8044,Mac M4 Pro,gpt-oss 20B,oss20/mmx4,4096,https://omlx.ai/benchmarks/performance/mkfp52as

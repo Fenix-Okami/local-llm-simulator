@@ -63,7 +63,7 @@ function kvCache(m, depth) {
   return bytes[m]/GiB;
 }
 const isConditional = (e,p) => Boolean(p.manual===e || p.testedRuntime?.[e] || patchFor(e,p) || (p.legacy && p.listed!==e) || p.convert || (['basalt','ada'].includes(e) && p.m==='q36'));
-const splitEngines = ['llama','ik','ollama','mag','infer','colibri','strata','atomic','abyss','maya','basalt','ada','exl'];
+const splitEngines = ['llama','ik','ollama','mag','infer','ninfer','colibri','strata','atomic','abyss','maya','basalt','ada','exl'];
 function canStream(t,m,e) {
   // The desktop SSD profile models CPU file paging. The explicit expert
   // cache requires a GPU backend and unlocked mmap for disk-backed experts.
@@ -72,7 +72,7 @@ function canStream(t,m,e) {
   if (e==='ds4') return ['glm','ds41','mflash','nano'].includes(m) || (t==='mac' && m==='qwen4');
   if (e==='maya') return ['ds41','glm','nano'].includes(m);
   if (e==='basalt' || e==='ada') return ['flash','nano','ds41'].includes(m);
-  return ['colibri','infer','mag','strata','atomic','abyss'].includes(e);
+  return ['colibri','infer','ninfer','mag','strata','atomic','abyss'].includes(e);
 }
 // v1.3.338 tools/abyss_setup.py, DENSE27_VRAM and dense_gpu_check. The
 // installer rounds file sizes to hundredths of a decimal GB. It can move
@@ -115,8 +115,16 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // embedding is pinned in host memory. The dense stack stays on one GPU.
   const dense27 = discreteBasalt && m==='qwen27';
   const quasar = dense27 && f==='bquasarnvfp4';
-  const hostEmbedding = dense27 ? 2.4 : 0;
-  const embeddedDraft = quasar ? 2*GiB : staged ? Math.round(1.74*GiB) : 0;
+  // Text-only Muse GSQ. NInfer-all measures each decoder separately.
+  // Keep the BF16 token embedding mapped on the host and omit the
+  // vision tower. DFlash2 is bundled in the download and optional.
+  const niText = e==='ninfer' && p.niTextGiB;
+  // The STQ guide gives decimal text sizes and a measured 1.6 GiB
+  // increase with the built-in drafter at the same 65,536-token window.
+  const niSTQ = e==='ninfer' && p.niDecoderGB;
+  const hostEmbedding = dense27 ? 2.4 : niText ? 2.5 : 0;
+  const embeddedDraft = quasar ? 2*GiB : niText ? Math.round(1.7*GiB) : niSTQ ? Math.round(1.6*GiB) :
+    staged ? Math.round(1.74*GiB) : 0;
   // Basalt leaves the Qwen4 projector off for text generation. The small
   // text vocabulary and all embedded draft sections remain in the budget.
   const projector = discreteBasalt ? (p.projectorBytes || 0) : 0;
@@ -127,7 +135,8 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // The RTX 3090 GLM overlay replaces 13.44 GB of dense tensors with
   // 10.48 GB. All six original shards still need to be downloaded.
   const overlaySavings = e==='abyss' && f==='abglm5' ? 2.96e9 : 0;
-  const weights = dense27 ? (quasar ? 14+draftBytes/GiB : 19.8) :
+  const weights = niText ? niText+draftBytes/GiB : niSTQ ? (niSTQ*1e9+draftBytes)/GiB :
+    dense27 ? (quasar ? 14+draftBytes/GiB : 19.8) :
     ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft-projector-overlaySavings)/GiB-table-staged;
   const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,atomic:1.45,abyss:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
   const denseAbyss=e==='abyss' && m==='qwen27' && gpu ? abyssDenseBudget(bytes,depth,HW[h].mem) : null;
@@ -187,7 +196,7 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   }
   const abyssFloor = e==='abyss' && ({glm54:f==='abglm5'?15:18,mflash:12,nano:10})[m];
   const gpuFloor = Math.min(weights,abyssFloor || ({ds41:5.8,glm:5,flash:4.5,nano:4,ink:3.5})[m] || Math.min(5,.14*weights));
-  const pinned = !denseAbyss && ['basalt','ada','strata','atomic','abyss','maya','exl','ds4'].includes(e);
+  const pinned = !denseAbyss && ['basalt','ada','strata','atomic','abyss','ninfer','maya','exl','ds4'].includes(e);
   if (gpu && pinned && gpuFloor+deviceKV+engineReserve>fast)
     return {...a,...no('vram','The GPU budget is too small for the shared layers, cache and runtime.')};
   if (need<=available) return {...a,place:'ram'};
@@ -261,7 +270,7 @@ function traffic(p) {
   const model = MODELS[m], pack = PACK[m][f], moe = !!model.moe;
   const cpu = t==='cpu' || t==='ssd', gpu = t==='gpu';
   const bw = t==='ssd' ? DEV.ddr5.bw : (HW[h]||DEV[h]).bw;
-  const main = p.hostEmbedding ? weights*GiB - (p.draftBytes||0) :
+  const main = p.hostEmbedding || pack.niDecoderGB ? weights*GiB - (p.draftBytes||0) :
     (pack.runtimeBytes||pack.bytes) - (pack.table || 0) - (p.embeddedDraft || 0) - (p.staged || 0)*GiB - (p.projector || 0);
   let active = main/1e9 * (moe ? model.act/model.tot : .96);
   // Quantized MoEs often retain more precise embeddings and shared projections.
@@ -297,7 +306,7 @@ function traffic(p) {
     return {rate:1/seconds,active,cache,bw,seconds,storage:0,host};
   }
   const cached = moe && (p.tuned || (e==='llama' && place==='ssd' && !cpu) ||
-    ['strata','atomic','abyss','maya','basalt','ada','mag','colibri','infer'].includes(e));
+    ['strata','atomic','abyss','maya','basalt','ada','mag','colibri','infer','ninfer'].includes(e));
   if (cached && !cpu && place!=='fit') {
     const {slow,host,storage,overhead}=expertTraffic(p,active,hostRate,io);
     const seconds=(active-slow+cache)/rate+launch+host+storage+overhead;
@@ -369,7 +378,8 @@ function matchesReport(p,r) {
 // different size of the same Mac. Never round these to a RAM preset.
 // In the default comparison they still describe the same three choices.
 for (const r of EVIDENCE) {
-  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial || r.abyssTrial || r.geforceTest || r.labRun || r.strataTrial) ||
+  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial || r.abyssTrial || r.geforceTest ||
+        r.labRun || r.strataTrial || r.niRun || r.niField) ||
       r.reason || !usableTiming(r)) continue;
   const t=keyOf(r.h);
   const depths=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d));
@@ -435,7 +445,7 @@ function kvSettings(rows) {
   if (formats.size===1) return methodSettings(rows);
   // Match the nominal FP16 budget when possible. Preserve all alternative
   // readings instead of averaging 4-bit and 8-bit cache kernels together.
-  const priority=['F16','','Q8_0','Q8','Q4_0','Q4'];
+  const priority=['F16','','Q8_0','Q8','INT8','Q4_0','Q4'];
   const options=[...new Set([...priority,...formats.keys()])].filter(k=>formats.has(k))
     .map(k=>methodSettings(formats.get(k)));
   const primary=options.find(v=>!v.rangeOnly)||options[0];
@@ -654,7 +664,7 @@ function makeEstimator(examples, compareChips=false, matchFiles=compareChips) {
     const arch = MODELS[p.m].moe ? 'moe' : 'dense';
     const backend = p.t==='box' ? p.h : p.t;
     const loc = p.place==='ram' ?
-      (p.tuned || ['strata','atomic','maya','basalt','ada','mag','colibri','infer'].includes(p.e) ||
+      (p.tuned || ['strata','atomic','maya','basalt','ada','mag','colibri','infer','ninfer'].includes(p.e) ||
         (p.e==='abyss' && arch==='moe') ? 'cache' : 'cpu-split') : p.place;
     return [loc,loc+'/'+arch,loc+'/'+backend+'/'+arch,
       loc+'/'+backend+'/'+p.m,loc+'/'+p.h+'/'+p.m,
@@ -880,7 +890,7 @@ function qualityPrior(bits) {
 }
 const qualityIndex = new Map();
 function qualityStudy(p) {
-  if (p.kl==null && p.agree==null) return null;
+  if (p.kl==null && p.agree==null && p.logPpl==null) return null;
   const study=QUALITY_SOURCES[p.study||p.m];
   return p.cardQuality ? [p.repo.split('/')[0]+' · Basalt',study[1],packCard(p)] : study;
 }
@@ -902,6 +912,35 @@ function fidelity(m,f) {
     if (result && peers.length===3) {
       const mean=peers.reduce((sum,x)=>sum+score(x),0)/peers.length;
       q+=clamp(.15*(score(result)-mean),-.04,.04);
+      compared=true;
+    }
+  } else if (pack.study==='niQ4') {
+    // All eight results use the BF16 lookup table. The prompts were
+    // generated by this model and resemble the STQ calibration source.
+    // Limit the effect of this comparison to a fifth of a precision step.
+    const anchor=PACK[m].niud4xsq;
+    if (anchor.study===pack.study && anchor.targets===pack.targets) {
+      const delta=clamp(4+Math.log2(anchor.kl/pack.kl)-bits,-1,1);
+      q=.8*q+.2*qualityPrior(bits+delta);
+      compared=true;
+    }
+  } else if (pack.study==='niSTQ') {
+    // Calibrated STQ answers can favor the calibration distribution.
+    // Use the held-out text and code only. Keep the gain relative to
+    // NVFP4 below half a precision step in this engine.
+    const ref=PACK[m].ninv;
+    if (ref.study===pack.study && ref.targets===pack.targets) {
+      const delta=clamp(Math.log2(ref.kl/pack.kl),-1,1);
+      q=.6*q+.4*qualityPrior(4+delta);
+      compared=true;
+    }
+  } else if (pack.study==='niMuse') {
+    // Fewer than 2,100 tokens. Use the within-study change in log
+    // perplexity as a small correction to the effective precision prior.
+    const peers=Object.values(PACK[m]).filter(p=>p.study===pack.study && p.targets===pack.targets);
+    if (peers.length===3) {
+      const center=median(peers.map(p=>p.logPpl));
+      q+=clamp(.15*(center-pack.logPpl),-.03,.03);
       compared=true;
     }
   } else if (pack.study==='ds4fit') {
@@ -1033,6 +1072,14 @@ function comparisonAllocation(t,h,m,f,e,extra=0) {
 }
 function preferAssisted({plain,assisted,simple}) {
   if (!plain) return true;
+  // NInfer-all published a second sweep with the runtime defaults.
+  // Never infer a drafting gain by contrasting a December 16 INT8
+  // technical prompt against a December 28 guide, or disk against RAM.
+  if (plain.rows.every(r=>r.niRun) && assisted.rows.every(r=>r.niRun)) {
+    const priority=r=>2*Number(!r.earlier)+Number(!r.ssdExperts);
+    const first=priority(plain.rows[0]), next=priority(assisted.rows[0]);
+    if (first!==next) return next>first;
+  }
   // Avoid concluding that speculation helped by comparing a long extraction
   // or a code benchmark to ordinary chat. Keep both sets of timings visible.
   if (simple) {

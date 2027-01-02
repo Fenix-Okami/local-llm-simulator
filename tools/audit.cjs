@@ -147,8 +147,11 @@ function registry() {
     assert(!r.f || PACK[r.m][r.f],r.src);
     if (r.preview) assert(!r.f && !usableTiming(r) && PACK[r.m][r.preview].preview,r.src);
     assert(!r.kvType || glimmerCache(r) || r.localmaxxing && /^[A-Z0-9_]+$/.test(r.kvType) ||
+      r.niRun && r.e==='ninfer' && ['INT8','F16','BF16','MXFP8','FP8'].includes(r.kvType) ||
+      r.niField && r.e==='ninfer' && ['RK8V4','RK4V4','RK4V4-E8','BF16','MXFP8','FP8'].includes(r.kvType) ||
       r.strataTrial && r.e==='strata' && r.kvType==='INT8' ||
       r.labRun && (r.e==='strata' && ['Q8_0','Q4_1','FP8'].includes(r.kvType) ||
+        r.e==='ninfer' && ['INT8','SK4V4','FP8'].includes(r.kvType) ||
         r.e==='basalt' && ['FP8','INT8'].includes(r.kvType)) ||
       (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','Q8_0/Q4_0','F16'].includes(r.kvType)),r.src);
     if (r.localmaxxing) {
@@ -538,7 +541,80 @@ function regression() {
     assert(weightParts(PACK.flash[f]).length>1);
   }
   const simpleRate=(h,m,f,e)=>plan(keyOf(h),h,m,f,e,64,4096,true,true);
-  for (const [key,total,retained,choices] of [['labRun',422,364,31],['strataTrial',357,354,20]]) {
+  const niPacks=PICK.flatMap(m=>Object.values(PACK[m])).filter(p=>p.niArtifact);
+  assert.equal(niPacks.length,72);
+  assert.equal(new Set(niPacks.map(p=>p.niArtifact)).size,41);
+  assert.equal(new Set(niPacks.map(p=>p.niTable).filter(Boolean)).size,6);
+  for (const p of niPacks) {
+    assert(p.file.endsWith('.ninfer') && formatsOf('ninfer',p.m,'rtx5090').includes(p.f));
+    assert(!formatsOf('ninfer',p.m,'spark').length);
+    assert.equal(!!p.extra,!!p.niTable);
+    if (p.niTable) assert(p.table>0 && p.extra.endsWith('.ninfer') && p.lazy.includes('ninfer'));
+    if (p.niTextGiB || p.niDecoderGB) assert(qualityStudy(p) && fidelity(p.m,p.f).compared);
+  }
+  assert(!formatsOf('ninfer','q36','rtx4090').includes('ninv'));
+  assert(formatsOf('ninfer','q36','rtx4090').includes('nigroup'));
+  const niRows=EVIDENCE.filter(r=>r.niRun);
+  assert.equal(niRows.length,726);
+  assert.equal(niRows.filter(usableTiming).length,716);
+  const niChoices=grouped(niRows.filter(usableTiming),tupleKey);
+  assert.equal(niChoices.size,72);
+  for (const records of niChoices.values()) {
+    const {h,m,e,f}=records[0], p=simpleRate(h,m,f,e);
+    const all=[...allReportRows(p.plain),...allReportRows(p.assisted)];
+    assert(e==='ninfer' && p.report && records.every(r=>all.includes(r)),tupleKey(p));
+    assert(records.every(r=>r.niRun!=='museCli' && (!r.draft || r.method)));
+    if (h==='pro6000server') assert(records.every(r=>r.niRun==='dec16'));
+    if (h==='pro6000') assert(records.every(r=>r.niRun==='dec28'));
+  }
+  const ni=(h,m,f)=>simpleRate(h,m,f,'ninfer');
+  for (const [h,m,f,tps] of [
+    ['rtx5090','qwen4','niud4xsq',588],['rtx5090','qwen4','nigs2q',646],
+    ['rtx4090','ink','niud4xs',252],['rtx5080','qwen27','nigs3',135],
+    ['rtx3090ti','qwen4','niud4xsq',255.9],['pro6000server','qwen4','niud4xsq',512.8],
+    ['rtx5090','muse30','nist4',239.4],['rtx4090','muse30','nist33',107],
+    ['rtx5080','nano','nimx',98.4],['rtx5070-12gb','muse30','nigs2xs',53.9],
+    ['rtx3090','nano','nimx',117],['pro6000','nano','nimx',301],
+  ]) assert.equal(ni(h,m,f).tps,tps,h+'/'+m+'/'+f);
+  assert(ni('rtx3090ti','qwen4','niud4xsqt4').manual);
+  assert(!ni('rtx5090','qwen4','niud4xsq').manual);
+  assert(ni('rtx5080','nano','nimx').report.rows.every(r=>r.offload && !r.ssdExperts));
+  const solo=ni('rtx3080','muse30','nigs2xs');
+  assert(!solo.draft && solo.place==='fit' && solo.weights===7.72 && solo.hostEmbedding===2.5 && solo.tps===58.8);
+  const twelve=ni('rtx3060','muse30','nigs2s');
+  assert(twelve.draft && twelve.report.rows[0].window===32768 && twelve.tps===42.1);
+  assert.equal(twelve.plain.tps,28.7);
+  assert.equal(twelve.size,PACK.muse30.nigs2s.bytes/1e9);
+  assert.equal(twelve.draftBytes,Math.round(1.7*GiB));
+  assert.equal(plan('gpu','rtx3060','muse30','nigs2s','ninfer',64,65536,true,false).draft,false);
+  assert(fidelity('muse30','nist4').q>fidelity('muse30','ninv').q);
+  const noTable=ni('rtx5090','qwen4','nist3qnone');
+  assert(noTable.manual && !noTable.table && noTable.tps===422.3 && !noTable.quality.compared);
+  assert.equal(ni('rtx4090','qwen4','nist3q').tps,418.4);
+  assert.equal(niPacks.filter(p=>p.study==='niQ4' && p.niTable.endsWith('bf16')).length,8);
+  for (const [h,tps] of [['rtx5060',200.7],['rtx5070-12gb',258.2]]) {
+    const seven=ni(h,'qwen4','nist3qt4');
+    assert(seven.manual && seven.tps===tps && seven.report.rows.length===2);
+    assert(seven.report.rows.every(r=>r.niShare==='auto' && r.niCache==='auto' && r.offload));
+  }
+  const windows=EVIDENCE.filter(r=>r.niField);
+  assert.equal(windows.length,66);
+  assert.equal(windows.filter(usableTiming).length,64);
+  assert(windows.filter(r=>r.niLength).every(r=>r.ctx==null));
+  for (const records of grouped(windows.filter(usableTiming),tupleKey).values()) {
+    const {h,m,e,f}=records[0], p=simpleRate(h,m,f,e);
+    const both=[...allReportRows(p.plain),...allReportRows(p.assisted)];
+    assert(p.report && records.every(r=>both.includes(r) && r.reportOrigin.endsWith('/issues/'+r.niField)),tupleKey(p));
+  }
+  const ti27=ni('rtx5070','qwen27','nigs3');
+  assert(ti27.report.rows[0].niConverted && ti27.tps===133.1 && ti27.plain.tps===57.7);
+  assert.equal(simpleRate('rtx5070','qwen27','gs3mtp','llama').tps,51.3);
+  assert(PACK.qwen27.gs3mtp.file.endsWith('-mtp.gguf') && PACK.qwen27.gs3mtp.bytes===12120016960);
+  assert.equal(ni('rtx4080s','ink','niud3xl').tps,304.82);
+  assert.equal(ni('rtx3060','ink','nigs2').tps,117.7);
+  const tableRun=ni('rtx5070-12gb','qwen4','nigs3qt4');
+  assert(tableRun.manual && tableRun.tps===291.8 && tableRun.report.rows[0].hostTable);
+  for (const [key,total,retained,choices] of [['labRun',609,550,42],['strataTrial',357,354,20]]) {
     const rows=EVIDENCE.filter(r=>r[key]);
     const kept=rows.filter(usableTiming);
     assert.equal(rows.length,total);
@@ -558,7 +634,7 @@ function regression() {
       assert(p.report && siblings.every(r=>all.includes(r)),tupleKey(p));
     }
   }
-  assert.equal(EVIDENCE.filter(r=>r.labSummary).length,76);
+  assert.equal(EVIDENCE.filter(r=>r.labSummary).length,99);
   const smallMuse=simpleRate('rtx5070-12gb','muse30','st300','basalt');
   assert(smallMuse.manual && smallMuse.observedPeak===11570/1024 && !smallMuse.draft);
   assert.equal(smallMuse.tps,49.9);
@@ -1298,7 +1374,8 @@ function matrix(devices) {
     'Reported failure','Failure source','Projection from preset','Projection from tok/s','Projection sources'];
   const rejected=['Device','RAM (GB)','Model','Engine','Reason for no reviewed file'];
   const blocked=['Device','Model','Engine','Build ID','Build','Reason across all RAM and context settings'];
-  // Keep both detailed exports below the row limit of common spreadsheets.
+  // Separate the five main context presets from the longer list. Both
+  // exports can exceed spreadsheet limits. check-comparisons.py streams them.
   const files=exportDir && ['combinations.csv','unavailable.csv','unsupported.csv','extra-context.csv'].map((file,i)=>{
     const fd=fs.openSync(path.join(exportDir,file),'w');
     fs.writeSync(fd,csvLine([header,rejected,blocked,header][i]));

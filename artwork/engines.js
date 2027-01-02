@@ -94,6 +94,10 @@
     <path d="M52 49L80 28L93 13L87 37L70 53L89 44L73 62L62 64Z" fill="#5fd7d7"/>
     <path d="M61 64L74 62L89 85L71 76Z" fill="#5fd7d7"/>
     <rect x="39" y="29" width="8" height="8" fill="white"/><rect x="40" y="30" width="4" height="4" fill="#101217"/>`);
+  // NInfer-all draws three identical slanted strips in a 47 by 32 box.
+  add('ninfer', `<g transform="translate(1 16) scale(2)">
+    ${repeat(3,i=>`<path transform="translate(${14*i} 0)" fill="${i===2?'#007d72':'#2059d7'}" d="M10 4h9L9 28H0Z"/>`)}
+  </g>`);
   add('infer', `
     <path d="M7 67L19 53H78L89 67V82H7Z" fill="#959eac" stroke="#151819" stroke-width="3"/>
     <rect x="8" y="68" width="80" height="14" rx="2" fill="#222832" stroke="#b8c4cf" stroke-width="2"/>

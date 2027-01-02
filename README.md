@@ -2,14 +2,14 @@
 
 Compare hardware, engines and quantizations for a selected model. See reported generation speeds, the packs behind them and estimates where there is no matching run.
 
-[Open the simulator on GitHub Pages](https://fenix-okami.github.io/local-llm-simulator/)
+[Open the simulator on GitHub Pages](https://fenix-okami.github.io/local-llm-simulator/) · [Release notes and verification](HANDOFF.md) · [RTX 50 results](HANDOFF.md#where-basalt-wins)
 
 ## Run locally
 
-The simulator is a static page with no build step. Open `index.html` in a browser or serve the folder with Python.
+The simulator is a static page with no build step. From the extracted folder, start a local server and open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). This also works in browsers that block local file URLs.
 
 ```
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 ## Publish an update
@@ -49,7 +49,7 @@ Colored bands approximate capacity at the indicated bit width. Rings use actual 
 
 ## Evidence and limits
 
-The [2 January 2027 audit](AUDIT.md) covers 17 checkpoints, 18 engines, 64 hardware profiles, 949 builds and 7,852 source observations. The default view checks **118,758 compatible combinations** before the memory check. Of 110,183 with a speed, **1,433 have published measurements or ranges**. These cover 326 device and model pairs. Balanced picks a measured option for 302 of the 1066 pairs with an automatic choice. The simulator labels predicted speeds as estimates. Speed reports also link to the same engine and quant on other hardware when available.
+The [2 January 2027 audit](AUDIT.md) covers 17 checkpoints, 19 engines, 65 hardware profiles, 1,022 builds and 8,893 source observations. The default view checks **124,239 compatible combinations** before the memory check. Of 115,387 with a speed, **1,521 have published measurements or ranges**. These cover 331 device and model pairs. Balanced picks a measured option for 308 of the 1,083 pairs with an automatic choice. The simulator labels predicted speeds as estimates. Speed reports also link to the same engine and quant on other hardware when available.
 
 For [Gemma 4 12B on a 12 GB RTX 5070](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070-12gb&model=gem12&engine=llama&build=q4m&tab=src), the speed estimate links to the actual runs on other cards. In [151 tests with the target combination hidden](AUDIT.md#transferring-speeds-between-gpus), using other GPUs running the same file reduced median error from 6.7% to 5.0%.
 
@@ -64,6 +64,8 @@ See [Qwen4 on an RTX 3080](https://fenix-okami.github.io/local-llm-simulator/#de
 The [release tables](AUDIT.md#engine-benchmark-tables) include [DeepSeek V4.1 Flash with InferSSD](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=ds41&engine=infer&build=gsiq1m&tab=src) and [Qwen4 with Strata](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=qwen4&engine=strata&build=q4xl&tab=src). The source table keeps short, long, greedy, sampled and older runs distinct.
 
 [Kimi K3.1 Pro on one RTX 4090](https://fenix-okami.github.io/local-llm-simulator/#device=rtx4090&model=kimi&engine=colibri&build=kmx40&tab=src) shows 1.84 tok/s for a [Windows Colibri fork](AUDIT.md#kimi-k31-pro-on-one-rtx-4090). Its four-SSD layout requires about 5.72 TB. This is a manual option.
+
+[NInfer-all results](https://fenix-okami.github.io/local-llm-simulator/#reports&engine=ninfer) include 87 measured setups. Compare [Qwen4 STQ on a 12 GB 5070](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070-12gb&model=qwen4&engine=ninfer&build=nist3qt4&tab=src), [Glimmer on a 3060](https://fenix-okami.github.io/local-llm-simulator/#device=rtx3060&model=muse30&engine=ninfer&build=nigs2s&tab=src) or [Qwen3.8 against llama.cpp on a 5070 Ti](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=qwen27&engine=ninfer&build=nigs3&tab=src). The [audit](AUDIT.md#ninfer-all-on-nvidia-cards) explains table selection, repeat runs and memory.
 
 [Compare three tasks on an RTX 4090](https://fenix-okami.github.io/local-llm-simulator/#device=rtx4090&model=qwen4&engine=strata&build=sc3&tab=src), [inspect Qwen4 accuracy on a 6000 Ada](https://fenix-okami.github.io/local-llm-simulator/#device=ada6000&model=qwen4&engine=strata&build=sc3&tab=src) or [compare Glimmer on an RTX 5080](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5080&model=muse30&engine=basalt&build=st300&tab=src). The [physical GPU audit](AUDIT.md#physical-gpu-comparisons) explains why each task has its own generation speed.
 
@@ -97,15 +99,15 @@ The [Basalt sample](AUDIT.md#basalt-community-benchmarks) includes 560 single-GP
 
 [Compare vLLM with the default and tuned settings](https://fenix-okami.github.io/local-llm-simulator/#device=pro6000mq&model=q36&engine=vllm&build=nvm&tab=src), [inspect Qwen4 on M4 Max](https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=qwen4&engine=llama&build=ac2&tab=src) or [see how the Auto 3 results change by task](https://fenix-okami.github.io/local-llm-simulator/#device=rtx4070&model=qwen4&engine=atomic&build=ac2&tab=src). Each comparison links to the source timings.
 
-**Estimates** use active weights, bandwidth, cache and placement. In [780 tests of the default comparison](audit/simple-validation.csv), the median absolute error was **11.7%** and the 90th percentile was **49.2%**. Resident builds had a median error of 9.6%. Splits between GPU and RAM had 30.7%. Disk streaming had 37.2%. 33 unmeasured Basalt builds use a separate [drafting estimate](audit/draft-projections.csv) from at least two other desktop RTX 50 cards running the same pack. The [independent contributor test](audit/draft-transfer.csv) found a 26.6% median error across eight cases. The interface identifies each reference. See the [Advanced checks](audit/validation.csv), [long prompts](audit/context.csv) [peak VRAM comparisons](audit/memory.csv) and [Mac generation holdouts](audit/apple-transfer.csv).
+**Estimates** use active weights, bandwidth, cache and placement. In [843 tests of the default comparison](audit/simple-validation.csv), the median absolute error was **11.6%** and the 90th percentile was **49%**. Resident builds had a median error of 9.7%. Splits between GPU and RAM had 30.1%. Disk streaming had 37.2%. 33 unmeasured Basalt builds use a separate [drafting estimate](audit/draft-projections.csv) from at least two other desktop RTX 50 cards running the same pack. The [independent contributor test](audit/draft-transfer.csv) found a 26.6% median error across eight cases. The interface identifies each reference. See the [Advanced checks](audit/validation.csv), [long prompts](audit/context.csv) [peak VRAM comparisons](audit/memory.csv) and [Mac generation holdouts](audit/apple-transfer.csv).
 
-[Comparing Mac estimates](AUDIT.md#transferring-speeds-between-mac-chips) on 231 resident builds put 213 measured speeds inside the estimated ranges. When the same build has run on other Macs, Speed reports links the individual tests and shows how much they affected the estimate.
+[Comparing Mac estimates](AUDIT.md#transferring-speeds-between-mac-chips) on 231 resident builds put 214 measured speeds inside the estimated ranges. When the same build has run on other Macs, Speed reports links the individual tests and shows how much they affected the estimate.
 
-[Hiding both the device and its source studies](AUDIT.md#new-hardware-and-independent-studies) raised median error to **15.4%** and the 90th percentile to **52.3%**. A public rate for the exact hardware, engine and quant is usually the better starting point.
+[Hiding both the device and its source studies](AUDIT.md#new-hardware-and-independent-studies) raised median error to **16.1%** and the 90th percentile to **51.9%**. A public rate for the exact hardware, engine and quant is usually the better starting point.
 
 [Replaying an earlier public version](audit/forecast.csv) against 64 newly added comparable results gave 10.7% median error. The 86 measurements with a different drafting status stay out of that calculation.
 
-**Balanced** compares usable generation speed and likely fidelity for the selected checkpoint. It discounts uncertain predictions, tight fits and slow offload. Repeated reports get a small advantage in close calls. [Quality data](audit/quality.csv) compares quantizations tested under the same conditions. **Speed** and **Quality** change those priorities. Basalt wins 55 of 153 desktop GeForce RTX 50 comparisons under Balanced. 46 of these picks use published numbers. For [Qwen4](https://fenix-okami.github.io/local-llm-simulator/#reports&model=qwen4&engine=basalt), all 9 desktop profiles pick a measured Basalt option. The [method and ranking checks](AUDIT.md#what-balanced-optimizes) explain the assumptions and limits.
+**Balanced** compares usable generation speed and likely fidelity for the selected checkpoint. It discounts uncertain predictions, tight fits and slow offload. Repeated reports get a small advantage in close calls. [Quality data](audit/quality.csv) compares quantizations tested under the same conditions. **Speed** and **Quality** change those priorities. Basalt wins 53 of 153 desktop GeForce RTX 50 comparisons under Balanced. 44 of these picks use published numbers. For [Qwen4](https://fenix-okami.github.io/local-llm-simulator/#reports&model=qwen4&engine=basalt), all 9 desktop profiles pick a measured Basalt option. The [method and ranking checks](AUDIT.md#what-balanced-optimizes) explain the assumptions and limits.
 
 ## Combined scores
 

@@ -127,7 +127,7 @@ const SRC = {
 // separate device IDs. System RAM and clock speeds are not device IDs.
 const GPU_FAMILIES = {
   overview:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],
-  ampere:['rtx3060','rtx3060ti','rtx3070','rtx3070ti','rtx3080','rtx3080ti','rtx3090'],
+  ampere:['rtx3060','rtx3060ti','rtx3070','rtx3070ti','rtx3080','rtx3080ti','rtx3090','rtx3090ti'],
   ada:['rtx4060','rtx4060ti-8gb','rtx4060ti','rtx4070','rtx4070s','rtx4070ti','rtx4080','rtx4080s','rtx4090'],
   desktop:['rtx5050','rtx5060-8gb','rtx5060ti-8gb','rtx5060','rtx5070-12gb','rtx5070','rtx5080','rtx5090','rtx5090d'],
   laptop:['laptop4070','laptop5050','laptop5060','laptop5070','laptop5070-12gb','laptop5070ti','laptop5080','laptop5090'],
@@ -166,6 +166,7 @@ const HW = {
   rtx5070:rtx('5070 Ti',16,896,geforceSpec,'$1,325 used'),
   rtx5080:rtx('5080',16,960,geforceSpec,'about $2,200'),
   rtx3090:{n:'RTX 3090',      v:'NVIDIA',mem:24, use:24, bw:936, p:'$1,700 used'},
+  rtx3090ti:rtx('3090 Ti',24,1008,'https://www.msi.com/Graphics-Card/GeForce-RTX-3090-Ti-SUPRIM-X-24G/Specification'),
   rtx4090:{n:'RTX 4090',      v:'NVIDIA',mem:24, use:24, bw:1008,p:'$3,182 used'},
   rtx5090:{...rtx('5090',32,1792,geforceSpec,'$6,546 used'),ssd:14},
   // The 32 GB D has a 512-bit interface at 28 Gbps. The D V2 is a different SKU.
@@ -303,7 +304,7 @@ const TYPES = {
   cpu: {n:'RAM and CPU only',d:'No graphics card',dev:['ddr4','ddr5','xeon','epyc'],eng:['llama','ik','ollama','colibri','mag','infer'],g:['Fits fully in RAM','Spills onto the SSD','Will not fit'],ram:64,rams:[16,32,64,96,128],home:['ddr5','llama','q36']},
   box: {n:'AI mini PCs',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ik','ollama','vllm','strata','atomic','abyss','basalt','maya','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
   mac: {n:'Mac',d:'Apple silicon',dev:['m4pro','m5pro','m4max','m5max','m3u','m5u'],eng:['mlx','omlx','llama','ollama','pulsar','strata','atomic','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['m5max','omlx','qwen4']},
-  gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:[...new Set(Object.values(GPU_FAMILIES).flat())],eng:['llama','ik','ollama','vllm','exl','strata','atomic','abyss','basalt','ada','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}
+  gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:[...new Set(Object.values(GPU_FAMILIES).flat())],eng:['llama','ik','ollama','vllm','exl','strata','atomic','abyss','basalt','ada','ninfer','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}
 };
 const PICK = ['gem12','oss20','gem26','ink','qwen27','muse30','gem31','q36','qwen4','nano','oss120','flash','mflash','glm','ds41','glm54','kimi'];
 const name = h => (HW[h] || DEV[h]).n;
@@ -332,7 +333,8 @@ const ABOUT = {
   rtx5060:'The 16 GB 5060 Ti reads NVFP4 directly. Its 8 GB counterpart has a separate profile.',
   rtx5070:'The same 16 GB as the 5060 Ti, with memory that is twice as fast.',
   rtx5080:'Only a little faster than the 5070 Ti for this job, with the same 16 GB.',
-  rtx3090:'Old, but 24 GB of fast memory keeps it popular. It cannot use FP8 or NVFP4.',
+  rtx3090:'24 GB of memory at 936 GB/s. This Ampere card lacks native FP8 and NVFP4 instructions. Some runtimes unpack those weights to a supported format.',
+  rtx3090ti:'24 GB of GDDR6X at 21 Gb/s on a 384-bit bus. The Ti reaches 1,008 GB/s of peak bandwidth. The benchmark used a single card.',
   a4000:'A 140 W single-slot Ampere card. The Qwen4 test exposed 15,352 MiB of VRAM with ECC enabled.',
   ada2000:'A low-profile 70 W Ada card. It has 16 GB of GDDR6 and a 128-bit memory bus.',
   ada6000:'The 48 GB RTX 6000 Ada has a 384-bit GDDR6 bus. The Blackwell RTX PRO 6000 has its own results.',

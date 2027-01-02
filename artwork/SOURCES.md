@@ -4,6 +4,8 @@ Hardware uses a common 30° isometric view. Engines, model providers and control
 
 ## Hardware
 
+- [RTX 3090 Ti Founders Edition](https://images.nvidia.com/aem-dam/Solutions/ampere/3090ti-gallery/geforce-rtx-3090-ti-product-gallery-full-screen-3840-1.jpg) uses a three-slot grey metal surround, a bright X-shaped bevel, dark fins and a single visible nine-blade fan. [MSI’s memory specifications](https://www.msi.com/Graphics-Card/GeForce-RTX-3090-Ti-SUPRIM-X-24G/Specification) give 21 Gbps over 384 bits.
+
 - [RTX 6000 Ada](https://www.pny.com/nvidia-rtx-6000-ada) uses a black and silver diagonal face, a gold top rail and a single radial blower.
 
 - [NVIDIA RTX A4000](https://www.pny.com/nvidia-rtx-a4000) and [RTX 2000 Ada](https://www.pny.com/nvidia-rtx-2000-ada). PNY's product galleries show the charcoal covers, radial blowers, vent cuts and the size and placement of the gold trim. The A4000 has a single-slot bracket. The 2000 Ada has a low-profile dual-slot bracket.
@@ -47,6 +49,7 @@ Hardware uses a common 30° isometric view. Engines, model providers and control
 | [Project Maya](https://github.com/mw00/project-maya) | Pearl ribbon and circles on `#200F6D`. |
 | [Magnitude](https://github.com/magnitudedev/magnitude) and [DwarfStar](https://github.com/antirez/ds4) | Smiling monitor and black-and-white monolith. |
 | [Colibri](https://github.com/JustVugg/colibri) | Hummingbird in `#D75FD7`, `#5FD7D7`, `#00AFAF` and `#FF8700`. |
+| [NInfer-all](https://github.com/iamwavecut/ninfer-all/blob/30c8c028e1118f7eb787194aa976e7099753b6a1/site/logo.svg) | Three flat diagonal strokes, two blue `#2059D7` and one teal `#007D72`. |
 | [InferSSD](https://github.com/wici-ai/inferssd) | The white `#F0F6FC` waveform above a drive. |
 
 ## Model providers

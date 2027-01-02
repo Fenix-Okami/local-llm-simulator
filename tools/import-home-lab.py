@@ -14,6 +14,7 @@ from physical_benchmarks import BASE, emit, fetch, require
 
 FOLDERS = {'nano': 'mistral5-nano', 'muse30': 'muse-glimmer-30b'}
 GPU = {
+    'NVIDIA GeForce RTX 3060': 'rtx3060',
     'NVIDIA GeForce RTX 3070 Ti': 'rtx3070ti',
     'NVIDIA GeForce RTX 3080': 'rtx3080',
     'NVIDIA GeForce RTX 3080 Ti': 'rtx3080ti',
@@ -24,6 +25,10 @@ GPU = {
     'NVIDIA GeForce RTX 5090': 'rtx5090',
     'NVIDIA RTX PRO 4500 Blackwell': 'pro4500',
 }
+NINFER = {
+    'mxfp4-lossless': 'nimx', 'ninfer-mxfp4': 'nimx',
+    'gsq-iq2xs': 'nigs2xs', 'gsq-iq3xxs': 'nigs3xxs',
+}
 BUILDS = {
     'gsq-iq2xs': 'gsiq2xs', 'gsq-iq3xxs': 'gsstd3xxs', 'stq-3.00': 'st300',
     'strata-compact': 'scnano', 'strata-ultra': 'sunano', 'basalt-mxfp4': 'bmx',
@@ -32,6 +37,8 @@ BUILDS = {
 }
 # The publisher supplies compact records without per-request JSONL for these runs.
 SUMMARIES = {
+    '24gb-bw-ninfer-host-mtp0-1024k': ('ninfer', 'ninfer-mxfp4', 'off'),
+    '24gb-bw-ninfer-disk-nvme-mtp0-128k': ('ninfer', 'ninfer-mxfp4', 'off'),
     '24gb-bw-basalt-mxfp4-spec8-1024k': ('ada', 'basalt-mxfp4', 'spec8'),
     '24gb-bw-basalt-mxfp4-spec0-256k': ('ada', 'basalt-mxfp4', 'off'),
     '24gb-bw-strata-ultra-dmtp0-1024k': ('strata', 'strata-ultra', 'off'),
@@ -50,12 +57,16 @@ trials, quality, sources, evidence = [], [], {}, {}
 RUNS = {
     'mistral5-nano': {
         'real_12gb_5070_3060': [
+            'real12gb-ninfer-lossless-host-256k',
+            'real12gb-ninfer-lossless-disk-nvme-64k',
             'real12gb-strata-compact-dmtp5-128k',
             'real12gb-strata-iq2s-dmtp5-64k',
             'real12gb-strata-iq3s-dmtp5-64k',
             'real12gb-strata-iq3s-ram16g-nvme-64k',
         ],
         'real_16gb_rtx5080': [
+            'real16gb-ninfer-lossless-host-1024k',
+            'real16gb-ninfer-lossless-disk-nvme-64k',
             'real16gb-strata-compact-dmtp5-512k',
             'real16gb-strata-iq3s-dmtp5-256k',
         ],
@@ -71,6 +82,9 @@ RUNS = {
             '24gb-strata-ultra-dmtp0-1024k',
         ],
         'speed-32gb/clean_raw/results': [
+            '32gb-ninfer-host-mtp2-256k',
+            '32gb-ninfer-host-mtp0-1024k',
+            '32gb-ninfer-disk-nvme-mtp0-128k',
             '32gb-basalt-mxfp4-ram16g-nvme-128k',
             '32gb-basalt-mxfp4-spec0-256k',
             '32gb-basalt-mxfp4-spec8-1024k',
@@ -88,25 +102,37 @@ RUNS = {
     },
     'muse-glimmer-30b': {
         'ampere_24gb/raw/results': [
+            'amp24gb-ninfer-iq3xxs-df-1024k',
             'amp24gb-llama-iq3xxs-df-64k',
             'amp24gb-strata-iq3xxs-df-512k',
         ],
         'blackwell_16gb/raw/results': [
+            '16gb-ninfer-iq3xxs-sk4v4-512k',
+            '16gb-ninfer-iq3xxs-df7-256k',
             '16gb-strata-iq3xxs-df-512k',
         ],
         'blackwell_32gb/raw/results': [
+            '32gb-ninfer-iq3xxs-spec0-1024k',
+            '32gb-ninfer-iq3xxs-df-1024k',
             '32gb-basalt-stq300-spec0-1024k',
             '32gb-basalt-stq300-spec16-1024k',
             '32gb-strata-iq3xxs-df-1024k',
         ],
         'real_10gb/raw/results': [
+            'real10gb-ninfer-iq2xs-solo-sk4v4-128k',
+            'real10gb-ninfer-iq2xs-solo-int8-64k',
             'real10gb-strata-iq2xs-solo-256k',
         ],
         'real_12gb/raw/results': [
+            'real12gb-ninfer-iq3xxs-solo-sk4v4-256k',
+            'real12gb-ninfer-iq2xs-sk4v4-df-256k',
+            'real12gb-ninfer-iq2xs-df-64k',
             'real12gb-strata-iq2xs-df-256k',
             'real12gb-strata-iq3xxs-solo-q4-256k',
         ],
         'real_12gb_bw': [
+            'real12gb-bw-ninfer-iq2xs-sk4v4-df7-256k',
+            'real12gb-bw-ninfer-iq2xs-int8-df7-64k',
             'real12gb-bw-basalt-stq300-spec0-512k',
             'real12gb-bw-strata-iq2xs-df-256k',
         ],
@@ -137,11 +163,16 @@ def check_scores(m, master, path):
             'basalt_mxfp4': ('basalt', 'bmx'), 'unsloth_ud_q4kxl': ('llama', 'q4xl'),
             'gsq_rco_iq2_s': ('strata', 'gsiq2s'), 'gsq_rco_iq2_xxs': ('strata', 'gsstd2xxs'),
         },
-        'muse30': {'basalt-stq300-int8': ('basalt', 'st300')},
+        'muse30': {
+            'basalt-stq300-int8': ('basalt', 'st300'), 'gsq-iq2xs-int8': ('ninfer', 'nigs2xs'),
+            'gsq-iq3xxs-int8': ('ninfer', 'nigs3xxs'),
+        },
     }
     results = master['track_a_accuracy' if m == 'nano' else 'quality']
     for key, (e, f) in keys[m].items():
         pack = results[key].get('results', results[key])
+        if m == 'muse30':
+            require(results[key]['engine'] == e, key)
         he, aime = pack['humaneval'], pack.get('aime2024')
         require(he['total'] == 164 and 0 <= he['passed'] <= 164, key)
         entry = dict(m=m, e=e, f=f, pack=key, passed=he['passed'], total=he['total'],
@@ -164,6 +195,13 @@ def classify(r, m, e, summary):
             require(e == 'strata' and m == 'muse30', r)
             return dict(draft=True, method='Suffix')
         return dict(draft=False)
+    if e == 'ninfer':
+        require(not summary and drafted and r.get('kv') in ('fp8', 'int8', 'sk4v4'), r)
+        if m == 'nano':
+            require(mode == 'mtp2', r)
+            return dict(draft=True, method='MTP', draftSteps=2)
+        require(mode in ('df7', 'df-auto'), r)
+        return dict(draft=True, method='DFlash2', **({'draftSteps': 7} if mode == 'df7' else {}))
     if not summary and not drafted:
         require(r['run_id'] in ('real8gb-strata-iq3s-dmtp5-256k', 'real8gb-strata-iq3s-dmtp5-64k'), r)
         return dict(draft=True, method='DMTP5', companion=0, noProposals=True)
@@ -181,7 +219,8 @@ def classify(r, m, e, summary):
 
 def record(m, r, path, line, summary=False, peak=None):
     name, task = r['run_id'], r['test']
-    h, f, e = GPU[r['gpu']], BUILDS[r['pack']], r['engine']
+    h, e = GPU[r['gpu']], r['engine']
+    f = (NINFER if e == 'ninfer' else BUILDS)[r['pack']]
     url = BASE+path+'#L'+str(line)
     trial = dict(m=m, h=h, e=e, f=f, run=name, test=task, gpu=r['gpu'], pack=r['pack'],
                  record='summary' if summary else 'raw', source=url)
@@ -239,7 +278,10 @@ def record(m, r, path, line, summary=False, peak=None):
     if r.get('kv') == 'int8(auto)':
         require(e == 'basalt' and m == 'muse30' and f == 'st300' and peak in (11570, 15394), name)
         entry['labAutoKV'] = True
-    if r.get('ram_cap_gb') not in (None, 'full', 'phys32'):
+    if r.get('ram_cap_gb') in ('disk_nvme', 'nvme-disk'):
+        require(m == 'nano' and e == 'ninfer' and 'disk-nvme' in name, name)
+        entry.update(ssdExperts=True, otherProtocol=True)
+    elif r.get('ram_cap_gb') not in (None, 'full', 'phys32'):
         entry['reason'] = 'Artificial host memory limit · ' + r['ram_cap_gb']
     if r.get('ram_cap_gb') == 'phys32':
         entry['ram'] = 32
@@ -266,6 +308,10 @@ def collect(m, files):
     engine, plan = (files[folder+'/scripts/'+name+'.py'] for name in ('engines', 'run_tier_pod'))
     check_scores(m, master, path)
     if m == 'nano':
+        require('WaveCut/NemoChonk-Nano-95B-A7B-Preview-MXFP4-NInfer-all' in engine and
+                'NemoChonk-Nano-95B-A7B-Preview-MXFP4-ninferall-v4.ninfer' in engine and
+                '"--expert-residency", residency' in engine and
+                '"--spec", "mtp", "--draft-tokens", "2"' in engine, 'Nano NInfer-all')
         require('NemoChonk-Nano-95B-A7B-Preview' in readme and 'Basalt-RTX40' in readme
                 and 'UD-Q4_K_XL + mtp-Q8_0' in readme and 'UD-IQ2_XXS' in readme, folder)
         require('mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf' in engine and
@@ -274,6 +320,10 @@ def collect(m, files):
                 'kv="q8_0", mtp_path=pair[1], tag="llama-q4xl-mtp3"' in plan, 'Nano draft')
         summary = {name: rows for k, group in master.items() if k.startswith('speed_') for name, rows in group.items()}
     else:
+        require('WaveCut/Muse-Glimmer-1.5-30B-GSQ-RCO-{quant}-NInfer-all' in engine and
+                'Muse-Glimmer-1.5-30B-GSQ-RCO-{quant}-ninferall-v4.ninfer' in engine and
+                'embedding_residency="host"' in engine and '"--spec", "dflash2"' in engine and
+                '"--draft-tokens", str(draft_tokens)' in engine, 'Muse NInfer-all')
         require('Muse-Glimmer-1.5-30B-STQ-3.00bpw-Attn3.50.basalt' in readme and 'GSQ-RCO-IQ3_XXS' in readme, folder)
         require('ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF' in engine and
                 'dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf' in engine and
@@ -311,7 +361,7 @@ def collect(m, files):
             line = text.count('\n', 0, offset)+1
             r = dict(s, run_id=name, gpu=gpu, engine=engine, pack=pack, mtp=mode,
                      max_ctx=int(name.split('-')[-1][:-1])*1024, kv='q8_0' if mode == 'mtp3' else None,
-                     ram_cap_gb='16+nvme' if '-ram16g-' in name else None)
+                     ram_cap_gb='16+nvme' if '-ram16g-' in name else 'nvme-disk' if '-disk-nvme-' in name else None)
             record(m, r, path, line, True)
 
 
@@ -324,7 +374,7 @@ def main():
     for m in FOLDERS:
         collect(m, files)
     counts = Counter((i['h'], i['m'], i['e'], i['f']) for i in evidence.values())
-    require((len(files), len(trials), len(evidence), len(quality), len(counts)) == (45, 423, 422, 7, 31), counts)
+    require((len(files), len(trials), len(evidence), len(quality), len(counts)) == (64, 610, 609, 9, 42), counts)
     require(len({(r['run'], r['test']) for r in trials}) == len(trials), 'duplicate trial')
     emit(args.write, START, END, 'home-lab', 'LAB_SCORES', trials, quality, sources, evidence)
     print(f'{len(files)} source files, {len(evidence)} timings across {len(counts)} choices, '

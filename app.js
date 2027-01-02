@@ -367,6 +367,10 @@ const contextNote = r=>r.ppTokens ? (r.outputTokens?'TG'+r.outputTokens+' · ':'
   promptTier(r) ? promptTier(r)+' prompt tier' :
   r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'';
 function taskLabel(rows) {
+  if (rows.length && rows.every(r=>r.niTask && r.niTask===rows[0].niTask)) {
+    const r=rows[0];
+    return r.niTask==='Guide'?'Guide writing':r.niTask==='Summary'?'Summary':r.niTask;
+  }
   if (rows.every(x=>x.work==='conversation')) return 'Chat';
   if (rows.every(x=>x.work==='prose')) return 'Prose';
   if (rows.every(x=>x.work==='reasoning')) return 'Reasoning';
@@ -400,7 +404,7 @@ function sourceSummary(p) {
       (rows[0].temp===0?'Greedy':'Temperature '+rows[0].temp) : '';
     const setup = r.rows.every(x=>x.abyssTrial) && r.rows[0].ram && r.rows.every(x=>x.ram===r.rows[0].ram)
       ? r.rows[0].ram+' GB in test' : '';
-    return [details,conditions,setup,sampling,r.rows.every(x=>x.offload)?'CPU split':'',
+    return [details,conditions,setup,sampling,r.rows.every(x=>x.offload)?(r.rows[0].e==='ninfer'?'Host experts':'CPU split'):'',
       r.rows.every(x=>x.expertOffload)?'Expert offload':'',r.codeOnly?'Code only':'',
       r.rows.every(x=>x.hardwareNote && x.hardwareNote===r.rows[0].hardwareNote)?esc(r.rows[0].hardwareNote):'',
       taskLabel(r.rows),esc(r.method || ''),
@@ -518,7 +522,11 @@ function result() {
     (p.draft?'':' The bundled drafter stays unloaded.');
   if (p.projector && !S.simple) $('tH').textContent+=' Text only. The '+gib(p.projector/GiB)+
     ' vision projector stays unloaded. The INT8 budget uses about 11.8 KB per token.';
-  if (p.hostEmbedding) $('tH').textContent+=' The token embedding needs another '+gib(p.hostEmbedding)+
+  if (p.hostEmbedding && p.e==='ninfer') $('tH').textContent+=' Text only. The token table uses '+gib(p.hostEmbedding)+
+    ' of system RAM. '+(p.draft?'DFlash2 adds 1.7 GiB on the GPU.':'The bundled drafter stays unloaded.');
+  else if (p.f && PACK[p.m][p.f].niDecoderGB) $('tH').textContent+=' Text only. '+
+    (p.draft?'DFlash2 adds 1.6 GiB on the GPU.':'The bundled drafter stays unloaded.');
+  else if (p.hostEmbedding) $('tH').textContent+=' The token embedding needs another '+gib(p.hostEmbedding)+
     ' of pinned system RAM.'+(p.kvResident?' Each generated token reads '+gib(p.kvHost)+' of cache over PCIe.':'');
   memory(p);
   $('hE').innerHTML = head(Art.svg(S.e),'Engine',E.n,[external(releaseURL(S.e),versionOf(S.e)),q && supportLevel(S.e,S.m,p.f)]);
@@ -659,6 +667,10 @@ function qwenScore(m,e,f) {
 }
 function qualityCell(pack) {
   const items = [pack,...(pack.additional||[])].filter(qualityStudy).map(qualityReading);
+  const physical=LAB_SCORES.find(x=>x.m===pack.m && x.e===S.e && x.f===pack.f);
+  if (physical) items.push(external(physical.source,'HumanEval '+physical.passed+'/'+physical.total)+
+    '<small>'+(physical.trials?'AIME 2024 '+physical.correct+'/'+physical.trials+' · ':'')+
+    'NandoTheessen'+(pack.m==='muse30'?' · INT8 KV':'')+'</small>');
   const q=qwenScore(pack.m,S.e,pack.f);
   if (q) items.push(external(q.humanLink,'HumanEval '+q.passed+'/'+q.total)+'<small>'+
     external(q.source,'AIME 2024 '+q.correct+'/'+q.attempts)+' · 6000 Ada</small>');
@@ -706,7 +718,8 @@ function quantTable() {
   const taskTests = S.m==='qwen27' && list.some(p=>RIG_TASKS[p.f]);
   const qwenTests = list.some(p=>qwenScore(p.m,p.e,p.f));
   const distribution = list.some(p=>qualityStudy(PACK[p.m][p.f]));
-  const any = distribution || taskTests || qwenTests;
+  const any = distribution || taskTests || qwenTests ||
+    LAB_SCORES.some(x=>x.m===S.m && x.e===S.e && list.some(p=>p.f===x.f));
   const qnote = distribution ? 'Lower KL means closer next-token probabilities. Lower log perplexity means the observed tokens were more likely. Agreement measures identical top choices. Compare only within one study and reference.' : any ? '' :
     'There are no matched quality measurements in this list. Precision guides the recommendation.';
   const rows = list.map(p=>{
@@ -759,7 +772,11 @@ function runTable(rows) {
       .map(([v,label])=>label+' '+exact(v)+' tok/s').join(' · ');
     const task=r.abyssTrial ? '' : r.localmaxxing && r.canonical ? r.work==='coding'?'Code v1':'Reasoning v1' :
       r.work==='coding'?'Code':r.work==='prose'?'Prose':'';
-    const notes = [task,(r.atomicTrial || r.labRun || r.strataTrial) && r.method && r.method+(r.draftSteps?' × '+r.draftSteps:''),r.test,
+    const notes = [task,(r.atomicTrial || r.labRun || r.strataTrial || r.niRun || r.niField) && r.method && r.method+(r.draftSteps?' × '+r.draftSteps:''),r.test,
+      r.niField && r.commit && r.commit, r.niField && r.trial && 'Run '+r.trial, r.niConverted && 'Local conversion',
+      r.niTTFT && r.niTTFT+' ms to first text',r.niMemory && r.niMemory+' GiB GPU memory',
+      r.niRun && r.hostTable && 'IQ4_NL table in RAM',
+      r.labRun && r.e==='ninfer' && (r.m==='nano'?r.ssdExperts?'NVMe experts':'Host experts':'Token table in RAM'),
       r.strataTrial && r.cpuMoe>0 && r.cpuMoe+' CPU expert layers',r.strataTrial && r.threads && r.threads+' threads',
       r.abyssTrial && !r.ppTokens && r.ctx==null && r.outputTokens && r.outputTokens+' out',
       contextNote(r),r.window?r.window.toLocaleString('en-US')+' window':'',
@@ -1731,7 +1748,8 @@ function labTests(rows) {
       const r=run(rs), id=[tupleKey(r),r.method].join('/');
       const title=esc(ENG[r.e].n+' · '+F[r.f].n);
       const draft=r.noProposals?'DMTP5*':r.method||'Drafting off';
-      const trial=repeated.get(id).length>1?(r.labSummary?' · PC 2':' · PC 1'):'';
+      const trial=r.e==='ninfer'?(r.ssdExperts?' · NVMe experts':nano?' · Host experts':' · '+r.kvType+' KV'):
+        repeated.get(id).length>1?(r.labSummary?' · PC 2':' · PC 1'):'';
       const href=setupLink({...r,simple:true},{tab:'src'},'');
       const flag=r.labSummary?' · summary':'';
       return `<tr><td>${use(rs)?'<b>'+title+'</b>':'<a href="'+esc(href)+'">'+title+'</a>'}
@@ -1747,6 +1765,10 @@ function labTests(rows) {
     <p class="lead">${external(source,'NandoTheessen')} tested ${nano?'a short question, ':''}a 500-word story and a game coding prompt.
       Each number opens one result in generated tok/s. Runs use the same GPU model. Hosts and output lengths can differ.</p>
     ${table(entries,false)}
+    ${eligible.some(r=>r.e==='ninfer')?`<p class="lead">The NInfer-all results use ${nano?
+      'MXFP4 with experts in system RAM or on NVMe. The default comparison favors RAM.':
+      'a token embedding in system RAM. Each row names the KV cache format.'}
+      The benchmark does not specify the engine release.</p>`:''}
     ${auto?`<p class="lead">Basalt peaked at ${(auto.labPeak/1024).toFixed(2)} GiB with automatic INT8 cache placement
       and drafting ${auto.draft?'on':'off'}. The 512K setting is the maximum context for this run.</p>`:''}
     ${eligible.some(r=>r.noProposals)?'<p class="lead">* The IQ3_S test requested DMTP5. The server logged zero proposed tokens.</p>':''}
@@ -1808,11 +1830,173 @@ function strataTests(rows) {
     <p class="lead"><a href="audit/qwen4-strata.csv" download>Timings CSV</a> ·
       <a href="audit/qwen4-strata-quality.csv" download>Scores by seed CSV</a></p></section>`;
 }
+function ninferMuse(tests,choose,value) {
+  const documents=tests.filter(r=>r.niRun.startsWith('muse'));
+  if (!documents.length) return '';
+  const sets=grouped(documents,r=>r.niRun);
+  const panels=['museSTQ','museGSQ','museServer'].filter(k=>sets.has(k)).map(k=>{
+    const runs=sets.get(k), story=k==='museSTQ', d1=runs.find(r=>r.ctx>0 && r.ctx<8192).ctx;
+    const d2=runs.find(r=>r.ctx>8192)?.ctx;
+    const byVersion=[...grouped(runs,r=>r.f+'/'+r.draft).values()];
+    byVersion.sort((a,b)=>Number(b[0].f===cur.f)-Number(a[0].f===cur.f) ||
+      a[0].f.localeCompare(b[0].f) || Number(a[0].draft)-Number(b[0].draft));
+    const title=story?'Dec 27–28 · STQ':k==='museGSQ'?'Dec 23 · GSQ':'Dec 22–23 · GSQ';
+    const columns=[...(story?['Story','Code']:[]),d1,...(d2?[d2]:[])];
+    const headings=['Quant',...columns.map(x=>x.toLocaleString('en-US'))];
+    const rows=byVersion.map(rs=>{
+      const r=rs[0], label=[r.draft?'DFlash2':'Draft off',(r.window/1024)+'K window',
+        r.niMemory && r.niMemory+' GiB'].filter(Boolean).join(' · ');
+      return `<tr><td>${choose(r)}<small>${esc(label)}</small></td>${columns.map(c=>
+        '<td>'+value(rs.find(x=>x.niTask===c || x.ctx===c))+'</td>').join('')}</tr>`;
+    });
+    return `<p class="lead"><b>${title}</b> · ${runs.every(r=>r.outputTokens===256)?
+      'Slower of two runs, 256 new tokens each.':'One request at a time.'}</p>${pairTable(title,headings,rows)}`;
+  });
+  const note=S.h==='rtx3060'?'The 12 GB RTX 3060 could run IQ2_S with drafting at 32K. At 64K only the base model fit.':
+    S.h==='rtx3090'?'The RTX 3090 reached its temperature limit during the STQ tests.':'';
+  return `<h4>Muse · drafting on and off</h4>
+    <p class="lead">Each cell links to a generation result in tok/s. Numbers across the top give document lengths in tokens.
+      A dash marks a missing test. ${note}</p>${panels.join('')}
+    <p class="lead">The earlier ${external(docsURL('ninfer','docs/muse-glimmer.md')+'#gsq-rco-iq3_xxs','128-token test')}
+      counted 25 control tokens in one pass. Those rates are in the timing log only.</p>`;
+}
+function ninferQwen(tests,choose,value) {
+  const data=tests.filter(r=>r.niRun==='stq4');
+  if (!data.length) return '';
+  const head=data[0], info=external(SRC[head.src][1],'Single-request tests');
+  if (head.niShare) {
+    const arms=[...grouped(data,r=>[r.niPlace,r.niCache].join('/')).values()];
+    arms.sort((a,b)=>Number(b[0].niCache==='auto')-Number(a[0].niCache==='auto'));
+    return `<h4>STQ 3.0 · IQ4_NL table</h4>
+      <p class="lead">${info} on ${esc(head.hardwareNote)}. Each run averaged seven 300-token answers in a 32K window.
+        Rates are in tok/s. The two columns show which processor handles experts missing from the GPU cache.
+        Auto can leave all work on the GPU.</p>
+      ${pairTable('Qwen4 · expert placement',['Expert cache','GPU alone','Auto'],arms.map(rs=>{
+        const r=rs[0], name=r.niPlace==='Host'?'System RAM':'Files';
+        return `<tr><td>${name}<small>${r.niCache==='auto'?'Auto size':'3,500 MiB'}</small></td>
+          ${['1','auto'].map(a=>'<td>'+rs.filter(x=>x.niShare===a).map(value).join(' / ')+'</td>').join('')}</tr>`;
+      }))}
+      <p class="lead">Slashes separate repeats. The default comparison uses automatic placement and cache size.
+        ${head.h==='rtx5070-12gb'?'The first file run started before the files were fully cached.':'The files were already in memory.'}</p>`;
+  }
+  const noTable=PACK[head.m][head.f].niNoTable, sizes=noTable?[4000]:[4100,64000];
+  const groups=[...grouped(data,r=>r.f+'/'+r.draft).values()];
+  groups.sort((a,b)=>Number(b[0].f===cur.f)-Number(a[0].f===cur.f) ||
+    a[0].f.localeCompare(b[0].f) || Number(a[0].draft)-Number(b[0].draft));
+  return `<h4>Qwen4 · ${noTable?'lookup disabled':'BF16 lookup'}</h4>
+    <p class="lead">${info} in tok/s. The last ${noTable?'column gives':'two columns give'} the rate after the indicated number of input tokens.</p>
+    ${pairTable('Qwen4 · story and code',['Quant','Story','Code',...sizes.map(n=>n.toLocaleString('en-US'))],groups.map(rs=>{
+      const r=rs[0], label=[r.draft?'Auto draft':'Draft off',r.niMemory && r.niMemory+' GiB'].filter(Boolean).join(' · ');
+      return `<tr><td>${choose(r)}<small>${esc(label)}</small></td>${['Story','Code',...sizes].map(c=>
+        '<td>'+value(rs.find(x=>x.niTask===c || x.ctx===c))+'</td>').join('')}</tr>`;
+    }))}
+    <p class="lead">${noTable?'† Some text was copied from the prompt. The simulator excludes that column from rankings.':
+      'The slower of two trials is shown. Writing 23 closing tokens in one pass can raise a 256-token result by about 8%.'}
+      ${head.h==='rtx3090'?'The 3090 reached its temperature limit.':''}</p>`;
+}
+function ninferStudy(rows) {
+  if (S.e!=='ninfer') return '';
+  const tests=rows.filter(r=>r.niRun);
+  const current=tests.filter(r=>r.f===cur.f);
+  if (!current.length) return '';
+  const value=r=>r ? external(SRC[r.src][1],exact(r.tps)+(usableTiming(r)?'':'†')):'—';
+  const shot=tests.filter(r=>r.niRun==='dec28');
+  const groups=[...grouped(shot,r=>[r.f,r.niPlace].join('/')).values()];
+  groups.sort((a,b)=>Number(b[0].f===cur.f)-Number(a[0].f===cur.f));
+  const choose=r=>{
+    const title=esc(F[r.f].n), href=setupLink({...r,simple:true},{tab:'src'},'');
+    return r.f===cur.f?'<b>'+title+'</b>':'<a href="'+esc(href)+'">'+title+'</a>';
+  };
+  const hasExperts=MODELS[S.m].moe;
+  const modern=shot.length?`<p class="lead">The ${external(SRC[shot[0].src][1].split('#')[0],'December 28 sweep')}
+    used automatic drafting and a 65,536-token window. Code and guide prompts used 1,024 tokens.
+    The summaries used 8,192 and 64,000. Each value links to the reported generation rate in tok/s.</p>
+    ${pairTable('NInfer-all · default settings',['Quant','Code','Guide','8K','64K'],groups.map(rs=>{
+      const r=rs[0], tag=[hasExperts?r.niPlace+' experts':'',r.method||'Draft off',r.kvType+' KV'].filter(Boolean);
+      return `<tr><td>${choose(r)}<small>${esc(tag.join(' · '))}</small></td>
+        ${['Tests','Guide',8192,64000].map(x=>'<td>'+value(rs.find(a=>a.niTask===x || a.ctx===x))+'</td>').join('')}</tr>`;
+    }))}
+    ${shot.some(x=>!usableTiming(x))?`<p class="lead">† At least a quarter of this answer repeated earlier text.
+      These speeds are excluded from recommendations and estimator checks.</p>`:''}
+    ${hasExperts?'<p class="lead">Host means the experts used system RAM. Disk runs used a warm file cache. The server can also change the draft method when placement changes.</p>':''}`:'';
+  const older=current.filter(r=>r.niRun==='dec16');
+  const legacy=[512,32768].map(depth=>{
+    const group=older.filter(r=>r.ctx===depth);
+    if (!group.length) return '';
+    const summary=group[0].niTask==='Three-task median';
+    const arms=[...grouped(group,r=>[r.method,r.draftSteps,r.niFloor].join('/')).values()];
+    const title=depth.toLocaleString('en-US')+' input tokens';
+    return `<p class="lead">${title}</p>${pairTable(title,summary?['Draft','Median','Min','Max']:['Draft','Guide','C++','Python'],
+      arms.map(rs=>{
+        const r=rs[0], str=r.draft?r.method+' × '+r.draftSteps:'Off';
+        const config=r.niFloor!=null?`<small>Floor ${r.niFloor}</small>`:'';
+        const cells=summary?[value(r),...r.range.map(exact)]:
+          ['Guide','C++','Python'].map(t=>value(rs.find(x=>x.niTask===t)));
+        return `<tr><td>${esc(str)}${config}</td>${cells.map(c=>'<td>'+c+'</td>').join('')}</tr>`;
+      }))}`;
+  }).join('');
+  const legacyBlock=older.length?`<p class="lead">On ${external(SRC[older[0].src][1].split('#')[0],'December 16')},
+    each request generated 129 tokens with INT8 KV. The rate excludes the first token. The three tasks were guide writing,
+    C++ review and Python tests. The confidence floor controls when the drafter stops proposing tokens.</p>${legacy}`:'';
+  const quality=S.m==='qwen4'?`<p class="lead">${external(docsURL('ninfer','docs/qwen4-35b-a3b.md')+'#the-n-gram-tables','BF16')}
+    is the recommended lookup table. It can stay on disk. The authors advise against using IQ4_NL for GSQ-RCO.
+    ${external(docsURL('ninfer','docs/qwen4-validation.md')+'#n-gram-table-quality','Table quality study')}</p>`:'';
+  return `<section class="abyss-results basalt-tests lab-tests ni-tests"><h3>${esc(name(S.h))} · NInfer-all</h3>
+    ${modern}${quality}${ninferMuse(tests,choose,value)}${ninferQwen(tests,choose,value)}
+    ${modern && legacyBlock?`<details><summary>Compare draft settings · ${esc(F[cur.f].n)}</summary>${legacyBlock}</details>`:legacyBlock}
+    <p class="lead"><a href="audit/ninfer.csv" download>Timing log</a> ·
+      <a href="audit/ninfer-files.csv" download>Weight files and hashes</a></p></section>`;
+}
+function ninferField(rows) {
+  const matched=rows.filter(r=>r.niField && tupleKey(r)===tupleKey(cur));
+  if (!matched.length) return '';
+  const first=matched[0], issue=first.niField;
+  const tests=rows.filter(r=>r.niField===issue && usableTiming(r));
+  const speed=r=>external(SRC[r.src][1],r.onlyRange?r.range.join('–'):exact(r.tps));
+  const origin=external(first.reportOrigin,SRC[first.src][0].split(' · ')[0]);
+  const local=matched.some(r=>r.niConverted)?`<p class="lead">The author converted the source GGUF locally.
+    The linked NInfer-all file uses the same text quant. Bundled components can differ.</p>`:'';
+  let body;
+  if ([111,270].includes(issue)) {
+    const windows=issue===111?'Windows 11. The MTP test used a 96K window. Both base tests used 120K.':
+      'WSL2. The MTP test used a 104K window and the base runs used 160K. Other programs were using the CPU.';
+    const arms=[['MTP × 3',r=>r.draft],['Draft off',r=>!r.draft && r.e==='ninfer']];
+    if (issue===111) arms.push(['llama.cpp',r=>r.e==='llama']);
+    const menu=arms.map(([label,keep])=>{
+      const r=tests.find(keep), title=label==='llama.cpp'?label:'NInfer-all · '+label;
+      return tupleKey(r)===tupleKey(cur)?esc(title):'<a href="'+esc(setupLink({...r,simple:true},{tab:'src'},''))+'">'+title+'</a>';
+    });
+    body=`<p class="lead">${origin} asked the model to summarize code in 512 tokens on ${windows}
+      The table shows generation in tok/s. Slashes separate repeat runs at the same input length.</p>
+      ${pairTable('Qwen3.8 · GSQ IQ3_S',['Input',...arms.map(a=>a[0])],[...grouped(tests,r=>r.niLength)].map(([length,group])=>
+        '<tr><td>'+esc(length)+'</td>'+arms.map(([,keep])=>'<td>'+(group.filter(keep).map(speed).join(' / ')||'—')+'</td>').join('')+'</tr>'))}
+      <p class="lead">${menu.join(' · ')}</p>`;
+  } else {
+    const note={
+      444:'CUDA Graphs were off. The two releases include different drafter sections.',
+      451:'The older Windows build kept less space free for CUDA Graphs. Start with a shorter window today.',
+      500:'These timings use a host expert cache. Two patched server runs are excluded.',
+      562:'Each rate is the median of three synthetic code reviews. A different prompt can change draft acceptance.',
+      693:'Each rate averages two runs of one prompt. Both builds used an IQ4_NL lookup table and host experts.',
+      955:'One request used a server configured for four slots. Each rate is the median of three trials at 500 W.',
+      1574:'Short and repeated prompts have different settings. The first run at 64K used low reasoning effort.'
+    }[issue];
+    body=`<p class="lead">${origin} reported these generation speeds. ${note}</p>
+      ${pairTable('Reported generation speeds',['Run','Input','Draft','tok/s'],tests.map(r=>
+        '<tr><td>'+esc(r.ver||r.commit||r.niTask)+'<small>'+esc(r.kvType||r.niTask)+'</small></td>'+
+        '<td>'+esc(r.niLength || r.ctx?.toLocaleString('en-US') || '—')+'</td><td>'+
+        esc((r.method||'')+(r.draftSteps?' × '+r.draftSteps:'') || 'Off')+'</td><td>'+speed(r)+'</td></tr>'))}`;
+  }
+  return `<section class="abyss-results basalt-tests lab-tests ni-field">
+    <h3>${esc(name(S.h))} · ${esc(F[cur.f].n)}</h3>${body}${local}
+    <p class="lead">${external(SRC[first.src][1],'Field report')} · <a href="audit/ninfer.csv" download>Timing log</a></p></section>`;
+}
 function comparisonTest(rows) {
   if (!S.simple) return '';
   // These panels can coexist. On DGX Spark a change of quant may reveal
   // a same-owner comparison while the prompt-length control stays active.
-  return [labTests(rows),strataTests(rows),geforceStudy(rows),sparkQuantTest(rows),workloadTest(rows),S.e==='basalt'?basaltOwnerTests(rows):''].join('');
+  return [ninferStudy(rows),ninferField(rows),labTests(rows),strataTests(rows),geforceStudy(rows),sparkQuantTest(rows),
+    workloadTest(rows),S.e==='basalt'?basaltOwnerTests(rows):''].join('');
 }
 function workloadTest(rows) {
   if (S.e==='abyss') return abyssComparison(rows);
@@ -2266,6 +2450,75 @@ function kimiSteps(cur,pack,win) {
   ];
   return {lead:warning,list};
 }
+function ninferSteps(p,pack,win,lead,list) {
+  const {m,e,f}=p, run=p.report?.rows[0];
+  const dir='./models/'+m+'-'+f;
+  const release=review(e), archive=docsURL(e,'docs/release-archive-'+(win?'windows':'linux')+'.md');
+  const cuda=BLACKWELL.includes(p.h)?'Use the CUDA 13.4 archive with SM 120a.':
+    'Use the CUDA 12.9 or 13.4 archive for '+(ADA_GPUS.includes(p.h)?'SM 89.':'SM 86.');
+  list.push(['Install NInfer-all',`Extract the ${release} ${win?'Windows':'Linux'} x64 archive. ${cuda}
+    Open ${win?'PowerShell':'a shell'} in the extracted directory. ${external(archive,'Archive guide')} ·
+    ${external(docsURL(e,'docs/gpus.md'),'Supported GPUs')}`]);
+  const fetch=(repo,file)=>`hf download ${repo.split('@')[0]} "${file}" --revision ${REVISIONS[repo]} --local-dir "${dir}"`;
+  const get=[fetch(pack.repo,pack.file)];
+  if (pack.extra) get.push(fetch(pack.extraRepo,pack.extra));
+  list.push(['Download '+F[f].n,fileLinks(p,true)+'. '+(pack.mix?esc(pack.mix)+'. ':'')+
+    'Use the Hugging Face CLI. '+external('audit/ninfer-files.csv','File sizes and SHA-256'),get.join('\n')]);
+  const target=p.simple && run?.niField!==451 && run?.window || p.depth;
+  const exe=win?'.\\ninfer-serve.exe':'./ninfer-serve';
+  const args=[exe,`"${dir}/${pack.file}"`,'--max-context '+target,'--max-concurrency 1'];
+  if (pack.extra) args.push(`--ngram-table "${dir}/${pack.extra}"`);
+  if (pack.niNoTable) args.push('--no-ngram-table');
+  if (run?.hostTable) args.push('--ngram-residency ram');
+  const where=run?.ssdExperts?'disk':run?.offload || run?.niPlace==='Host'?'host':run?.niPlace==='Disk'?'disk':
+    p.place==='ram'?'host':p.place==='ssd'?'disk':'device';
+  if (where!=='device') args.push('--expert-residency '+where);
+  if (run?.niShare) args.push('--expert-cache-mib '+run.niCache,'--expert-dma-share '+run.niShare);
+  if (pack.niTextGiB) args.push('--embedding-residency host');
+  if (['INT8','SK4V4'].includes(run?.kvType) || run?.niField && run.kvType)
+    args.push('--kv-dtype '+run.kvType.toLowerCase());
+  if ([111,270].includes(run?.niField)) args.push('--gdn-state-fp16');
+  if (run?.niField===111) args.push('--host-cache-mib 0 --kv-headroom-mib 192');
+  if (run?.niField===500) args.push('--loop-kv last-full --expert-cache-mib 4480 --lookup-ngram 3');
+  if (run?.niField===444) args.push('--no-cuda-graph');
+  if (run?.niField===693) {
+    args.push('--embedding-residency host --kv-resident '+Math.min(target,8192));
+    if (p.draft) args.push('--lookup-ngram 8 --lookup-draft-tokens 7');
+  }
+  if ((run?.labRun || run?.niField) && p.draft && run.method!=='Drafting') {
+    args.push('--spec '+run.method.toLowerCase());
+    if (run.draftSteps) args.push('--draft-tokens '+run.draftSteps);
+    if (run.niFloor!=null) args.push('--draft-min-p '+run.niFloor);
+  }
+  if (run?.niRun==='dec16') {
+    args.push('--prefill-chunk 1024 --no-prefix-reuse');
+    if (where==='host') args.push('--expert-cache-mib 8192');
+    if (run.draft) args.push('--spec '+run.method.toLowerCase(),'--draft-tokens '+run.draftSteps);
+    if (run.niFloor!=null) args.push('--draft-min-p '+run.niFloor);
+  }
+  if (!p.draft) args.push('--spec none');
+  const command=args.join(' ');
+  const condition=run?.hostTable?'The IQ4_NL table alone takes 10.73 GiB of system RAM. ':
+    m==='qwen4' && !pack.niNoTable?'The server can read the lookup table from disk. A cold file can slow down the first requests. ':'';
+  list.push(['Check available memory',condition+'This checks the selected window and file layout before starting the server. '+
+    external(docsURL(e,'docs/memory.md')+'#memory-plan','Memory plan'),command+' --memory-plan']);
+  const scope=run?.niField?'The original '+external(run.reportOrigin,'field report')+
+    (run.commit?' used commit '+esc(run.commit):' used '+esc(run.ver))+'. '+
+    (run.niConverted?'That user converted the same text quant locally. The current download can include other components. ':'')+
+    (run.niField===451?'The newer build reserves more memory for CUDA Graphs. Start with this smaller window. ':''):
+    run?.ver?'The report used '+external(releaseURL(e,run.ver),run.ver)+
+    '. These instructions use the current reviewed build. ':run?
+    'The benchmark did not give an exact engine release. This command targets the reviewed build. ':'';
+  const mode=run?.method==='Drafting'?'The author did not name the draft method. Check the server log for the default.':
+    run?.niRun==='dec28' || (p.draft && (run?.niRun?.startsWith('muse') || run?.niRun==='stq4'))?
+    'The benchmark used automatic drafting. Verify the draft method at startup.':
+    p.draft?'The command includes the reported draft settings.':'This command disables speculative decoding.';
+  list.push(['Start the model',scope+'The command allocates a '+target.toLocaleString('en-US')+
+    '-token window. '+mode+' '+external(docsURL(e,'docs/server-options.md'),'Server settings'),command]);
+  list.push(['Check the server','A local request should return the loaded model ID.',
+    (win?'Invoke-RestMethod':'curl')+' http://127.0.0.1:8080/v1/models']);
+  return {lead,list};
+}
 function steps() {
   const {e,m,f,depth,place} = cur;
   const engine = ENG[e], os = S.os, mac = S.t==='mac', win = os==='win';
@@ -2286,6 +2539,7 @@ function steps() {
   if (cur.caution) list.push(['Check the reported failure',fieldNoteText(cur.caution)]);
   if (S.t==='gpu') list.push(['Check your card','Confirm that the selected GPU is visible and check its free VRAM.','nvidia-smi']);
   if (e==='abyss') return abyssSteps(cur,pack,win,lead,list,files);
+  if (e==='ninfer') return ninferSteps(cur,pack,win,lead,list);
   if (pack.convert==='basalt') return basaltConversion(cur,pack,win,lead,list,files);
   const setup = {
     atomic:`git clone --depth 1 --branch ${engine.ref} https://github.com/${engine.repo}.git\ncd atomic-engine\ngit checkout --detach ${engine.commit}`,
@@ -2507,7 +2761,7 @@ function steps() {
   const vllmDraft=e==='vllm' && cur.draft ? vllmSpeculation(cur,root) : '';
   const kvArgs=podLlama && arm.kvType==='F16' ? ' -fa on -ctk f16 -ctv f16' :
     cur.layout && !cur.layout.mixed ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() :
-    arm?.metalPair ? ' -fa on -ctk q4_0 -ctv q4_0' :
+    arm?.metalPair || arm?.niField && arm.kvType==='Q4_0' ? ' -fa on -ctk q4_0 -ctv q4_0' :
     ['oracomputing','github/mart-dore','github/NandoTheessen'].includes(arm?.study) && arm.kvType==='Q8_0' ?
       ' -fa on -ctk q8_0 -ctv q8_0' : '';
   const kvHint = mixed || cur.layout?.mixed ?

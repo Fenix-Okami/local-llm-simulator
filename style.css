@@ -169,6 +169,12 @@ main{max-width:1480px;margin:0 auto;padding:6px max(16px,2.4vw) 64px}
 .spark-quants .tests.pairs th:first-child:nth-last-child(4){width:36%}
 .lab-tests .tests.pairs th:first-child:nth-last-child(4){width:38%}
 .lab-tests .tests.pairs small{margin-top:4px}
+.ni-tests .tests.pairs th:first-child:nth-last-child(5){width:33%}
+.ni-tests .tests.pairs th:first-child:nth-last-child(4){width:31%}
+.ni-tests .tests.pairs :is(td,th){font-variant-numeric:tabular-nums}
+.ni-field .tests.pairs th:first-child:nth-last-child(4){width:28%}
+.ni-field .tests.pairs :is(td,th){font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:540px){.ni-tests .tests.pairs :is(td,th){font-size:12px;padding-inline:2px}}
 .lab-tests details+details{margin-top:8px}
 .basalt-tests .tests.pairs :is(td,th){white-space:normal;hyphens:auto}
 .basalt-tests summary{cursor:pointer;color:var(--c);margin-bottom:14px}
