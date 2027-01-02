@@ -127,7 +127,7 @@ const SRC = {
 // separate device IDs. System RAM and clock speeds are not device IDs.
 const GPU_FAMILIES = {
   overview:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],
-  ampere:['rtx3060','rtx3060ti','rtx3070','rtx3090'],
+  ampere:['rtx3060','rtx3060ti','rtx3070','rtx3080','rtx3090'],
   ada:['rtx4060','rtx4060ti-8gb','rtx4060ti','rtx4070','rtx4070s','rtx4070ti','rtx4080','rtx4080s','rtx4090'],
   desktop:['rtx5050','rtx5060-8gb','rtx5060ti-8gb','rtx5060','rtx5070-12gb','rtx5070','rtx5080','rtx5090','rtx5090d'],
   laptop:['laptop4070','laptop5050','laptop5060','laptop5070','laptop5070-12gb','laptop5070ti','laptop5080','laptop5090'],
@@ -144,6 +144,7 @@ const HW = {
   rtx3060:{n:'RTX 3060',      v:'NVIDIA',mem:12, use:12, bw:360, p:'$357 used'},
   rtx3060ti:rtx('3060 Ti',8,448,'https://www.msi.com/Graphics-Card/GeForce-RTX-3060-Ti-VENTUS-2X-8G-OCV1-LHR/Specification'),
   rtx3070:rtx('3070',8,448,'https://www.msi.com/Graphics-Card/GeForce-RTX-3070-VENTUS-3X-OC/Specification'),
+  rtx3080:rtx('3080 10 GB',10,760,'https://www.msi.com/Graphics-Card/GeForce-RTX-3080-VENTUS-3X-10G-OC/Specification'),
   rtx4060:rtx('4060',8,272,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-VENTUS-2X-BLACK-8G-OC/Specification'),
   'rtx4060ti-8gb':rtx('4060 Ti 8 GB',8,288,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-VENTUS-2X-BLACK-8G-OC/Specification'),
   rtx4060ti:rtx('4060 Ti 16 GB',16,288,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-VENTUS-2X-BLACK-16G-OC/Specification'),
@@ -315,6 +316,7 @@ const ABOUT = {
   rtx3060:'The 12 GB card holds small models fully. Larger mixtures can run with help from system RAM.',
   rtx3060ti:'The 8 GB GDDR6 model has 448 GB/s of bandwidth. Larger models use system memory or storage.',
   rtx3070:'The 8 GB card uses a 256-bit memory bus. Watch the extra space required by a draft model.',
+  rtx3080:'The 10 GB version uses a 320-bit memory bus. At 19 Gb/s per pin that gives 760 GB/s. The 12 GB version uses a wider bus.',
   rtx4060:'The 8 GB desktop card has 272 GB/s of memory bandwidth. Larger models need help from the host.',
   'rtx4060ti-8gb':'The 8 GB Ti has the same peak bandwidth as the 16 GB version. The smaller buffer changes how many experts fit.',
   rtx4060ti:'The 16 GB Ti can hold more experts and a longer prompt in VRAM. Both Ti editions use a 128-bit bus.',

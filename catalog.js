@@ -122,6 +122,7 @@ const FORMATS = {
   "stnvidia": ["NVFP4-NVIDIA",4,"Strata"],
   "stqad": ["NVFP4-QAD",4,"Strata"],
   "ci4": ["INT4 g64",4,"Colibri"],
+  "cnano": ["MXFP4 · INT4 g64",4,"Colibri"],
   "ci4row": ["INT4 per row",4,"Colibri"],
   "cd4": ["INT4 at load",4,"Colibri"],
   "cdmix": ["INT4 MLP and head",5.3,"Colibri"],
@@ -521,6 +522,16 @@ const PULSAR_DRAFT = {
 
 // Optional companions by engine/model. Role, repository, revision, path, bytes.
 const COMPANIONS = {
+  "colibri/qwen27": [
+    ["MTP · Q4_0","unsloth/Qwen3.8-27B-GGUF","4af51b3542f775b0a8e4b310bfb3f17e01c306c9","MTP/mtp-Qwen3.8-27B-Q4_0.gguf",1369590656]
+  ],
+  "colibri/qwen4": [
+    ["DFlash2","RadixArk/Qwen4-35B-A3B-Dflash2","cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7","model.safetensors",790326352]
+  ],
+  "colibri/flash": [
+    ["MTP · Q8_0","unsloth/Qwen3.8-Flash-Next-GGUF","38bb39ee97821de2c9009abb7e93950eec396e66","MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf",4137429120],
+    ["MTP · Q8_0","unsloth/Qwen3.8-Flash-Next-GGUF","f5d175de2cf7f720d45d6064019a81fcf056e986","MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf",4137429120]
+  ],
   "abyss/ds41": [
     ["DSpark","Lucebox/DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF","8b218357ba980f6f20a235683ab4084b402a58a3","DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf",4923041440]
   ],
@@ -633,6 +644,7 @@ const COMPANIONS = {
 
 // HF repositories, including named branches where the weights live off main.
 const REVISIONS = {
+  "mistralai/NemoChonk-Nano-95B-A7B-Preview": "001e8a39c5a0559a4da5683056bcc5547f0a2a18",
   "Xylolabs/NemoChonk-Flash-422B-A24B-Preview-GGUF": "4ff9d767b31499606968755da8fda4571abcfe86",
   "AtomicChat/GLM-5.4-GSQ-RCO-GGUF@96ebf5c33ea6e22919b36773fefa67a6899b7df6": "96ebf5c33ea6e22919b36773fefa67a6899b7df6",
   "zephel01/DeepSeek-V4.1-Flash-1214-IQ2_XXS-32G96G-GGUF": "5f996e572064f34e798dcc3823d6114028e9dc4d",
@@ -1629,7 +1641,7 @@ const BUILDS = {
     ac2: ["atomic llama",24229947680,"AtomicChat/Qwen4-35B-A3B-GGUF@68efc5e44f4c93ea83c72e6716c3e5d6d097511d","Qwen4-35B-A3B-AD-IQ2_XS.gguf",{"kl":0.32003,"agree":79.83,"study":"acOriginal","table":11520258048,"embedded":true,"lazy":"llama atomic","listed":"atomic","mix":"Original single GGUF with embedded MTP"}],
     ac3: ["atomic llama",31088349472,"AtomicChat/Qwen4-35B-A3B-GGUF@68efc5e44f4c93ea83c72e6716c3e5d6d097511d","Qwen4-35B-A3B-AD-IQ3_S.gguf",{"kl":0.09126,"agree":89.16,"study":"acOriginal","table":11520258048,"embedded":true,"lazy":"llama atomic","listed":"atomic","mix":"Original single GGUF with embedded MTP"}],
     ac4c: ["atomic llama",36016656672,"AtomicChat/Qwen4-35B-A3B-GGUF@68efc5e44f4c93ea83c72e6716c3e5d6d097511d","Qwen4-35B-A3B-AD-Q4_K_M-Compact.gguf",{"kl":0.04488,"agree":92.28,"study":"acOriginal","table":11520258048,"embedded":true,"lazy":"llama atomic","listed":"atomic","mix":"Original single GGUF with embedded MTP"}],
-    dec4xl: ["llama atomic",36239364384,"unsloth/Qwen4-35B-A3B-GGUF@3260a77d6f04ad2a5b227b1915b6a1d148140fad","UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",{"legacy":true,"mix":"December 2026 Spark comparison · embedded MTP","table":11520258240,"lazy":"llama atomic","count":2,"atomicDevice":["spark"]}],
+    dec4xl: ["llama atomic colibri",36239364384,"unsloth/Qwen4-35B-A3B-GGUF@3260a77d6f04ad2a5b227b1915b6a1d148140fad","UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",{"legacy":true,"mix":"December 2026 Spark and Ampere comparisons · embedded MTP","table":11520258240,"lazy":"llama atomic colibri","count":2,"atomicDevice":["spark"]}],
     bgs3xxs: ["basalt",29993269083,"DjsantiX/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Basalt","Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS.basalt",{"communityPack":true,"basaltDraft":["mtp",4],"mix":"7 December MTP weights · the benchmark used four draft steps","table":11520258048,"lazy":"basalt","projectorBytes":902821632,"routedBytes":12108955648}],
     buiq2xs: ["basalt",26702861752,"UnplannedPlayer/Qwen4-35B-A3B-UD35-IQ2_XS-Basalt","UnplannedPlayer-Qwen4-35B-A3B-UD35-IQ2_XS-Basalt.basalt",{"communityPack":true,"mix":"Unsloth Dynamic 3.5 · DFlash 2","table":11520258048,"lazy":"basalt","projectorBytes":902821632,"routedBytes":10183770112,"basaltDraft":["dflash2",8]}],
     bq4xl: ["basalt",38692280007,"Biomanticus/Qwen4-35B-A3B-UD-Q4_K_XL-UD3.5-Basalt","Qwen4-35B-A3B-UD-Q4_K_XL-UD3.5.basalt",{"communityPack":true,"mix":"Unsloth Dynamic 3.5 · DFlash 2 only","table":11520258048,"lazy":"basalt","projectorBytes":902821632,"routedBytes":21390950400,"basaltDraft":["dflash2",8]}],
@@ -1744,6 +1756,7 @@ const BUILDS = {
     su: ["strata",39598535664,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Ultra.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"Include the separate PLE file in setup","table":11520226288}],
   },
   nano: {
+    cnano: ["colibri",63290582542,"mistralai/NemoChonk-Nano-95B-A7B-Preview","",{"count":4,"convert":"colibri","runtimeBytes":51000000000,"mix":"Native MXFP4 experts · INT4 dense matrices in groups of 64 · INT8 output head · about 51 GB for text"}],
     abn2: ["abyss",28946523744,"AtomicChat/NemoChonk-Nano-95B-A7B-GGUF","NemoChonk-Nano-95B-A7B-Preview-IQ2_XXS/NemoChonk-Nano-95B-A7B-Preview-IQ2_XXS.gguf",{"mix":"IQ2_XXS experts with Q2_K down projections in two layers.","abyss":["nemochonk-nano","IQ2_XXS"],"expertGB":23.5,"expertSource":"abyssNano"}],
     abn4: ["abyss",59052890624,"AtomicChat/NemoChonk-Nano-95B-A7B-GGUF","NemoChonk-Nano-95B-A7B-Preview-Q4_K_M/NemoChonk-Nano-95B-A7B-Preview-Q4_K_M-00001-of-00002.gguf",{"count":2,"abyss":["nemochonk-nano","Q4_K_M"],"expertGB":55.7,"expertSource":"abyssNano"}],
     gg2m: ["abyss",37037981248,"ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF@5b23cecc099385045e5a93341377e3996b42a536","NemoChonk-Nano-95B-A7B-Preview-IQ2_M.gguf",{"mix":"IQ2_S and IQ3_S experts. Other tensors use Q8_0.","abyss":["nemochonk-nano-ggml","IQ2_M"],"expertGB":29.8,"expertSource":"abyssNano"}],
@@ -1812,7 +1825,7 @@ const BUILDS = {
     abl448: ["abyss",67534268186,"zephel01/Qwen3.8-Flash-Next-E448-IQ2_M-12G32G-GGUF","L448/Qwen3.8-Flash-Next-12G32G-L448-00001-of-00003.gguf",{"manual":"abyss","mix":"Pruned model. Keeps 448 of 512 experts. Select manually.","count":3,"abyss":["qwen38","12G32G"]}],
     ab16: ["abyss",86890131136,"zephel01/Qwen3.8-Flash-Next-IQ3_M-16G64G-GGUF","Qwen3.8-Flash-Next-16G64G-00001-of-00003.gguf",{"count":3,"abyss":["qwen38","16G64G"]}],
     ab24: ["abyss",93682584224,"zephel01/Qwen3.8-Flash-Next-IQ3_M-24G64G-GGUF","Qwen3.8-Flash-Next-24G64G-00001-of-00003.gguf",{"count":3,"abyss":["qwen38","24G64G"]}],
-    sep2xl: ["llama",78869128864,"unsloth/Qwen3.8-Flash-Next-GGUF@38bb39ee97821de2c9009abb7e93950eec396e66","UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00003.gguf",{"legacy":true,"count":3,"mix":"September 2026 Unsloth release · measured with partial expert offload","table":28800138240,"lazy":"llama","embedded":true,"routedBytes":46084915200}],
+    sep2xl: ["llama colibri",78869128864,"unsloth/Qwen3.8-Flash-Next-GGUF@38bb39ee97821de2c9009abb7e93950eec396e66","UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00003.gguf",{"legacy":true,"count":3,"mix":"September 2026 Unsloth release · measured with partial expert offload","table":28800138240,"lazy":"llama colibri","embedded":true,"routedBytes":46084915200}],
     sep3xl: ["llama",89986353824,"unsloth/Qwen3.8-Flash-Next-GGUF@38bb39ee97821de2c9009abb7e93950eec396e66","UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf",{"legacy":true,"count":3,"mix":"September 2026 Unsloth release · lookup table in the second of three files","table":28800138240,"lazy":"llama","embedded":true,"routedBytes":55823564800}],
     bgs3s: ["basalt",87643882716,"geoffsym/ISTA-DASLab_Qwen3.8-Flash-Next-GSQ-RCO-basalt","ISTA-DASLab_Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S.basalt",{"communityPack":true,"mix":"ISTA-DASLab GSQ-RCO weights","table":28800138240,"lazy":"basalt","routedBytes":50292326400}],
     bq4xl8: ["basalt",140905397388,"void-mckenzie/Qwen3.8-Flash-Next-Q4KXL-Q8PLE-Basalt","Qwen3.8-FN-Q4KXL-Q8PLE.basalt",{"communityPack":true,"mix":"Q8_0 n-gram table","table":54400261120,"lazy":"basalt","routedBytes":77017907200}],

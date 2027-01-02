@@ -313,3 +313,9 @@ cmtrw77qx002gps01w16n9e3a,50,rtx5080,oss20,llama,mx,tag,,,missing,,ggml-org/gpt-
 cmy5z3iwo00lvpl0124fzydty,52,rtx5090,qwen4,basalt,brad,basaltfile,DFlash2,7,mossgarden+thinkingOn,mossgarden 0.3 (Basalt 0.11.0 fork),Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-27,reasoning-v1,316,256,2048,64,,8352.7,1315,,,,215,276,0.779
 cmy5s74pk00kbpl015zst7a70,52,rtx5090,qwen4,basalt,brad,basaltfile,DFlash2,7,mossgarden+thinkingOn,mossgarden 0.1 (Basalt 0.11.0 fork),Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-27,reasoning-v1,317,256,2048,64,,5343.2,1223,,,,213,272,0.7831
 cmt1x6k7r07camv01gxx9u1t1,53,rtx4070,qwen27,llama,iq2xxs,name,,,conflict,,unsloth/Qwen3.8-27B-GGUF,main,UD-IQ2_XXS,2026-08-20,unverified,11,512,2048,,,48.51,65.73,,,9.34,,,
+cmsy7eupf0cszms017nvp2dye,54,rtx3080,gem12,llama,qat,name,,,headless,b10472,google/gemma-4-12B-it-qat-q4_0-gguf,main,Q4_0,2026-08-18,unverified,2585,256,32768,32,q8_0,2698.78,71.23,,,7.467,,,
+cmsy7idi30ctbms01nmbqnovm,54,rtx3080,gem12,llama,qat,name,,,headless,b10472,google/gemma-4-12B-it-qat-q4_0-gguf,main,Q4_0,2026-08-18,unverified,2585,256,262144,32,q8_0,2671.13,71.18,,,9.66,,,
+cmsy7c1q60csrms01xfzjikb2,54,rtx3080,qwen27,llama,iq2xxs,name,,,headless+mtpLimit,b10472,unsloth/Qwen3.8-27B-GGUF,main,IQ2_XXS,2026-08-18,unverified,2700,256,65536,32,q4_0,1079.44,44.41,,,9.662,,,
+cmsy6av5x0crsms017v9psd9r,54,rtx3080,qwen27,llama,iq2xxs,name,,,headless+paired,b10472,unsloth/Qwen3.8-27B-GGUF,main,IQ2_XXS,2026-08-18,unverified,2700,256,16384,32,q8_0,1075.73,44.41,,,8.959,,,
+cmsy6c9rz0crzms01hfssqgv8,54,rtx3080,qwen27,llama,iq2xxs,name,MTP,2,headless+paired+draftCount,b10472,unsloth/Qwen3.8-27B-GGUF,main,IQ2_XXS,2026-08-18,unverified,2700,256,16384,32,q8_0,1044.19,70.28,,,9.648,,,
+cmt6lu7cs008mlk0129wtmtlb,54,rtx3080,oss20,llama,mx,name,,,split+experts9,b10472,ggml-org/gpt-oss-20b-GGUF,main,MXFP4,2026-08-24,unverified,2485,256,32768,32,q8_0,1463,57.09,,,9.26,,,

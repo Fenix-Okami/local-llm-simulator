@@ -100,7 +100,7 @@ const ENG = {
   },
   colibri: {
     n:'Colibri', repo:'JustVugg/colibri', ref:'v2.5.0', date:'2026-12-28',
-    docs:['README.md','docs/benchmarks.md','docs/kimi_k3.md','docs/qwen36.md','docs/qwen38.md','docs/inkling.md'], t:'Stream from NVMe',
+    docs:['README.md','docs/benchmarks.md','docs/kimi_k3.md','docs/qwen36.md','docs/qwen38.md','docs/inkling.md','docs/nemochonk.md','c/tools/convert_nemochonk_int4.py'], t:'Stream from NVMe',
     note:'Uses model-specific readers on CPU, Metal, Vulkan or CUDA. Large mixtures can read experts from local storage. The original Kimi K3.1 Pro checkpoint needs about 1.56 TB.'
   },
   infer: {

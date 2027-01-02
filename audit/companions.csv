@@ -1,4 +1,8 @@
 Model,Engine,Role,Bytes,URL,Required by default
+Qwen3.8 27B,Colibri,MTP · Q4_0,1369590656,https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/MTP/mtp-Qwen3.8-27B-Q4_0.gguf,No
+Qwen4 35B-A3B,Colibri,DFlash2,790326352,https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/blob/cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7/model.safetensors,No
+Qwen3.8 Flash-Next,Colibri,MTP · Q8_0,4137429120,https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/38bb39ee97821de2c9009abb7e93950eec396e66/MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf,No
+Qwen3.8 Flash-Next,Colibri,MTP · Q8_0,4137429120,https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/f5d175de2cf7f720d45d6064019a81fcf056e986/MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf,No
 DeepSeek V4.1 Flash,Abyss,DSpark,4923041440,https://huggingface.co/Lucebox/DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF/blob/8b218357ba980f6f20a235683ab4084b402a58a3/DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf,No
 Muse Glimmer 1.5,Abyss,DFlash2 · Unsloth,2959526912,https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/29b3d2c34632b7d5f2df1a915c00cba1657d00b2/dflash/dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf,No
 Muse Glimmer 1.5,Abyss,DFlash2 · Meta,1883980192,https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/blob/916bf4e6737f6e99751310a7d4c569f21da516aa/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf,No

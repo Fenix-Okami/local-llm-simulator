@@ -4,6 +4,8 @@ Hardware uses a common 30° isometric view. Engines, model providers and control
 
 ## Hardware
 
+- [GeForce RTX 3080](https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080-3080ti/) uses a two-slot Founders Edition cooler, dark fins and a warm metallic crossing. The [10 GB specifications](https://www.msi.com/Graphics-Card/GeForce-RTX-3080-VENTUS-3X-10G-OC/Specification) identify the memory variant.
+
 - [RTX 3060 Ti](https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/) and [RTX 3070](https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3070-3070ti/) use a diagonal bridge, paired fans and silver or gunmetal edges from NVIDIA’s product galleries.
 - [RTX 4060](https://www.msi.com/Graphics-Card/GeForce-RTX-4060-VENTUS-2X-BLACK-8G-OC/Specification) uses the compact black twin fan shroud. The [4060 Ti](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/) and [4070](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/) use the crossed frame and single visible fan. The memory labels distinguish the two Ti capacities. The [4070 Laptop](https://www.nvidia.com/en-us/geforce/laptops/40-series/) uses the shared notebook drawing.
 

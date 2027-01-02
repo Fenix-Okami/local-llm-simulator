@@ -1360,9 +1360,68 @@ function abyssComparison(rows) {
   }
   return '';
 }
+function colibriComparison(rows) {
+  const set=rows.filter(r=>r.coliTrial && r.f===cur.f);
+  if (!set.length) return '';
+  const links=[...new Set(set.map(r=>r.src))].map(link).join(' · ');
+  const table=(title,intro,headings,items,extra='')=>{
+    const tests=items.map(cells=>'<tr>'+cells.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>');
+    return `<section class="colibri-results"><h3>${title}</h3><p class="lead">${intro}</p>
+      <div class="wrap">${pairTable(title,headings,tests)}</div><p class="lead">${extra}${links} ·
+      <a href="audit/colibri.csv" download>Download trials</a></p></section>`;
+  };
+  const rate=r=>r.onlyRange ? r.range.map(exact).join('–') : (r.approx?'≈':'')+exact(r.tps);
+  if (set.some(r=>r.coliDepth)) {
+    const labels=['Short','3K'];
+    const groups=grouped(set,r=>r.backend+(r.draft?' + MTP':''));
+    const primary=cur.report?.rows||[];
+    const speed=rs=>rs.length?`<b>${exact(median(rs.map(r=>r.tps)))}</b><small>${rs.length} ${rs.length===1?'run':'runs'}</small>`:'—';
+    const items=[...groups].map(([label,rs])=>[esc(label)+(rs.some(r=>primary.includes(r))?'<small>Selected</small>':''),
+      ...labels.map(size=>speed(rs.filter(r=>r.coliDepth===size)))]);
+    const detail=S.m==='flash'?'Two GPUs were installed. Only tests with one active card are included.':
+      'The faster short-prompt median for each drafting mode supplies the comparison. The same backend can be slower on another GPU.';
+    const other=S.m==='qwen4'&&S.h!=='rtx3060'?
+      `<a href="${esc(setupLink({...cur,h:S.h==='rtx3080'?'rtx3090':'rtx3080'},{tab:'src'},''))}">Compare on the RTX ${S.h==='rtx3080'?'3090':'3080 10 GB'}</a> · `:'';
+    return table('Colibri · backend and prompt length',
+      `Median generation tok/s for 128 output tokens. Short inputs are around 400 tokens. Warmups are excluded. ${detail}`,
+      ['Backend','Short','3K'],items,other);
+  }
+  if (S.m==='kimi' && S.h==='m5max') {
+    const tests=set.filter(r=>r.loaders);
+    return table('Kimi K3.1 Pro · M5 Max',
+      'The owner measured 0.18–0.26 tok/s on 128 GB with a 4 TB external SSD, a 44 GB expert cache and a Metal restore patch. The first token took 60 s for 29 input tokens. The thread tests below used just four output tokens, twice per setting. They stay separate from the reported range.',
+      ['Load threads','SSD GB/s','Gen tok/s'], tests.map(r=>[r.loaders,r.readGBs.toFixed(2),r.tps.toFixed(3)]),
+      external(SRC.coliTest8119635405[1],'Maintainer’s explanation')+' · '+
+        external('https://github.com/JustVugg/colibri/pull/3637','Patch')+' · ');
+  }
+  if (S.h==='laptop4070' && S.m==='flash' && cur.f==='fp8') {
+    const modes=grouped(set,r=>r.coliArm+' · '+r.expertCap);
+    return table('Flash-Next FP8 · Vulkan placement',
+      'The RTX 4070 Laptop had 8 GB of VRAM and 32 GB of system memory. Each pass is a median over four different prompts with 128 outputs. The main result uses the expert tier alone at the standard cap of 16 experts per layer.',
+      ['Mode · cap','Pass 1','Pass 2'],[...modes].map(([k,rs])=>[esc(k),...rs.map(rate)]),
+      external('https://github.com/JustVugg/colibri/pull/1949','Vulkan default change')+' · ');
+  }
+  if (S.h==='rtx3080' && S.m==='qwen27') {
+    const tests=set.filter(r=>r.window===32768);
+    return table('32K window · RTX 3080 10 GB',
+      'These are engine rates for 200 output tokens. At 32K, v2.3.0 reserved extra memory and disabled MTP. The maintainer confirmed a fix in v2.4.0. The main result comes from the 16K window, where the issue did not occur.',
+      ['Version · setup','MTP','Gen tok/s'],tests.map(r=>[esc(r.ver)+'<small>'+esc(r.test.split(' · ')[1])+'</small>',r.draft?'On':'Off',rate(r)]),
+      external('https://github.com/JustVugg/colibri/pull/3283','Placement fix')+' · ');
+  }
+  if (set.some(r=>r.ttft)) {
+    const inputs=set.filter(r=>r.ttft).sort((a,b)=>a.ctx-b.ctx);
+    const intro=S.m==='nano'?'The RTX 4070 test streamed experts from NVMe under WSL2 with 27 GB available.':
+      'Only the RTX 3090 ran the model. The second card was idle. The MTP gate chose how many tokens to draft.';
+    return table('Colibri · time to first token',intro+' Each row shows the first token delay and the generation rate separately.',
+      ['Input · output','First token','Gen tok/s'],inputs.map(r=>[r.ctx.toLocaleString('en-US')+' · '+r.outputTokens,
+        exact(r.ttft)+' s',rate(r)]));
+  }
+  return '';
+}
 function comparisonTest(rows) {
   if (!S.simple) return '';
   if (S.e==='abyss') return abyssComparison(rows);
+  if (S.e==='colibri') return colibriComparison(rows);
   if (S.e==='basalt' && cur.f && PACK[S.m][cur.f].convert==='basalt') {
     const p=PACK[S.m][cur.f], details=external('https://github.com/jesdga95/basalt/pull/'+p.conversionPr,'Original report');
     const test=rows.filter(r=>r.community && r.f===cur.f).sort((a,b)=>a.watts-b.watts);
@@ -1794,7 +1853,8 @@ function steps() {
   list.push(['Install '+engine.n,`${system}Use the ${guide} for ${review(e)} and verify the installed version. Check the ${docs} for backend requirements.`,setup]);
   const blob = e==='llama' && !!pack.blob;
   const root = './models/'+m+'-'+f, path = blob ? '"$model"' : '"'+root+(pack.file?'/'+pack.file:'')+'"';
-  const coliFiles = e==='colibri' && F[f].family!=='GGUF' && F[f].family!=='GSQ-RCO' && m!=='kimi';
+  const coliImport=e==='colibri' && ['qwen4','qwen27','flash'].includes(m) && ['GGUF','GSQ-RCO'].includes(F[f].family);
+  const coliFiles = e==='colibri' && (coliImport || (F[f].family!=='GGUF' && F[f].family!=='GSQ-RCO' && m!=='kimi'));
   const atomic=e==='atomic'?atomicSetup(cur,os,root,path):null;
   if (atomic?.step) list.push(atomic.step);
   const chooser = blob || atomic?.installer || ['maya','strata','pulsar','ollama','ds4'].includes(e) || (e==='colibri' && !coliFiles);
@@ -1842,6 +1902,7 @@ function steps() {
   }
   const qwenDFlash=qwenStrata && HW[S.h].v==='NVIDIA';
   const companions = companionsOf(e,m).filter(c=>c!==cur.companion &&
+    (e!=='colibri' || (m==='qwen4' ? coliImport && S.t==='gpu' : c[2]===id && (m!=='qwen27' || f==='iq2xxs'))) &&
     (m!=='ds41' || (c[0]==='DSpark · R2')===!!pack.atomicVariant) &&
     (e!=='atomic' || m!=='qwen4' || !mac) &&
     (e!=='atomic' || m!=='gem26' || c[0].includes('QAT')===(f==='qatxl')) &&
@@ -1886,6 +1947,22 @@ function steps() {
     blob?'Use Ollama to fetch the GGUF and locate it in the local store. Confirm that the printed path ends with sha256-'+pack.blob+' and is readable. Keep the same shell open to run llama.cpp directly.' :
     e==='ollama'?'Tags may change. Check the registry before downloading.':'Match the file and precision in the project installer.';
   list.push(['Get '+label,info+' '+tool,download,files]);
+  if (coliImport) {
+    const draft=cur.companion?.[0].startsWith('MTP')?` --mtp "${root}/${cur.companion[3]}"`:'';
+    const note=pack.paired?'Download only the selected lookup table. The importer will link it as the last part. ':'';
+    const backend=cur.report?.rows[0]?.backend;
+    const tested=backend && ['CUDA','Vulkan'].includes(backend)?
+      `The selected result used ${backend} with ${cur.draft?'MTP enabled':'drafting off'}. Verify those settings at startup. `:'';
+    list.push(['Import the local GGUF',note+tested+'Keep the source files in place after import. See the '+
+      external(docsURL(e,m==='qwen27'?'docs/qwen36.md':'docs/qwen38.md'),'engine guide')+'.',
+      `coli import ${path} --out "${root}.colibri"${draft}`]);
+  }
+  if (e==='colibri' && m==='kimi') {
+    list.push(['Check the Kimi storage budget',
+      'Use all 96 shards of the original MXFP4 checkpoint. Allow about 1.56 TB on a fast local drive. '+
+      (mac?'The M5 Max test used a patched Metal build with 44 GB for the expert cache and an external SSD. ':'')+
+      external(docsURL(e,'docs/kimi_k3.md')+'#kimi-k31-pro','Kimi guide'),'coli pull kimi-k3.1-pro']);
+  }
   const glmPack=pack.convert===true && m==='glm' && ['basalt','ada'].includes(e);
   const convertedPath=`"${root}/glm-5.3-flash.basalt"`;
   if (glmPack) {
@@ -1895,14 +1972,16 @@ function steps() {
       `${win?'python':'python3'} tools/convert/convert.py --gguf ${path} --out ${convertedPath}`]);
   }
   if (pack.convert==='colibri') {
-    const source=m==='qwen27'?'qwen36':m==='ink'?'inkling':'qwen38';
+    const source=m==='qwen27'?'qwen36':m==='ink'?'inkling':m==='nano'?'nemochonk':'qwen38';
     const doc=external(docsURL(e,'docs/'+source+'.md'),'conversion guide');
     const out=`"${root}-converted"`;
     const command=m==='qwen27' ? `python3 c/tools/convert_qwen36.py --model ${path} --out ${out}` :
+      m==='nano' ? `${win?'python':'python3'} c/tools/convert_nemochonk_int4.py --indir ${path} --outdir ${out}` :
       m==='ink' ? `python3 c/tools/convert_inkling2_int4.py --indir ${path} --outdir ${out}` :
       pack.aux ? `python3 c/tools/convert_qwen38_experts_mxfp4.py --model ${path} --quark "${root}-quark"` :
       `python3 c/tools/convert_qwen38_experts_int4.py --model ${path}`;
     const hint=m==='qwen27'?'Keep about 51 GB free for the intermediate F16 container. Set the dense precision variables above in the engine environment.':
+      m==='nano'?'Allow about 51 GB for text weights and 3.4 GB for the separate vision file. The converter also needs params.json and tekken.json from the original snapshot.':
       m==='ink'?'Open the converted directory in the engine.':'Keep the original snapshot and point the loader at it. The converter writes a separate expert directory.';
     list.push(['Prepare the local weights',`Follow the ${doc} in the ${versionOf(e)} source checkout. Run the download and conversion commands from that checkout. ${hint}`,command]);
   }
@@ -1912,7 +1991,7 @@ function steps() {
       ' ('+gbs(pack.preview.bytes/1e9)+') requires a build containing '+
       external('https://github.com/jesdga95/basalt/pull/5181','Basalt PR #5181')+'. Its results are excluded from the comparison.']);
   }
-  if (pack.paired && !chooser && !atomic) {
+  if (pack.paired && !chooser && !atomic && !coliImport) {
     const sibling = pack.file.replace('00001-of-00002','00002-of-00002');
     list.push(['Pair the lookup table','For a numbered-shard loader, place the selected table beside shard one with the second shard name. A hard link avoids duplicating the file on the same volume.',
       win ? `New-Item -ItemType HardLink -Path "${root}/${sibling}" -Target "${root}/${pack.extra}"` :
@@ -1976,7 +2055,8 @@ function steps() {
     strata:qwenDFlash && cur.companion?.[0]==='DFlash2'?'strata launch --drafting dflash2':strataLaunch,
     basalt:basaltStart, ada:basaltStart,
     maya:win?'START-MAYA.bat launch':'./maya.sh launch',
-    colibri:'colibri launch',
+    colibri:coliImport ? `coli serve --model "${root}.colibri"` :
+      m==='nano' && pack.convert==='colibri' ? `coli serve --model "${root}-converted"` : 'colibri launch',
     infer:`inferssd serve -m ${path}${table}`,
     ds4:pack.target?`./ds4 ${ds4Backend} -m "gguf/${ds4File}" --ctx ${depth}${ds4Stream}${cur.draft?' --mtp':''}`:''
   }[e];
@@ -1989,7 +2069,8 @@ function steps() {
     ds4:'Verify the path printed by the download script.'+(ds4Slots?' The cache slot count comes from the speed test. Remove the slot override to let this version fit the cache automatically.':''),
     ollama:'Start the service, then run the exact tag below. Set num_ctx in the client and verify the loaded model with ollama ps.',
     strata:'Select this exact build, including its table if offered. Check the selected offload and draft settings.',
-    colibri:coliFiles?'Load the local directory with the matching engine in the '+external(docsURL(e,'docs/'+(['qwen27','q36'].includes(m)?'qwen36':m==='ink'?'inkling':'qwen38')+'.md'),'model guide')+'. Confirm the loaded format in the startup log.':'Select the same model and format in the launcher. Place streamed weights on the fastest drive available.',
+    colibri:coliImport || m==='nano' && pack.convert==='colibri'?'Verify the backend, weight format and memory placement in the startup log.':
+      coliFiles?'Load the local directory with the matching engine in the '+external(docsURL(e,'docs/'+(['qwen27','q36'].includes(m)?'qwen36':m==='ink'?'inkling':'qwen38')+'.md'),'model guide')+'. Confirm the loaded format in the startup log.':'Select the same model and format in the launcher. Place streamed weights on the fastest drive available.',
     basalt:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':
       cur.report?.rows.every(communityPreset)?'This starts the server. The community benchmark runs its own workload and chooses a separate window.':'',
     ada:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':
@@ -2004,7 +2085,8 @@ function steps() {
     'For base timings, disable drafting if the runtime enables it by default.';
   list.push(['Start the model',[tips[e],`Set a ${depth.toLocaleString('en-US')}-token window. ${note}`,cacheHint,kvHint,
     cur.hostEmbedding?'Allow 2.4 GiB of pinned RAM for the '+external(docsURL(e,'docs/models/qwen38-27b.md'),'token embedding')+'.':
-    place==='ram'?'Check how many layers or experts land in host RAM.':place==='ssd'?'Cold reads can be much slower than warm runs.':''].filter(Boolean).join(' '),pack.patch || pack.manual===e || (pack.convert && !glmPack) || (m==='q36' && ['ada','basalt'].includes(e))?'':start]);
+    place==='ram'?'Check how many layers or experts land in host RAM.':place==='ssd'?'Cold reads can be much slower than warm runs.':''].filter(Boolean).join(' '),
+    pack.patch || pack.manual===e || (pack.convert && !glmPack && f!=='cnano') || (m==='q36' && ['ada','basalt'].includes(e))?'':start]);
   if (mixed) {
     const build=external('https://github.com/ggml-org/llama.cpp/commit/e09483ccbf39153b8b8825586cb5d0bf7006d7dc','the tested llama.cpp build');
     const method=external(SRC[arm.src][1].split('/evidence/')[0]+'/evidence/quant-sweep/METHODS.md','benchmark instructions');

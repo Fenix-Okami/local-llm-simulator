@@ -174,6 +174,8 @@ function registry() {
           oss120:'z-lab/gpt-oss-120b-DFlash',q36:'z-lab/Qwen3.6-35B-A3B-DFlash'}[r.m],r.src);
         assert.equal(c[3],'model.safetensors');
         assert(r.methodSteps>0 && (c[1].startsWith('z-lab/')?r.method==='DFlash':['Gemma assistant','MTP'].includes(r.method)));
+      } else if (r.coliTrial && r.m==='qwen4') {
+        assert(r.method==='DFlash2' && c[1]==='RadixArk/Qwen4-35B-A3B-Dflash2' && c[4]===790326352);
       } else if (r.abyssTrial) {
         assert(r.e==='abyss' && c[0].startsWith(r.method),r.src);
       } else if (r.atomicTrial) {
@@ -473,6 +475,30 @@ function regression() {
     assert(weightParts(PACK.flash[f]).length>1);
   }
   const simpleRate=(h,m,f,e)=>plan(keyOf(h),h,m,f,e,64,4096,true,true);
+  const colibriRun=(h,m,f)=>plan(keyOf(h),h,m,f,'colibri',referenceRam(keyOf(h),h),4096,true,true);
+  for(const [h,f,backend,draft,tps] of [
+    ['rtx3080','gsstd3xxs','Vulkan',false,62],
+    ['rtx3090','gsstd3xxs','CUDA',true,110.8],
+    ['rtx3080','dec4xl','CUDA',true,47.7],
+    ['rtx3090','q4xl','CUDA',true,168.4],
+  ]) {
+    const p=colibriRun(h,'qwen4',f);
+    assert.equal(p.tps,tps);
+    assert.equal(p.draft,draft);
+    assert(p.report.rows.every(r=>r.backend===backend && !!r.draft===draft && r.coliTrial));
+  }
+  for (const [h,m,f,lo,hi] of [['m5max','kimi','kmx',.18,.26],
+                              ['spark','nano','cnano',54,56],['pro4000','nano','cnano',61,70]]) {
+    const {report}=colibriRun(h,m,f);
+    assert(report.rangeOnly && report.lo===lo && report.hi===hi,h);
+  }
+  assert.equal(colibriRun('rtx3090','flash','sep2xl').tps,40.7);
+  const paired3080=simpleRate('rtx3080','qwen27','iq2xxs','llama');
+  assert.equal(paired3080.plain.tps,44.41);
+  assert.equal(paired3080.assisted.tps,70.28);
+  assert.equal(paired3080.assisted.rows[0].methodSteps,2);
+  assert(paired3080.assisted.rows[0].test.includes('spills at 32K'));
+  assert.equal(simpleRate('rtx3080','oss20','mx','llama').tps,57.09);
   const conversions=[
     ['rtx5090','ds41','cbdq2',4,106.55,96.6],
     ['rtx5070','qwen4','cbq8',1,184.8,186.9],

@@ -69,7 +69,7 @@ def main():
     with (ROOT / "audit/reports.csv").open(encoding="utf-8", newline="") as f:
         for n, row in enumerate(csv.DictReader(f), 2):
             url = row["Source URL"]
-            if row["Source key"].startswith("benchLog"):
+            if row["Source key"].startswith(("benchLog", "coliGuide")):
                 base, _, anchor = url.partition("#")
                 span = RANGE.fullmatch(anchor)
                 if not (PINNED.fullmatch(base) and span):

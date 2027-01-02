@@ -46,7 +46,7 @@ SEARCH = ("Qwen4", "Inkling", "Qwen3.8", "Muse-Glimmer", "Qwen3.6-35B", "NemoCho
           "Gemma-4-31B", "Gemma-4-26B", "Gemma-4-12B", "gpt-oss-120B", "gpt-oss-20B")
 CARDS = {
     "rtx4070": ("RTX 4070", 12), "rtx5080": ("RTX 5080", 16),
-    "rtx3090": ("RTX 3090", 24), "rtx3060": ("RTX 3060", 12),
+    "rtx3090": ("RTX 3090", 24), "rtx3080": ("RTX 3080", 10), "rtx3060": ("RTX 3060", 12),
     "rtx4080s": ("RTX 4080 Super", 16), "rtx4090": ("RTX 4090", 24),
     "rtx5090": ("RTX 5090", 32), "rtx5070-12gb": ("RTX 5070", 12),
     "rtx5060": ("RTX 5060 Ti", 16),
@@ -72,6 +72,11 @@ LABELS = {"tg": "llama-bench · separate prompt test", "oc": "Overclocked",
           "zero": "0 accepted drafts", "median7": "Median of 7 runs",
           "spill7": "0.7 GiB KV in host memory", "split": "CPU split",
           "thinkingOff": "Thinking off", "thinkingOn": "Thinking on",
+          "headless": "Displays on integrated graphics",
+          "paired": "Paired log summary · 16K window · owner reports MTP spills at 32K",
+          "mtpLimit": "Owner reports MTP spills above 16K",
+          "draftCount": "156 of 196 drafts accepted · head file unspecified",
+          "experts9": "First 9 layers of experts on CPU per owner notes",
           "unsure": "Speed above the dense weight-read check"}
 
 
@@ -138,6 +143,29 @@ def verify_row(item, raw):
     command = flags.get("commandSnippet") or ""
     notes = raw.get("notes") or ""
     expected = set()
+    if name == "rtx3080":
+        # The site's 10 GB label also covers some owner-modified 20 GB boards.
+        check(item["Group"] == "54" and raw["user"]["username"] == "ntindle" and
+              not re.search(r"\b20\s*Gi?B\b", notes, re.I) and
+              e == "llama" and item["Version"] == engine["engineVersion"] == "b10472" and
+              "--parallel 1" in command and (not raw["verifiedRun"]), k)
+        model, draft = item["Model"], bool(item["Method"])
+        check(flags["specDecoding"] == flags["mtpEnabled"] == draft, k)
+        check(("Headless" in notes) == ("headless" in tags) == (model != "oss20"), k)
+        check(("--n-cpu-moe 9" in notes) == ("experts9" in tags) == ("split" in tags) == (model == "oss20"), k)
+        check(("paired A/B" in notes) == ("paired" in tags) ==
+              (model == "qwen27" and raw["contextLength"] == 16384), k)
+        if "paired" in tags:
+            check("at 32K it spills" in notes and raw["promptTokens"] == 2700 and
+                  raw["outputTokens"] == 256 and flags["kvCacheDtype"] == "q8_0", k)
+        check(("MTP ceiling is 16K" in notes) == ("mtpLimit" in tags) ==
+              (model == "qwen27" and raw["contextLength"] == 65536), k)
+        check(("draftCount" in tags) == draft, k)
+        if draft:
+            check("paired" in tags and "--spec-type draft-mtp --spec-draft-n-max 2" in command and
+                  "156/196" in notes and flags["specNumTokens"] == int(item["Steps"]) == 2, k)
+        else:
+            check("--spec-type none" in command, k)
     if "extended" in tags:
         check(raw["promptSha256"] == EXTENDED and raw["outputTokens"] == 1024 and item["Group"]=="39", k)
         expected.add(PROMPT_NOTICE)

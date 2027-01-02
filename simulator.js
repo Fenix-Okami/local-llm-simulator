@@ -494,6 +494,10 @@ function typicalReport(rows) {
   prefer(r=>!r.earlier);
   prefer(r=>!r.otherProtocol);
   prefer(r=>!r.partialLog);
+  // A published chat interval is more representative of a short request
+  // than a single point at 64K. Keep both in the sources.
+  if (group.some(r=>atDepth(r,4096) && !r.peak && r.work==='conversation' && r.onlyRange))
+    prefer(r=>atDepth(r,4096));
   prefer(r=>!r.onlyRange);
   prefer(r=>!r.expertOffload);
   prefer(r=>r.work!=='coding' && r.work!=='extraction');

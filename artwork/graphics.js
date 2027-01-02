@@ -92,6 +92,12 @@
   }
   card('rtx5070-12gb', {depth:17, trim:platinum, scale:.94,
     front:split(true), blades:9, fans:[[43,.986],[155,.986]]});
+  card('rtx3080', {depth:19, trim:'#a69d90', scale:.94,
+    front:split(false,true) + `
+      <path d="M115 31h72v18h-72l-7-9Z" fill="#222426" stroke="#343536" stroke-width="1"/>
+      <path d="M72 77Q77 74 84 65L118 17Q125 7 130 5" stroke="#5f5a54" stroke-width="1.5" fill="none"/>
+      <path d="M3 6V72M195 6V72" stroke="#eaded1" opacity=".8" fill="none"/>`,
+    fans:[[43,.98]],blades:9,label:'RTX 3080'});
   card('rtx3090', {depth:28, trim:'#a49f96',
     front:split(false, true), fans:[[43, 1]], blades:9, label:'RTX 3090'});
   card('rtx4090', {depth:31, trim:'#c9bda9',
