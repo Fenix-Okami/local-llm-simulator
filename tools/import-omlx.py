@@ -25,8 +25,8 @@ const source=['data','catalog','support','basalt-runs','infer-runs','evidence','
 vm.compileFunction(source+`
   const files=PICK.flatMap(m=>Object.values(PACK[m]).filter(p=>p.engines.includes('omlx'))
     .map(p=>[p.repo.split('/').pop().toLowerCase(),[m,p.f]]));
-  const old=EVIDENCE.filter(r=>r.study==='omlxbench' && r.ctx===4096)
-    .map(r=>[r.h,r.m,r.f,r.ram,r.pp,r.tps]);
+  const old=EVIDENCE.filter(r=>r.study==='omlxbench')
+    .map(r=>[r.h,r.m,r.f,r.ram,r.ctx,r.pp,r.tps]);
   console.log(JSON.stringify({files,old}));
 `,['console'])(console)
 """
@@ -87,10 +87,13 @@ class Page(HTMLParser):
             cells = [cell[0] for cell in row]
             if len(cells) == 10 and cells[5].lower() == "4k":
                 _, chip, ram, model, _, _, pp, tg, _, _ = cells
-                yield (row[3][1], chip, ram, model, pp, tg, row[8][2], "", row[9][2][:10])
-            elif len(cells) == 5 and cells[0].lower() == "4k" and self.source.startswith(URL):
-                # Read only the 4K row in the context sweep. Never use the
-                # table of aggregate rates at concurrent batch sizes.
+                yield (row[3][1], chip, ram, model, pp, tg, row[8][2], "", row[9][2][:10], 4096)
+            elif len(cells) == 5 and self.source.startswith(URL):
+                # Only the context table contains individual requests. Skip
+                # rounded depths (such as "195k") and batch throughput.
+                if not re.fullmatch(r"(1|2|4|8|16|32|64|128|256)k", cells[0].lower()):
+                    continue
+                ctx = int(cells[0][:-1]) * 1024
                 v = self.values
                 if not all(k in v for k in ("Chip", "Memory", "oMLX")):
                     continue
@@ -104,7 +107,7 @@ class Page(HTMLParser):
                     if v.get(name) == "true":
                         flags.append(label)
                 yield (link, v["Chip"], v["Memory"], self.title, pp, tg,
-                       ", ".join(filter(None, flags)), v["oMLX"], "")
+                       ", ".join(filter(None, flags)), v["oMLX"], "", ctx)
 
 
 def collect(paths):
@@ -120,7 +123,7 @@ def collect(paths):
             data = file.read_text(encoding="utf-8")
             if "omlx" not in data.lower():
                 continue
-            for link, chip, ram, model, pp, tg, note, ver, date in Page(data).samples():
+            for link, chip, ram, model, pp, tg, note, ver, date, ctx in Page(data).samples():
                 card = re.fullmatch(r"(M\d+ (?:Pro|Max|Ultra)) \((\d+)c\)", chip)
                 if not card or card[1] not in CHIPS:
                     skipped["different chip"] += 1
@@ -137,7 +140,7 @@ def collect(paths):
                 capacity = int(ram.split()[0])
                 prefill, decode = (float(x.replace(",", "")) for x in (pp, tg))
                 assert prefill > 0 and decode > 0
-                if (device, m, f, capacity, prefill, decode) in old:
+                if (device, m, f, capacity, ctx, prefill, decode) in old:
                     skipped["existing session"] += 1
                     continue
                 note = note.removeprefix("Context: ")
@@ -146,10 +149,10 @@ def collect(paths):
                     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", date)
                 if ver:
                     assert re.fullmatch(r"[\w.+-]+", ver)
-                values = [key, device, cores, capacity, m, f, prefill, decode, note, ver, date, model]
+                values = [key, device, cores, capacity, m, f, prefill, decode, note, ver, date, model, ctx]
                 if key in out:
                     prior = out[key]
-                    assert prior[:8] == values[:8], key
+                    assert prior[:8] == values[:8] and prior[12] == ctx, key
                     if prior[9]:
                         values[8:10] = prior[8:10]
                     if prior[10]:
@@ -168,8 +171,8 @@ def main():
     rows = collect(args.source)
     if not rows:
         raise SystemExit("No matching results")
-    text = ("// Public oMLX 4K benchmark sample. See tools/import-omlx.py and AUDIT.md.\n"
-            "// ID, chip, cores, RAM, model, pack, PP, TG, protocol, version, date, model as reported.\n"
+    text = ("// Public oMLX benchmark sample. See tools/import-omlx.py and AUDIT.md.\n"
+            "// ID, chip, cores, RAM, model, pack, PP, TG, protocol, version, date, model as reported, input tokens.\n"
             "const OMLX_RUNS = [\n")
     text += ",\n".join("  " + json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in rows)
     text += "\n];\naddOMLX(OMLX_RUNS);\n"

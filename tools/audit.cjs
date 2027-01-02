@@ -59,14 +59,18 @@ function registry() {
     if (p.aux) assert(p.aux.bytes>0 && fileURL(p.aux).includes(REVISIONS[p.aux.repo]),key);
     if (MODELS[p.m].moe) {
       assert(ROUTING[p.m]>0 && ROUTING[p.m]<1 && EXPERT_LAYERS[p.m]>0 && routedSize(p.m,p)>0 && routedSize(p.m,p)<p.bytes,key);
-      if (p.routedBytes) assert(SRC[p.routedSource]?.[1].startsWith('https://'));
+      if (p.routedBytes) assert((p.routedSource ? SRC[p.routedSource]?.[1] : fileURL(p)).startsWith('https://'));
     }
     assert(p.lazy.every(e=>p.table && p.engines.includes(e)),key);
     assert.equal(p.engines.length,new Set(p.engines).size,key);
     assert(p.repo==='ollama' ? /^[0-9a-f]{64}$/.test(p.digest) : /^[0-9a-f]{40}$/.test(REVISIONS[p.repo]),key);
     assert(fileURL(p).startsWith('https://') && !fileURL(p).includes('undefined'),key);
     if (p.extra) assert(p.table && fileURL(p,true)!==fileURL(p),key);
-    if (p.file && p.count>1) {
+    if (p.members) {
+      const files=weightParts(p);
+      assert(!p.file && files.length===p.count && new Set(files).size===p.count && files.every(file=>
+        file.split('/').every(part=>part!=='.' && part!=='..' && /^[\w.-]+$/.test(part))),key);
+    } else if (p.file && p.count>1) {
       const parts=weightParts(p);
       assert(parts[0]===p.file && parts.length===p.count && new Set(parts).size===p.count);
       if (p.file.endsWith('.basalt')) {
@@ -108,7 +112,7 @@ function registry() {
   assert.equal(om.length,new Set(om.map(r=>r.id)).size);
   for (const r of om) {
     const pack=PACK[r.m][r.f];
-    assert(pack.engines.includes('omlx') && keyOf(r.h)==='mac' && r.ctx===4096);
+    assert(pack.engines.includes('omlx') && keyOf(r.h)==='mac' && (r.ctx<=4096 || DEPTHS[r.ctx]));
     assert.equal(r.reportedModel.toLowerCase().replace(/^mlx-community--/,''),pack.repo.split('/')[1].toLowerCase());
     assert.equal(SRC[r.src][1],'https://omlx.ai/benchmarks/performance/'+r.id);
     assert.equal(r.study,'omlxbench');
@@ -151,8 +155,8 @@ function registry() {
       p.engines.map(e=>ENG[e].n).join(' / '),p.bytes,p.bundled,p.table,p.lazy.map(e=>ENG[e].n).join(' / '),
       p.repo==='ollama'?'':p.count||1,p.digest||REVISIONS[p.repo],fileURL(p),p.extra?fileURL(p,true):'',
       p.aliases?.join(' / '),p.kl,p.agree,qualityStudy(p)?.[2],
-      [p.mix,p.patch,p.legacy?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. '),p.logPpl,p.targets,
-      ROUTING[p.m],p.routedBytes,p.routedSource && SRC[p.routedSource][1],CONFIG[p.m],EXPERT_LAYERS[p.m],
+      [p.mix,p.patch,p.legacy&&!p.listed?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. '),p.logPpl,p.targets,
+      ROUTING[p.m],p.routedBytes,p.routedSource ? SRC[p.routedSource][1] : p.routedBytes ? fileURL(p) : '',CONFIG[p.m],EXPERT_LAYERS[p.m],
       p.runtimeBytes,p.expertBytes,p.aux && fileURL(p.aux),p.aux?.bytes])
   ]));
   artifact('audit/quality.csv',csv([['Model','Build ID','Quant','Study','Reference','KL','Agreement %','Log perplexity','Targets','Primary','Used by ranking','Source'],
@@ -162,7 +166,7 @@ function registry() {
     }))
   ]));
   artifact('audit/shards.csv',csv([['Model','Build ID','Label','Part','Parts','File','Revision','URL'],
-    ...packs.filter(p=>p.file && p.count>1).flatMap(p=>weightParts(p).map((file,i)=>[
+    ...packs.filter(p=>(p.file || p.members) && p.count>1).flatMap(p=>weightParts(p).map((file,i)=>[
       MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,i+1,p.count,file,REVISIONS[p.repo],fileURL({...p,file})]))
   ]));
   artifact('audit/companions.csv',csv([['Model','Engine','Role','Bytes','URL','Required by default'],
@@ -226,6 +230,43 @@ function regression() {
     assert(formatsOf('strata','qwen4','rtx5070').includes(f));
   }
   assert(formatsOf('strata','qwen4','m4max').includes('gsq4kstb'));
+  // The current Flash-Next installer still pins two older GGUF revisions.
+  // A newer file with the same printed quant must not inherit its timings.
+  for (const f of ['oldiq4xs','iq4xs','oldq4xl','q4xl','gyroS','gyroM']) {
+    for (const h of ['rtx5090','halo']) assert(formatsOf('strata','flash',h).includes(f));
+  }
+  assert.equal(weightParts(PACK.flash.oldiq4xs).length,3);
+  assert.equal(weightParts(PACK.flash.iq4xs).length,4);
+  assert.notEqual(fileURL(PACK.flash.oldq4xl),fileURL(PACK.flash.q4xl));
+  assert(!formatsOf('strata','flash','m5max').includes('oldiq4xs'));
+  assert(formatsOf('strata','flash','m5max').includes('iq4xs'));
+  for (const f of ['stnv','stnvidia','stqad']) {
+    deny('halo','flash','strata',f);
+    deny('m5max','flash','strata',f);
+    assert(formatsOf('strata','flash','rtx5080').includes(f));
+    assert(weightParts(PACK.flash[f]).length>1);
+  }
+  const simpleRate=(h,m,f,e)=>plan(keyOf(h),h,m,f,e,64,4096,true,true);
+  const paired=simpleRate('rtx5080','flash','stnvidia','strata');
+  assert.equal(paired.tps,60.1);
+  assert(allReportRows(paired.report).some(r=>r.tps===72.9 && r.otherProtocol));
+  assert.equal(simpleRate('pro5000-72gb','flash','stqad','strata').tps,159);
+  assert.equal(simpleRate('rtx3060','flash','gyroS','strata').tps,62.5);
+  const inkLaptop=simpleRate('laptop5080','ink','iq4nl','llama');
+  assert.equal(inkLaptop.tps,81.7);
+  assert(!EVIDENCE.some(r=>r.h===inkLaptop.h && r.m===inkLaptop.m && r.tps===4.9 && usableTiming(r)));
+  assert.equal(simpleRate('m5pro','gem26','lmm6','omlx').tps,47.7);
+  assert.notEqual(fileURL(PACK.gem26.m6),fileURL(PACK.gem26.lmm6));
+  assert(PACK.gem26.lmm6.bytes>PACK.gem26.m6.bytes);
+  for (const m of ['gem12','gem26','gem31']) assert(formatsOf('mlx',m,'m5max').includes('vbf'));
+  const filled=plan('gpu','rtx5080','qwen27','q3k','llama',32,131072);
+  assert.equal(filled.tps,33.7);
+  assert.equal(filled.place,'fit');
+  assert.equal(filled.kvMode,'Q4_0');
+  assert.equal(filled.layout.derivedMiB,2453);
+  assert.equal(filled.layout.kvMiB,undefined);
+  assert(!plan('gpu','rtx5080','qwen27','q3k','llama',32,196608).layout);
+  assert(!plan('gpu','rtx5070','qwen27','q3k','llama',32,131072).layout?.derivedMiB);
   deny('rtx4090','glm54','ik','q4m');
   deny('rtx4090','qwen27','llama','nvm');
   deny('rtx4090','qwen27','ik','q4xl');
@@ -783,7 +824,7 @@ function matrix(devices) {
               assert(positions[nominal.place]>=positions[last.get(key).place] && nominal.need>=last.get(key).need,key);
             }
             last.set(key,nominal);
-            if (p.layout) assert(p.report?.kvType===p.kvMode && p.report.rows.every(r=>r.kvMiB && r.ctx===depth),key);
+            if (p.layout) assert(p.report?.kvType===p.kvMode && p.report.rows.every(r=>hasCacheSize(r) && r.ctx===depth),key);
             if (p.place==='no') {
               assert(p.reason && p.tps===null && a.tps===null,key);
               assert.equal(p.why==='context',depth>contextLimit(m),key);

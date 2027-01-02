@@ -23,13 +23,13 @@ const ENG = {
     t:'CUDA serving', note:'Single-GPU CUDA profile with a short context. Weight-only INT4, FP8, MXFP4 and ModelOpt NVFP4 have different kernel requirements. Multi-user throughput is excluded.'
   },
   exl: {
-    n:'ExLlamaV3', repo:'turboderp-org/exllamav3', ref:'v1.7.6', date:'2026-12-25',
-    docs:['README.md','exllamav3/architecture'], t:'EXL3 checkpoints',
+    n:'ExLlamaV3', repo:'turboderp-org/exllamav3', ref:'v1.8.0', date:'2027-01-02',
+    docs:['README.md','exllamav3/architecture/architectures.py','doc/convert.md'], t:'EXL3 checkpoints',
     note:'Download the exact EXL3 branch. The rate is in bits per weight. Some branches use different output-head or lookup-table precision. MoE experts can move to the CPU.'
   },
   mlx: {
     n:'MLX-LM', repo:'ml-explore/mlx-lm', ref:'v0.32.2', date:'2026-10-16',
-    docs:['mlx_lm/models','mlx_lm/utils.py'], t:'Apple silicon',
+    docs:['mlx_lm/models','mlx_lm/utils.py','mlx_lm/models/gemma4.py','mlx_lm/models/gemma4_text.py'], t:'Apple silicon',
     note:'This is the released MLX-LM text loader. The format needs a matching model module. Separate MLX-VLM and oMLX runs have their own runtime and settings.'
   },
   omlx: {
@@ -44,7 +44,9 @@ const ENG = {
   },
   strata: {
     n:'Strata', repo:'Niko1221/Strata', ref:'v0.2.49', date:'2027-01-01',
-    docs:['docs/MODELS.md','docs/DETAILS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json','terminal/data/qwen4-builds.json','terminal/strata_control/qwen4_family.py','docs/QWEN4_35B.md'], t:'Mixtures in GPU and RAM',
+    docs:['docs/MODELS.md','docs/DETAILS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json',
+      'terminal/data/qwen4-builds.json','terminal/strata_control/qwen4_family.py','docs/QWEN4_35B.md',
+      'terminal/setup.py','terminal/strata_control/mac_fit.py','docs/MAC.md','docs/GYRO.md','docs/QUANTS.md','docs/NVFP4.md'], t:'Mixtures in GPU and RAM',
     note:'Choose a native pack or a listed GGUF in setup. GSQ-RCO builds can need a separate lookup table. Qwen3.6 uses the MTP build on NVIDIA or AMD.'
   },
   basalt: {
@@ -122,6 +124,7 @@ function reportFile(r) {
 // Paired lookup tables use pack.extra, even if the first filename contains
 // "-00001-of-00002". Only expand explicitly counted multipart weights.
 function weightParts(pack) {
+  if (pack.members) return pack.members;
   if (!pack.file) return [];
   if (pack.count>1 && pack.file.endsWith('-01.basalt'))
     return Array.from({length:pack.count},(_,i)=>pack.file.slice(0,-9)+String(i+1).padStart(2,'0')+'.basalt');
@@ -155,6 +158,13 @@ function familyReason(e,m,h) {
   return '';
 }
 function packReason(e,h,p) {
+  if (e==='strata' && p.m==='flash') {
+    // The GPU vendor matrix is narrower than the shared download list.
+    if (p.strata[0]==='nvfp4' && HW[h]?.v!=='NVIDIA')
+      return 'Strata supports Flash-Next NVFP4 packs on NVIDIA only.';
+    if (HW[h]?.v==='Apple' && ['gsiq2xs','oldiq4xs','q4xl','q8'].includes(p.f))
+      return 'This file is absent from the Strata Mac installer. Select the pinned Q4_K_XL or the four-part IQ4_XS instead.';
+  }
   if (e==='strata' && p.m==='qwen4' && ['gsq2kxl','gsq2kxltb'].includes(p.f) && HW[h]?.v==='Apple')
     return 'Strata lists CUDA, HIP and SYCL for this Q2_K_XL build. Metal is excluded.';
   if (e==='llama' && p.blob && keyOf(h)!=='cpu') return 'The registry GGUF was tested as a direct file on CPU only.';
@@ -192,7 +202,8 @@ function supportLevel(e,m,f) {
   if (e==='llama' && pack.blob) return 'Registry GGUF';
   if (pack.patch || pack.manual===e) return 'Custom setup';
   if (pack.convert) return 'Conversion required';
-  if (pack.legacy) return 'Legacy file';
+  if (pack.legacy && pack.listed!==e) return 'Legacy file';
+  if (pack.prepare) return 'Local preparation';
   if (['basalt','ada'].includes(e) && m === 'q36') return 'Opt-in pack';
   if (pack.listed === e) return 'Listed by engine';
   if (['llama','mag','mlx','vllm'].includes(e) || (e === 'ik' && F[f].family === 'GGUF')) return 'Loader match';

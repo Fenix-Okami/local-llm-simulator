@@ -19,7 +19,8 @@ ISSUE = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/issues/(\d+)(?:#issue
 ARCHIVE = re.compile(r"https://github\.com/(Niko1221/Strata|JustVugg/colibri)/blob/(v[\d.]+)/(docs/(?:bench-results/[\w./-]+|qwen(?:36|38)\.md))(?:#[\w-]+)?")
 PINNED = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/blob/([0-9a-f]{40})/([\w./-]+\.(?:md|csv|jsonl?|txt|log))")
 RANGE = re.compile(r"L(\d+)(?:-L(\d+))?")
-FIELDS = ("Generation tok/s", "Range low", "Range high", "Prefill tok/s", "Prose tok/s")
+FIELDS = ("Generation tok/s", "Range low", "Range high", "Prefill tok/s", "Prose tok/s",
+          "KV KiB per token", "Fixed state MiB")
 
 
 def fetch(url):

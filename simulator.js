@@ -2,7 +2,7 @@
 // A profile is a working budget, not the largest context advertised by the model.
 const GiB = 2 ** 30;
 const MAIN_DEPTHS = {4096:'Short', 16384:'16K', 32768:'32K', 65536:'64K', 131072:'128K'};
-const EXTRA_DEPTHS = {8192:'8K', 12288:'12K', 20480:'20K', 49152:'48K', 98304:'96K', 196608:'192K', 262144:'256K'};
+const EXTRA_DEPTHS = {8192:'8K', 12288:'12K', 20480:'20K', 24576:'24K', 49152:'48K', 98304:'96K', 196608:'192K', 262144:'256K'};
 const DEPTHS = {...MAIN_DEPTHS,...EXTRA_DEPTHS};
 // Config limits in tokens. Some model cards label a 262,144 token limit 262K.
 const contextLimit = m => ({'128K':131072,'256K':262144,'262K':262144,'1M':1048576})[MODELS[m].ctx];
@@ -56,7 +56,7 @@ function kvCache(m, depth) {
   };
   return bytes[m]/GiB;
 }
-const isConditional = (e,p) => Boolean(p.manual===e || p.patch || p.legacy || p.convert || (['basalt','ada'].includes(e) && p.m==='q36'));
+const isConditional = (e,p) => Boolean(p.manual===e || p.patch || (p.legacy && p.listed!==e) || p.convert || (['basalt','ada'].includes(e) && p.m==='q36'));
 const splitEngines = ['llama','ik','ollama','mag','infer','colibri','strata','maya','basalt','ada','exl'];
 function canStream(t,m,e) {
   // The desktop SSD profile models CPU file paging. The explicit expert
@@ -111,7 +111,7 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // INT8 KV. A streamed cache keeps the full backing store plus a GPU window.
   const strataINT8 = e==='strata' && m==='flash' && gpu && HW[h].v==='NVIDIA';
   const kvStride = quasar ? 33*1024 : strataINT8 ? 13700 : 0;
-  const fullKV = kvStride ? depth*kvStride/GiB : layout ? layout.kvMiB/1024 : kvCache(m,depth);
+  const fullKV = kvStride ? depth*kvStride/GiB : layout ? (layout.kvMiB ?? layout.derivedMiB)/1024 : kvCache(m,depth);
   // Basalt --kv-resident stores only the overflow in host memory. Use
   // 64K blocks and retain room for the layer copy used at prefill.
   const kvResident = quasar && weights+fullKV+reserve>fast ?
@@ -291,7 +291,7 @@ const studyOf = r => r.study || r.src;
 // fits the physical memory, without raising the automatic budget for estimates.
 for (const r of EVIDENCE) {
   if (!r.listing) continue;
-  const budget=allocation('mac',r.h,r.m,r.f,r.e,HW[r.h].mem);
+  const budget=allocation('mac',r.h,r.m,r.f,r.e,HW[r.h].mem,Math.max(4096,r.ctx));
   if (budget.place==='no') {
     r.combo=budget.why==='size' && budget.need<=budget.ram-4;
     r.reason=r.combo?'Exceeds the default shared memory budget':'Outside the reference Mac configuration';
@@ -366,16 +366,21 @@ function separateSettings(rows) {
   if (primary.length<rows.length) result.alternates=rows.filter(r=>r.otherProtocol);
   return result;
 }
-// Only adopt a specific llama.cpp layout if a matching test states both
-// the cache type and its actual allocation. Do not reuse it on another
-// device, depth or weight file. Blind speed tests use the normal allocation.
+// A llama.cpp test can state the actual allocation, or a cache stride plus
+// fixed recurrent state. Keep allocations and calculations in separate fields.
+// Only apply either to the tested device, depth and file. Blind estimates
+// use the normal allocation.
+const hasCacheSize = r => r.kvMiB>0 || (r.kvKiB>0 && r.stateMiB>=0);
 const measuredLayouts=new Map();
 for (const [key,rows] of byTuple) {
-  for (const depth of new Set(rows.filter(r=>r.kvMiB && r.kvType && r.ctx>8192).map(r=>r.ctx))) {
+  for (const depth of new Set(rows.filter(r=>hasCacheSize(r) && r.kvType && r.ctx>8192).map(r=>r.ctx))) {
     const report=separateSettings(rows.filter(r=>!r.reason && !r.draft && !r.offload && !r.peak &&
       r.work!=='structured' && atDepth(r,depth)));
-    if (!report?.kvType || !report.rows.every(r=>r.ctx===depth && r.kvMiB>0 && r.fa)) continue;
-    measuredLayouts.set(key+'/'+depth,{kvMiB:median(report.rows.map(r=>r.kvMiB)),kvType:report.kvType});
+    if (!report?.kvType || !report.rows.every(r=>r.ctx===depth && hasCacheSize(r) && r.fa)) continue;
+    const direct=report.rows.filter(r=>r.kvMiB>0);
+    const size=direct.length ? {kvMiB:median(direct.map(r=>r.kvMiB))} :
+      {derivedMiB:median(report.rows.map(r=>r.stateMiB+r.kvKiB*depth/1024))};
+    measuredLayouts.set(key+'/'+depth,{...size,kvType:report.kvType});
   }
 }
 const allReportRows = report => !report ? [] : [...report.rows, ...allReportRows(report.other),
@@ -895,7 +900,7 @@ function atPrecision(all,bits,goal) {
 // The audit pins a build. Copied links also remember automatic selection
 // and the current view so comparisons remain interactive after opening.
 const siteURL='https://fenix-okami.github.io/local-llm-simulator/';
-const packDetailsURL = r => r.pr ? 'https://github.com/jesdga95/basalt/pull/'+r.pr : '';
+const packDetailsURL = r => r.pr ? 'https://github.com/jesdga95/basalt/pull/'+r.pr : r.packRef || '';
 function setupLink(p,s={},base=siteURL) {
   const values={device:p.h,ram:p.simple?null:capacity(p.h,p.ram),model:p.m,engine:p.e,build:p.f,context:p.simple?null:p.depth,
     goal:s.goal!=='balanced'?s.goal:null,draft:!p.simple&&(s.allowDraft??p.draft)?1:null,
@@ -913,14 +918,15 @@ function reportRows() {
       'Peak VRAM MiB','Reported KV MiB','Resident KV tokens','DwarfStar cache slots','Forced split',
       'Eligible for simple comparison','Prose tok/s','Quant as reported','Visible host GiB','Draft acceptance %','Pack source',
       'Community commit','Verified release commit','Reported tier','Temperature','Release notes line',
-      'Reported model name','GPU cores','Benchmark date'],
+      'Reported model name','GPU cores','Benchmark date','Original report URL','KV KiB per token','Fixed state MiB'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
       reportFile(r),studyOf(r),'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/AUDIT.md#credits',
       r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
       r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload,usableTiming(r),r.prose,r.reportedQuant,r.hostGiB,r.accept,
-      packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine,r.reportedModel,r.cores,r.date])
+      packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine,r.reportedModel,r.cores,r.date,r.reportOrigin,
+      r.kvKiB,r.stateMiB])
   ];
 }
 

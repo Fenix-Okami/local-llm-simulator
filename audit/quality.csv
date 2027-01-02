@@ -99,6 +99,8 @@ Mistral 5 Nano,nano/diq2xxsq2k,IQ2_XXS-Q2_K,DwarfStar,MXFP4,,89.45,0.4662,844,tr
 Mistral 5 Nano,nano/dtq2tq25,TQ2-TQ2_5,DwarfStar,MXFP4,,91.11,0.4374,844,true,true,https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/gguf-tools/ds41-fit/README.md
 Mistral 5 Nano,nano/mayasiq2m,Maya-S IQ2_M,Project Maya,Maya-L,0.0444,,,,true,false,https://github.com/mw00/MayaEngine/blob/v2.0.3/docs/MEMORY.md
 Mistral 5 Nano,nano/mayamiq3s,Maya-M IQ3_S,Project Maya,Maya-L,0.0197,,,,true,false,https://github.com/mw00/MayaEngine/blob/v2.0.3/docs/MEMORY.md
+Qwen3.8 Flash-Next,flash/oldq4xl,UD-Q4_K_XL · Aug 2026,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.056,93.09,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
+Qwen3.8 Flash-Next,flash/oldiq4xs,UD-IQ4_XS · Aug 2026,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.101,88.91,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
 Qwen3.8 Flash-Next,flash/atad384bpwiq4xsm64,AD-3.84bpw-IQ4_XS-M64,Atomic Chat,BF16,0.2277,82.68,,,true,true,https://huggingface.co/AtomicChat/Qwen3.8-Flash-Next-GGUF/blob/5099aa6425400669a013bfb44eed7023d9b8ad9d/README.md
 Qwen3.8 Flash-Next,flash/atad427bpwq4kmm64,AD-4.27bpw-Q4_K_M-M64,Atomic Chat,BF16,0.0842,89.49,,,true,true,https://huggingface.co/AtomicChat/Qwen3.8-Flash-Next-GGUF/blob/5099aa6425400669a013bfb44eed7023d9b8ad9d/README.md
 Qwen3.8 Flash-Next,flash/atad500bpwq5kmm64,AD-5.00bpw-Q5_K_M-M64,Atomic Chat,BF16,0.0837,89.55,,,true,true,https://huggingface.co/AtomicChat/Qwen3.8-Flash-Next-GGUF/blob/5099aa6425400669a013bfb44eed7023d9b8ad9d/README.md
@@ -106,6 +108,13 @@ Qwen3.8 Flash-Next,flash/bnvfp4dq6k,NVFP4-DQ6_K,cpacsm75 · Basalt 0.4.0 study,B
 Qwen3.8 Flash-Next,flash/bnvfp4dq8,NVFP4-DQ8,cpacsm75 · Basalt 0.4.0 study,BF16 · 100 chunks,0.05642,92.06,,,true,true,https://github.com/cpacsm75/qwen38-flash-next-bench/blob/bb95454439f71463236dce2c5a15f1e47ea31f88/BASALT_2026-11-16_040_ALLPACKS.md#L15-L23
 Qwen3.8 Flash-Next,flash/bq8,Q8_0,Basalt v0.12.0,BF16 · WikiText-2,0.02,95.34,,,true,false,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/qwen38-flash-next.md#summary
 Qwen3.8 Flash-Next,flash/bq8,Q8_0,cpacsm75 · Basalt 0.4.0 study,BF16 · 100 chunks,0.0197,95.36,,,false,false,https://github.com/cpacsm75/qwen38-flash-next-bench/blob/bb95454439f71463236dce2c5a15f1e47ea31f88/BASALT_2026-11-16_040_ALLPACKS.md#L15-L23
+Qwen3.8 Flash-Next,flash/uq5kxl,UD-Q5_K_XL,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.038,94.55,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
+Qwen3.8 Flash-Next,flash/uq6kxl,UD-Q6_K_XL,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.033,94.61,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
+Qwen3.8 Flash-Next,flash/gsq20,GSQ Q2_0,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.315,80.6,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
+Qwen3.8 Flash-Next,flash/gsiq3s,GSQ IQ3_S,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.144,87.69,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
+Qwen3.8 Flash-Next,flash/gsstd3xxs,GSQ IQ3_XXS,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.202,84.46,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
+Qwen3.8 Flash-Next,flash/stnv,NVFP4 · GPTQ,Strata · RTX 3060 · CPU experts,"Q8_0 · 4,995 targets",0.07,92.09,,4995,true,false,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/NVFP4.md#measured-in-strata-2026-10-13
+Qwen3.8 Flash-Next,flash/stqad,NVFP4-QAD,Strata · retrained FP4-Local,Q8_0 · v1,0.085,90.5,,,true,false,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/NVFP4.md#L222-L223
 Mistral 5 Flash,mflash/diq2xxsq2k,IQ2_XXS-Q2_K,DwarfStar,MXFP4,,94.6,0.3743,759,true,true,https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/gguf-tools/ds41-fit/README.md
 Mistral 5 Flash,mflash/dtq2tq25,TQ2-TQ2_5,DwarfStar,MXFP4,,95.52,0.363,759,true,true,https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/gguf-tools/ds41-fit/README.md
 DeepSeek V4.1 Flash,ds41/atadiq1m,AD-IQ1_M,Atomic Chat,native MXFP4,0.23001,84.67,,,true,true,https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-GGUF/blob/257561e8cee63bcbc11fe03ec9e7bb78309d25bd/README.md

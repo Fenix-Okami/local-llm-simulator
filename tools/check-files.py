@@ -10,13 +10,14 @@ import re
 import subprocess
 import sys
 from urllib.parse import quote
+from check_flash import check_flash
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = """
 const vm = require('node:vm'), fs = require('node:fs');
 const files = ['data', 'catalog', 'support'];
 const source = files.map(s => fs.readFileSync(s+'.js','utf8')).join('\\n');
-vm.runInNewContext(source+'\\nconst strata = Object.fromEntries(["rtx5090","halo","m4max"].map(h=>[h,formatsOf("strata","qwen4",h)]));console.log(JSON.stringify({PACK, F, REVISIONS, PULSAR_DRAFT, COMPANIONS, ENG, strata}))',{console});
+vm.runInNewContext(source+'\\nconst packs=m=>Object.fromEntries(["rtx5090","halo","m4max"].map(h=>[h,formatsOf("strata",m,h)]));console.log(JSON.stringify({PACK, F, REVISIONS, PULSAR_DRAFT, COMPANIONS, ENG, strata:packs("qwen4"),flash:packs("flash")}))',{console});
 """
 HUB = "https://huggingface.co/api/models/"
 OLLAMA = "https://registry.ollama.ai/v2/library/"
@@ -27,7 +28,7 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def get(url, cache):
+def get(url, cache, *, as_text=False):
     # Metadata pinned to a revision or digest can be reused. Resolve mutable
     # registry tags afresh, including all aliases that share the same weights.
     cacheable = cache and "/manifests/" not in url
@@ -39,7 +40,8 @@ def get(url, cache):
          "--connect-timeout", "12", "--max-time", "60", "--max-filesize", "20000000",
          "--retry", "3", "--retry-all-errors", url], check=True, capture_output=True
     ).stdout
-    json.loads(data)
+    if not as_text:
+        json.loads(data)
     if path:
         path.write_bytes(data)
     return data
@@ -95,6 +97,8 @@ def check_strata(data, cache):
 
 
 def files_of(pack, listing):
+    if pack.get("members"):
+        return pack["members"]
     first = pack["file"]
     count = pack.get("count", 1)
     if first:
@@ -195,6 +199,7 @@ def main():
     errors = checked = 0
     with futures.ThreadPoolExecutor(args.jobs) as pool:
         jobs[pool.submit(check_strata, data, args.cache)] = "Strata Qwen4 release"
+        jobs[pool.submit(check_flash, data, args.cache, get, registry_files, files_of)] = "Strata Flash-Next release"
         for repo, rev in data["REVISIONS"].items():
             group = [p for p in builds if p["repo"] == repo]
             group += [dict(p["aux"], file="", m=p["m"], f=p["f"]+"/aux")

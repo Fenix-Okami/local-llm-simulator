@@ -496,7 +496,9 @@ function result() {
   if (p.report?.other) notes.push((p.report.tuned?'Runs without the tuned expert cache':'Runs with a tuned expert cache')+' reported '+otherRate(p.report.other)+'.');
   if (p.report?.otherKV?.length) notes.push('Other reports included '+esc(otherKVSpeeds(p.report))+'.');
   if (p.report?.kvType && p.report.kvType!=='F16' && !p.kvMode) notes.push('The memory budget assumes FP16 KV.');
-  if (p.layout) notes.push('Memory uses the reported KV allocation.');
+  if (p.layout) notes.push(p.layout.derivedMiB
+    ? 'Cache memory is calculated from the reported bytes per token and fixed state.'
+    : 'Memory uses the reported KV allocation.');
   if (p.e==='pulsar' && ok && !p.draft) notes.push('Pulsar uses a drafter. Its speedup is unknown, so only the base rate is modeled.');
   if (p.caution) notes.push(esc(p.caution.note)+' '+link(p.caution.src));
   else if (p.conditional) notes.push('Read the setup notes before using this build.');
@@ -676,11 +678,15 @@ function runTable(rows) {
       (helper?' + '+external(companionURL(helper),helper[0]):'');
     const value = r.onlyRange ? '' : (r.approx?'≈':'')+exact(r.tps)+(r.prose?`<small>Chat</small>${exact(r.prose)}<small>Prose</small>`:'');
     const notes = [r.test,contextNote(r),r.ram?r.ram+' GB RAM':'',
-      r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',r.draft?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
+      r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',
+      r.kvKiB?r.kvKiB+' KiB/token + '+r.stateMiB+' MiB fixed':'',r.draft?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
     return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||(r.listing?'· Version unspecified':''))}${onRelease(r)?' · Release commit':''}</small></td>
       <td>${build}<small>${esc(runReason(r))}</small></td>
       <td>${value}${r.range?`<small>${r.range.map(exact).join('–')}</small>`:''}</td><td>${r.pp ? exact(r.pp) : '—'}</td>
-      <td>${esc(notes.join(' · ')||'Settings unreported')}</td><td>${link(r.src)}${r.id?`<small>${esc(r.id)}</small>`:''}${r.pr?external(packDetailsURL(r),'Pack details'):''}</td></tr>`;
+      <td>${esc(notes.join(' · ')||'Settings unreported')}</td>
+      <td>${link(r.src)}${r.id?`<small>${esc(r.id)}</small>`:''}
+        ${r.reportOrigin?`<small>${external(r.reportOrigin,'Original post')}</small>`:''}
+        ${packDetailsURL(r)?`<small>${external(packDetailsURL(r),'Pack details')}</small>`:''}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 function fieldNoteText(n) {
@@ -871,7 +877,9 @@ function reports() {
   const same = byDeviceModel.get(S.h+'/'+S.m)||[];
   const matches = [...allReportRows(cur.plain),...allReportRows(cur.assisted)];
   const previous = same.filter(r=>r.previous && tupleKey(r)===tupleKey(cur));
-  const adjacent = same.filter(r=>!matches.includes(r) && !previous.includes(r));
+  const remaining = same.filter(r=>!matches.includes(r) && !previous.includes(r));
+  const excluded = remaining.filter(r=>tupleKey(r)===tupleKey(cur));
+  const adjacent = remaining.filter(r=>tupleKey(r)!==tupleKey(cur));
   const rest = EVIDENCE.filter(r=>r.h===S.h && r.m!==S.m);
   const desc = matches.length ? 'Highlighted runs supply the displayed speed. Repeats count once per study. Multiple studies use their median. A range alone uses its midpoint for playback.' :
     'No matching published speed in this review. Runs on other builds or with incomplete settings are listed separately when available.';
@@ -895,6 +903,7 @@ function reports() {
     ${fieldNotes(cur).map(n=>`<p class="lead">${fieldNoteText(n)}</p>`).join('')}
     ${ct ? `<p class="lead">The projection starts from ${exact(ct.tps)} tok/s for this build at ${ct.depth===4096?'short context':DEPTHS[ct.depth]}. ${[...new Set(ct.rows.map(r=>r.src))].map(link).join(' · ')}</p>` : ''}
     ${trial ? `<p class="lead">${trial} ${openTab('setup','Try this setup')}</p>` : ''}
+    ${details('Excluded runs for this combination',excluded)}
     ${details('Earlier releases for this combination',previous)}
     ${details('Other runs for this model',adjacent)}
     ${details('Other models on this device',rest)}
@@ -975,8 +984,8 @@ function steps() {
   const docs = external(docsURL(e),'compatibility guide');
   const pack = PACK[m][f], list = [];
   const parts=pack ? weightParts(pack) : [];
-  const files=parts.length>1 ? `<details class="parts"><summary>All ${parts.length} ${pack.file.endsWith('.basalt')?'Basalt parts':'GGUF shards'}</summary>
-    ${parts.map(file=>external(fileURL({...pack,file}),file.split('/').pop())).join('')}</details>` : '';
+  const files=parts.length>1 ? `<details class="parts"><summary>All ${parts.length} ${pack.members?'installer files':pack.file.endsWith('.basalt')?'Basalt parts':'GGUF shards'}</summary>
+    ${parts.map(file=>external(fileURL({...pack,file}),pack.members?file:file.split('/').pop())).join('')}</details>` : '';
   if (place==='no') return {lead:cur.reason+' '+openTab('support','Check alternatives'),
     list:files ? [['Weight files for reference',fileLinks(cur,true),null,files]] : []};
   const label = F[f].n;
@@ -1006,7 +1015,8 @@ function steps() {
   const id = REVISIONS[pack.repo];
   const draft = e==='pulsar' ? ' Its installer also fetches '+external(draftURL(m),PULSAR_DRAFT[m][0])+' ('+gbs(cur.draftBytes/1e9)+').' : '';
   const info = [fileLinks(cur,true)+'.',branch && !/^[0-9a-f]{40}$/.test(branch) ? 'Branch '+esc(branch)+'.' : '',
-    pack.count>1 ? (pack.file.endsWith('.basalt') ? 'Keep both Basalt files in one directory. Open part 1 and Basalt will load part 2 automatically.' : 'Keep all '+pack.count+' weight shards together.') : '',
+    pack.members ? 'Let Strata fetch the files in their original folders.' :
+      pack.count>1 ? (pack.file.endsWith('.basalt') ? 'Keep both Basalt files in one directory. Open part 1 and Basalt will load part 2 automatically.' : 'Keep all '+pack.count+' weight shards together.') : '',
     pack.target==='ds41f-mxfp4' ? 'Allow about 935 GiB while the DwarfStar script merges the nine shards into one GGUF.' : '',
     pack.mix ? esc(pack.mix)+'.' : '',
     pack.manual===e ? 'The engine lists this family, but the built-in installer omits this branch. Use only with a matching local loader.' : '',
@@ -1020,6 +1030,25 @@ function steps() {
     pack.bundled ? 'Bundled draft or projector files add '+gbs(pack.bundled/1e9)+', included in the download total.' : '',
     draft].filter(Boolean).join(' ');
   const qwenStrata=e==='strata' && m==='qwen4';
+  const strataFlash=e==='strata' && m==='flash';
+  let strataLaunch='strata launch';
+  if (strataFlash) {
+    const [family,model]=pack.strata;
+    const guide=family==='gyro'?'GYRO':family==='nvfp4'?'NVFP4':mac?'MAC':'MODELS';
+    const args=' --family '+family+' --model '+model;
+    const local=f==='q4xl';
+    const setup=win?'SETUP.bat':'./setup.sh';
+    strataLaunch=(local||mac?setup:'strata launch')+args+(local?' --gguf-dir '+(win?'D:\\models':'/path/to/shards'):'');
+    const note=local?'Point setup to the four v3.1 shards. Without a local folder it downloads the earlier split.':
+      f==='oldq4xl'?'Use the installer download. The v3.1 split has different shard boundaries.':
+      f==='oldiq4xs'?'Choose UD-IQ4_XS for the three-part release. UD-IQ4_XS-v31 has four parts and different tensor types.':
+      f==='iq4xs'?'Select UD-IQ4_XS-v31. The unversioned name loads the earlier three-part build.':
+      pack.prepare?'Allow about 110 GB of temporary disk space beyond the download. Strata prepares the pack on this machine.':
+      family==='nvfp4'?'These are prebuilt packs. Blackwell has native FP4 hardware. Earlier NVIDIA GPUs use the 8-bit path.':
+      family==='gyro'?'Keep the GGUF file on a fast SSD. Strata reads the lookup table on demand.':'Check the memory plan in setup before downloading.';
+    list.push(['Flash-Next',note+' '+external(docsURL(e,'docs/'+guide+'.md'),'Strata guide')+' · '+
+      external(docsURL(e,mac?'terminal/strata_control/mac_fit.py':'terminal/setup.py'), 'Installer catalog')]);
+  }
   const qwenDFlash=qwenStrata && HW[S.h].v==='NVIDIA';
   const companions = companionsOf(e,m).filter(c=>c!==cur.companion &&
     (e!=='llama' || m!=='qwen4' || (c[1].startsWith('ggml-org/')===pack.repo.startsWith('ggml-org/'))) &&
@@ -1119,7 +1148,7 @@ function steps() {
     vllm:`vllm serve ${path} --max-model-len ${depth}`,
     mlx:`mlx_lm.server --model ${path} --port 8080`,
     pulsar:'./pulsar serve --model '+pulseID+(f==='m4text'?' --language-only':''),
-    strata:qwenDFlash && cur.companion?.[0]==='DFlash2'?'strata launch --drafting dflash2':'strata launch',
+    strata:qwenDFlash && cur.companion?.[0]==='DFlash2'?'strata launch --drafting dflash2':strataLaunch,
     basalt:basaltStart, ada:basaltStart,
     maya:win?'START-MAYA.bat launch':'./maya.sh launch',
     colibri:'colibri launch',
