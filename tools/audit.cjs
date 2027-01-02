@@ -93,12 +93,22 @@ function registry() {
   for (const r of EVIDENCE) {
     assert(SRC[r.src]?.[1].startsWith('https://') && PICK.includes(r.m) && keyOf(r.h),JSON.stringify(r));
     assert(Number.isFinite(r.tps) && r.tps>0 && (!r.pp || r.pp>0),r.src);
+    if (r.dataset) {
+      assert(SRC[r.src][1].startsWith('https://huggingface.co/datasets/'),r.src);
+      assert(!r.pp32 || r.pp16 && r.pp32>0,r.src);
+      assert(!r.combo || r.reason,r.src);
+      if (r.codingSweep) {
+        assert(r.trials===3 && r.outputTokens===256 && r.work==='coding' && r.ctx>0,r.src);
+        assert(!r.draft || (r.draftSteps===2 && r.method==='MTP' || r.draftSteps===7 && r.method==='DFlash2'));
+      }
+      if (r.study==='trap5' && r.commit==='440107517') assert(!usableTiming(r));
+    }
     assert(!r.range || r.range[0]<=r.tps && r.tps<=r.range[1],r.src);
     assert(!r.onlyRange || r.range?.length===2,r.src);
     assert(!r.f || PACK[r.m][r.f],r.src);
     if (r.preview) assert(!r.f && !usableTiming(r) && PACK[r.m][r.preview].preview,r.src);
     assert(!r.kvType || glimmerCache(r) || r.localmaxxing && /^[A-Z0-9_]+$/.test(r.kvType) ||
-      (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','F16'].includes(r.kvType)),r.src);
+      (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','Q8_0/Q4_0','F16'].includes(r.kvType)),r.src);
     if (r.localmaxxing) {
       assert.equal(SRC[r.src][1],'https://www.localmaxxing.com/en/runs/'+r.id);
       assert(r.ctx>=0 && r.outputTokens>=32 && (!r.window || r.ctx<=r.window),r.src);
@@ -501,6 +511,17 @@ function regression() {
   assert(!atDepth({ctx:undefined},8192) && atDepth({ctx:8192},8192));
   assert(!atDepth({ctx:11977},8192) && atDepth({ctx:199680},196608));
   assert(atDepth({ctx:223096},229376) && !atDepth({ctx:223096},196608));
+  assert(atDepth({ctx:159414},163840) && !atDepth({ctx:159414},131072));
+  const sweep=EVIDENCE.filter(r=>r.codingSweep);
+  assert(sweep.length===13*6 && sweep.every(r=>r.h==='spark' && usableTiming(r)));
+  for (const xs of grouped(sweep,r=>[tupleKey(r),r.method].join('/')).values())
+    assert.deepEqual([...new Set(xs.map(r=>r.ctx))].sort((a,b)=>a-b),[512,2048,8192,16384,32768,65536]);
+  const sparkST=plan('box','spark','qwen4','st400','basalt',128,4096,true,true);
+  assert(sparkST.report.method==='DFlash2' && sparkST.tps===120.5047 && sparkST.report.codeOnly);
+  assert(sparkST.report.otherMethods.some(r=>r.method==='MTP' && r.tps===110.9226));
+  assert(!formatsOf('llama','qwen4','rtx5090').includes('dq4krouted'));
+  const long5070=plan('gpu','rtx5070-12gb','qwen4','q4m','llama',32,163840);
+  assert(long5070.report && allReportRows(long5070.report).some(r=>r.ctx===159414 && r.tps===53));
   for (const r of EVIDENCE.filter(r=>r.ctx>8192))
     assert(namedDepths.filter(d=>atDepth(r,d)).length<=1,'Ambiguous preset '+r.src);
   assert.equal(routedSize('q36',PACK.q36.q4xl)*ROUTING.q36,1921024*40*8);

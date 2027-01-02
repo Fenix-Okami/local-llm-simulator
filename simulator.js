@@ -2,7 +2,7 @@
 // A profile is a working budget, not the largest context advertised by the model.
 const GiB = 2 ** 30;
 const MAIN_DEPTHS = {4096:'Short', 16384:'16K', 32768:'32K', 65536:'64K', 131072:'128K'};
-const EXTRA_DEPTHS = {8192:'8K', 12288:'12K', 20480:'20K', 24576:'24K', 49152:'48K', 98304:'96K', 196608:'192K', 229376:'224K', 262144:'256K'};
+const EXTRA_DEPTHS = {8192:'8K', 12288:'12K', 20480:'20K', 24576:'24K', 49152:'48K', 98304:'96K', 163840:'160K', 196608:'192K', 229376:'224K', 262144:'256K'};
 const DEPTHS = {...MAIN_DEPTHS,...EXTRA_DEPTHS};
 const namedDepths=Object.keys(DEPTHS).map(Number).filter(d=>d!==4096);
 // The short group deliberately includes up to 8K. Elsewhere, overlapping
@@ -342,7 +342,7 @@ function matchesReport(p,r) {
 // different size of the same Mac. Never round these to a RAM preset.
 // In the default comparison they still describe the same three choices.
 for (const r of EVIDENCE) {
-  if (!r.localmaxxing || r.reason) continue;
+  if (!(r.localmaxxing || r.dataset) || r.reason || !usableTiming(r)) continue;
   const t=keyOf(r.h);
   const depths=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d));
   const sizes=ramOptions(t,r.h);
@@ -382,15 +382,29 @@ function cacheSettings(rows) {
   const faster = !tuned.rangeOnly && tuned.tps>base.tps;
   return {...(faster ? tuned : base), other:faster ? base : tuned};
 }
+// Separate named drafting algorithms before calculating a median. Prefer
+// the better supported setting. Where evidence is tied on the same inputs
+// (e.g. the GB10 coding sweep), use the faster measured setting.
+function methodSettings(rows) {
+  if (!rows[0]?.draft) return cacheSettings(rows);
+  const groups=grouped(rows,r=>(r.method || r.draftSpec || '').replace('DFlash 2','DFlash2'));
+  const options=[...groups].map(([method,records])=>({...cacheSettings(records),method}));
+  if (options.length===1) return options[0];
+  const inputs=option=>[...new Set(option.rows.map(r=>[studyOf(r),r.ctx,r.outputTokens,r.work].join('/')))].sort().join(',');
+  const paired=options.every(x=>inputs(x)===inputs(options[0]));
+  options.sort((a,b)=>Number(a.rangeOnly)-Number(b.rangeOnly) || b.n-a.n ||
+    b.rows.length-a.rows.length || (paired ? b.tps-a.tps : 0) || a.method.localeCompare(b.method));
+  return {...options[0],otherMethods:options.slice(1)};
+}
 function kvSettings(rows) {
   if (!rows.length) return null;
   const formats=grouped(rows,r=>r.kvType||'');
-  if (formats.size===1) return cacheSettings(rows);
+  if (formats.size===1) return methodSettings(rows);
   // Match the nominal FP16 budget when possible. Preserve all alternative
   // readings instead of averaging 4-bit and 8-bit cache kernels together.
   const priority=['F16','','Q8_0','Q8','Q4_0','Q4'];
   const options=[...new Set([...priority,...formats.keys()])].filter(k=>formats.has(k))
-    .map(k=>cacheSettings(formats.get(k)));
+    .map(k=>methodSettings(formats.get(k)));
   const primary=options.find(v=>!v.rangeOnly)||options[0];
   return {...primary,otherKV:options.filter(x=>x!==primary)};
 }
@@ -434,7 +448,8 @@ for (const [key,rows] of byTuple) {
   }
 }
 const allReportRows = report => !report ? [] : [...report.rows, ...allReportRows(report.other),
-  ...allReportRows(report.code),...(report.otherKV||[]).flatMap(allReportRows),...(report.alternates||[])];
+  ...allReportRows(report.code),...(report.otherKV||[]).flatMap(allReportRows),
+  ...(report.otherMethods||[]).flatMap(allReportRows),...(report.alternates||[])];
 function otherKVSpeeds(report) {
   return (report?.otherKV||[]).map(r=>(r.kvType||'Unspecified')+' KV '+
     (r.rangeOnly ? r.lo+'–'+r.hi : +r.tps.toFixed(4))+' tok/s').join(' · ');
@@ -452,6 +467,7 @@ function typicalReport(rows) {
   prefer(r=>!r.earlier);
   prefer(r=>!r.otherProtocol);
   prefer(r=>!r.onlyRange);
+  prefer(r=>!r.expertOffload);
   prefer(r=>r.work!=='coding' && r.work!=='extraction');
   prefer(r=>atDepth(r,4096));
   prefer(r=>!r.offload);
@@ -543,7 +559,7 @@ function referenceSet(rows) {
 // Robust multiplicative corrections. More specific groups shrink toward their
 // broader parents when there are few independent combinations. The fit uses
 // only reference rows passed to this function, including during validation.
-function makeEstimator(examples) {
+function makeEstimator(examples, compareChips=false) {
   const buckets = new Map();
   function features(p) {
     const arch = MODELS[p.m].moe ? 'moe' : 'dense';
@@ -563,6 +579,20 @@ function makeEstimator(examples) {
   const params = new Map([...buckets].map(([key,v])=>[key,{n:v.length,center:median(v)}]));
   const anchors = grouped(examples,tupleKey);
   const diskExamples=grouped(examples.filter(x=>x.place==='ssd'),caseKey);
+  // A chip with many published quantizations should not determine the
+  // adjustment for the entire family. Count each resident chip once.
+  const chipPeers = new Map();
+  if (compareChips) {
+    const fit = examples.filter(r=>r.t==='mac' && r.place==='fit');
+    for (const [m,records] of grouped(fit,r=>r.m)) {
+      const chips = [...grouped(records,r=>r.h)].map(([h,xs])=>({
+        bw:HW[h].bw, err:median(xs.map(x=>x.err))
+      }));
+      const center=median(chips.map(x=>x.err));
+      const deviation=median(chips.map(x=>Math.abs(x.err-center)));
+      chipPeers.set(m,{chips,center,deviation});
+    }
+  }
   // Matched runtime comparisons remove much of the variation in the host
   // memory, model and file. Count a model once even with many quantizations.
   // Limit any transfer to the same machine, placement and architecture.
@@ -614,6 +644,15 @@ function makeEstimator(examples) {
       level=count?3:-1;
       correction=count ? .5*Math.log(median(medians)/baseline.rate) : 0;
     }
+    // Use other chips only when we lack a same-chip observation of this
+    // model. Shrink the correction toward the traffic model when bandwidth
+    // differs or the peer chips disagree on the size of the correction.
+    if (p.t==='mac' && p.place==='fit' && level===3 && chipPeers.has(p.m)) {
+      const {chips,center,deviation}=chipPeers.get(p.m);
+      const distance=median(chips.map(x=>Math.abs(Math.log(x.bw/HW[p.h].bw))));
+      count=chips.length;
+      correction=center*count/(count+2)/(1+2*deviation+distance);
+    }
     if (level<5 && p.place==='fit') correction += effects.get(pairKey(p)) || 0;
     // If a shorter timing exists for the same build and placement,
     // project its slowdown with the changing attention and offload traffic.
@@ -633,6 +672,31 @@ function makeEstimator(examples) {
 }
 const references = referenceSet(EVIDENCE);
 const estimateSpeed = makeEstimator(references);
+
+// A different unified-memory capacity on the same chip can still inform
+// the default comparison when the entire model is resident. Keep such
+// samples out of the memory-specific Advanced model, never count an
+// existing combination twice, and omit unspecified benchmark protocols.
+function residentMacReferences(base) {
+  const covered=new Set(base.map(tupleKey)), extra=[];
+  for (const [key,rows] of byTuple) {
+    const {h,m,e,f}=rows[0];
+    if (!e || !f || keyOf(h)!=='mac' || covered.has(key)) continue;
+    const p=allocation('mac',h,m,f,e,referenceRam('mac',h),4096);
+    if (p.place!=='fit') continue;
+    const sample=typicalReport(rows.filter(r=>usableTiming(r) && !r.draft && !r.onlyRange &&
+      !r.otherProtocol && r.ram>=p.need && !r.approx &&
+      !r.offload && !r.expertOffload && !r.ssdExperts && !r.hostTable && !r.cache && !r.earlier && !r.previous &&
+      r.work!=='coding' && r.work!=='extraction' && atDepth(r,4096)));
+    if (!sample) continue;
+    const raw=traffic(p).rate;
+    extra.push({...p,...sample,raw,key,err:Math.log(sample.tps/raw)});
+  }
+  return base.concat(extra);
+}
+const macReferences=residentMacReferences(references);
+const estimateMacSpeed=makeEstimator(macReferences,true);
+const comparisonSamples=t=>t==='mac' ? macReferences : references;
 
 // Keep this lookup outside calibration. The original short-only estimator
 // remains independently testable. Project forward only, never backward from
@@ -861,7 +925,7 @@ function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false,simple=false) {
     p.hi = a.hi;
   } else {
     p.kind = 'estimate';
-    const baseline=projectSpeed(p);
+    const baseline=simple && t==='mac' ? estimateMacSpeed(p) : projectSpeed(p);
     const withDraft=simple && p.embeddedDraft ? allocate(p.embeddedDraft) : p;
     const assisted=simple && !p.assisted && draftProjection(withDraft,baseline);
     if (assisted && withDraft!==p) Object.assign(p,withDraft);
@@ -977,7 +1041,7 @@ function reportRows() {
       'Structured tok/s','Prefill 16K tok/s','Prefill 64K tok/s','Weighted decode tok/s','Benchmark preset','CPU expert layers',
       'Peak server MiB','CPU decoder blocks','Draft type','Draft maximum','All layers on GPU',
       'Output tokens','Reported window','Separate prefill tokens','Reported peak VRAM GB',
-      'LocalMaxxing prompt','Reported model revision','Reported KV type'],
+      'LocalMaxxing prompt','Reported model revision','Reported KV type','Prefill 32K tok/s','Expert offload enabled','Trials'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
@@ -988,7 +1052,8 @@ function reportRows() {
       r.kvKiB,r.stateMiB,r.structured,r.pp16,r.pp64,r.weighted,r.community?'community-1':r.preset,r.cpuMoe,
       r.serverMiB,r.hostBlocks,r.draftSpec||r.method,r.draftSteps||r.methodSteps,r.fullGPU,
       r.outputTokens,r.window,r.ppTokens,r.peakGB,
-      r.localmaxxing ? (r.canonical ? (r.work==='coding'?'code-v1':'reasoning-v1') : 'unverified') : '', r.revision,r.kvType])
+      r.localmaxxing ? (r.canonical ? (r.work==='coding'?'code-v1':'reasoning-v1') : 'unverified') : '',
+      r.revision,r.kvType,r.pp32,r.expertOffload,r.trials])
   ];
 }
 
@@ -999,18 +1064,20 @@ const combinationHeader=['Device','Model','Engine','Quantization','Build ID','Pl
   'Speed basis','Decode tok/s','Low','High','Prose tok/s','Drafting','Primary runs','Study groups',
   'Manual only','Download GB','Working GiB','Weight URL','Speed sources','Reports CSV rows',
   'Release chat tok/s','Release prose tok/s','Release reports CSV rows','Projection devices',
-  'Projection reports CSV rows','Base estimate tok/s','Open setup'];
+  'Projection reports CSV rows','Base estimate tok/s','Release decode tok/s','Release workload','Draft method','Open setup'];
 const sourceRow = new Map(EVIDENCE.map((r,i)=>[r,i+2]));
 function combinationRow(p) {
   const rows=p.report?.rows||[], no=p.place==='no';
   const release=releaseSample(p), peers=p.prediction?.peers||[];
+  const chat=release?.rows.every(r=>r.work==='conversation');
   return [name(p.h),MODELS[p.m].n,ENG[p.e].n,F[p.f].n,p.m+'/'+p.f,p.place,p.reason,
     p.kind,!no && p.kind!=='range'?+p.tps.toFixed(5):'',no?'':+p.lo.toFixed(5),no?'':+p.hi.toFixed(5),
     p.report?.prose==null?'':+p.report.prose.toFixed(5),no?'':p.draft,rows.length,p.report?.n||0,
     !!p.manual,+p.size.toFixed(3),+p.need.toFixed(3),fileURL(PACK[p.m][p.f]),
     [...new Set(rows.map(r=>SRC[r.src][1]))].join(' '),rows.map(r=>sourceRow.get(r)).join(' '),
-    release?.tps==null?'':+release.tps.toFixed(5),release?.prose==null?'':+release.prose.toFixed(5),
+    chat ? +release.tps.toFixed(5) : '',release?.prose==null?'':+release.prose.toFixed(5),
     release?.rows.map(r=>sourceRow.get(r)).join(' '),peers.map(p=>name(p.h)).join(' / '),
     peers.flatMap(x=>x.rows.map(r=>sourceRow.get(r))).join(' '),peers.length?+p.prediction.base.toFixed(5):'',
-    setupLink(p,{tab:'src'})];
+    release?.tps==null?'':+release.tps.toFixed(5),release?[...new Set(release.rows.map(r=>r.work||'unspecified'))].join(' / '):'',
+    p.report?.method,setupLink(p,{tab:'src'})];
 }

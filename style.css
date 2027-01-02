@@ -144,6 +144,23 @@ main{max-width:1480px;margin:0 auto;padding:6px max(16px,2.4vw) 64px}
 :is(.peers,.prompts) a{font-weight:600}
 .prompts :is(th,td):nth-last-child(-n+2){text-align:right;white-space:nowrap}
 .prompts td small{white-space:normal}
+.test-depth{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.test-depth select{min-height:40px;padding:0 8px;background:var(--k2);color:var(--t);font:inherit;border:1px solid var(--ln)}
+.test-depth select:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.tests{margin-bottom:26px;table-layout:fixed}
+.tests th:first-child{width:37%}
+.tests :is(td,th):not(:first-child){text-align:right;padding-right:4px}
+.tests td:not(:first-child){font-family:var(--m)}
+.test-bar{display:block;position:relative;padding:4px 0 7px}
+.test-bar::after{content:'';position:absolute;bottom:0;right:0;background:var(--c);opacity:.55;width:var(--width);height:3px}
+.test-bar.best{color:var(--y);font-weight:600}
+.test-bar.best::after{opacity:1;background:var(--y)}
+@media(max-width:600px){
+  .tests :is(th,td),.tests .select-file{font-size:13px}
+  .tests th:first-child{width:34%}
+  .tests th{line-height:1.25}
+  .tests td:first-child{padding-right:4px}
+}
 @media(max-width:600px){
   :is(.peers,.prompts) :is(th,td){font-size:13px;padding-right:6px}
   :is(.peers,.prompts) td small{font-size:12px}

@@ -1,118 +1,118 @@
 Device,Model,Host GB,Placement,Code only,Files,Goal,Predicted pick,Predicted tok/s,Actual tok/s,Build selected with actual speeds,Best actual tok/s for goal,Same choice,Utility loss %,Fastest observed tok/s
-RTX 5090,Qwen4 35B-A3B,,fit,false,13,balanced,llama.cpp / UD-Q6_K,214.73863,197.835,llama.cpp / UD-Q6_K,197.835,true,0,313
-RTX 5090,Qwen4 35B-A3B,,fit,false,13,speed,llama.cpp / UD-Q5_K_M,223.14163,201.315,Basalt / NVFP4,313,false,1.74059,313
-RTX 5090,Qwen4 35B-A3B,,fit,false,13,quality,llama.cpp / UD-Q6_K,214.73863,197.835,llama.cpp / UD-Q6_K,197.835,true,0,313
-DGX Spark,gpt-oss 20B,128,fit,false,3,balanced,llama.cpp / MXFP4,53.39953,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
-DGX Spark,gpt-oss 20B,128,fit,false,3,speed,llama.cpp / MXFP4,53.39953,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
-DGX Spark,gpt-oss 20B,128,fit,false,3,quality,llama.cpp / MXFP4,53.39953,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
-DGX Spark,gpt-oss 120B,128,fit,false,3,balanced,llama.cpp / MXFP4,41.84842,58.72,llama.cpp / MXFP4,58.72,true,0,58.72
-DGX Spark,gpt-oss 120B,128,fit,false,3,speed,llama.cpp / MXFP4,41.84842,58.72,llama.cpp / MXFP4,58.72,true,0,58.72
-DGX Spark,gpt-oss 120B,128,fit,false,3,quality,llama.cpp / MXFP4,41.84842,58.72,llama.cpp / MXFP4,58.72,true,0,58.72
-RTX 5090,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,327.2902,367.9,llama.cpp / Q4_K_M,367.9,true,0,367.9
-RTX 5090,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,327.2902,367.9,llama.cpp / Q4_K_M,367.9,true,0,367.9
-RTX 5090,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,327.2902,367.9,llama.cpp / Q4_K_M,367.9,true,0,367.9
-RTX PRO 6000,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,327.2902,377.945,llama.cpp / Q4_K_M,377.945,true,0,377.945
-RTX PRO 6000,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,327.2902,377.945,llama.cpp / Q4_K_M,377.945,true,0,377.945
-RTX PRO 6000,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,327.2902,377.945,llama.cpp / Q4_K_M,377.945,true,0,377.945
-RTX 4090,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,222.61854,256.58525,llama.cpp / Q4_K_M,256.58525,true,0,256.58525
-RTX 4090,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,222.61854,256.58525,llama.cpp / Q4_K_M,256.58525,true,0,256.58525
-RTX 4090,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,222.61854,256.58525,llama.cpp / Q4_K_M,256.58525,true,0,256.58525
-RTX 5080,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,222.26378,243.795,llama.cpp / Q4_K_M,243.795,true,0,243.795
-RTX 5080,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,222.26378,243.795,llama.cpp / Q4_K_M,243.795,true,0,243.795
-RTX 5080,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,222.26378,243.795,llama.cpp / Q4_K_M,243.795,true,0,243.795
-RTX 5070 Ti,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,212.00645,227.265,llama.cpp / MXFP4,201.925,false,0.1232,227.265
-RTX 5070 Ti,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,212.00645,227.265,llama.cpp / Q4_K_M,227.265,true,0,227.265
-RTX 5070 Ti,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,212.00645,227.265,llama.cpp / MXFP4,201.925,false,0.43404,227.265
-RTX 3090,gpt-oss 20B,,fit,false,4,balanced,llama.cpp / Q4_K_M,222.43706,209.27735,llama.cpp / Q4_K_M,209.27735,true,0,209.27735
-RTX 3090,gpt-oss 20B,,fit,false,4,speed,llama.cpp / Q4_K_M,222.43706,209.27735,llama.cpp / Q4_K_M,209.27735,true,0,209.27735
-RTX 3090,gpt-oss 20B,,fit,false,4,quality,llama.cpp / Q4_K_M,222.43706,209.27735,llama.cpp / Q4_K_M,209.27735,true,0,209.27735
-RTX 5060 Ti,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,126.07196,129.535,llama.cpp / Q4_K_M,129.535,true,0,129.535
-RTX 5060 Ti,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,126.07196,129.535,llama.cpp / Q4_K_M,129.535,true,0,129.535
-RTX 5060 Ti,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,126.07196,129.535,llama.cpp / Q4_K_M,129.535,true,0,129.535
-RTX PRO 6000,gpt-oss 120B,,fit,false,4,balanced,llama.cpp / Q4_K_M,206.37704,263.395,llama.cpp / Q4_K_M,263.395,true,0,263.395
-RTX PRO 6000,gpt-oss 120B,,fit,false,4,speed,llama.cpp / Q4_K_M,206.37704,263.395,llama.cpp / Q4_K_M,263.395,true,0,263.395
-RTX PRO 6000,gpt-oss 120B,,fit,false,4,quality,llama.cpp / Q4_K_M,206.37704,263.395,llama.cpp / Q4_K_M,263.395,true,0,263.395
-RTX 5080,Qwen3.8 27B,,fit,false,3,balanced,llama.cpp / UD-IQ4_XS,53.49639,53.85,llama.cpp / UD-IQ4_XS,53.85,true,0,60.4
-RTX 5080,Qwen3.8 27B,,fit,false,3,speed,llama.cpp / UD-IQ4_XS,53.49639,53.85,llama.cpp / UD-IQ4_XS,53.85,true,0,60.4
-RTX 5080,Qwen3.8 27B,,fit,false,3,quality,llama.cpp / UD-IQ4_XS,53.49639,53.85,llama.cpp / UD-IQ4_XS,53.85,true,0,60.4
-RTX 3090,Qwen3.8 27B,,fit,false,11,balanced,llama.cpp / SLQ EAR98 Q5_K_S,40.40092,39.4,llama.cpp / SLQ EAR98 Q5_K_S,39.4,true,0,47.95
-RTX 3090,Qwen3.8 27B,,fit,false,11,speed,llama.cpp / UD-Q3_K_XL,52.10907,43.35,vLLM / Red Hat W4A16,47.95,false,5.43237,47.95
-RTX 3090,Qwen3.8 27B,,fit,false,11,quality,llama.cpp / UD-Q6_K,34.87395,34.0125,llama.cpp / UD-Q6_K,34.0125,true,0,47.95
-RTX 4090,Qwen3.8 27B,,fit,false,8,balanced,llama.cpp / UD-Q5_K_M,40.63686,42.25,llama.cpp / UD-Q6_K,39.3075,false,1.13301,56.9
-RTX 4090,Qwen3.8 27B,,fit,false,8,speed,llama.cpp / UD-Q3_K_XL,55.04414,56.9,vLLM / Red Hat W4A16,54.3,false,2.08419,56.9
-RTX 4090,Qwen3.8 27B,,fit,false,8,quality,llama.cpp / UD-Q6_K,36.86501,39.3075,llama.cpp / UD-Q6_K,39.3075,true,0,56.9
-RTX 5090,Qwen3.8 27B,,fit,false,21,balanced,llama.cpp / UD-Q6_K,66.09046,65.195,llama.cpp / UD-Q6_K,65.195,true,0,136.29
-RTX 5090,Qwen3.8 27B,,fit,false,21,speed,llama.cpp / UD-IQ4_XS,98.68893,91.545,vLLM / GPTQ W4A16 · pearsonkyle,116.5,false,3.06928,136.29
-RTX 5090,Qwen3.8 27B,,fit,false,21,quality,llama.cpp / UD-Q6_K,66.09046,65.195,llama.cpp / Q8_0,52.9125,false,0.17454,136.29
+RTX 5090,Qwen4 35B-A3B,,fit,false,13,balanced,llama.cpp / UD-Q6_K,214.69973,197.835,llama.cpp / UD-Q6_K,197.835,true,0,313
+RTX 5090,Qwen4 35B-A3B,,fit,false,13,speed,llama.cpp / UD-Q5_K_M,223.10122,201.315,Basalt / NVFP4,313,false,1.74059,313
+RTX 5090,Qwen4 35B-A3B,,fit,false,13,quality,llama.cpp / UD-Q6_K,214.69973,197.835,llama.cpp / UD-Q6_K,197.835,true,0,313
+DGX Spark,gpt-oss 20B,128,fit,false,3,balanced,llama.cpp / MXFP4,54.71081,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
+DGX Spark,gpt-oss 20B,128,fit,false,3,speed,llama.cpp / MXFP4,54.71081,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
+DGX Spark,gpt-oss 20B,128,fit,false,3,quality,llama.cpp / MXFP4,54.71081,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
+DGX Spark,gpt-oss 120B,128,fit,false,3,balanced,llama.cpp / MXFP4,42.87606,58.72,llama.cpp / MXFP4,58.72,true,0,58.72
+DGX Spark,gpt-oss 120B,128,fit,false,3,speed,llama.cpp / MXFP4,42.87606,58.72,llama.cpp / MXFP4,58.72,true,0,58.72
+DGX Spark,gpt-oss 120B,128,fit,false,3,quality,llama.cpp / MXFP4,42.87606,58.72,llama.cpp / MXFP4,58.72,true,0,58.72
+RTX 5090,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,327.26078,367.9,llama.cpp / Q4_K_M,367.9,true,0,367.9
+RTX 5090,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,327.26078,367.9,llama.cpp / Q4_K_M,367.9,true,0,367.9
+RTX 5090,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,327.26078,367.9,llama.cpp / Q4_K_M,367.9,true,0,367.9
+RTX PRO 6000,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,327.26078,377.945,llama.cpp / Q4_K_M,377.945,true,0,377.945
+RTX PRO 6000,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,327.26078,377.945,llama.cpp / Q4_K_M,377.945,true,0,377.945
+RTX PRO 6000,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,327.26078,377.945,llama.cpp / Q4_K_M,377.945,true,0,377.945
+RTX 4090,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,222.59853,256.58525,llama.cpp / Q4_K_M,256.58525,true,0,256.58525
+RTX 4090,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,222.59853,256.58525,llama.cpp / Q4_K_M,256.58525,true,0,256.58525
+RTX 4090,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,222.59853,256.58525,llama.cpp / Q4_K_M,256.58525,true,0,256.58525
+RTX 5080,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,222.24379,243.795,llama.cpp / Q4_K_M,243.795,true,0,243.795
+RTX 5080,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,222.24379,243.795,llama.cpp / Q4_K_M,243.795,true,0,243.795
+RTX 5080,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,222.24379,243.795,llama.cpp / Q4_K_M,243.795,true,0,243.795
+RTX 5070 Ti,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,211.98739,227.265,llama.cpp / MXFP4,201.925,false,0.1232,227.265
+RTX 5070 Ti,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,211.98739,227.265,llama.cpp / Q4_K_M,227.265,true,0,227.265
+RTX 5070 Ti,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,211.98739,227.265,llama.cpp / MXFP4,201.925,false,0.43404,227.265
+RTX 3090,gpt-oss 20B,,fit,false,4,balanced,llama.cpp / Q4_K_M,222.41078,209.27735,llama.cpp / Q4_K_M,209.27735,true,0,209.27735
+RTX 3090,gpt-oss 20B,,fit,false,4,speed,llama.cpp / Q4_K_M,222.41078,209.27735,llama.cpp / Q4_K_M,209.27735,true,0,209.27735
+RTX 3090,gpt-oss 20B,,fit,false,4,quality,llama.cpp / Q4_K_M,222.41078,209.27735,llama.cpp / Q4_K_M,209.27735,true,0,209.27735
+RTX 5060 Ti,gpt-oss 20B,,fit,false,3,balanced,llama.cpp / Q4_K_M,126.06063,129.535,llama.cpp / Q4_K_M,129.535,true,0,129.535
+RTX 5060 Ti,gpt-oss 20B,,fit,false,3,speed,llama.cpp / Q4_K_M,126.06063,129.535,llama.cpp / Q4_K_M,129.535,true,0,129.535
+RTX 5060 Ti,gpt-oss 20B,,fit,false,3,quality,llama.cpp / Q4_K_M,126.06063,129.535,llama.cpp / Q4_K_M,129.535,true,0,129.535
+RTX PRO 6000,gpt-oss 120B,,fit,false,4,balanced,llama.cpp / Q4_K_M,206.22966,263.395,llama.cpp / Q4_K_M,263.395,true,0,263.395
+RTX PRO 6000,gpt-oss 120B,,fit,false,4,speed,llama.cpp / Q4_K_M,206.22966,263.395,llama.cpp / Q4_K_M,263.395,true,0,263.395
+RTX PRO 6000,gpt-oss 120B,,fit,false,4,quality,llama.cpp / Q4_K_M,206.22966,263.395,llama.cpp / Q4_K_M,263.395,true,0,263.395
+RTX 5080,Qwen3.8 27B,,fit,false,3,balanced,llama.cpp / UD-IQ4_XS,53.49646,53.85,llama.cpp / UD-IQ4_XS,53.85,true,0,60.4
+RTX 5080,Qwen3.8 27B,,fit,false,3,speed,llama.cpp / UD-IQ4_XS,53.49646,53.85,llama.cpp / UD-IQ4_XS,53.85,true,0,60.4
+RTX 5080,Qwen3.8 27B,,fit,false,3,quality,llama.cpp / UD-IQ4_XS,53.49646,53.85,llama.cpp / UD-IQ4_XS,53.85,true,0,60.4
+RTX 3090,Qwen3.8 27B,,fit,false,11,balanced,llama.cpp / SLQ EAR98 Q5_K_S,40.40113,39.4,llama.cpp / SLQ EAR98 Q5_K_S,39.4,true,0,47.95
+RTX 3090,Qwen3.8 27B,,fit,false,11,speed,llama.cpp / UD-Q3_K_XL,52.10935,43.35,vLLM / Red Hat W4A16,47.95,false,5.43237,47.95
+RTX 3090,Qwen3.8 27B,,fit,false,11,quality,llama.cpp / UD-Q6_K,34.87413,34.0125,llama.cpp / UD-Q6_K,34.0125,true,0,47.95
+RTX 4090,Qwen3.8 27B,,fit,false,8,balanced,llama.cpp / UD-Q5_K_M,40.637,42.25,llama.cpp / UD-Q6_K,39.3075,false,1.13301,56.9
+RTX 4090,Qwen3.8 27B,,fit,false,8,speed,llama.cpp / UD-Q3_K_XL,55.04433,56.9,vLLM / Red Hat W4A16,54.3,false,2.08419,56.9
+RTX 4090,Qwen3.8 27B,,fit,false,8,quality,llama.cpp / UD-Q6_K,36.86513,39.3075,llama.cpp / UD-Q6_K,39.3075,true,0,56.9
+RTX 5090,Qwen3.8 27B,,fit,false,21,balanced,llama.cpp / UD-Q6_K,66.09041,65.195,llama.cpp / UD-Q6_K,65.195,true,0,136.29
+RTX 5090,Qwen3.8 27B,,fit,false,21,speed,llama.cpp / UD-IQ4_XS,98.68885,91.545,vLLM / GPTQ W4A16 · pearsonkyle,116.5,false,3.06928,136.29
+RTX 5090,Qwen3.8 27B,,fit,false,21,quality,llama.cpp / UD-Q6_K,66.09041,65.195,llama.cpp / Q8_0,52.9125,false,0.17454,136.29
 Strix Halo,Qwen3.8 27B,128,fit,false,7,balanced,llama.cpp / UD-Q4_K_M,12.6293,12.82,llama.cpp / UD-Q4_K_M,12.82,true,0,20.9
 Strix Halo,Qwen3.8 27B,128,fit,false,7,speed,llama.cpp / UD-IQ2_S,18.92074,20.9,llama.cpp / UD-IQ2_S,20.9,true,0,20.9
 Strix Halo,Qwen3.8 27B,128,fit,false,7,quality,llama.cpp / UD-Q6_K,9.59179,9.78,llama.cpp / UD-Q6_K,9.78,true,0,20.9
-RTX 4090,Qwen3.6 35B-A3B,,fit,false,2,balanced,llama.cpp / Q4_K_M,193.13328,160.589,llama.cpp / UD-Q4_K_M,188.775,false,0.78539,188.775
-RTX 4090,Qwen3.6 35B-A3B,,fit,false,2,speed,llama.cpp / Q4_K_M,193.13328,160.589,llama.cpp / UD-Q4_K_M,188.775,false,1.31055,188.775
-RTX 4090,Qwen3.6 35B-A3B,,fit,false,2,quality,llama.cpp / Q4_K_M,193.13328,160.589,llama.cpp / UD-Q4_K_M,188.775,false,0.27257,188.775
-RTX 4090,Gemma 4 12B,,fit,false,4,balanced,llama.cpp / QAT Q4_0,102.69996,99.81175,llama.cpp / Q8_0,64.4065,false,1.66928,102.8115
-RTX 4090,Gemma 4 12B,,fit,false,4,speed,llama.cpp / QAT Q4_0,102.69996,99.81175,llama.cpp / Q4_K_M,102.8115,false,0.38795,102.8115
-RTX 4090,Gemma 4 12B,,fit,false,4,quality,llama.cpp / Q8_0,59.56681,64.4065,llama.cpp / Q8_0,64.4065,true,0,102.8115
-RTX 5090,Gemma 4 12B,,fit,false,6,balanced,llama.cpp / Q6_K,134.08231,122.3,llama.cpp / Q6_K,122.3,true,0,148.835
-RTX 5090,Gemma 4 12B,,fit,false,6,speed,llama.cpp / QAT Q4_0,179.88208,139.5026,llama.cpp / Q4_K_M,148.835,false,0.62373,148.835
-RTX 5090,Gemma 4 12B,,fit,false,6,quality,llama.cpp / Q8_0,106.30758,101.905,llama.cpp / Q8_0,101.905,true,0,148.835
-RTX 5090,Gemma 4 31B,,fit,false,6,balanced,llama.cpp / Q6_K,55.39579,55.35,llama.cpp / Q6_K,55.35,true,0,76.39
-RTX 5090,Gemma 4 31B,,fit,false,6,speed,llama.cpp / QAT Q4_0,76.62112,76.39,llama.cpp / QAT Q4_0,76.39,true,0,76.39
-RTX 5090,Gemma 4 31B,,fit,false,6,quality,llama.cpp / Q6_K,55.39579,55.35,llama.cpp / Q6_K,55.35,true,0,76.39
-RTX 5090,Qwen3.6 35B-A3B,,fit,false,8,balanced,llama.cpp / UD-Q6_K,221.9822,259.65,llama.cpp / UD-Q6_K,259.65,true,0,326.1
-RTX 5090,Qwen3.6 35B-A3B,,fit,false,8,speed,llama.cpp / UD-Q6_K,221.9822,259.65,llama.cpp / UD-Q6_K,259.65,true,0,326.1
-RTX 5090,Qwen3.6 35B-A3B,,fit,false,8,quality,llama.cpp / UD-Q6_K,221.9822,259.65,llama.cpp / UD-Q6_K,259.65,true,0,326.1
+RTX 4090,Qwen3.6 35B-A3B,,fit,false,2,balanced,llama.cpp / Q4_K_M,193.1011,160.589,llama.cpp / UD-Q4_K_M,188.775,false,0.78539,188.775
+RTX 4090,Qwen3.6 35B-A3B,,fit,false,2,speed,llama.cpp / Q4_K_M,193.1011,160.589,llama.cpp / UD-Q4_K_M,188.775,false,1.31055,188.775
+RTX 4090,Qwen3.6 35B-A3B,,fit,false,2,quality,llama.cpp / Q4_K_M,193.1011,160.589,llama.cpp / UD-Q4_K_M,188.775,false,0.27257,188.775
+RTX 4090,Gemma 4 12B,,fit,false,4,balanced,llama.cpp / QAT Q4_0,102.70006,99.81175,llama.cpp / Q8_0,64.4065,false,1.66928,102.8115
+RTX 4090,Gemma 4 12B,,fit,false,4,speed,llama.cpp / QAT Q4_0,102.70006,99.81175,llama.cpp / Q4_K_M,102.8115,false,0.38795,102.8115
+RTX 4090,Gemma 4 12B,,fit,false,4,quality,llama.cpp / Q8_0,59.56687,64.4065,llama.cpp / Q8_0,64.4065,true,0,102.8115
+RTX 5090,Gemma 4 12B,,fit,false,6,balanced,llama.cpp / Q6_K,134.08376,122.3,llama.cpp / Q6_K,122.3,true,0,148.835
+RTX 5090,Gemma 4 12B,,fit,false,6,speed,llama.cpp / QAT Q4_0,179.88402,139.5026,llama.cpp / Q4_K_M,148.835,false,0.62373,148.835
+RTX 5090,Gemma 4 12B,,fit,false,6,quality,llama.cpp / Q8_0,106.30873,101.905,llama.cpp / Q8_0,101.905,true,0,148.835
+RTX 5090,Gemma 4 31B,,fit,false,6,balanced,llama.cpp / Q6_K,55.39679,55.35,llama.cpp / Q6_K,55.35,true,0,76.39
+RTX 5090,Gemma 4 31B,,fit,false,6,speed,llama.cpp / QAT Q4_0,76.6225,76.39,llama.cpp / QAT Q4_0,76.39,true,0,76.39
+RTX 5090,Gemma 4 31B,,fit,false,6,quality,llama.cpp / Q6_K,55.39679,55.35,llama.cpp / Q6_K,55.35,true,0,76.39
+RTX 5090,Qwen3.6 35B-A3B,,fit,false,8,balanced,llama.cpp / UD-Q6_K,221.9271,259.65,llama.cpp / UD-Q6_K,259.65,true,0,326.1
+RTX 5090,Qwen3.6 35B-A3B,,fit,false,8,speed,llama.cpp / UD-Q6_K,221.9271,259.65,llama.cpp / UD-Q6_K,259.65,true,0,326.1
+RTX 5090,Qwen3.6 35B-A3B,,fit,false,8,quality,llama.cpp / UD-Q6_K,221.9271,259.65,llama.cpp / UD-Q6_K,259.65,true,0,326.1
 RTX PRO 6000,Qwen3.8 Flash-Next,,fit,false,2,balanced,llama.cpp / GSQ IQ3_S,197.57951,102.889,llama.cpp / GSQ IQ3_S,102.889,true,0,107
 RTX PRO 6000,Qwen3.8 Flash-Next,,fit,false,2,speed,llama.cpp / GSQ IQ3_S,197.57951,102.889,llama.cpp / GSQ IQ3_S,102.889,true,0,107
 RTX PRO 6000,Qwen3.8 Flash-Next,,fit,false,2,quality,llama.cpp / GSQ IQ3_S,197.57951,102.889,llama.cpp / GSQ IQ3_S,102.889,true,0,107
-RTX 3060,Gemma 4 12B,,fit,false,3,balanced,llama.cpp / QAT UD-Q4_K_XL,39.71384,37.69,llama.cpp / Q4_K_M,38.72,false,0.44802,38.72
-RTX 3060,Gemma 4 12B,,fit,false,3,speed,llama.cpp / QAT UD-Q4_K_XL,39.71384,37.69,llama.cpp / Q4_K_M,38.72,false,0.74844,38.72
-RTX 3060,Gemma 4 12B,,fit,false,3,quality,llama.cpp / QAT UD-Q4_K_XL,39.71384,37.69,llama.cpp / Q4_K_M,38.72,false,0.15531,38.72
-RTX 3090,Qwen3.6 35B-A3B,,fit,false,3,balanced,llama.cpp / Q4_K_M,188.45269,162.59,llama.cpp / UD-Q4_K_M,164.3425,false,0.65316,164.3425
-RTX 3090,Qwen3.6 35B-A3B,,fit,false,3,speed,llama.cpp / Q4_K_M,188.45269,162.59,llama.cpp / UD-Q4_K_M,164.3425,false,0.69013,164.3425
-RTX 3090,Qwen3.6 35B-A3B,,fit,false,3,quality,llama.cpp / Q4_K_M,188.45269,162.59,llama.cpp / UD-Q4_K_M,164.3425,false,0.61723,164.3425
-RTX 4090,Gemma 4 26B,,fit,false,4,balanced,llama.cpp / UD-IQ4_XS,173.11271,165.4,llama.cpp / UD-Q4_K_M,165.9445,false,0.61485,165.9445
-RTX 4090,Gemma 4 26B,,fit,false,4,speed,llama.cpp / UD-IQ4_XS,173.11271,165.4,llama.cpp / UD-Q4_K_M,165.9445,false,0.62605,165.9445
-RTX 4090,Gemma 4 26B,,fit,false,4,quality,llama.cpp / UD-IQ4_XS,173.11271,165.4,llama.cpp / UD-Q4_K_M,165.9445,false,0.60397,165.9445
-RTX 4090,Gemma 4 31B,,fit,false,2,balanced,llama.cpp / Q4_K_M,41.63575,43.125,llama.cpp / UD-Q4_K_XL,43.8,false,0.23624,43.8
-RTX 4090,Gemma 4 31B,,fit,false,2,speed,llama.cpp / Q4_K_M,41.63575,43.125,llama.cpp / UD-Q4_K_XL,43.8,false,0.39494,43.8
-RTX 4090,Gemma 4 31B,,fit,false,2,quality,llama.cpp / Q4_K_M,41.63575,43.125,llama.cpp / UD-Q4_K_XL,43.8,false,0.08184,43.8
-RTX 4090,Inkling 2 Mini,,fit,false,2,balanced,llama.cpp / UD-Q4_K_M,79.1898,123.105,llama.cpp / UD-Q4_K_M,123.105,true,0,123.105
-RTX 4090,Inkling 2 Mini,,fit,false,2,speed,llama.cpp / UD-Q4_K_M,79.1898,123.105,llama.cpp / UD-Q4_K_M,123.105,true,0,123.105
-RTX 4090,Inkling 2 Mini,,fit,false,2,quality,llama.cpp / UD-Q4_K_M,79.1898,123.105,llama.cpp / UD-Q4_K_M,123.105,true,0,123.105
-RTX 4090,Qwen4 35B-A3B,,fit,false,2,balanced,llama.cpp / UD-Q3_K_XL,154.02317,149,llama.cpp / UD-Q3_K_XL,149,true,0,162
-RTX 4090,Qwen4 35B-A3B,,fit,false,2,speed,llama.cpp / UD-Q3_K_XL,154.02317,149,llama.cpp / UD-Q3_K_XL,149,true,0,162
-RTX 4090,Qwen4 35B-A3B,,fit,false,2,quality,llama.cpp / UD-Q3_K_XL,154.02317,149,llama.cpp / UD-Q3_K_XL,149,true,0,162
-RTX 5070 Ti,Gemma 4 12B,,fit,false,5,balanced,llama.cpp / QAT Q4_0,92.58732,94.4,llama.cpp / Q8_0,57.305,false,0.7452,94.4
-RTX 5070 Ti,Gemma 4 12B,,fit,false,5,speed,llama.cpp / QAT Q4_0,92.58732,94.4,llama.cpp / QAT Q4_0,94.4,true,0,94.4
-RTX 5070 Ti,Gemma 4 12B,,fit,false,5,quality,llama.cpp / Q8_0,53.55174,57.305,llama.cpp / Q8_0,57.305,true,0,94.4
-RTX 5070 Ti,Qwen3.8 27B,,fit,false,2,balanced,llama.cpp / Q3_K_M,48.95712,43.65,llama.cpp / Q3_K_M,43.65,true,0,53.5
-RTX 5070 Ti,Qwen3.8 27B,,fit,false,2,speed,llama.cpp / Q3_K_M,48.95712,43.65,llama.cpp / Q3_K_M,43.65,true,0,53.5
-RTX 5070 Ti,Qwen3.8 27B,,fit,false,2,quality,llama.cpp / Q3_K_M,48.95712,43.65,llama.cpp / Q3_K_M,43.65,true,0,53.5
-RTX 5090,Gemma 4 26B,,fit,false,9,balanced,llama.cpp / Q8_0,175.69912,210.975,llama.cpp / Q8_0,210.975,true,0,369
-RTX 5090,Gemma 4 26B,,fit,false,9,speed,Ollama / QAT Q4_0,243.15389,230.5,vLLM / AWQ W4A16,369,false,2.36954,369
-RTX 5090,Gemma 4 26B,,fit,false,9,quality,llama.cpp / Q8_0,175.69912,210.975,llama.cpp / Q8_0,210.975,true,0,369
-RTX 5090,Inkling 2 Mini,,fit,false,5,balanced,llama.cpp / IQ4_NL,160.07441,94.5,vLLM / NVFP4 / MXFP8,158.2,false,3.4036,158.2
-RTX 5090,Inkling 2 Mini,,fit,false,5,speed,llama.cpp / IQ4_NL,160.07441,94.5,vLLM / NVFP4 / MXFP8,158.2,false,5.62902,158.2
-RTX 5090,Inkling 2 Mini,,fit,false,5,quality,llama.cpp / IQ4_NL,160.07441,94.5,vLLM / NVFP4 / MXFP8,158.2,false,1.19153,158.2
+RTX 3060,Gemma 4 12B,,fit,false,3,balanced,llama.cpp / QAT UD-Q4_K_XL,39.71387,37.69,llama.cpp / Q4_K_M,38.72,false,0.44802,38.72
+RTX 3060,Gemma 4 12B,,fit,false,3,speed,llama.cpp / QAT UD-Q4_K_XL,39.71387,37.69,llama.cpp / Q4_K_M,38.72,false,0.74844,38.72
+RTX 3060,Gemma 4 12B,,fit,false,3,quality,llama.cpp / QAT UD-Q4_K_XL,39.71387,37.69,llama.cpp / Q4_K_M,38.72,false,0.15531,38.72
+RTX 3090,Qwen3.6 35B-A3B,,fit,false,3,balanced,llama.cpp / Q4_K_M,188.42489,162.59,llama.cpp / UD-Q4_K_M,164.3425,false,0.65316,164.3425
+RTX 3090,Qwen3.6 35B-A3B,,fit,false,3,speed,llama.cpp / Q4_K_M,188.42489,162.59,llama.cpp / UD-Q4_K_M,164.3425,false,0.69013,164.3425
+RTX 3090,Qwen3.6 35B-A3B,,fit,false,3,quality,llama.cpp / Q4_K_M,188.42489,162.59,llama.cpp / UD-Q4_K_M,164.3425,false,0.61723,164.3425
+RTX 4090,Gemma 4 26B,,fit,false,4,balanced,llama.cpp / UD-IQ4_XS,173.07615,165.4,llama.cpp / UD-Q4_K_M,165.9445,false,0.61485,165.9445
+RTX 4090,Gemma 4 26B,,fit,false,4,speed,llama.cpp / UD-IQ4_XS,173.07615,165.4,llama.cpp / UD-Q4_K_M,165.9445,false,0.62605,165.9445
+RTX 4090,Gemma 4 26B,,fit,false,4,quality,llama.cpp / UD-IQ4_XS,173.07615,165.4,llama.cpp / UD-Q4_K_M,165.9445,false,0.60397,165.9445
+RTX 4090,Gemma 4 31B,,fit,false,2,balanced,llama.cpp / Q4_K_M,41.63586,43.125,llama.cpp / UD-Q4_K_XL,43.8,false,0.23624,43.8
+RTX 4090,Gemma 4 31B,,fit,false,2,speed,llama.cpp / Q4_K_M,41.63586,43.125,llama.cpp / UD-Q4_K_XL,43.8,false,0.39494,43.8
+RTX 4090,Gemma 4 31B,,fit,false,2,quality,llama.cpp / Q4_K_M,41.63586,43.125,llama.cpp / UD-Q4_K_XL,43.8,false,0.08184,43.8
+RTX 4090,Inkling 2 Mini,,fit,false,2,balanced,llama.cpp / UD-Q4_K_M,79.16605,123.105,llama.cpp / UD-Q4_K_M,123.105,true,0,123.105
+RTX 4090,Inkling 2 Mini,,fit,false,2,speed,llama.cpp / UD-Q4_K_M,79.16605,123.105,llama.cpp / UD-Q4_K_M,123.105,true,0,123.105
+RTX 4090,Inkling 2 Mini,,fit,false,2,quality,llama.cpp / UD-Q4_K_M,79.16605,123.105,llama.cpp / UD-Q4_K_M,123.105,true,0,123.105
+RTX 4090,Qwen4 35B-A3B,,fit,false,2,balanced,llama.cpp / UD-Q3_K_XL,153.99887,149,llama.cpp / UD-Q3_K_XL,149,true,0,162
+RTX 4090,Qwen4 35B-A3B,,fit,false,2,speed,llama.cpp / UD-Q3_K_XL,153.99887,149,llama.cpp / UD-Q3_K_XL,149,true,0,162
+RTX 4090,Qwen4 35B-A3B,,fit,false,2,quality,llama.cpp / UD-Q3_K_XL,153.99887,149,llama.cpp / UD-Q3_K_XL,149,true,0,162
+RTX 5070 Ti,Gemma 4 12B,,fit,false,5,balanced,llama.cpp / QAT Q4_0,92.58763,94.4,llama.cpp / Q8_0,57.305,false,0.7452,94.4
+RTX 5070 Ti,Gemma 4 12B,,fit,false,5,speed,llama.cpp / QAT Q4_0,92.58763,94.4,llama.cpp / QAT Q4_0,94.4,true,0,94.4
+RTX 5070 Ti,Gemma 4 12B,,fit,false,5,quality,llama.cpp / Q8_0,53.55192,57.305,llama.cpp / Q8_0,57.305,true,0,94.4
+RTX 5070 Ti,Qwen3.8 27B,,fit,false,2,balanced,llama.cpp / Q3_K_M,48.95714,43.65,llama.cpp / Q3_K_M,43.65,true,0,53.5
+RTX 5070 Ti,Qwen3.8 27B,,fit,false,2,speed,llama.cpp / Q3_K_M,48.95714,43.65,llama.cpp / Q3_K_M,43.65,true,0,53.5
+RTX 5070 Ti,Qwen3.8 27B,,fit,false,2,quality,llama.cpp / Q3_K_M,48.95714,43.65,llama.cpp / Q3_K_M,43.65,true,0,53.5
+RTX 5090,Gemma 4 26B,,fit,false,9,balanced,llama.cpp / Q8_0,175.66691,210.975,llama.cpp / Q8_0,210.975,true,0,369
+RTX 5090,Gemma 4 26B,,fit,false,9,speed,Ollama / QAT Q4_0,243.1093,230.5,vLLM / AWQ W4A16,369,false,2.36954,369
+RTX 5090,Gemma 4 26B,,fit,false,9,quality,llama.cpp / Q8_0,175.66691,210.975,llama.cpp / Q8_0,210.975,true,0,369
+RTX 5090,Inkling 2 Mini,,fit,false,5,balanced,llama.cpp / IQ4_NL,160.03134,94.5,vLLM / NVFP4 / MXFP8,158.2,false,3.4036,158.2
+RTX 5090,Inkling 2 Mini,,fit,false,5,speed,llama.cpp / IQ4_NL,160.03134,94.5,vLLM / NVFP4 / MXFP8,158.2,false,5.62902,158.2
+RTX 5090,Inkling 2 Mini,,fit,false,5,quality,llama.cpp / IQ4_NL,160.03134,94.5,vLLM / NVFP4 / MXFP8,158.2,false,1.19153,158.2
 Used dual Xeon,gpt-oss 120B,256,fit,false,2,balanced,ik_llama.cpp / MXFP4,13.82946,19.9915,ik_llama.cpp / MXFP4,19.9915,true,0,19.9915
 Used dual Xeon,gpt-oss 120B,256,fit,false,2,speed,ik_llama.cpp / MXFP4,13.82946,19.9915,ik_llama.cpp / MXFP4,19.9915,true,0,19.9915
 Used dual Xeon,gpt-oss 120B,256,fit,false,2,quality,ik_llama.cpp / MXFP4,13.82946,19.9915,ik_llama.cpp / MXFP4,19.9915,true,0,19.9915
 Used dual Xeon,gpt-oss 20B,256,fit,false,4,balanced,ik_llama.cpp / Q4_K_M,16.73481,33.051,ik_llama.cpp / Q4_K_M,33.051,true,0,33.051
 Used dual Xeon,gpt-oss 20B,256,fit,false,4,speed,ik_llama.cpp / Q4_K_M,16.73481,33.051,ik_llama.cpp / Q4_K_M,33.051,true,0,33.051
 Used dual Xeon,gpt-oss 20B,256,fit,false,4,quality,ik_llama.cpp / Q4_K_M,16.73481,33.051,ik_llama.cpp / Q4_K_M,33.051,true,0,33.051
-Used dual Xeon,Qwen3.6 35B-A3B,256,fit,false,2,balanced,llama.cpp / UD-Q5_K_XL,16.76488,10.588,llama.cpp / UD-Q5_K_XL,10.588,true,0,10.588
-Used dual Xeon,Qwen3.6 35B-A3B,256,fit,false,2,speed,llama.cpp / UD-Q4_K_XL,18.27107,9.308,llama.cpp / UD-Q5_K_XL,10.588,false,7.86453,10.588
-Used dual Xeon,Qwen3.6 35B-A3B,256,fit,false,2,quality,llama.cpp / UD-Q5_K_XL,16.76488,10.588,llama.cpp / UD-Q5_K_XL,10.588,true,0,10.588
+Used dual Xeon,Qwen3.6 35B-A3B,256,fit,false,2,balanced,llama.cpp / UD-Q5_K_XL,16.69188,10.588,llama.cpp / UD-Q5_K_XL,10.588,true,0,10.588
+Used dual Xeon,Qwen3.6 35B-A3B,256,fit,false,2,speed,llama.cpp / UD-Q4_K_XL,18.19151,9.308,llama.cpp / UD-Q5_K_XL,10.588,false,7.86453,10.588
+Used dual Xeon,Qwen3.6 35B-A3B,256,fit,false,2,quality,llama.cpp / UD-Q5_K_XL,16.69188,10.588,llama.cpp / UD-Q5_K_XL,10.588,true,0,10.588
 Strix Halo,Gemma 4 31B,128,fit,false,7,balanced,llama.cpp / Q4_K_M,10.90564,11.27,llama.cpp / Q4_K_M,11.27,true,0,11.27
 Strix Halo,Gemma 4 31B,128,fit,false,7,speed,llama.cpp / Q4_K_M,10.90564,11.27,llama.cpp / Q4_K_M,11.27,true,0,11.27
 Strix Halo,Gemma 4 31B,128,fit,false,7,quality,llama.cpp / Q6_K,8.09473,8.1,llama.cpp / Q6_K,8.1,true,0,11.27
-Strix Halo,Qwen3.6 35B-A3B,128,fit,false,10,balanced,llama.cpp / UD-IQ4_XS,63.4383,62.65,llama.cpp / Q8_0 + MTP,50.845,false,3.19773,72.56
+Strix Halo,Qwen3.6 35B-A3B,128,fit,false,10,balanced,llama.cpp / UD-IQ4_XS,63.4383,62.65,llama.cpp / Q8_0,52.17025,false,3.53259,72.56
 Strix Halo,Qwen3.6 35B-A3B,128,fit,false,10,speed,llama.cpp / UD-IQ4_XS,63.4383,62.65,llama.cpp / UD-Q4_K_XL + MTP,72.56,false,2.65726,72.56
-Strix Halo,Qwen3.6 35B-A3B,128,fit,false,10,quality,llama.cpp / Q8_0,38.53136,47,llama.cpp / Q8_0 + MTP,50.845,false,0.38022,72.56
-Strix Halo,gpt-oss 120B,128,fit,false,2,balanced,llama.cpp / MXFP4,39.65167,51.1,llama.cpp / MXFP4,51.1,true,0,51.1
-Strix Halo,gpt-oss 120B,128,fit,false,2,speed,llama.cpp / MXFP4,39.65167,51.1,llama.cpp / MXFP4,51.1,true,0,51.1
-Strix Halo,gpt-oss 120B,128,fit,false,2,quality,llama.cpp / MXFP4,39.65167,51.1,llama.cpp / MXFP4,51.1,true,0,51.1
+Strix Halo,Qwen3.6 35B-A3B,128,fit,false,10,quality,llama.cpp / Q8_0,38.53136,52.17025,llama.cpp / Q8_0,52.17025,true,0,72.56
+Strix Halo,gpt-oss 120B,128,fit,false,3,balanced,llama.cpp / Q4_K_M,39.9163,56.69094,llama.cpp / Q4_K_M,56.69094,true,0,56.69094
+Strix Halo,gpt-oss 120B,128,fit,false,3,speed,llama.cpp / Q4_K_M,39.9163,56.69094,llama.cpp / Q4_K_M,56.69094,true,0,56.69094
+Strix Halo,gpt-oss 120B,128,fit,false,3,quality,llama.cpp / Q4_K_M,39.9163,56.69094,llama.cpp / Q4_K_M,56.69094,true,0,56.69094
 Strix Halo,Gemma 4 12B,128,fit,false,3,balanced,llama.cpp / Q4_K_M,27.69056,24.665,llama.cpp / Q4_K_M,24.665,true,0,24.665
 Strix Halo,Gemma 4 12B,128,fit,false,3,speed,llama.cpp / Q4_K_M,27.69056,24.665,llama.cpp / Q4_K_M,24.665,true,0,24.665
 Strix Halo,Gemma 4 12B,128,fit,false,3,quality,llama.cpp / Q8_0,16.18186,14.36,llama.cpp / Q8_0,14.36,true,0,24.665
@@ -122,8 +122,8 @@ Strix Halo,Gemma 4 26B,128,fit,false,5,quality,llama.cpp / Q8_0,29.89452,45.081,
 Strix Halo,Inkling 2 Mini,128,fit,false,2,balanced,llama.cpp / NVFP4,31.70822,33.1,llama.cpp / Q8_0,28.7,false,3.09322,33.1
 Strix Halo,Inkling 2 Mini,128,fit,false,2,speed,llama.cpp / NVFP4,31.70822,33.1,llama.cpp / NVFP4,33.1,true,0,33.1
 Strix Halo,Inkling 2 Mini,128,fit,false,2,quality,llama.cpp / Q8_0,22.49017,28.7,llama.cpp / Q8_0,28.7,true,0,33.1
-DGX Spark,Gemma 4 26B,128,fit,false,3,balanced,llama.cpp / Q4_K_M,43.60793,69.9,llama.cpp / Q4_K_M,69.9,true,0,69.9
-DGX Spark,Gemma 4 26B,128,fit,false,3,speed,llama.cpp / Q4_K_M,43.60793,69.9,llama.cpp / Q4_K_M,69.9,true,0,69.9
+DGX Spark,Gemma 4 26B,128,fit,false,3,balanced,llama.cpp / Q4_K_M,44.67877,69.9,llama.cpp / Q4_K_M,69.9,true,0,69.9
+DGX Spark,Gemma 4 26B,128,fit,false,3,speed,llama.cpp / Q4_K_M,44.67877,69.9,llama.cpp / Q4_K_M,69.9,true,0,69.9
 DGX Spark,Gemma 4 26B,128,fit,false,3,quality,vLLM / BF16,18.69516,23.7,vLLM / BF16,23.7,true,0,69.9
 DGX Spark,Gemma 4 31B,128,fit,false,5,balanced,llama.cpp / Q4_K_M,11.61974,11,llama.cpp / Q4_K_M,11,true,0,11
 DGX Spark,Gemma 4 31B,128,fit,false,5,speed,llama.cpp / Q4_K_M,11.61974,11,llama.cpp / Q4_K_M,11,true,0,11
@@ -131,6 +131,9 @@ DGX Spark,Gemma 4 31B,128,fit,false,5,quality,vLLM / AWQ INT8,6.29528,6.5,vLLM /
 DGX Spark,GLM-5.3 Flash,128,fit,false,2,balanced,Colibri / UD-IQ2_XXS,15.71069,16.5,InferSSD / UD-IQ2_XXS,20.7,false,5.6524,20.7
 DGX Spark,GLM-5.3 Flash,128,fit,false,2,speed,Colibri / UD-IQ2_XXS,15.71069,16.5,InferSSD / UD-IQ2_XXS,20.7,false,9.27588,20.7
 DGX Spark,GLM-5.3 Flash,128,fit,false,2,quality,Colibri / UD-IQ2_XXS,15.71069,16.5,InferSSD / UD-IQ2_XXS,20.7,false,1.99393,20.7
+DGX Spark,Qwen4 35B-A3B,128,fit,false,7,balanced,Basalt / NVFP4,56.81187,56.4,Basalt / MXFP8,53.45,false,2.45654,80.918
+DGX Spark,Qwen4 35B-A3B,128,fit,false,7,speed,llama.cpp / Q4_K_M,59.30788,56.119,InferSSD / UD-Q4_K_XL,66.873,false,3.74249,80.918
+DGX Spark,Qwen4 35B-A3B,128,fit,false,7,quality,vLLM / FP8,38.48351,30.6,vLLM / FP8,30.6,true,0,80.918
 Mac M5 Max,Mistral 5 Nano,128,fit,false,2,balanced,DwarfStar / MXFP4,60.80513,69.6,DwarfStar / MXFP4,69.6,true,0,69.6
 Mac M5 Max,Mistral 5 Nano,128,fit,false,2,speed,DwarfStar / MXFP4,60.80513,69.6,DwarfStar / MXFP4,69.6,true,0,69.6
 Mac M5 Max,Mistral 5 Nano,128,fit,false,2,quality,DwarfStar / MXFP4,60.80513,69.6,DwarfStar / MXFP4,69.6,true,0,69.6
@@ -140,12 +143,9 @@ Strix Halo,Mistral 5 Nano,128,fit,false,3,quality,llama.cpp / MXFP4,31.57658,30.
 DGX Spark,Mistral 5 Flash,128,ssd,true,3,balanced,DwarfStar / IQ2_XXS-Q2_K,11.09716,8.13,DwarfStar / IQ2_XXS-Q2_K,8.13,true,0,8.13
 DGX Spark,Mistral 5 Flash,128,ssd,true,3,speed,DwarfStar / IQ2_XXS-Q2_K,11.09716,8.13,DwarfStar / IQ2_XXS-Q2_K,8.13,true,0,8.13
 DGX Spark,Mistral 5 Flash,128,ssd,true,3,quality,DwarfStar / MXFP4,3.20852,2.8,DwarfStar / MXFP4,2.8,true,0,8.13
-DGX Spark,Qwen4 35B-A3B,128,fit,false,3,balanced,InferSSD / UD-Q4_K_XL,53.43427,66.873,InferSSD / UD-Q4_K_XL,66.873,true,0,80.918
-DGX Spark,Qwen4 35B-A3B,128,fit,false,3,speed,InferSSD / GSQ IQ3_XXS,66.93901,80.918,InferSSD / UD-Q4_K_XL,66.873,false,1.35662,80.918
-DGX Spark,Qwen4 35B-A3B,128,fit,false,3,quality,InferSSD / UD-Q4_K_XL,53.43427,66.873,InferSSD / UD-Q4_K_XL,66.873,true,0,80.918
-Mac M5 Max,Qwen4 35B-A3B,128,fit,false,2,balanced,llama.cpp / UD-Q4_K_XL,95.74471,88.875,llama.cpp / UD-Q4_K_XL,88.875,true,0,88.875
-Mac M5 Max,Qwen4 35B-A3B,128,fit,false,2,speed,DwarfStar / Q4_K routed,102.89925,69.2,llama.cpp / UD-Q4_K_XL,88.875,false,5.22186,88.875
-Mac M5 Max,Qwen4 35B-A3B,128,fit,false,2,quality,llama.cpp / UD-Q4_K_XL,95.74471,88.875,llama.cpp / UD-Q4_K_XL,88.875,true,0,88.875
+Mac M5 Max,Qwen4 35B-A3B,128,fit,false,2,balanced,llama.cpp / UD-Q4_K_XL,95.1683,88.875,llama.cpp / UD-Q4_K_XL,88.875,true,0,88.875
+Mac M5 Max,Qwen4 35B-A3B,128,fit,false,2,speed,DwarfStar / Q4_K routed,102.27977,69.2,llama.cpp / UD-Q4_K_XL,88.875,false,5.22186,88.875
+Mac M5 Max,Qwen4 35B-A3B,128,fit,false,2,quality,llama.cpp / UD-Q4_K_XL,95.1683,88.875,llama.cpp / UD-Q4_K_XL,88.875,true,0,88.875
 RTX 3090,Qwen3.8 Flash-Next,64,ram,false,2,balanced,Strata / GSQ IQ3_XXS,87.15749,77.6,Strata / GSQ IQ3_XXS,77.6,true,0,77.6
 RTX 3090,Qwen3.8 Flash-Next,64,ram,false,2,speed,Strata / GSQ IQ3_XXS,87.15749,77.6,Strata / GSQ IQ3_XXS,77.6,true,0,77.6
 RTX 3090,Qwen3.8 Flash-Next,64,ram,false,2,quality,Strata / GSQ IQ3_XXS,87.15749,77.6,Strata / GSQ IQ3_XXS,77.6,true,0,77.6
@@ -158,96 +158,102 @@ RTX 3060,Qwen4 35B-A3B,32,ram,false,5,quality,llama.cpp / UD-Q5_K_M,25.53788,43.
 DGX Spark,Inkling 2 Mini,128,fit,false,2,balanced,InferSSD / UD-Q4_K_XL,33.53182,37.69,InferSSD / UD-Q4_K_XL,37.69,true,0,44.058
 DGX Spark,Inkling 2 Mini,128,fit,false,2,speed,InferSSD / GSQ IQ3_S,41.20055,44.058,InferSSD / GSQ IQ3_S,44.058,true,0,44.058
 DGX Spark,Inkling 2 Mini,128,fit,false,2,quality,InferSSD / UD-Q4_K_XL,33.53182,37.69,InferSSD / UD-Q4_K_XL,37.69,true,0,44.058
-RTX PRO 6000,Qwen3.6 35B-A3B,,fit,false,3,balanced,llama.cpp / Q8_0,201.7013,239.97,llama.cpp / Q8_0,239.97,true,0,269.9
-RTX PRO 6000,Qwen3.6 35B-A3B,,fit,false,3,speed,llama.cpp / UD-Q4_K_M,260.66629,251.35,llama.cpp / Q8_0,239.97,false,1.3078,269.9
-RTX PRO 6000,Qwen3.6 35B-A3B,,fit,false,3,quality,llama.cpp / Q8_0,201.7013,239.97,llama.cpp / Q8_0,239.97,true,0,269.9
+RTX PRO 6000,Qwen3.6 35B-A3B,,fit,false,3,balanced,llama.cpp / Q8_0,201.66076,239.97,llama.cpp / Q8_0,239.97,true,0,269.9
+RTX PRO 6000,Qwen3.6 35B-A3B,,fit,false,3,speed,llama.cpp / UD-Q4_K_M,260.6139,251.35,llama.cpp / Q8_0,239.97,false,1.3078,269.9
+RTX PRO 6000,Qwen3.6 35B-A3B,,fit,false,3,quality,llama.cpp / Q8_0,201.66076,239.97,llama.cpp / Q8_0,239.97,true,0,269.9
 DGX Spark,Qwen3.6 35B-A3B,128,fit,false,3,balanced,vLLM / FP8,40.92126,55.65,vLLM / FP8,55.65,true,0,78.1
 DGX Spark,Qwen3.6 35B-A3B,128,fit,false,3,speed,vLLM / NVFP4 mixed,55.97235,78.1,vLLM / NVFP4 mixed,78.1,true,0,78.1
 DGX Spark,Qwen3.6 35B-A3B,128,fit,false,3,quality,vLLM / FP8,40.92126,55.65,vLLM / FP8,55.65,true,0,78.1
-Mac M5 Max,Qwen3.8 27B,128,fit,false,2,balanced,MLX-LM / MLX 4-bit,30.02802,30.8,MLX-LM / MLX 4-bit,30.8,true,0,30.8
-Mac M5 Max,Qwen3.8 27B,128,fit,false,2,speed,MLX-LM / MLX 4-bit,30.02802,30.8,MLX-LM / MLX 4-bit,30.8,true,0,30.8
-Mac M5 Max,Qwen3.8 27B,128,fit,false,2,quality,MLX-LM / MLX 4-bit,30.02802,30.8,MLX-LM / MLX 4-bit,30.8,true,0,30.8
-Mac M5 Pro,Muse Glimmer 1.5,64,fit,false,4,balanced,llama.cpp / Meta INT4-Q4_K,14.96626,17.995,llama.cpp / Meta INT4-Q4_K,17.995,true,0,17.995
-Mac M5 Pro,Muse Glimmer 1.5,64,fit,false,4,speed,llama.cpp / Meta INT4-Q4_K,14.96626,17.995,llama.cpp / Meta INT4-Q4_K,17.995,true,0,17.995
-Mac M5 Pro,Muse Glimmer 1.5,64,fit,false,4,quality,MLX-LM / oQ8e,7.12644,9.8,MLX-LM / oQ8e,9.8,true,0,17.995
+Mac M5 Max,Qwen3.8 27B,128,fit,false,2,balanced,MLX-LM / MLX 4-bit,30.02817,30.8,MLX-LM / MLX 4-bit,30.8,true,0,30.8
+Mac M5 Max,Qwen3.8 27B,128,fit,false,2,speed,MLX-LM / MLX 4-bit,30.02817,30.8,MLX-LM / MLX 4-bit,30.8,true,0,30.8
+Mac M5 Max,Qwen3.8 27B,128,fit,false,2,quality,MLX-LM / MLX 4-bit,30.02817,30.8,MLX-LM / MLX 4-bit,30.8,true,0,30.8
+Mac M5 Pro,Muse Glimmer 1.5,64,fit,false,4,balanced,llama.cpp / Meta INT4-Q4_K,14.96658,17.995,llama.cpp / Meta INT4-Q4_K,17.995,true,0,17.995
+Mac M5 Pro,Muse Glimmer 1.5,64,fit,false,4,speed,llama.cpp / Meta INT4-Q4_K,14.96658,17.995,llama.cpp / Meta INT4-Q4_K,17.995,true,0,17.995
+Mac M5 Pro,Muse Glimmer 1.5,64,fit,false,4,quality,MLX-LM / oQ8e,7.12659,9.8,MLX-LM / oQ8e,9.8,true,0,17.995
 Mac M5 Max,Qwen3.8 Flash-Next,128,fit,false,6,balanced,llama.cpp / UD-IQ4_XS,72.30979,44.4,Strata / UD-Q4_K_XL · Aug 2026,60.7,false,5.36028,87.4
 Mac M5 Max,Qwen3.8 Flash-Next,128,fit,false,6,speed,llama.cpp / UD-IQ4_XS,72.30979,44.4,Strata / GSQ IQ3_S,74.95,false,8.19869,87.4
 Mac M5 Max,Qwen3.8 Flash-Next,128,fit,false,6,quality,Strata / UD-Q4_K_XL · Aug 2026,62.41778,60.7,Strata / UD-Q4_K_XL · Aug 2026,60.7,true,0,87.4
 Mac M5 Max,Qwen3.8 Flash-Next,128,ssd,false,2,balanced,llama.cpp / UD-Q5_K_XL,47.21776,45.1,llama.cpp / UD-Q5_K_XL,45.1,true,0,45.1
 Mac M5 Max,Qwen3.8 Flash-Next,128,ssd,false,2,speed,llama.cpp / UD-Q5_K_XL,47.21776,45.1,llama.cpp / UD-Q5_K_XL,45.1,true,0,45.1
 Mac M5 Max,Qwen3.8 Flash-Next,128,ssd,false,2,quality,llama.cpp / UD-Q5_K_XL,47.21776,45.1,llama.cpp / UD-Q5_K_XL,45.1,true,0,45.1
-Mac M5 Pro,Qwen3.8 27B,64,fit,false,2,balanced,llama.cpp / UD-IQ4_XS,16.94337,18.45,llama.cpp / UD-IQ4_XS,18.45,true,0,18.45
-Mac M5 Pro,Qwen3.8 27B,64,fit,false,2,speed,llama.cpp / UD-IQ4_XS,16.94337,18.45,llama.cpp / UD-IQ4_XS,18.45,true,0,18.45
-Mac M5 Pro,Qwen3.8 27B,64,fit,false,2,quality,llama.cpp / UD-IQ4_XS,16.94337,18.45,llama.cpp / UD-IQ4_XS,18.45,true,0,18.45
-Mac M5 Pro,Qwen3.6 35B-A3B,64,fit,false,3,balanced,oMLX / MLX 6-bit,63.18809,80.4,oMLX / MLX 6-bit,80.4,true,0,95.215
-Mac M5 Pro,Qwen3.6 35B-A3B,64,fit,false,3,speed,MLX-LM / MLX 4-bit,79.36909,95.215,MLX-LM / MLX 4-bit,95.215,true,0,95.215
-Mac M5 Pro,Qwen3.6 35B-A3B,64,fit,false,3,quality,MLX-LM / MLX 8-bit,52.48745,67.249,MLX-LM / MLX 8-bit,67.249,true,0,95.215
-Mac M4 Max,Qwen4 35B-A3B,128,fit,true,2,balanced,oMLX / oQ6e,80.37954,103.4,oMLX / oQ6e,103.4,true,0,103.4
-Mac M4 Max,Qwen4 35B-A3B,128,fit,true,2,speed,oMLX / oQ4e,96.11427,74.9,oMLX / oQ6e,103.4,false,6.89836,103.4
-Mac M4 Max,Qwen4 35B-A3B,128,fit,true,2,quality,oMLX / oQ6e,80.37954,103.4,oMLX / oQ6e,103.4,true,0,103.4
-Mac M5 Pro,Qwen4 35B-A3B,64,fit,true,2,balanced,oMLX / MLX 6-bit,57.26281,77.3,oMLX / MLX 6-bit,77.3,true,0,77.3
-Mac M5 Pro,Qwen4 35B-A3B,64,fit,true,2,speed,oMLX / MLX 6-bit,57.26281,77.3,oMLX / MLX 6-bit,77.3,true,0,77.3
-Mac M5 Pro,Qwen4 35B-A3B,64,fit,true,2,quality,oMLX / MLX 6-bit,57.26281,77.3,oMLX / MLX 6-bit,77.3,true,0,77.3
-Mac M4 Max,Qwen3.6 35B-A3B,128,fit,true,2,balanced,oMLX / MLX 8-bit,87.83544,86.9,oMLX / MLX 8-bit,86.9,true,0,137.8
-Mac M4 Max,Qwen3.6 35B-A3B,128,fit,true,2,speed,oMLX / MLX 4-bit,125.14564,137.8,oMLX / MLX 4-bit,137.8,true,0,137.8
-Mac M4 Max,Qwen3.6 35B-A3B,128,fit,true,2,quality,oMLX / MLX 8-bit,87.83544,86.9,oMLX / MLX 8-bit,86.9,true,0,137.8
-Mac M4 Pro,Qwen4 35B-A3B,48,fit,true,2,balanced,oMLX / MLX 4-bit,57.59683,81.5,oMLX / MLX 4-bit,81.5,true,0,81.5
-Mac M4 Pro,Qwen4 35B-A3B,48,fit,true,2,speed,oMLX / MLX 4-bit,57.59683,81.5,oMLX / MLX 4-bit,81.5,true,0,81.5
-Mac M4 Pro,Qwen4 35B-A3B,48,fit,true,2,quality,oMLX / MLX 4-bit,57.59683,81.5,oMLX / MLX 4-bit,81.5,true,0,81.5
-Mac M5 Max,Muse Glimmer 1.5,128,fit,false,3,balanced,Strata / UD-Q4_K_XL,33.78037,33,Strata / UD-Q4_K_XL,33,true,0,33
-Mac M5 Max,Muse Glimmer 1.5,128,fit,false,3,speed,Strata / UD-Q4_K_XL,33.78037,33,Strata / UD-Q4_K_XL,33,true,0,33
-Mac M5 Max,Muse Glimmer 1.5,128,fit,false,3,quality,Strata / UD-Q4_K_XL,33.78037,33,Strata / UD-Q4_K_XL,33,true,0,33
-RTX 3090,Gemma 4 12B,,fit,false,3,balanced,llama.cpp / Q4_K_M,94.54557,87.2355,llama.cpp / Q8_0,57.263,false,1.40832,87.2355
-RTX 3090,Gemma 4 12B,,fit,false,3,speed,llama.cpp / Q4_K_M,94.54557,87.2355,llama.cpp / Q4_K_M,87.2355,true,0,87.2355
-RTX 3090,Gemma 4 12B,,fit,false,3,quality,llama.cpp / Q8_0,55.75969,57.263,llama.cpp / Q8_0,57.263,true,0,87.2355
-RTX 3090,Gemma 4 26B,,fit,false,2,balanced,llama.cpp / QAT UD-Q4_K_XL,164.13368,140.79,llama.cpp / QAT UD-Q4_K_XL,140.79,true,0,140.79
-RTX 3090,Gemma 4 26B,,fit,false,2,speed,llama.cpp / QAT UD-Q4_K_XL,164.13368,140.79,llama.cpp / QAT UD-Q4_K_XL,140.79,true,0,140.79
-RTX 3090,Gemma 4 26B,,fit,false,2,quality,llama.cpp / QAT UD-Q4_K_XL,164.13368,140.79,llama.cpp / QAT UD-Q4_K_XL,140.79,true,0,140.79
-RTX 5060 Ti,Gemma 4 12B,,fit,false,3,balanced,llama.cpp / Q4_K_M,46.00846,47.68,llama.cpp / UD-Q4_K_XL,51.34,false,1.02075,51.34
-RTX 5060 Ti,Gemma 4 12B,,fit,false,3,speed,llama.cpp / Q4_K_M,46.00846,47.68,llama.cpp / UD-Q4_K_XL,51.34,false,1.70192,51.34
-RTX 5060 Ti,Gemma 4 12B,,fit,false,3,quality,llama.cpp / Q8_0,26.81274,30.435,llama.cpp / Q8_0,30.435,true,0,51.34
-RTX 5060 Ti,Gemma 4 26B,,fit,false,2,balanced,llama.cpp / UD-Q3_K_M,88.09657,105.72,llama.cpp / UD-Q3_K_M,105.72,true,0,105.72
-RTX 5060 Ti,Gemma 4 26B,,fit,false,2,speed,llama.cpp / UD-Q3_K_M,88.09657,105.72,llama.cpp / UD-Q3_K_M,105.72,true,0,105.72
-RTX 5060 Ti,Gemma 4 26B,,fit,false,2,quality,llama.cpp / UD-Q3_K_M,88.09657,105.72,llama.cpp / UD-Q3_K_M,105.72,true,0,105.72
-RTX 5080,Gemma 4 12B,,fit,false,2,balanced,llama.cpp / Q4_K_M,96.86435,92.345,llama.cpp / Q8_0,60.73,false,1.62538,92.345
-RTX 5080,Gemma 4 12B,,fit,false,2,speed,llama.cpp / Q4_K_M,96.86435,92.345,llama.cpp / Q4_K_M,92.345,true,0,92.345
-RTX 5080,Gemma 4 12B,,fit,false,2,quality,llama.cpp / Q8_0,57.15992,60.73,llama.cpp / Q8_0,60.73,true,0,92.345
-RTX PRO 6000,Gemma 4 12B,,fit,false,2,balanced,llama.cpp / Q8_0,104.64759,99.59,llama.cpp / Q8_0,99.59,true,0,147.015
-RTX PRO 6000,Gemma 4 12B,,fit,false,2,speed,llama.cpp / Q4_K_M,173.98593,147.015,llama.cpp / Q4_K_M,147.015,true,0,147.015
-RTX PRO 6000,Gemma 4 12B,,fit,false,2,quality,llama.cpp / Q8_0,104.64759,99.59,llama.cpp / Q8_0,99.59,true,0,147.015
-RTX PRO 6000,Gemma 4 26B,,fit,false,2,balanced,llama.cpp / Q8_0,177.9643,207.075,llama.cpp / Q8_0,207.075,true,0,222.035
-RTX PRO 6000,Gemma 4 26B,,fit,false,2,speed,llama.cpp / UD-Q4_K_M,228.56811,222.035,llama.cpp / Q8_0,207.075,false,1.11538,222.035
-RTX PRO 6000,Gemma 4 26B,,fit,false,2,quality,llama.cpp / Q8_0,177.9643,207.075,llama.cpp / Q8_0,207.075,true,0,222.035
-RTX PRO 6000,Gemma 4 31B,,fit,false,3,balanced,llama.cpp / Q4_K_M,73.87434,67.455,llama.cpp / Q8_0,43.085,false,0.02381,67.455
-RTX PRO 6000,Gemma 4 31B,,fit,false,3,speed,llama.cpp / Q4_K_M,73.87434,67.455,llama.cpp / Q4_K_M,67.455,true,0,67.455
-RTX PRO 6000,Gemma 4 31B,,fit,false,3,quality,llama.cpp / Q8_0,43.39678,43.085,llama.cpp / Q8_0,43.085,true,0,67.455
+Mac M5 Pro,Qwen3.8 27B,64,fit,false,2,balanced,llama.cpp / UD-IQ4_XS,16.94352,18.45,llama.cpp / UD-IQ4_XS,18.45,true,0,18.45
+Mac M5 Pro,Qwen3.8 27B,64,fit,false,2,speed,llama.cpp / UD-IQ4_XS,16.94352,18.45,llama.cpp / UD-IQ4_XS,18.45,true,0,18.45
+Mac M5 Pro,Qwen3.8 27B,64,fit,false,2,quality,llama.cpp / UD-IQ4_XS,16.94352,18.45,llama.cpp / UD-IQ4_XS,18.45,true,0,18.45
+Mac M5 Pro,Qwen3.6 35B-A3B,64,fit,false,3,balanced,oMLX / MLX 6-bit,57.61252,80.4,oMLX / MLX 6-bit,80.4,true,0,95.215
+Mac M5 Pro,Qwen3.6 35B-A3B,64,fit,false,3,speed,MLX-LM / MLX 4-bit,72.36575,95.215,MLX-LM / MLX 4-bit,95.215,true,0,95.215
+Mac M5 Pro,Qwen3.6 35B-A3B,64,fit,false,3,quality,MLX-LM / MLX 8-bit,47.85609,67.249,MLX-LM / MLX 8-bit,67.249,true,0,95.215
+Mac M4 Max,Qwen4 35B-A3B,128,fit,true,2,balanced,oMLX / oQ6e,80.095,103.4,oMLX / oQ6e,103.4,true,0,103.4
+Mac M4 Max,Qwen4 35B-A3B,128,fit,true,2,speed,oMLX / oQ4e,95.77403,74.9,oMLX / oQ6e,103.4,false,6.89836,103.4
+Mac M4 Max,Qwen4 35B-A3B,128,fit,true,2,quality,oMLX / oQ6e,80.095,103.4,oMLX / oQ6e,103.4,true,0,103.4
+Mac M5 Pro,Qwen4 35B-A3B,64,fit,true,2,balanced,oMLX / MLX 6-bit,56.91808,77.3,oMLX / MLX 6-bit,77.3,true,0,77.3
+Mac M5 Pro,Qwen4 35B-A3B,64,fit,true,2,speed,oMLX / MLX 6-bit,56.91808,77.3,oMLX / MLX 6-bit,77.3,true,0,77.3
+Mac M5 Pro,Qwen4 35B-A3B,64,fit,true,2,quality,oMLX / MLX 6-bit,56.91808,77.3,oMLX / MLX 6-bit,77.3,true,0,77.3
+Mac M4 Max,Qwen3.6 35B-A3B,128,fit,true,2,balanced,oMLX / MLX 8-bit,85.07046,86.9,oMLX / MLX 8-bit,86.9,true,0,137.8
+Mac M4 Max,Qwen3.6 35B-A3B,128,fit,true,2,speed,oMLX / MLX 4-bit,121.20616,137.8,oMLX / MLX 4-bit,137.8,true,0,137.8
+Mac M4 Max,Qwen3.6 35B-A3B,128,fit,true,2,quality,oMLX / MLX 8-bit,85.07046,86.9,oMLX / MLX 8-bit,86.9,true,0,137.8
+Mac M4 Pro,Qwen4 35B-A3B,48,fit,true,2,balanced,oMLX / MLX 4-bit,57.37547,81.5,oMLX / MLX 4-bit,81.5,true,0,81.5
+Mac M4 Pro,Qwen4 35B-A3B,48,fit,true,2,speed,oMLX / MLX 4-bit,57.37547,81.5,oMLX / MLX 4-bit,81.5,true,0,81.5
+Mac M4 Pro,Qwen4 35B-A3B,48,fit,true,2,quality,oMLX / MLX 4-bit,57.37547,81.5,oMLX / MLX 4-bit,81.5,true,0,81.5
+Mac M5 Max,Muse Glimmer 1.5,128,fit,false,3,balanced,Strata / UD-Q4_K_XL,33.78073,33,Strata / UD-Q4_K_XL,33,true,0,33
+Mac M5 Max,Muse Glimmer 1.5,128,fit,false,3,speed,Strata / UD-Q4_K_XL,33.78073,33,Strata / UD-Q4_K_XL,33,true,0,33
+Mac M5 Max,Muse Glimmer 1.5,128,fit,false,3,quality,Strata / UD-Q4_K_XL,33.78073,33,Strata / UD-Q4_K_XL,33,true,0,33
+RTX 3090,Gemma 4 12B,,fit,false,3,balanced,llama.cpp / Q4_K_M,94.54565,87.2355,llama.cpp / Q8_0,57.263,false,1.40832,87.2355
+RTX 3090,Gemma 4 12B,,fit,false,3,speed,llama.cpp / Q4_K_M,94.54565,87.2355,llama.cpp / Q4_K_M,87.2355,true,0,87.2355
+RTX 3090,Gemma 4 12B,,fit,false,3,quality,llama.cpp / Q8_0,55.75973,57.263,llama.cpp / Q8_0,57.263,true,0,87.2355
+RTX 3090,Gemma 4 26B,,fit,false,2,balanced,llama.cpp / QAT UD-Q4_K_XL,164.11026,140.79,llama.cpp / QAT UD-Q4_K_XL,140.79,true,0,140.79
+RTX 3090,Gemma 4 26B,,fit,false,2,speed,llama.cpp / QAT UD-Q4_K_XL,164.11026,140.79,llama.cpp / QAT UD-Q4_K_XL,140.79,true,0,140.79
+RTX 3090,Gemma 4 26B,,fit,false,2,quality,llama.cpp / QAT UD-Q4_K_XL,164.11026,140.79,llama.cpp / QAT UD-Q4_K_XL,140.79,true,0,140.79
+RTX 5060 Ti,Gemma 4 12B,,fit,false,3,balanced,llama.cpp / Q4_K_M,46.0085,47.68,llama.cpp / UD-Q4_K_XL,51.34,false,1.02075,51.34
+RTX 5060 Ti,Gemma 4 12B,,fit,false,3,speed,llama.cpp / Q4_K_M,46.0085,47.68,llama.cpp / UD-Q4_K_XL,51.34,false,1.70192,51.34
+RTX 5060 Ti,Gemma 4 12B,,fit,false,3,quality,llama.cpp / Q8_0,26.81276,30.435,llama.cpp / Q8_0,30.435,true,0,51.34
+RTX 5060 Ti,Gemma 4 26B,,fit,false,2,balanced,llama.cpp / UD-Q3_K_M,88.08636,105.72,llama.cpp / UD-Q3_K_M,105.72,true,0,105.72
+RTX 5060 Ti,Gemma 4 26B,,fit,false,2,speed,llama.cpp / UD-Q3_K_M,88.08636,105.72,llama.cpp / UD-Q3_K_M,105.72,true,0,105.72
+RTX 5060 Ti,Gemma 4 26B,,fit,false,2,quality,llama.cpp / UD-Q3_K_M,88.08636,105.72,llama.cpp / UD-Q3_K_M,105.72,true,0,105.72
+RTX 5080,Gemma 4 12B,,fit,false,2,balanced,llama.cpp / Q4_K_M,96.8644,92.345,llama.cpp / Q8_0,60.73,false,1.62538,92.345
+RTX 5080,Gemma 4 12B,,fit,false,2,speed,llama.cpp / Q4_K_M,96.8644,92.345,llama.cpp / Q4_K_M,92.345,true,0,92.345
+RTX 5080,Gemma 4 12B,,fit,false,2,quality,llama.cpp / Q8_0,57.15995,60.73,llama.cpp / Q8_0,60.73,true,0,92.345
+RTX PRO 6000,Gemma 4 12B,,fit,false,2,balanced,llama.cpp / Q8_0,104.64768,99.59,llama.cpp / Q8_0,99.59,true,0,147.015
+RTX PRO 6000,Gemma 4 12B,,fit,false,2,speed,llama.cpp / Q4_K_M,173.98609,147.015,llama.cpp / Q4_K_M,147.015,true,0,147.015
+RTX PRO 6000,Gemma 4 12B,,fit,false,2,quality,llama.cpp / Q8_0,104.64768,99.59,llama.cpp / Q8_0,99.59,true,0,147.015
+RTX PRO 6000,Gemma 4 26B,,fit,false,2,balanced,llama.cpp / Q8_0,177.94053,207.075,llama.cpp / Q8_0,207.075,true,0,222.035
+RTX PRO 6000,Gemma 4 26B,,fit,false,2,speed,llama.cpp / UD-Q4_K_M,228.53759,222.035,llama.cpp / Q8_0,207.075,false,1.11538,222.035
+RTX PRO 6000,Gemma 4 26B,,fit,false,2,quality,llama.cpp / Q8_0,177.94053,207.075,llama.cpp / Q8_0,207.075,true,0,222.035
+RTX PRO 6000,Gemma 4 31B,,fit,false,3,balanced,llama.cpp / Q4_K_M,73.87449,67.455,llama.cpp / Q8_0,43.085,false,0.02381,67.455
+RTX PRO 6000,Gemma 4 31B,,fit,false,3,speed,llama.cpp / Q4_K_M,73.87449,67.455,llama.cpp / Q4_K_M,67.455,true,0,67.455
+RTX PRO 6000,Gemma 4 31B,,fit,false,3,quality,llama.cpp / Q8_0,43.39687,43.085,llama.cpp / Q8_0,43.085,true,0,67.455
 DGX Spark,Qwen3.8 27B,128,fit,false,2,balanced,vLLM / NVFP4 mixed,10.24764,12.2,vLLM / NVFP4 mixed,12.2,true,0,12.2
 DGX Spark,Qwen3.8 27B,128,fit,false,2,speed,vLLM / NVFP4 mixed,10.24764,12.2,vLLM / NVFP4 mixed,12.2,true,0,12.2
 DGX Spark,Qwen3.8 27B,128,fit,false,2,quality,vLLM / NVFP4 mixed,10.24764,12.2,vLLM / NVFP4 mixed,12.2,true,0,12.2
-Mac M4 Max,Qwen3.8 27B,128,fit,false,9,balanced,MLX-LM / MLX 4-bit,28.42248,29.9,MLX-LM / MLX 4-bit,29.9,true,0,29.9
-Mac M4 Max,Qwen3.8 27B,128,fit,false,9,speed,llama.cpp / UD-IQ2_XXS,47.28848,24.2,MLX-LM / MLX 4-bit,29.9,false,15.15446,29.9
-Mac M4 Max,Qwen3.8 27B,128,fit,false,9,quality,llama.cpp / UD-Q6_K_XL,18.36749,17.2,llama.cpp / Q8_0,15.697,false,0.1961,29.9
-RTX 4090,Muse Glimmer 1.5,,fit,false,3,balanced,llama.cpp / UD-Q4_K_XL,53.72527,55.1789,llama.cpp / UD-Q4_K_XL,55.1789,true,0,77.6
-RTX 4090,Muse Glimmer 1.5,,fit,false,3,speed,llama.cpp / Ora 3.1 bpw,70.45439,68.9,llama.cpp / Ora 3.1 bpw,68.9,true,0,77.6
-RTX 4090,Muse Glimmer 1.5,,fit,false,3,quality,llama.cpp / UD-Q4_K_XL,53.72527,55.1789,llama.cpp / UD-Q4_K_XL,55.1789,true,0,77.6
+Mac M4 Max,Qwen3.8 27B,128,fit,false,9,balanced,MLX-LM / MLX 4-bit,28.42649,29.9,MLX-LM / MLX 4-bit,29.9,true,0,29.9
+Mac M4 Max,Qwen3.8 27B,128,fit,false,9,speed,llama.cpp / UD-IQ2_XXS,47.29515,24.2,MLX-LM / MLX 4-bit,29.9,false,15.15446,29.9
+Mac M4 Max,Qwen3.8 27B,128,fit,false,9,quality,llama.cpp / UD-Q6_K_XL,18.37007,17.2,llama.cpp / Q8_0,15.697,false,0.1961,29.9
+RTX 4090,Muse Glimmer 1.5,,fit,false,3,balanced,llama.cpp / UD-Q4_K_XL,53.72567,55.1789,llama.cpp / UD-Q4_K_XL,55.1789,true,0,77.6
+RTX 4090,Muse Glimmer 1.5,,fit,false,3,speed,llama.cpp / Ora 3.1 bpw,70.45492,68.9,llama.cpp / Ora 3.1 bpw,68.9,true,0,77.6
+RTX 4090,Muse Glimmer 1.5,,fit,false,3,quality,llama.cpp / UD-Q4_K_XL,53.72567,55.1789,llama.cpp / UD-Q4_K_XL,55.1789,true,0,77.6
 RTX 5090,GLM-5.3 Flash,32,ssd,false,2,balanced,InferSSD / UD-IQ2_XXS,10.85392,10.895,InferSSD / UD-Q4_K_XL,5.751,false,9.88171,10.895
 RTX 5090,GLM-5.3 Flash,32,ssd,false,2,speed,InferSSD / UD-IQ2_XXS,10.85392,10.895,InferSSD / UD-IQ2_XXS,10.895,true,0,10.895
 RTX 5090,GLM-5.3 Flash,32,ssd,false,2,quality,InferSSD / UD-Q4_K_XL,4.93695,5.751,InferSSD / UD-Q4_K_XL,5.751,true,0,10.895
+RTX 5070,Qwen4 35B-A3B,32,ram,false,2,balanced,Strata / UD-IQ4_XS,103.09583,121.6,Strata / UD-IQ4_XS,121.6,true,0,121.6
+RTX 5070,Qwen4 35B-A3B,32,ram,false,2,speed,Strata / UD-IQ4_XS,103.09583,121.6,Strata / UD-IQ4_XS,121.6,true,0,121.6
+RTX 5070,Qwen4 35B-A3B,32,ram,false,2,quality,Strata / UD-IQ4_XS,103.09583,121.6,Strata / UD-IQ4_XS,121.6,true,0,121.6
 RTX 5080 Laptop,Inkling 2 Mini,32,ram,false,3,balanced,llama.cpp / UD-IQ4_XS,65.93288,89.7,llama.cpp / UD-IQ4_XS,89.7,true,0,89.7
 RTX 5080 Laptop,Inkling 2 Mini,32,ram,false,3,speed,llama.cpp / UD-IQ4_XS,65.93288,89.7,llama.cpp / UD-IQ4_XS,89.7,true,0,89.7
 RTX 5080 Laptop,Inkling 2 Mini,32,ram,false,3,quality,llama.cpp / UD-IQ4_XS,65.93288,89.7,llama.cpp / UD-IQ4_XS,89.7,true,0,89.7
-Mac M3 Ultra,Gemma 4 26B,512,fit,false,5,balanced,llama.cpp / UD-Q8_K_XL,94.64578,84.9,llama.cpp / UD-Q8_K_XL,84.9,true,0,96.71
-Mac M3 Ultra,Gemma 4 26B,512,fit,false,5,speed,MLX-LM / MLX 4-bit,129.68015,96.71,MLX-LM / MLX 4-bit,96.71,true,0,96.71
-Mac M3 Ultra,Gemma 4 26B,512,fit,false,5,quality,llama.cpp / UD-Q8_K_XL,94.64578,84.9,llama.cpp / UD-Q8_K_XL,84.9,true,0,96.71
+Mac M3 Ultra,Gemma 4 26B,512,fit,false,5,balanced,llama.cpp / UD-Q8_K_XL,93.83348,84.9,llama.cpp / UD-Q8_K_XL,84.9,true,0,96.71
+Mac M3 Ultra,Gemma 4 26B,512,fit,false,5,speed,MLX-LM / MLX 4-bit,128.56716,96.71,MLX-LM / MLX 4-bit,96.71,true,0,96.71
+Mac M3 Ultra,Gemma 4 26B,512,fit,false,5,quality,llama.cpp / UD-Q8_K_XL,93.83348,84.9,llama.cpp / UD-Q8_K_XL,84.9,true,0,96.71
+RTX 5070,Qwen3.6 35B-A3B,32,ram,false,2,balanced,llama.cpp / UD-IQ4_NL + MTP,47.67811,67.82708,llama.cpp / UD-IQ4_NL + MTP,67.82708,true,0,67.82708
+RTX 5070,Qwen3.6 35B-A3B,32,ram,false,2,speed,llama.cpp / UD-IQ4_NL + MTP,47.67811,67.82708,llama.cpp / UD-IQ4_NL + MTP,67.82708,true,0,67.82708
+RTX 5070,Qwen3.6 35B-A3B,32,ram,false,2,quality,llama.cpp / UD-IQ4_NL + MTP,47.67811,67.82708,llama.cpp / UD-IQ4_NL + MTP,67.82708,true,0,67.82708
 RTX 5090,DeepSeek V4.1 Flash,32,ssd,false,2,balanced,InferSSD / UD-Q4_K_XL,6.10268,7.996,InferSSD / UD-Q4_K_XL,7.996,true,0,20.471
 RTX 5090,DeepSeek V4.1 Flash,32,ssd,false,2,speed,InferSSD / GSQ IQ1_M,13.19467,20.471,InferSSD / GSQ IQ1_M,20.471,true,0,20.471
 RTX 5090,DeepSeek V4.1 Flash,32,ssd,false,2,quality,InferSSD / UD-Q4_K_XL,6.10268,7.996,InferSSD / UD-Q4_K_XL,7.996,true,0,20.471
-RTX 5060 Ti,Muse Glimmer 1.5,,fit,false,2,balanced,llama.cpp / Ora 3.1 bpw,31.77894,33.1,llama.cpp / Ora 3.1 bpw,33.1,true,0,36.5
-RTX 5060 Ti,Muse Glimmer 1.5,,fit,false,2,speed,llama.cpp / Ora 3.1 bpw,31.77894,33.1,llama.cpp / Ora 3.1 bpw,33.1,true,0,36.5
-RTX 5060 Ti,Muse Glimmer 1.5,,fit,false,2,quality,llama.cpp / Ora 3.1 bpw,31.77894,33.1,llama.cpp / Ora 3.1 bpw,33.1,true,0,36.5
-RTX PRO 6000,Qwen3.8 27B,,fit,false,2,balanced,vLLM / NVFP4 mixed,65.41813,72.91,vLLM / NVFP4 mixed,72.91,true,0,72.91
-RTX PRO 6000,Qwen3.8 27B,,fit,false,2,speed,vLLM / NVFP4 mixed,65.41813,72.91,vLLM / NVFP4 mixed,72.91,true,0,72.91
-RTX PRO 6000,Qwen3.8 27B,,fit,false,2,quality,vLLM / BF16,26.58652,28.92401,vLLM / BF16,28.92401,true,0,72.91
-RTX 5070,Gemma 4 12B,,fit,false,2,balanced,llama.cpp / UD-Q5_K_XL,57.5894,62.76,llama.cpp / UD-Q5_K_XL,62.76,true,0,62.76
-RTX 5070,Gemma 4 12B,,fit,false,2,speed,llama.cpp / UD-Q5_K_XL,57.5894,62.76,llama.cpp / UD-Q5_K_XL,62.76,true,0,62.76
-RTX 5070,Gemma 4 12B,,fit,false,2,quality,llama.cpp / UD-Q5_K_XL,57.5894,62.76,llama.cpp / UD-Q5_K_XL,62.76,true,0,62.76
+RTX 5060 Ti,Muse Glimmer 1.5,,fit,false,2,balanced,llama.cpp / Ora 3.1 bpw,31.77904,33.1,llama.cpp / Ora 3.1 bpw,33.1,true,0,36.5
+RTX 5060 Ti,Muse Glimmer 1.5,,fit,false,2,speed,llama.cpp / Ora 3.1 bpw,31.77904,33.1,llama.cpp / Ora 3.1 bpw,33.1,true,0,36.5
+RTX 5060 Ti,Muse Glimmer 1.5,,fit,false,2,quality,llama.cpp / Ora 3.1 bpw,31.77904,33.1,llama.cpp / Ora 3.1 bpw,33.1,true,0,36.5
+RTX PRO 6000,Qwen3.8 27B,,fit,false,2,balanced,vLLM / NVFP4 mixed,65.41816,72.91,vLLM / NVFP4 mixed,72.91,true,0,72.91
+RTX PRO 6000,Qwen3.8 27B,,fit,false,2,speed,vLLM / NVFP4 mixed,65.41816,72.91,vLLM / NVFP4 mixed,72.91,true,0,72.91
+RTX PRO 6000,Qwen3.8 27B,,fit,false,2,quality,vLLM / BF16,26.58653,28.92401,vLLM / BF16,28.92401,true,0,72.91
+RTX 5070,Gemma 4 12B,,fit,false,2,balanced,llama.cpp / UD-Q5_K_XL,57.58946,62.76,llama.cpp / UD-Q5_K_XL,62.76,true,0,62.76
+RTX 5070,Gemma 4 12B,,fit,false,2,speed,llama.cpp / UD-Q5_K_XL,57.58946,62.76,llama.cpp / UD-Q5_K_XL,62.76,true,0,62.76
+RTX 5070,Gemma 4 12B,,fit,false,2,quality,llama.cpp / UD-Q5_K_XL,57.58946,62.76,llama.cpp / UD-Q5_K_XL,62.76,true,0,62.76

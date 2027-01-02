@@ -168,7 +168,7 @@ function simpleChecks(plans) {
     const allocationOnly=allocation(t,h,m,f,e,referenceRam(t,h),4096);
     const rows=observed.rows.filter(r=>!r.onlyRange);
     assert(rows.length && rows.every(r=>usableTiming(r) && !r.draft && tupleKey(r)===tupleKey(p)));
-    const forced=rows.every(r=>r.offload);
+    const forced=rows.every(r=>r.offload || r.expertOffload);
     const long=rows.every(r=>!atDepth(r,4096));
     const data=[name(h),MODELS[m].n,ENG[e].n,F[f].n,m+'/'+f,!p.draft,observed.codeOnly,long,forced,
       observed.tuned,allocationOnly.place,rounded(observed.tps)];
@@ -176,8 +176,8 @@ function simpleChecks(plans) {
       skipped++;
       data.push('','','','','','');
     } else {
-      const samples=references.filter(r=>r.key!==tupleKey(p));
-      const y=makeEstimator(samples)(blindTarget(allocationOnly));
+      const samples=comparisonSamples(t).filter(r=>r.key!==tupleKey(p));
+      const y=makeEstimator(samples,t==='mac')(blindTarget(allocationOnly));
       assert(!y.anchor && y.tps>0 && samples.every(s=>tupleKey(s)!==tupleKey(p)));
       const error=absoluteError(y.tps,observed.tps);
       const hit=y.lo<=observed.tps && observed.tps<=y.hi;
@@ -205,8 +205,49 @@ function simpleChecks(plans) {
   const raw=percent(median(trials.map(r=>r.raw))), inside=trials.filter(r=>r.hit).length;
   console.log('Simple estimates',metrics,{raw,inside,skipped});
   return {metrics,raw,inside,skipped,transfer:transferChecks(trials),community:checkContributors(),projection:checkDraftProjection(plans),
-    repeat:checkStudyRanks(plans),
+    apple:checkMacFamilies(trials),repeat:checkStudyRanks(plans),
     ranking:checkSimpleRanks(plans,trials)};
+}
+
+// Hide every chip in one generation, including Pro, Max and Ultra. Compare
+// the same held-out measurements with and without cross-chip shrinkage.
+function checkMacFamilies(trials) {
+  const table=[['Hidden generation','Device','Model','Engine','Build ID','Reported tok/s',
+    'Traffic model tok/s','Original pooled tok/s','Chip adjustment tok/s','Without source studies tok/s',
+    'Original error %','Adjusted error %','Without source studies error %','Specified protocol',
+    'Reports CSV rows','Open setup']];
+  const results=[], mac=trials.filter(x=>x.p.t==='mac');
+  const generation=h=>/^m\d+/.exec(h)?.[0];
+  const extra=macReferences.slice(references.length);
+  assert.equal(new Set(macReferences.map(x=>x.key)).size,new Set(references.map(x=>x.key)).size+extra.length);
+  for (const x of extra) {
+    assert(x.t==='mac' && x.place==='fit' && x.rows.every(r=>r.ram>=x.need && !r.otherProtocol &&
+      !r.draft && !r.offload && !r.onlyRange && atDepth(r,4096)));
+  }
+  for (const [family,group] of grouped(mac,x=>generation(x.p.h))) {
+    assert(family);
+    const keep=x=>x.t!=='mac' || generation(x.h)!==family;
+    const others=macReferences.filter(keep);
+    const pooled=makeEstimator(references.filter(keep)), adjusted=makeEstimator(others,true);
+    const errors=[];
+    for (const {p,predicted} of group) {
+      const {h,m,e,f,plain}=p, studies=new Set(plain.rows.map(studyOf));
+      const independent=others.filter(x=>x.rows.every(r=>!studies.has(studyOf(r))));
+      const target=blindTarget(predicted);
+      const old=pooled(target), fresh=adjusted(target), unseen=makeEstimator(independent,true)(target);
+      assert(!old.anchor && !fresh.anchor && !unseen.anchor && fresh.tps>0 && unseen.tps>0);
+      const rates=[old.tps,fresh.tps,unseen.tps];
+      const pct=rates.map(x=>absoluteError(x,plain.tps));
+      errors.push(pct);
+      table.push([family.toUpperCase(),name(h),MODELS[m].n,ENG[e].n,m+'/'+f,
+        ...[plain.tps,fresh.baseline,...rates,...pct].map(rounded),plain.rows.every(r=>!r.otherProtocol),
+        reportNumbers(plain.rows.filter(r=>!r.onlyRange)),setupLink(p,{tab:'src'})]);
+    }
+    results.push([family.toUpperCase(),group.length,...[0,1,2].map(i=>percent(median(errors.map(v=>v[i]))))]);
+  }
+  assert.equal(table.length,1+mac.length);
+  artifact('audit/apple-transfer.csv',csv(table));
+  return {additional:extra.length,results};
 }
 
 // Asking about a new card can be harder than filling one missing benchmark.
@@ -226,9 +267,9 @@ function transferChecks(trials) {
       const {h,m,e,f,plain}=p;
       const studies=new Set(plain.rows.map(studyOf));
       const value=dimension==='key'?tupleKey(p):p[dimension];
-      const id=JSON.stringify([value,excludeStudies?[...studies].sort():[]]);
+      const id=JSON.stringify([p.t==='mac',value,excludeStudies?[...studies].sort():[]]);
       if (!fits.has(id)) {
-        const samples=references.filter(r=>r[dimension]!==value &&
+        const samples=comparisonSamples(p.t).filter(r=>r[dimension]!==value &&
           (!excludeStudies || !r.rows.some(row=>studies.has(studyOf(row)))));
         assert(samples.length);
         for (const r of samples) {
@@ -236,7 +277,7 @@ function transferChecks(trials) {
           assert(r.rows.every(row=>dimension==='key'?tupleKey(row)!==value:row[dimension]!==value));
           if (excludeStudies) assert(r.rows.every(row=>!studies.has(studyOf(row))));
         }
-        fits.set(id,{estimate:makeEstimator(samples),n:samples.length});
+        fits.set(id,{estimate:makeEstimator(samples,p.t==='mac'),n:samples.length});
       }
       const {estimate,n}=fits.get(id);
       const y=estimate(blindTarget(predicted));
@@ -413,7 +454,8 @@ function checkSimpleRanks(plans,trials) {
     if (runs.length<2) continue;
     // Hide all timings for the device/model pair, restrict both rankings
     // to base point results, then reveal the published speeds and rerank.
-    const fit=makeEstimator(references.filter(x=>simplePair(x)!==pair));
+    const type=runs[0].p.t;
+    const fit=makeEstimator(comparisonSamples(type).filter(x=>simplePair(x)!==pair),type==='mac');
     test('Pair hidden',runs.map(r=>r.p),runs.map(({predicted:p})=>({...p,...fit(blindTarget(p))})));
   }
   console.log('Default ranking tests',groups);

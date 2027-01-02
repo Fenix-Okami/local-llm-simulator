@@ -38,6 +38,7 @@ class Page(HTMLParser):
     def __init__(self, data):
         super().__init__()
         self.rows, self.values = [], {}
+        self.performance, self.number, self.date = {}, "", ""
         self.key = self.source = self.title = self.tag = self.value = ""
         self.row = self.cell = None
         self.feed(data)
@@ -55,7 +56,9 @@ class Page(HTMLParser):
             self.cell[2] = attr.get("data-tip", "")
         if attr.get("id") == "share-input":
             self.source = attr.get("value", "")
-        if tag == "h1" or attr.get("class") in ("detail-label", "detail-value"):
+        if self.title and not self.source and re.match(r"\d{4}-\d\d-\d\d ", attr.get("data-tip", "")):
+            self.date = attr["data-tip"][:10]
+        if tag == "h1" or attr.get("class") in ("detail-label", "detail-value", "perf-number", "perf-label"):
             self.tag = tag if tag == "h1" else attr["class"]
             self.value = ""
 
@@ -73,6 +76,13 @@ class Page(HTMLParser):
         if tag == "tr" and self.row:
             self.rows.append(self.row)
             self.row = None
+        if tag == "div" and self.tag in ("perf-number", "perf-label"):
+            if self.tag == "perf-number":
+                self.number = self.value.strip()
+            elif self.number:
+                self.performance[self.value.strip()] = self.number
+                self.number = ""
+            self.tag = ""
         if tag in ("span", "h1") and self.tag:
             if self.tag == "h1":
                 self.title = self.value.strip()
@@ -82,7 +92,32 @@ class Page(HTMLParser):
                 self.values[self.key] = self.value.strip()
             self.tag = ""
 
+    def settings(self):
+        flags = [self.values.get("benchmark_context", "")]
+        for name, label in (("dflash_enabled", "DFlash"), ("mtp_enabled", "Lightning MTP"),
+                            ("vlm_mtp_enabled", "VLM MTP"), ("turboquant_kv_enabled", "TurboQuant KV"),
+                            ("a8_prefill_enabled", "INT8 Activation Prefill"),
+                            ("ssd_offload", "SSD offload"), ("specprefill_enabled", "SpecPrefill"),
+                            ("moe_expert_offload_enabled", "Expert offload")):
+            if self.values.get(name) == "true":
+                fraction = self.values.get("moe_expert_offload_resident_fraction", "")
+                if label == "Expert offload" and re.fullmatch(r"[01](?:\.\d+)?", fraction):
+                    assert 0 <= float(fraction) <= 1
+                    label += f" ({float(fraction):.0%} resident setting)"
+                flags.append(label)
+        return ", ".join(filter(None, flags))
+
     def samples(self):
+        # A standalone test can have a Performance card without a table
+        # of sibling context runs. Use the exact context, never a rounded
+        # value such as "195k", and never the concurrent throughput panel.
+        stats, v = self.performance, self.values
+        if (self.source.startswith(URL) and "PP tok/s" in stats and "TG tok/s" in stats
+                and all(k in v for k in ("Chip", "Memory", "Context", "oMLX"))):
+            context = v["Context"].replace(",", "")
+            if context.isdigit() and int(context) in {1024 * 2**i for i in range(9)}:
+                yield (self.source, v["Chip"], v["Memory"], self.title, stats["PP tok/s"],
+                       stats["TG tok/s"], self.settings(), v["oMLX"], self.date, int(context))
         for row in self.rows:
             cells = [cell[0] for cell in row]
             if len(cells) == 10 and cells[5].lower() == "4k":
@@ -99,15 +134,8 @@ class Page(HTMLParser):
                     continue
                 _, pp, tg, _, key = cells
                 link = self.source if key == "current" else row[4][1]
-                flags = [v.get("benchmark_context", "")]
-                for name, label in (("dflash_enabled", "DFlash"), ("mtp_enabled", "Lightning MTP"),
-                                    ("vlm_mtp_enabled", "VLM MTP"), ("turboquant_kv_enabled", "TurboQuant KV"),
-                                    ("a8_prefill_enabled", "INT8 Activation Prefill"),
-                                    ("ssd_offload", "SSD offload"), ("specprefill_enabled", "SpecPrefill")):
-                    if v.get(name) == "true":
-                        flags.append(label)
                 yield (link, v["Chip"], v["Memory"], self.title, pp, tg,
-                       ", ".join(filter(None, flags)), v["oMLX"], "", ctx)
+                       self.settings(), v["oMLX"], "", ctx)
 
 
 def collect(paths):
@@ -115,7 +143,7 @@ def collect(paths):
     files = dict(registry["files"])
     assert len(files) == len(registry["files"]), "Ambiguous repository name"
     old = {tuple(row) for row in registry["old"]}
-    out, skipped = {}, Counter()
+    out, skipped, rejected = {}, Counter(), set()
     for folder in paths:
         for file in sorted(folder.iterdir()):
             if not file.is_file() or file.suffix not in ("", ".html", ".htm"):
@@ -130,6 +158,10 @@ def collect(paths):
                     continue
                 device, cores = CHIPS[card[1]], int(card[2])
                 name = model.lower().removeprefix("mlx-community--")
+                if "specprefill" in note.lower():
+                    # An abbreviated search result must never reintroduce
+                    # a run excluded when checking its complete recipe.
+                    rejected.add(link.rsplit("/", 1)[-1])
                 if name not in files or "specprefill" in note.lower():
                     skipped["different build or protocol"] += 1
                     continue
@@ -158,6 +190,8 @@ def collect(paths):
                     if prior[10]:
                         values[10] = prior[10]
                 out[key] = values
+    for key in rejected:
+        out.pop(key, None)
     print("Checked", len(out), "distinct additional timings.", dict(skipped))
     return [out[key] for key in sorted(out)]
 

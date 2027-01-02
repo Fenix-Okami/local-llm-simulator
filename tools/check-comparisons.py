@@ -122,10 +122,18 @@ def check_simple(directory, builds, keys, excluded):
         if release:
             assert all(x["Verified release commit"].startswith(x["Community commit"]) for x in release)
             assert [rows[int(i)] for i in r["Release reports CSV rows"].split()] == release
-            for speed, out in (("Generation tok/s", "Release chat tok/s"), ("Prose tok/s", "Release prose tok/s")):
-                assert abs(aggregate(release, speed) - float(r[out])) < .00001
+            assert abs(aggregate(release, "Generation tok/s") - float(r["Release decode tok/s"])) < .00001
+            work = list(dict.fromkeys(x["Workload"] or "unspecified" for x in release))
+            assert r["Release workload"] == " / ".join(work)
+            assert r["Release chat tok/s"] == (r["Release decode tok/s"] if work == ["conversation"] else "")
+            prose = [x for x in release if x["Prose tok/s"]]
+            if prose:
+                assert abs(aggregate(prose, "Prose tok/s") - float(r["Release prose tok/s"])) < .00001
+            else:
+                assert not r["Release prose tok/s"]
         else:
             assert not r["Release reports CSV rows"] and not r["Release chat tok/s"] and not r["Release prose tok/s"]
+            assert not r["Release decode tok/s"] and not r["Release workload"]
     assert next(measured, None) is None
     assert projected == stats["projectedDrafts"]
     assert n == stats["listed"] and all(0 not in flags for flags in slots.values())

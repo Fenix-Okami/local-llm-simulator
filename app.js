@@ -359,8 +359,8 @@ function tween(el,to,format) {
 
 // ---------- the result ----------
 const openTab = (k,title) => `<button type="button" class="inline" data-open="${k}">${title}</button>`;
-const contextNote = r=>r.ppTokens ? 'TG'+r.outputTokens+' · PP'+r.ppTokens :
-  r.localmaxxing ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
+const contextNote = r=>r.ppTokens ? 'TG'+r.outputTokens+' · PP'+r.ppTokens+(r.ctx?' · '+r.ctx.toLocaleString('en-US')+' context':'') :
+  (r.localmaxxing || (r.dataset && r.outputTokens && r.ctx!=null)) ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
   promptTier(r) ? promptTier(r)+' prompt tier' :
   r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'';
 function taskLabel(rows) {
@@ -390,9 +390,10 @@ function sourceSummary(p) {
       p.simple && r.longOnly && rows.length!==1 ? contextNote(r.rows[0]):'';
     const sampling=rows[0]?.temp!=null && rows.every(x=>x.temp===rows[0].temp) ?
       (rows[0].temp===0?'Greedy':'Temperature '+rows[0].temp) : '';
-    return [details,conditions,sampling,r.rows.every(x=>x.offload)?'CPU split':'',r.codeOnly?'Code only':'',
+    return [details,conditions,sampling,r.rows.every(x=>x.offload)?'CPU split':'',
+      r.rows.every(x=>x.expertOffload)?'Expert offload':'',r.codeOnly?'Code only':'',
       r.rows.every(x=>x.hardwareNote && x.hardwareNote===r.rows[0].hardwareNote)?esc(r.rows[0].hardwareNote):'',
-      taskLabel(r.rows),
+      taskLabel(r.rows),esc(r.method || ''),
       r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
   }
   const pred = p.prediction;
@@ -431,7 +432,8 @@ function recommendation(p) {
   }
   if (!best) return p.manual ? 'This setup requires manual review.' : 'No automatic pick for this device and model.';
   const kind = best.kind==='estimate'?'estimated':best.kind==='range'?'reported range':'reported';
-  const why = best.report?.rows.every(r=>r.offload) ? 'was tested with CPU offload' :
+  const why = best.report?.rows.every(r=>r.expertOffload) ? 'used expert offloading in the benchmark' :
+    best.report?.rows.every(r=>r.offload) ? 'was tested with CPU offload' :
     best.report?.rows.every(r=>r.fullGPU) ? 'ran entirely on the GPU' :
     best.place==='fit' ? 'fits in fast memory' : best.place==='ram' ? 'uses some system RAM' : 'needs disk streaming';
   const alternatives = Object.values(comparison.choices).flatMap(c=>c.list)
@@ -511,6 +513,8 @@ function result() {
   if (p.simple && p.e==='basalt' && p.f && !p.conditional) notes.push('Basalt targets Blackwell.'+(p.draft?' The pack includes the drafter.':''));
   if (p.report?.other) notes.push((p.report.tuned?'Runs without the tuned expert cache':'Runs with a tuned expert cache')+' reported '+otherRate(p.report.other)+'.');
   if (p.report?.otherKV?.length) notes.push('Other reports included '+esc(otherKVSpeeds(p.report))+'.');
+  for (const option of p.report?.otherMethods||[])
+    notes.push(esc(option.method || 'An unspecified drafting method')+' reached '+otherRate(option)+'.');
   if (p.report?.kvType && p.report.kvType!=='F16' && !p.kvMode) notes.push('The memory budget assumes FP16 KV.');
   if (p.report?.rows.every(r=>r.serverMiB)) {
     const peak=Math.max(...p.report.rows.map(r=>r.serverMiB));
@@ -710,7 +714,7 @@ function runTable(rows) {
     const build=(pack || r.preview ? external(reportFile(r),pack?F[r.f].n:r.quant) : esc(r.quant||'Unspecified'))+
       (helper?' + '+external(companionURL(helper),helper[0]):'');
     const value = r.onlyRange ? '' : (r.approx?'≈':'')+exact(r.tps)+(r.prose?`<small>Chat</small>${exact(r.prose)}<small>Prose</small>`:'');
-    const prompt = [[r.pp,''],[r.pp16,'16K'],[r.pp64,'64K']].filter(([v])=>v)
+    const prompt = [[r.pp,''],[r.pp16,'16K'],[r.pp32,'32K'],[r.pp64,'64K']].filter(([v])=>v)
       .map(([v,label])=>exact(v)+(label?`<small>${label}</small>`:'')).join('') || '—';
     const also = [[r.structured,'Structured'],[r.weighted,'Weighted mix']].filter(([v])=>v)
       .map(([v,label])=>label+' '+exact(v)+' tok/s').join(' · ');
@@ -937,10 +941,58 @@ function standardPrompts(rows) {
     <div class="wrap"><table class="tb prompts"><thead><tr><th>Quant and engine</th><th>Settings</th>
       <th>Reasoning</th><th>Code</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
+// Keep the depth used to read a benchmark separate from the simulated
+// memory budget. Changing this control never changes the selection or rank.
+let codingDepth=2048;
+function comparisonTest(rows) {
+  if (!S.simple) return '';
+  const sweep=rows.filter(r=>r.codingSweep && usableTiming(r));
+  if (sweep.length) {
+    const depths=[...new Set(sweep.map(r=>r.ctx))].sort((a,b)=>a-b);
+    const options=depths.map(d=>`<option value="${d}"${d===codingDepth?' selected':''}>${d.toLocaleString('en-US')} tokens</option>`).join('');
+    return `<h3>DGX Spark · Qwen4 code</h3>
+      <p class="lead">${external(SRC[sweep[0].src][1],'pors')} tested each setting three times on one Spark.
+        These are median generation rates in tok/s for 256 output tokens. MTP used two draft steps and DFlash 2 used seven.
+        <a href="audit/spark.csv" download>Download trials</a></p>
+      <label class="test-depth">Prompt length <select id="codingDepth">${options}</select></label>
+      <div class="wrap" id="codingTable" aria-live="polite">${codingTable(sweep,codingDepth)}</div>`;
+  }
+  const long=rows.filter(r=>r.study==='trap5' && r.window===174080 && usableTiming(r)).sort((a,b)=>a.ctx-b.ctx);
+  if (!long.length) return '';
+  const r=long[0];
+  return `<h3>RTX 5070 · prompt length</h3>
+    <p class="lead">${external(SRC[r.src][1],'trap5')} ran ${formatButton(r,F[r.f].n)} on llama.cpp ${esc(r.ver)} with
+      ${r.cpuMoe} expert layers on the CPU, Q4_0 KV and a 170K context window.</p>
+    <div class="wrap"><table class="tb tests depth-test"><thead><tr><th>Input tokens</th><th>Prefill tok/s</th><th>Decode tok/s</th></tr></thead>
+      <tbody>${long.map(x=>`<tr><td>${x.ctx.toLocaleString('en-US')}</td><td>${x.pp?exact(x.pp):'—'}</td>
+        <td><span class="test-bar" style="--width:${x.tps/Math.max(...long.map(v=>v.tps))*100}%">${exact(x.tps)}</span></td></tr>`).join('')}</tbody></table></div>`;
+}
+function codingTable(rows,depth) {
+  const sets=grouped(rows.filter(r=>r.codingSweep && r.ctx===depth && usableTiming(r)),tupleKey);
+  const list=[...sets.values()].sort((a,b)=>Math.max(...b.map(x=>x.tps))-Math.max(...a.map(x=>x.tps)));
+  const fastest=Math.max(...list.flat().map(r=>r.tps));
+  const tr=list.map(group=>{
+    const r=group[0];
+    const cells=['','MTP','DFlash2'].map(method=>{
+      const x=group.find(t=>(t.method||'')===method);
+      if (!x) return '<td>—</td>';
+      const title=x.range?`Range ${x.range.map(exact).join('–')} tok/s`:'';
+      return `<td><span title="${title}" class="test-bar${x.tps===fastest?' best':''}" style="--width:${x.tps/fastest*100}%">${x.tps.toFixed(1)}</span></td>`;
+    }).join('');
+    return `<tr><td>${formatButton(r,F[r.f].n)}<small>${esc(ENG[r.e].n)}</small></td>${cells}</tr>`;
+  });
+  return `<table class="tb tests" aria-label="Code generation after ${depth} tokens"><thead><tr>
+    <th>Quant and engine</th><th>No draft</th><th>MTP</th><th>DFlash 2</th>
+    </tr></thead><tbody>${tr.join('')}</tbody></table>`;
+}
 function releaseDetails(p) {
   const r=releaseSample(p);
   if (!r) return '';
   const commit=ENG[p.e].commit, label=versionOf(p.e)+' · '+commit.slice(0,10);
+  if (r.prose==null) {
+    const workload=r.codeOnly?' on code':'';
+    return `<p class="lead">Reported on ${external(releaseURL(p.e,commit),label)} · ${exact(r.tps)} tok/s${workload}.</p>`;
+  }
   return `<p class="lead">Community runs on ${external(releaseURL(p.e,commit),label)} · ${r.n} ${r.n===1?'contributor':'contributors'} · ${exact(r.tps)} chat and ${exact(r.prose)} prose tok/s. The main comparison includes other builds when available.</p>`;
 }
 function projectionDetails(p) {
@@ -973,7 +1025,7 @@ function reports() {
   };
   const ct = cur.prediction?.anchor;
   const trial=cacheTrial();
-  return `${reportedList()}${standardPrompts(same)}${otherDevices()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
+  return `${comparisonTest(same)}${reportedList()}${standardPrompts(same)}${otherDevices()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
     <p class="lead">${desc} ${context} File links point to the reviewed downloads. Individual versions can differ.</p>
     ${releaseDetails(cur)}${projectionDetails(cur)}
     ${matches.some(r=>r.localmaxxing)?`<p class="lead">LocalMaxxing checks the prompt for Code v1 and Reasoning v1. Other submissions are labeled self-report. The window is the configured limit. Input and output counts describe the test. ${external(repoBase+'audit/localmaxxing.csv','Run data')}</p>`:''}
@@ -1350,6 +1402,11 @@ function pane(fresh) {
   const el=$('pane');
   extraRuns=[];
   el.innerHTML = V[S.tab]();
+  const picker=$('codingDepth');
+  if (picker) picker.onchange=()=>{
+    codingDepth=+picker.value;
+    $('codingTable').innerHTML=codingTable(byDeviceModel.get(S.h+'/'+S.m),codingDepth);
+  };
   for (const detail of el.querySelectorAll('[data-runs]')) {
     const rows=extraRuns[detail.dataset.runs];
     detail.ontoggle=()=>{

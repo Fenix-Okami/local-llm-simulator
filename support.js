@@ -174,6 +174,7 @@ function packReason(e,h,p) {
   if (p.blackwell && !BLACKWELL.includes(h)) return 'This recipe targets Blackwell GPUs.';
   if (p.f === 'tw4' && h !== 'rtx3090') return 'The overlay recipe was reviewed on the RTX 3090 only.';
   if (e === 'ds4' && p.m === 'ds41' && p.f === 'dmx' && HW[h]?.v === 'NVIDIA') return 'Only Q2 and TQ2 streaming were confirmed for DeepSeek V4.1 on single-device CUDA.';
+  if (e==='llama' && p.f==='dq4krouted' && h!=='spark') return 'This DwarfStar file was verified in llama.cpp on DGX Spark only.';
   if (p.cpu && keyOf(h) !== 'cpu') return 'CPU layout only.';
   if (e==='ollama' && p.mlxRuntime && !['mac','gpu'].includes(keyOf(h)) && h!=='spark')
     return 'This tag uses the MLX runner. Only Apple silicon and CUDA are covered for this build.';

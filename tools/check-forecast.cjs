@@ -28,7 +28,8 @@ function observations() {
     const r=p.report;
     items.push({key,h,m,e,f,device:name(h),model:MODELS[m].n,engine:ENG[e].n,quant:F[f].n,
       url:fileURL(PACK[m][f]),tps:p.tps,draft:!!p.draft,long:r.longOnly,
-      settings:[...new Set(r.rows.map(x=>x.work||'unspecified'))].join(' '),place:p.place,
+      settings:[...new Set(r.rows.map(x=>x.work||'unspecified'))].join(' '),
+      place:r.rows.every(x=>x.expertOffload)?'expert offload':p.place,
       sources:[...new Set(r.rows.map(x=>SRC[x.src][1]))].join(' '),link:setupLink(p,{tab:'src'})});
   }
   return items;

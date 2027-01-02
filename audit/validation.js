@@ -2,21 +2,21 @@
 const VALIDATION = [
   [
     "Build combination",
-    423,
-    9.8,
-    36.4
+    436,
+    10,
+    36.3
   ],
   [
     "Resident",
-    365,
+    376,
     8.7,
-    30.1
+    30.5
   ],
   [
     "GPU with RAM",
-    44,
-    26.3,
-    67.4
+    46,
+    26.4,
+    66.8
   ],
   [
     "Disk streaming",
@@ -38,27 +38,27 @@ const VALIDATION = [
   ],
   [
     "Entire device",
-    423,
-    11.8,
-    40.1
+    436,
+    12,
+    40.4
   ],
   [
     "Entire model",
-    423,
+    436,
     12.9,
-    39.6
+    39.5
   ],
   [
     "Entire engine",
-    423,
+    436,
     15.2,
-    39.2
+    38.6
   ],
   [
     "All contributing studies",
-    423,
-    12.3,
-    37.3
+    436,
+    12.4,
+    37.1
   ],
   [
     "Later collection",
@@ -75,14 +75,14 @@ const VALIDATION = [
   [
     "CPU and archived builds",
     8,
-    23.4,
+    23.5,
     73.2
   ],
   [
     "Desktop to laptop",
     2,
-    10.6,
-    16.9
+    10.4,
+    16.7
   ],
   [
     "GB10 free GiB stress test",
@@ -104,9 +104,9 @@ const VALIDATION = [
   ],
   [
     "8K from short runs",
-    41,
-    3,
-    12.4
+    47,
+    2.8,
+    17
   ],
   [
     "12K from short runs",
@@ -116,9 +116,9 @@ const VALIDATION = [
   ],
   [
     "16K from short runs",
-    91,
+    96,
     1.5,
-    7.7
+    9.1
   ],
   [
     "20K from short runs",
@@ -134,8 +134,8 @@ const VALIDATION = [
   ],
   [
     "32K from short runs",
-    48,
-    3.4,
+    57,
+    3.3,
     11.9
   ],
   [
@@ -146,9 +146,9 @@ const VALIDATION = [
   ],
   [
     "64K from short runs",
-    32,
-    5.8,
-    49.8
+    39,
+    5.5,
+    43
   ],
   [
     "96K from short runs",
@@ -158,15 +158,21 @@ const VALIDATION = [
   ],
   [
     "128K from short runs",
-    51,
-    14.7,
-    25.7
+    53,
+    13.5,
+    25.4
+  ],
+  [
+    "160K from short runs",
+    3,
+    12.3,
+    39.1
   ],
   [
     "192K from short runs",
-    3,
-    12.1,
-    34.5
+    2,
+    10.4,
+    11.8
   ],
   [
     "224K from short runs",
@@ -182,42 +188,42 @@ const VALIDATION = [
   ],
   [
     "Alternate KV at long context",
-    12,
-    5.1,
-    78.7
+    36,
+    5,
+    45.1
   ],
   [
     "Same targets from short runs",
-    45,
-    3.6,
-    15.1
+    51,
+    3.8,
+    14.1
   ],
   [
     "Closest shorter preset",
-    45,
-    1.6,
-    8.1
+    51,
+    2,
+    8.7
   ]
 ];
 const MEMORY_CHECK = [59,5.3,6.5];
 const SIMPLE_VALIDATION = [
   [
     "All base timings",
-    682,
-    12.6,
-    44.6
+    703,
+    13,
+    42.7
   ],
   [
     "Resident",
-    561,
-    10.4,
-    37.9
+    580,
+    10.7,
+    35.7
   ],
   [
     "GPU with RAM",
-    95,
-    27.2,
-    88.9
+    97,
+    29.7,
+    83.2
   ],
   [
     "Disk streaming",
@@ -227,23 +233,23 @@ const SIMPLE_VALIDATION = [
   ],
   [
     "Desktop RTX 50",
-    184,
-    8.9,
-    53.4
+    186,
+    9,
+    52.7
   ],
   [
     "Primary base timings",
-    525,
-    12.3,
-    42.3
+    539,
+    12.4,
+    40.6
   ],
   [
     "Short or unspecified, ordinary placement",
-    586,
-    11.1,
-    38.5
+    605,
+    11.2,
+    36.6
   ]
 ];
 const CONTRIBUTOR_CHECK = {"combinations":45,"tests":365,"chat":[12.4,34.8],"prose":[10.2,31.5]};
 const PROJECTION_CHECK = ["Desktop RTX 50 drafting",54,9.8,36.4];
-const TRANSFER_CHECK = [["Hardware",682,14.2,51.1],["Study and combination",682,14.9,44.7],["Hardware and study",682,15.7,50.4],["Model",682,15.2,46.1],["Engine",682,16.6,50]];
+const TRANSFER_CHECK = [["Hardware",703,14.4,48.6],["Study and combination",703,14.7,43.1],["Hardware and study",703,15.3,46],["Model",703,15.2,45.8],["Engine",703,17,46.5]];
