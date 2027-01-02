@@ -14,7 +14,7 @@ import tarfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-REV = "c749b1a7325c7ff77ede4847ae7479bc8905ccd6"
+REV = "cee3f40f022c6307ca85bf8042929d4d95397026"
 RUNS = "docs/community/runs/"
 CARDS = {
     ("RTX 5050", 8): "rtx5050",
@@ -66,6 +66,10 @@ MODELS = {
 # A generic NVFP4 or STQ label alone does not identify these packs.
 # The second value is the submission PR specifying the file or bitrate.
 PACKS = {
+    # The author identifies a particular published conversion in the
+    # submission. Q8_0 alone, for example, says nothing about the drafter.
+    "8ce881a77190": ("buq8mtp", 2287), "4ae9885dfd1f": ("buiq2xxs", 4732),
+    "e71989727bda": ("bfp8", 4210), "21549de876b7": ("bfp8", 4209),
     "02e31cdf2536": ("bnvfp4dq8", 639), "0b81bca8cfa9": ("bnvfp4dq8", 1201),
     "15f0655f44bf": ("bnvfp4dq6k", 1184), "45e416963bff": ("bnvfp4dq6k", 4176),
     "4af29e0d07f2": ("bnvfp4dq8", 4519), "4b3a9e7468a1": ("bnvfp4dq8", 2240),
@@ -172,12 +176,14 @@ def extract(rows, *, historical=False):
         else:
             assert r["draft_len_conv"] > 0 and r["draft_len_prose"] > 0
             assert 0 <= r["accept_conv_pct"] <= 100
+        metrics = [r[k] for k in ("decode_struct_tps", "prefill_16k_tps", "prefill_64k_tps", "decode_tps")]
+        assert all(v > 0 for v in metrics)
         counts["used"] += 1
         collected.append([slug, key, h, model, f, r["quant"], r["submitter"], r["date"],
                           r.get("engine_version", ""), r["commit"], r["os"], r["ram_gib"],
                           card["power_w"], r["kv"], r["decode_conv_tps"], r["decode_prose_tps"],
-                          r.get("accept_conv_pct"), r.get("ssd_experts", 0), pr])
-    assert sum(counts.values()) == (807 if historical else 951)
+                          r.get("accept_conv_pct"), r.get("ssd_experts", 0), pr, *metrics])
+    assert sum(counts.values()) == (807 if historical else 953)
     assert len({r[1] for r in collected}) == len(collected)
     if not historical:
         assert set(PACKS).issubset({r[1] for r in collected})

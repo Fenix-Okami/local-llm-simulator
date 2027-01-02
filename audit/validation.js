@@ -2,14 +2,14 @@
 const VALIDATION = [
   [
     "Build combination",
-    355,
-    9.9,
-    35.6
+    356,
+    9.8,
+    35.9
   ],
   [
     "Resident",
-    299,
-    8.5,
+    300,
+    8.4,
     30.1
   ],
   [
@@ -38,45 +38,45 @@ const VALIDATION = [
   ],
   [
     "Entire device",
-    355,
+    356,
     11.6,
     41.7
   ],
   [
     "Entire model",
-    355,
-    14.5,
-    42.6
+    356,
+    14.4,
+    42.5
   ],
   [
     "Entire engine",
-    355,
-    13.8,
-    40.2
+    356,
+    13.6,
+    40
   ],
   [
     "All contributing studies",
-    355,
-    12.6,
-    38
+    356,
+    12.4,
+    37.8
   ],
   [
     "Later collection",
     82,
-    9.3,
-    26
+    9.2,
+    26.1
   ],
   [
     "Field follow-up",
     7,
-    36.7,
+    36.8,
     69.7
   ],
   [
     "CPU and archived builds",
     8,
     23.4,
-    72.7
+    72.6
   ],
   [
     "Desktop to laptop",
@@ -146,9 +146,9 @@ const VALIDATION = [
   ],
   [
     "64K from short runs",
-    22,
-    5.2,
-    40.6
+    24,
+    5.4,
+    42.3
   ],
   [
     "96K from short runs",
@@ -158,9 +158,9 @@ const VALIDATION = [
   ],
   [
     "128K from short runs",
-    21,
-    6.7,
-    125.7
+    22,
+    7,
+    115.8
   ],
   [
     "192K from short runs",
@@ -169,10 +169,16 @@ const VALIDATION = [
     34.5
   ],
   [
-    "256K from short runs",
+    "224K from short runs",
     3,
-    1.8,
-    14.4
+    5.2,
+    17.5
+  ],
+  [
+    "256K from short runs",
+    1,
+    0.6,
+    0.6
   ],
   [
     "Alternate KV at long context",
@@ -182,60 +188,60 @@ const VALIDATION = [
   ],
   [
     "Same targets from short runs",
-    44,
-    3.7,
-    15.3
+    45,
+    3.8,
+    15.1
   ],
   [
     "Closest shorter preset",
-    44,
-    1.5,
-    6.9
+    45,
+    1.6,
+    8.1
   ]
 ];
 const MEMORY_CHECK = [59,5.3,6.5];
 const SIMPLE_VALIDATION = [
   [
     "All base timings",
-    522,
+    546,
     12.4,
-    43.1
+    42.4
   ],
   [
     "Resident",
-    410,
-    9.8,
-    35.3
+    433,
+    9.9,
+    34.5
   ],
   [
     "GPU with RAM",
-    86,
-    26.7,
-    86
+    87,
+    26.5,
+    83.2
   ],
   [
     "Disk streaming",
     26,
-    33.1,
+    34.2,
     62
   ],
   [
     "Desktop RTX 50",
-    146,
+    148,
     10.2,
-    61.7
+    61.9
   ],
   [
     "Primary base timings",
-    429,
-    11.8,
-    41.1
+    447,
+    11.6,
+    40.9
   ],
   [
     "Short or unspecified, ordinary placement",
-    462,
-    11.1,
-    38.6
+    483,
+    11.2,
+    38.5
   ]
 ];
 const CONTRIBUTOR_CHECK = {"combinations":45,"tests":365,"chat":[12.4,34.8],"prose":[10.2,31.5]};

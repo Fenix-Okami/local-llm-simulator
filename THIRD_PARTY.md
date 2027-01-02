@@ -1,6 +1,6 @@
 # Third-party notices
 
-[Basalt community benchmarks](https://github.com/jesdga95/basalt/tree/c749b1a7325c7ff77ede4847ae7479bc8905ccd6/docs/community/runs) are reproduced in part, filtered and reformatted in `basalt-runs.js` and the audit exports. The individual authors and their original submissions are cited in the simulator and in [reports.csv](audit/reports.csv).
+[Basalt community benchmarks](https://github.com/jesdga95/basalt/tree/cee3f40f022c6307ca85bf8042929d4d95397026/docs/community/runs) are reproduced in part, filtered and reformatted in `basalt-runs.js` and the audit exports. The individual authors and their original submissions are cited in the simulator and in [reports.csv](audit/reports.csv).
 
 MIT License
 
@@ -23,5 +23,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The [pack comparisons](AUDIT.md#basalt-pack-comparisons) include numeric observations from individual Hugging Face cards and the raw trials published by PaulShroom. Each report links to the original author's pinned file. The file index lists sizes and identifiers from the registry and the Basalt headers. Model weights remain with the publishers under their own terms.
 
 See [the audit credits](AUDIT.md#credits) for additional data sources, changes and licenses.

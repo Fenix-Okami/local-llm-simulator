@@ -15,9 +15,15 @@ function simpleMatrix(devices) {
     assert(PACK[run.m]?.[run.f] && formatsOf(run.e,run.m,run.h).includes(run.f),run.src);
     assert(!run.peak && !run.laptop && (!run.limitGiB || run.limitGiB>=HW[run.h]?.use) && run.work!=='structured',run.src);
     eligible.add(tupleKey(run));
-    if (!run.community) continue;
+    if (!communityPreset(run)) continue;
     assert(BLACKWELL.includes(run.h) && run.e==='basalt' && run.prose>0 && run.hostGiB>0,run.src);
     assert.equal(run.draft,run.m!=='glm',run.src);
+    assert([run.structured,run.pp16,run.pp64,run.weighted].every(v=>Number.isFinite(v) && v>0),run.src);
+    if (!run.community) {
+      assert(SRC[run.src][1].endsWith('/benchmarks/'+run.id+'.json') && run.packRef,run.src);
+      assert(!BASALT_RUNS.some(row=>row[1]===run.id),'Duplicate public benchmark '+run.id);
+      continue;
+    }
     assert(SRC[run.src][1].includes('/'+BASALT_COMMIT+'/docs/community/runs/') && !original.has(run.id));
     original.set(run.id,run);
   }
@@ -94,8 +100,8 @@ function simpleMatrix(devices) {
             const medianOfStudies=median([...byStudy.values()].map(rs=>median(rs.map(r=>r.onlyRange?median(r.range):r.tps))));
             assert.equal(p.tps,medianOfStudies,key);
             assert.equal(p.report.n,byStudy.size,key);
-            if (p.report.rows.some(r=>r.community)) {
-              assert(p.report.rows.every(r=>r.community && r.draft===p.draft),key);
+            if (p.report.rows.some(communityPreset)) {
+              assert(p.report.rows.every(r=>communityPreset(r) && r.draft===p.draft),key);
               assert.equal(p.report.prose,median([...byStudy.values()].map(rs=>median(rs.map(r=>r.prose)))),key);
             }
           } else {
@@ -128,6 +134,7 @@ function simpleMatrix(devices) {
   assert.equal(picks.length-1,stats.devices*stats.models);
   const counts={all:EVIDENCE.length,eligible:reached.size,
     simpleOnly:EVIDENCE.filter(r=>r.combo).length,community:original.size,
+    standalonePreset:EVIDENCE.filter(r=>!r.community && communityPreset(r)).length,
     communityContributors:new Set([...original.values()].map(studyOf)).size,
     communityCombinations:new Set([...original.values()].map(tupleKey)).size,
     releaseRuns:[...original.values()].filter(onRelease).length,

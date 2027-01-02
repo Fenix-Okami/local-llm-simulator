@@ -366,7 +366,7 @@ function sourceSummary(p) {
   if (p.caution) return 'Prefill failed in a published test. Manual review only. '+openTab('src','View report');
   if (p.report) {
     const r = p.report, rows = r.rows.filter(x=>!x.onlyRange), n = rows.length;
-    if (r.rows.every(x=>x.community)) {
+    if (r.rows.every(communityPreset)) {
       return [`${r.n} Basalt ${r.n===1?'contributor':'contributors'}`,'Conversation',
         n>1 ? interval(p)+' tok/s' : '',r.prose ? 'Prose '+esc(reportedRate(r.prose))+' tok/s':'',
         openTab('src','View reports')].filter(Boolean).join(' · ');
@@ -479,6 +479,8 @@ function result() {
   }
   if (p.staged) $('tH').textContent+=' Text only. Vision uses '+gib(p.staged)+' of host memory.'+
     (p.draft?'':' The bundled drafter stays unloaded.');
+  if (p.projector && !S.simple) $('tH').textContent+=' Text only. The '+gib(p.projector/GiB)+
+    ' vision projector stays unloaded. The INT8 budget uses about 11.8 KB per token.';
   if (p.hostEmbedding) $('tH').textContent+=' The token embedding needs another '+gib(p.hostEmbedding)+
     ' of pinned system RAM.'+(p.kvResident?' Each generated token reads '+gib(p.kvHost)+' of cache over PCIe.':'');
   memory(p);
@@ -509,6 +511,7 @@ function result() {
     notes.push('Tested with '+amounts.join(' / ')+' GB '+(H?.uni?'shared memory':'system RAM')+'.');
   }
   if (p.report?.rows.some(r=>r.earlier)) notes.push('This pack was timed on Maya 1.x. Core 2 performance may differ.');
+  if (p.report?.rows.some(r=>r.control)) notes.push('A Basalt prototype ran the stock model with fixed expert placement. Only the ordinary cache controls count. The setup below uses the released server.');
   if (p.report?.rows.some(r=>r.constrained)) notes.push('The benchmark limited memory to 8 GiB.');
   $('note').innerHTML = notes.join(' ');
   $('rec').innerHTML = recommendation(p);
@@ -677,13 +680,17 @@ function runTable(rows) {
     const build=(pack || r.preview ? external(reportFile(r),pack?F[r.f].n:r.quant) : esc(r.quant||'Unspecified'))+
       (helper?' + '+external(companionURL(helper),helper[0]):'');
     const value = r.onlyRange ? '' : (r.approx?'≈':'')+exact(r.tps)+(r.prose?`<small>Chat</small>${exact(r.prose)}<small>Prose</small>`:'');
+    const prompt = [[r.pp,''],[r.pp16,'16K'],[r.pp64,'64K']].filter(([v])=>v)
+      .map(([v,label])=>exact(v)+(label?`<small>${label}</small>`:'')).join('') || '—';
+    const also = [[r.structured,'Structured'],[r.weighted,'Weighted mix']].filter(([v])=>v)
+      .map(([v,label])=>label+' '+exact(v)+' tok/s').join(' · ');
     const notes = [r.test,contextNote(r),r.ram?r.ram+' GB RAM':'',
       r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',
       r.kvKiB?r.kvKiB+' KiB/token + '+r.stateMiB+' MiB fixed':'',r.draft?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
     return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||(r.listing?'· Version unspecified':''))}${onRelease(r)?' · Release commit':''}</small></td>
       <td>${build}<small>${esc(runReason(r))}</small></td>
-      <td>${value}${r.range?`<small>${r.range.map(exact).join('–')}</small>`:''}</td><td>${r.pp ? exact(r.pp) : '—'}</td>
-      <td>${esc(notes.join(' · ')||'Settings unreported')}</td>
+      <td>${value}${r.range?`<small>${r.range.map(exact).join('–')}</small>`:''}</td><td>${prompt}</td>
+      <td>${esc(notes.join(' · ')||'Settings unreported')}${also?`<small>${esc(also)}</small>`:''}</td>
       <td>${link(r.src)}${r.id?`<small>${esc(r.id)}</small>`:''}
         ${r.reportOrigin?`<small>${external(r.reportOrigin,'Original post')}</small>`:''}
         ${packDetailsURL(r)?`<small>${external(packDetailsURL(r),'Pack details')}</small>`:''}</td></tr>`;
@@ -730,7 +737,7 @@ function reportBrowserRow(p) {
     rows.every(x=>x.hardwareNote && x.hardwareNote===rows[0].hardwareNote)?esc(rows[0].hardwareNote):'',
     r.longOnly?'Long prompt':'',r.tuned?'Tuned cache':'',p.manual?'Manual':''].filter(Boolean);
   const value=p.kind==='range' ? exact(p.lo)+'–'+exact(p.hi) : exact(p.tps);
-  const unit=rows.every(x=>x.community) ? 'contributor' : 'study';
+  const unit=rows.every(communityPreset) ? 'contributor' : 'study';
   const group=r.n===1?unit:unit==='study'?'studies':'contributors';
   const sample=rows.length===1 ? rows[0].ver||'Single run' : r.n+' '+group;
   const label=[name(p.h),MODELS[p.m].n,buildName(p),'speed reports'].join(' · ');
@@ -897,7 +904,7 @@ function reports() {
   return `${reportedList()}${otherDevices()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
     <p class="lead">${desc} ${context} File links point to the reviewed downloads. Individual versions can differ.</p>
     ${releaseDetails(cur)}${projectionDetails(cur)}
-    ${matches.some(r=>r.community)?`<p class="lead">${link('basaltCommunity')} · Chat and prose each request up to 1,200 tokens. We use chat speed and show prose separately. Each contributor counts once. The preset identifies the quantization, without a file hash.</p>`:''}
+    ${matches.some(communityPreset)?`<p class="lead">${link('basaltCommunity')} · Chat and prose each request up to 1,200 tokens. Only chat counts toward the comparison. The weighted mix includes a longer structured task. Each contributor counts once. The preset identifies the quantization, without a file hash.</p>`:''}
     ${S.simple ? runTable(matches.filter(r=>cur.report?.rows.includes(r)).sort((a,b)=>Number(onRelease(b))-Number(onRelease(a))))+
       details('Other timings for this combination',matches.filter(r=>!cur.report?.rows.includes(r))) : runTable(matches)}
     ${fieldNotes(cur).map(n=>`<p class="lead">${fieldNoteText(n)}</p>`).join('')}
@@ -1019,6 +1026,10 @@ function steps() {
       pack.count>1 ? (pack.file.endsWith('.basalt') ? 'Keep both Basalt files in one directory. Open part 1 and Basalt will load part 2 automatically.' : 'Keep all '+pack.count+' weight shards together.') : '',
     pack.target==='ds41f-mxfp4' ? 'Allow about 935 GiB while the DwarfStar script merges the nine shards into one GGUF.' : '',
     pack.mix ? esc(pack.mix)+'.' : '',
+    pack.communityPack ? 'See the '+external(packCard(pack),'pack author’s notes')+' and the '+
+      external('audit/basalt-packs.csv','file audit')+'.' : '',
+    pack.fromGGUF ? 'This is a ready-to-use Basalt file. Its '+external(fileURL(PACK[m][pack.fromGGUF]),'original GGUF')+
+      ' is only needed to repeat the conversion.' : '',
     pack.manual===e ? 'The engine lists this family, but the built-in installer omits this branch. Use only with a matching local loader.' : '',
     pack.patch ? esc(pack.patch) : '',
     e==='ollama' ? (pack.mlxRuntime ? 'MLX runner. Use Apple silicon or a compatible CUDA 13 build.' : 'GGUF runner.')+
@@ -1135,10 +1146,13 @@ function steps() {
   const ds4Slots=cacheRows[0]?.slots;
   const ds4Stream=place==='ssd' ? ' --ssd-streaming'+(ds4Slots?' --ssd-streaming-cache-experts '+ds4Slots:'') : '';
   const nativeKV=cur.report?.rows[0].kv;
-  const basaltKV=cur.hostEmbedding ? ' --kv int8'+(cur.kvResident?' --kv-resident '+cur.kvResident:'') :
+  const basaltKV=m==='glm' ? '' : cur.hostEmbedding ? ' --kv int8'+(cur.kvResident?' --kv-resident '+cur.kvResident:'') :
+    cur.projector ? ' --kv int8 --ple-io direct' :
     ['int8','fp8','fp16'].includes(nativeKV) && cur.report.rows.every(r=>r.kv===nativeKV) ? ' --kv '+nativeKV : '';
+  const [drafter,draftLength]=pack.basaltDraft || [];
   const embeddedArgs=(cur.staged?' --vision dynamic':'')+
-    (cur.embeddedDraft?' --spec '+(cur.draft?'16':'0'):'');
+    (!cur.draft ? ' --spec '+(m==='ink'?'1':'0') :
+      drafter ? ' --drafter '+drafter+' --spec '+draftLength : cur.embeddedDraft?' --spec 16':'');
   const basaltStart=glmPack ? `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${convertedPath} --max-context ${depth} --spec 0` :
     `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${embeddedArgs}`;
   const start = {
@@ -1165,7 +1179,7 @@ function steps() {
     strata:'Select this exact build, including its table if offered. Check the selected offload and draft settings.',
     colibri:coliFiles?'Load the local directory with the matching engine in the '+external(docsURL(e,'docs/'+(['qwen27','q36'].includes(m)?'qwen36':m==='ink'?'inkling':'qwen38')+'.md'),'model guide')+'. Confirm the loaded format in the startup log.':'Select the same model and format in the launcher. Place streamed weights on the fastest drive available.',
     basalt:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':
-      cur.report?.rows.every(r=>r.community)?'This starts the server. The community benchmark runs its own workload and chooses a separate window.':'',
+      cur.report?.rows.every(communityPreset)?'This starts the server. The community benchmark runs its own workload and chooses a separate window.':'',
     ada:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':
       m==='qwen4'?'The '+external(docsURL(e,'docs/models/qwen4-35b-a3b.md'),'Qwen4 guide')+' describes when solo verification can use a 32-row window.':
       m==='muse30'?'The '+external(docsURL(e,'docs/models/museglimmer.md'),'Muse Glimmer guide')+' also covers optional n-gram drafting.':''

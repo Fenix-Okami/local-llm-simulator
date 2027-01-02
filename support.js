@@ -54,8 +54,9 @@ const ENG = {
     commit:'09a63c28966a905ba28752d74fd99a7ce970c961',
     docs:['README.md','docs/models/index.md','docs/arm64.md','docs/models/museglimmer.md',
       'docs/models/qwen38-flash-next.md','docs/models/mistral5.md','docs/models/deepseek41.md',
-      'docs/models/qwen38-27b.md','docs/models/glm-5-3-flash.md'], t:'Blackwell and Spark',
-    note:'Requires Blackwell SM 120 or 121. Use a .basalt pack, including any embedded draft weights. GLM requires conversion. Qwen3.6 is a deprecated opt-in.'
+      'docs/models/qwen38-27b.md','docs/models/glm-5-3-flash.md','docs/models/qwen4-35b-a3b.md',
+      'docs/models/gemma4.md','docs/models/inkling2.md','include/basalt/core/model_format.hpp'], t:'Blackwell and Spark',
+    note:'Requires Blackwell SM 120 or 121. Use a .basalt pack with its bundled drafters. Some GLM quants require local conversion. Qwen3.6 is a deprecated opt-in.'
   },
   ada: {
     n:'Basalt-Ada', repo:'KurrynDev13/Basalt-Ada', ref:'v0.12.0-ada.4', date:'2027-01-02',
@@ -116,6 +117,7 @@ function fileURL(pack, companion = false) {
 // The STQ DFlash 2 loader landed after v0.12.0. Keep these downloads
 // independent of the standard STQ weights and the released engine matrix.
 const previewURL = pack => fileURL({...pack,file:pack.preview.file});
+const packCard = pack => fileURL({...pack,file:'README.md'});
 function reportFile(r) {
   const pack = PACK[r.m]?.[r.f];
   if (r.preview) return previewURL(PACK[r.m][r.preview]);
@@ -199,6 +201,7 @@ function unavailable(e,m,h,f) {
 // These labels describe strength of compatibility evidence, never speed.
 function supportLevel(e,m,f) {
   const pack = PACK[m][f];
+  if (pack.communityPack) return 'Community pack';
   if (e==='llama' && pack.blob) return 'Registry GGUF';
   if (pack.patch || pack.manual===e) return 'Custom setup';
   if (pack.convert) return 'Conversion required';

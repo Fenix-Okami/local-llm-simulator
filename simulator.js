@@ -2,8 +2,14 @@
 // A profile is a working budget, not the largest context advertised by the model.
 const GiB = 2 ** 30;
 const MAIN_DEPTHS = {4096:'Short', 16384:'16K', 32768:'32K', 65536:'64K', 131072:'128K'};
-const EXTRA_DEPTHS = {8192:'8K', 12288:'12K', 20480:'20K', 24576:'24K', 49152:'48K', 98304:'96K', 196608:'192K', 262144:'256K'};
+const EXTRA_DEPTHS = {8192:'8K', 12288:'12K', 20480:'20K', 24576:'24K', 49152:'48K', 98304:'96K', 196608:'192K', 229376:'224K', 262144:'256K'};
 const DEPTHS = {...MAIN_DEPTHS,...EXTRA_DEPTHS};
+const namedDepths=Object.keys(DEPTHS).map(Number).filter(d=>d!==4096);
+// The short group deliberately includes up to 8K. Elsewhere, overlapping
+// tolerances must not make one run appear measured at two different lengths.
+const depthWindow=Object.fromEntries(namedDepths.map((d,i,a)=>[d,[
+  (d+(a[i-1]??0))/2, (d+(a[i+1]??Infinity))/2
+]]));
 // Config limits in tokens. Some model cards label a 262,144 token limit 262K.
 const contextLimit = m => ({'128K':131072,'256K':262144,'262K':262144,'1M':1048576})[MODELS[m].ctx];
 const clamp = (x,lo,hi) => Math.max(lo,Math.min(x,hi));
@@ -97,24 +103,37 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   const staged = discreteBasalt && m==='muse30' ? 1.61 : 0;
   // docs/models/qwen38-27b.md specifies post-conversion weights. The
   // embedding is pinned in host memory. The dense stack stays on one GPU.
-  const quasar = discreteBasalt && m==='qwen27' && f==='bquasarnvfp4';
-  const hostEmbedding = quasar ? 2.4 : 0;
+  const dense27 = discreteBasalt && m==='qwen27';
+  const quasar = dense27 && f==='bquasarnvfp4';
+  const hostEmbedding = dense27 ? 2.4 : 0;
   const embeddedDraft = quasar ? 2*GiB : staged ? Math.round(1.74*GiB) : 0;
+  // Basalt leaves the Qwen4 projector off for text generation. The small
+  // text vocabulary and all embedded draft sections remain in the budget.
+  const projector = discreteBasalt ? (p.projectorBytes || 0) : 0;
   // Some Colibri builds convert a source checkpoint or repack the dense
   // matrices at load. The download retains the original shard sizes.
-  const weights = quasar ? 14+draftBytes/GiB : ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft)/GiB-table-staged;
+  // Only QUASAR has a separate no-draft figure. For the Unsloth file
+  // budget its full published 19.8 GiB on-card footprint either way.
+  const weights = dense27 ? (quasar ? 14+draftBytes/GiB : 19.8) :
+    ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft-projector)/GiB-table-staged;
   const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
-  const reserve = quasar ? 2 : engineReserve + weights*({vllm:.055,omlx:.05,mlx:.04,exl:.03}[e] || .018);
+  // The Qwen4 STQ guide budgets about 4.5 GiB in total beside routed
+  // experts and KV. Some of this is already counted in the file.
+  const stq = discreteBasalt && m==='qwen4' && F[f].family==='Basalt STQ';
+  const reserve = dense27 ? 2 : stq ? Math.max(.5, 4.5+p.routedBytes/GiB-weights) :
+    engineReserve + weights*({vllm:.055,omlx:.05,mlx:.04,exl:.03}[e] || .018);
   const freeHost = hostBudget(r);
   const fast = host ? freeHost : HW[h].use;
   // The native Strata Flash-Next profile documents 13.7 KB per token with
   // INT8 KV. A streamed cache keeps the full backing store plus a GPU window.
   const strataINT8 = e==='strata' && m==='flash' && gpu && HW[h].v==='NVIDIA';
-  const kvStride = quasar ? 33*1024 : strataINT8 ? 13700 : 0;
+  // Basalt's Qwen4 guide quotes 11.8 KB per token for its recommended
+  // INT8 KV format. Keep this assumption consistent with the launch line.
+  const kvStride = dense27 ? 33*1024 : discreteBasalt && m==='qwen4' ? 11800 : strataINT8 ? 13700 : 0;
   const fullKV = kvStride ? depth*kvStride/GiB : layout ? (layout.kvMiB ?? layout.derivedMiB)/1024 : kvCache(m,depth);
   // Basalt --kv-resident stores only the overflow in host memory. Use
   // 64K blocks and retain room for the layer copy used at prefill.
-  const kvResident = quasar && weights+fullKV+reserve>fast ?
+  const kvResident = dense27 && weights+fullKV+reserve>fast ?
     Math.max(0,Math.floor((fast-weights-reserve)*GiB/(65536*kvStride))*65536) : 0;
   const strataStream = strataINT8 && depth>=65536 && weights+fullKV+reserve>fast && fullKV<=freeHost;
   const kvHost = kvResident ? (depth-kvResident)*kvStride/GiB : strataStream ? fullKV : 0;
@@ -132,12 +151,12 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   const a = {t,h,m,f,e,ram:r,depth,need,kv,reserve,weights,table,fast,second,available,
     kvHost,kvResident,kvStride,kvMode:kvStride?'INT8':layout?.kvType,layout,hostEmbedding,
     size:(bytes+draftBytes+(p.bundled||0)+(p.aux?.bytes||0)-(companionBytes ? (p.draftSize||embeddedDraft) : 0))/1e9,
-    draftBytes,staged,embeddedDraft,conditional:isConditional(e,p)};
+    draftBytes,staged,projector,embeddedDraft,conditional:isConditional(e,p)};
   // Integer alignment and the exact split chosen by the runtime can affect borderline fits.
   if (depth>contextLimit(m)) return {...a,...no('context',model.n+' supports up to '+
     contextLimit(m).toLocaleString('en-US')+' tokens. Choose a shorter context.')};
   if (need<=fast) return {...a,place:'fit'};
-  if (quasar) {
+  if (dense27) {
     if (kvResident && kvHost<=second) return {...a,place:'ram'};
     return {...a,...no('vram','The Qwen3.8 27B dense stack and runtime need more GPU memory. Only embeddings and cache can use host RAM.')};
   }
@@ -216,7 +235,7 @@ function traffic(p) {
   const cpu = t==='cpu' || t==='ssd', gpu = t==='gpu';
   const bw = t==='ssd' ? DEV.ddr5.bw : (HW[h]||DEV[h]).bw;
   const main = p.hostEmbedding ? weights*GiB - (p.draftBytes||0) :
-    (pack.runtimeBytes||pack.bytes) - (pack.table || 0) - (p.embeddedDraft || 0) - (p.staged || 0)*GiB;
+    (pack.runtimeBytes||pack.bytes) - (pack.table || 0) - (p.embeddedDraft || 0) - (p.staged || 0)*GiB - (p.projector || 0);
   let active = main/1e9 * (moe ? model.act/model.tot : .96);
   // Quantized MoEs often retain more precise embeddings and shared projections.
   // Account for those fixed costs, especially in extreme low-bit expert packs.
@@ -301,12 +320,17 @@ const byTuple = grouped(EVIDENCE,tupleKey);
 const byDeviceModel = grouped(EVIDENCE,r=>r.h+'/'+r.m);
 function atDepth(r, depth) {
   if (depth===4096) return !r.long && (r.ctx==null || r.ctx<=8192);
-  return r.ctx!=null && Math.abs(r.ctx-depth)<=.13*depth;
+  if (r.ctx==null || Math.abs(r.ctx-depth)>.13*depth) return false;
+  const interval=depthWindow[depth];
+  return !interval || (r.ctx>interval[0] && r.ctx<=interval[1]);
 }
 // A model sets the scope. In the default view the only lookup keys inside
 // that model are hardware, runtime and quantization. The "combo" flag means
 // we reviewed this otherwise excluded run for this less restrictive lookup.
 const usableTiming = r => (!r.reason || r.combo===true) && !r.peak && r.work!=='structured' && !!r.e && !!r.f;
+// Some publishers include the raw preset JSON alongside the weights
+// before submitting a benchmark to the upstream community repository.
+const communityPreset = r => !!r.community || r.preset==='community-1';
 function matchesReport(p,r) {
   if (tupleKey(p)!==tupleKey(r) || p.place==='no' || !usableTiming(r)) return false;
   if (p.simple) return true;
@@ -412,7 +436,7 @@ function typicalReport(rows) {
     const nearest=Math.min(...group.map(r=>r.ctx??Infinity));
     prefer(r=>r.ctx===nearest);
   }
-  prefer(r=>r.community);
+  prefer(communityPreset);
   prefer(r=>r.work==='conversation');
   const result=separateSettings(group);
   result.alternates=rows.filter(r=>!group.includes(r));
@@ -644,7 +668,11 @@ function qualityPrior(bits) {
   return 1;
 }
 const qualityIndex = new Map();
-const qualityStudy = p => p.kl!=null || p.agree!=null ? QUALITY_SOURCES[p.study||p.m] : null;
+function qualityStudy(p) {
+  if (p.kl==null && p.agree==null) return null;
+  const study=QUALITY_SOURCES[p.study||p.m];
+  return p.cardQuality ? [p.repo.split('/')[0]+' · Basalt',study[1],packCard(p)] : study;
+}
 function fidelity(m,f) {
   const pack = PACK[m][f];
   if (qualityIndex.has(pack)) return qualityIndex.get(pack);
@@ -918,7 +946,8 @@ function reportRows() {
       'Peak VRAM MiB','Reported KV MiB','Resident KV tokens','DwarfStar cache slots','Forced split',
       'Eligible for simple comparison','Prose tok/s','Quant as reported','Visible host GiB','Draft acceptance %','Pack source',
       'Community commit','Verified release commit','Reported tier','Temperature','Release notes line',
-      'Reported model name','GPU cores','Benchmark date','Original report URL','KV KiB per token','Fixed state MiB'],
+      'Reported model name','GPU cores','Benchmark date','Original report URL','KV KiB per token','Fixed state MiB',
+      'Structured tok/s','Prefill 16K tok/s','Prefill 64K tok/s','Weighted decode tok/s','Benchmark preset'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
@@ -926,7 +955,7 @@ function reportRows() {
       r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
       r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload,usableTiming(r),r.prose,r.reportedQuant,r.hostGiB,r.accept,
       packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine,r.reportedModel,r.cores,r.date,r.reportOrigin,
-      r.kvKiB,r.stateMiB])
+      r.kvKiB,r.stateMiB,r.structured,r.pp16,r.pp64,r.weighted,r.community?'community-1':r.preset])
   ];
 }
 

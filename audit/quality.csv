@@ -1,6 +1,7 @@
 Model,Build ID,Quant,Study,Reference,KL,Agreement %,Log perplexity,Targets,Primary,Used by ranking,Source
 Gemma 4 12B,gem12/bf8,F8,Basalt v0.12.0,12B BF16 · 410 conversations,0.0126,97.34,,208899,true,false,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/gemma4.md#against-the-reference
 Gemma 4 26B,gem26/bnvfp4f8,NVFP4-F8,Basalt v0.12.0,26B BF16 · 410 conversations,0.0293,96.25,,216477,true,false,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/gemma4.md#against-the-reference
+Inkling 2 Mini,ink/buiq2xxs,UD-IQ2_XXS · NVFP4 down,Basalt v0.12.0,Dequantized release · WikiText-2,0.08522,87.84,,25500,true,true,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/inkling2.md#against-the-reference
 Inkling 2 Mini,ink/atadiq1m,AD-IQ1_M,Atomic Chat,BF16,0.236,81.1,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
 Inkling 2 Mini,ink/atadiq1s,AD-IQ1_S,Atomic Chat,BF16,0.278,79.5,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
 Inkling 2 Mini,ink/atadiq2m,AD-IQ2_M,Atomic Chat,BF16,0.13,85.7,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
@@ -13,7 +14,8 @@ Inkling 2 Mini,ink/atadiq4xs,AD-IQ4_XS,Atomic Chat,BF16,0.0101,95.8,,,true,true,
 Inkling 2 Mini,ink/atadq4k,AD-Q4_K,Atomic Chat,BF16,0.008,96.3,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
 Inkling 2 Mini,ink/atadq5k,AD-Q5_K,Atomic Chat,BF16,0.0052,97.1,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
 Inkling 2 Mini,ink/atadq6k,AD-Q6_K,Atomic Chat,BF16,0.0037,97.6,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
-Inkling 2 Mini,ink/bnvfp4mx8,NVFP4-MX8,Basalt v0.12.0,Dequantized release · WikiText-2,0.00297,97.83,,25500,true,false,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/inkling2.md#against-the-reference
+Inkling 2 Mini,ink/bnvfp4mx8,NVFP4-MX8,Basalt v0.12.0,Dequantized release · WikiText-2,0.00297,97.83,,25500,true,true,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/inkling2.md#against-the-reference
+Qwen3.8 27B,qwen27/bunsnv,Unsloth NVFP4,CaptainArni · Qwen3.8,BF16 · 100 WikiText-2 chunks · INT8 KV,0.01995,94,,25500,true,false,https://huggingface.co/CaptainArni/Qwen3.8-27B-unsloth-NVFP4-Basalt/blob/ba8aee1573ed06d195993cb4d81576aa25fb42f5/README.md
 Qwen3.8 27B,qwen27/atadiq1m,AD-IQ1_M,Atomic Chat,BF16,0.342121,76.344,,,true,true,https://huggingface.co/datasets/AtomicChat/Qwen3.8-27B-GGUF-metrics/blob/f4aebf9520a8cedbcf7939774a2a0b19ed71c8ba/results.json
 Qwen3.8 27B,qwen27/atadiq2s,AD-IQ2_S,Atomic Chat,BF16,0.098319,87.181,,,true,true,https://huggingface.co/datasets/AtomicChat/Qwen3.8-27B-GGUF-metrics/blob/f4aebf9520a8cedbcf7939774a2a0b19ed71c8ba/results.json
 Qwen3.8 27B,qwen27/atadiq2siq2xs,AD-IQ2_S-IQ2_XS,Atomic Chat,BF16,0.13807,84.765,,,true,true,https://huggingface.co/datasets/AtomicChat/Qwen3.8-27B-GGUF-metrics/blob/f4aebf9520a8cedbcf7939774a2a0b19ed71c8ba/results.json
@@ -31,6 +33,7 @@ Qwen3.8 27B,qwen27/atadq6k,AD-Q6_K,Atomic Chat,BF16,0.001068,98.671,,,true,true,
 Qwen3.8 27B,qwen27/atadq6kq5k,AD-Q6_K-Q5_K,Atomic Chat,BF16,0.002521,97.937,,,true,true,https://huggingface.co/datasets/AtomicChat/Qwen3.8-27B-GGUF-metrics/blob/f4aebf9520a8cedbcf7939774a2a0b19ed71c8ba/results.json
 Qwen3.8 27B,qwen27/atq8,Atomic Q8_0,Atomic Chat,BF16,0.00064,98.925,,,true,true,https://huggingface.co/datasets/AtomicChat/Qwen3.8-27B-GGUF-metrics/blob/f4aebf9520a8cedbcf7939774a2a0b19ed71c8ba/results.json
 Qwen3.8 27B,qwen27/bquasarnvfp4,QUASAR-NVFP4,Basalt v0.12.0,BF16 · WikiText-2,0.0262,92.82,,25500,true,false,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/qwen38-27b.md#quality-against-bf16
+Qwen3.8 27B,qwen27/bquasarnvfp4,QUASAR-NVFP4,CaptainArni · Qwen3.8,BF16 · 100 WikiText-2 chunks · INT8 KV,0.02585,92.89,,25500,false,false,https://huggingface.co/CaptainArni/Qwen3.8-27B-unsloth-NVFP4-Basalt/blob/ba8aee1573ed06d195993cb4d81576aa25fb42f5/README.md
 Qwen3.8 27B,qwen27/lmq6k,LM Studio Q6_K,Atomic Chat,BF16,0.002416,97.926,,,true,true,https://huggingface.co/datasets/AtomicChat/Qwen3.8-27B-GGUF-metrics/blob/f4aebf9520a8cedbcf7939774a2a0b19ed71c8ba/results.json
 Qwen3.8 27B,qwen27/uq8kxl,UD-Q8_K_XL,Atomic Chat,BF16,0.000507,99.074,,,true,true,https://huggingface.co/datasets/AtomicChat/Qwen3.8-27B-GGUF-metrics/blob/f4aebf9520a8cedbcf7939774a2a0b19ed71c8ba/results.json
 Muse Glimmer 1.5,muse30/atiq2m,Atomic IQ2_M,Atomic Chat,BF16,0.167472,86.559,,,true,true,https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-GGUF/blob/1ad9b8e7827f524ccdcf7db6ebb1155c8909b210/results.json
@@ -52,9 +55,11 @@ Muse Glimmer 1.5,muse30/st250,STQ 2.50,Basalt v0.12.0,BF16 · 417 conversations,
 Muse Glimmer 1.5,muse30/st300,STQ 3.00,Basalt v0.12.0,BF16 · 417 conversations,0.0638,92.43,,322164,true,true,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/museglimmer.md#stq-packs
 Muse Glimmer 1.5,muse30/st350,STQ 3.50,Basalt v0.12.0,BF16 · 417 conversations,0.0353,94.27,,322164,true,true,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/museglimmer.md#stq-packs
 Muse Glimmer 1.5,muse30/avi4,Meta INT4 · Avifenesh,Avifenesh,BF16,0.0561,92.22,,,true,false,https://huggingface.co/Avifenesh/Muse-Glimmer-1.5-30B-INT4-MLX/blob/8eda84afe2a68aeae0ae86eb9de95b2ad214fae2/README.md
+Gemma 4 31B,gem31/bfp8,FP8,goodbadwolf · Gemma 4 FP8,BF16 · 410 conversations,0.0053,98.44,,,true,false,https://huggingface.co/goodbadwolf/Gemma-4-31B-it-FP8.Basalt/blob/b66e93b29c0db40952b4c5c8a6f7013cb188ff47/README.md
 Gemma 4 31B,gem31/bnvfp4f8,NVFP4-F8,Basalt v0.12.0,31B BF16 · 410 conversations,0.0319,96.34,,203794,true,false,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/gemma4.md#against-the-reference
 Qwen3.6 35B-A3B,q36/ci4,INT4 g64,Colibri · Qwen3.6,INT8 reference,0.08,,,,true,true,https://github.com/JustVugg/colibri/blob/v2.5.0/docs/qwen36.md#which-container
 Qwen3.6 35B-A3B,q36/ci4row,INT4 per row,Colibri · Qwen3.6,INT8 reference,0.109,,,,true,true,https://github.com/JustVugg/colibri/blob/v2.5.0/docs/qwen36.md#which-container
+Qwen4 35B-A3B,qwen4/buq6kxl,UD-Q6_K_XL,infboras · Basalt,BF16 · 417 conversations,0.036,95.59,,205459,true,true,https://huggingface.co/infboras/Qwen4-35B-A3B-UD-Q6_K_XL-Basalt/blob/4cd339b2c87e1a1d4af55d444996fa6ad4c2ee0a/README.md
 Qwen4 35B-A3B,qwen4/atadiq1nomtp,AD-IQ1-NoMTP,Atomic Chat,BF16,0.216158,,,,true,true,https://huggingface.co/AtomicChat/Qwen4-35B-A3B-GGUF/blob/8e0c58c2d6f9e7d6702cf4b4e00803530802c250/benchmarks/neutral-gsq-rco-20261216/results.json
 Qwen4 35B-A3B,qwen4/atad2549gbnomtp,AD-25.49GB-NoMTP,Atomic Chat,BF16,0.120067,,,,true,true,https://huggingface.co/AtomicChat/Qwen4-35B-A3B-GGUF/blob/8e0c58c2d6f9e7d6702cf4b4e00803530802c250/benchmarks/neutral-gsq-rco-20261216/results.json
 Qwen4 35B-A3B,qwen4/atad2764gbnomtp,AD-27.64GB-NoMTP,Atomic Chat,BF16,0.103276,,,,true,true,https://huggingface.co/AtomicChat/Qwen4-35B-A3B-GGUF/blob/8e0c58c2d6f9e7d6702cf4b4e00803530802c250/benchmarks/neutral-gsq-rco-20261216/results.json
@@ -117,6 +122,7 @@ Qwen3.8 Flash-Next,flash/stnv,NVFP4 · GPTQ,Strata · RTX 3060 · CPU experts,"Q
 Qwen3.8 Flash-Next,flash/stqad,NVFP4-QAD,Strata · retrained FP4-Local,Q8_0 · v1,0.085,90.5,,,true,false,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/NVFP4.md#L222-L223
 Mistral 5 Flash,mflash/diq2xxsq2k,IQ2_XXS-Q2_K,DwarfStar,MXFP4,,94.6,0.3743,759,true,true,https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/gguf-tools/ds41-fit/README.md
 Mistral 5 Flash,mflash/dtq2tq25,TQ2-TQ2_5,DwarfStar,MXFP4,,95.52,0.363,759,true,true,https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/gguf-tools/ds41-fit/README.md
+GLM-5.3 Flash,glm/bnvopt,NVIDIA NVFP4,jabbatheduck · GLM-5.3,BF16 · 20 WikiText-2 chunks,0.10742,91.49,,,true,false,https://huggingface.co/jabbatheduck/GLM-5.3-Flash-NVFP4-Basalt/blob/e917cafd66da39a5e306e38c6dea4c5efde6ff97/README.md
 DeepSeek V4.1 Flash,ds41/atadiq1m,AD-IQ1_M,Atomic Chat,native MXFP4,0.23001,84.67,,,true,true,https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-GGUF/blob/257561e8cee63bcbc11fe03ec9e7bb78309d25bd/README.md
 DeepSeek V4.1 Flash,ds41/atadiq2xs,AD-IQ2_XS,Atomic Chat,native MXFP4,0.09366,90.2,,,true,true,https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-GGUF/blob/257561e8cee63bcbc11fe03ec9e7bb78309d25bd/README.md
 DeepSeek V4.1 Flash,ds41/atadq2k,AD-Q2_K,Atomic Chat,native MXFP4,0.07827,91.04,,,true,true,https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-GGUF/blob/257561e8cee63bcbc11fe03ec9e7bb78309d25bd/README.md

@@ -208,7 +208,21 @@ function regression() {
   assert(streamedDraft.tps===5.1 && streamedDraft.kvResident===131072 && streamedDraft.kvHost===4.125);
   assert(traffic(streamed).host>0 && streamed.place==='ram' && streamedDraft.place==='ram');
   const glmSingle=plan('gpu','rtx5080','glm','convuiq1s','basalt',64,4096,true,true);
-  assert(glmSingle.tps===15.22 && !glmSingle.draft && glmSingle.manual);
+  assert(glmSingle.tps===15.22 && !glmSingle.draft && !glmSingle.manual);
+  assert(PACK.glm.convuiq1s.fromGGUF==='uiq1s' && PACK.glm.convuiq1s.bytes===93332244714);
+  const stock=plan('gpu','rtx5060ti-8gb','qwen4','bgnv','basalt',64,4096,true,true);
+  assert(stock.tps===59.4 && stock.report.longOnly && !stock.draft && stock.report.n===1);
+  assert(stock.report.rows.every(r=>r.control && r.ctx===129024 && !onRelease(r)));
+  assert(!plan('gpu','rtx5060ti-8gb','qwen4','bgnv','basalt',64,4096,true).report);
+  const short=plan('gpu','rtx5070','qwen4','buiq2xs','basalt',64,4096,true,true);
+  assert(!short.draft && short.tps===171.8 && short.assisted.tps===169.7);
+  assert(short.projector===902821632 && short.place==='fit' && short.kvStride===11800);
+  assert.equal(plan('gpu','rtx5060','qwen4','bgs3xxs','basalt',64,4096,true,true).tps,164);
+  const dual=plan('gpu','laptop5090','qwen4','bq4xldm','basalt',32,4096,true,true);
+  assert(dual.tps===234 && dual.report.prose===186.8 && releaseSample(dual).tps===234);
+  assert.equal(plan('gpu','laptop5090','qwen4','bq4xl','basalt',32,4096,true,true).tps,267.6);
+  assert.equal(plan('gpu','pro6000mq','gem31','bfp8','basalt',128,229376).tps,27.2);
+  assert.equal(plan('gpu','rtx5090','qwen27','bunsnv','basalt',64,4096,true).weights,19.8);
   const glmConverted=plan('gpu','rtx5090','glm','convq4xl','basalt',64,4096,true,true);
   assert(glmConverted.tps===23.3 && glmConverted.report.prose===25.7 && !glmConverted.draft);
   assert.equal(plan('gpu','rtx4090','ds41','st225','ada',64).place,'ssd');
@@ -397,6 +411,9 @@ function regression() {
   assert(!atDepth({ctx:12062},16384) && atDepth({ctx:12062},12288));
   assert(!atDepth({ctx:undefined},8192) && atDepth({ctx:8192},8192));
   assert(!atDepth({ctx:11977},8192) && atDepth({ctx:199680},196608));
+  assert(atDepth({ctx:223096},229376) && !atDepth({ctx:223096},196608));
+  for (const r of EVIDENCE.filter(r=>r.ctx>8192))
+    assert(namedDepths.filter(d=>atDepth(r,d)).length<=1,'Ambiguous preset '+r.src);
   assert.equal(routedSize('q36',PACK.q36.q4xl)*ROUTING.q36,1921024*40*8);
   const rates=['sata','gen3','gen4','gen5'].map(h=>plan('ssd',h,'q36','q4xl','infer',16).tps);
   assert(rates.every((v,i)=>v>0 && (!i || v>rates[i-1])));
@@ -407,8 +424,8 @@ function regression() {
 // In particular, hide both the measured speed and any test-specific tuning.
 // The GB10 stress test overrides the free memory and context of its allocation.
 function blindTarget(x) {
-  const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,kvStride,kvResident,kvHost,conditional,staged,embeddedDraft,hostEmbedding,draftBytes}=x;
-  return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,kvStride,kvResident,kvHost,conditional,staged,embeddedDraft,hostEmbedding,draftBytes};
+  const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,kvStride,kvResident,kvHost,conditional,staged,projector,embeddedDraft,hostEmbedding,draftBytes}=x;
+  return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,kvStride,kvResident,kvHost,conditional,staged,projector,embeddedDraft,hostEmbedding,draftBytes};
 }
 function exactDepthTest() {
   // Check that every otherwise eligible source row is reachable through the
