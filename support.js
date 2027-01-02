@@ -1,6 +1,6 @@
 // A capability audit, not a claim that every listed combination has been run.
 // Release and source links refer to the reviewed revisions, never a moving main.
-const AS_OF = '2027-01-01';
+const AS_OF = '2027-01-02';
 const ENG = {
   llama: {
     n:'llama.cpp', repo:'ggml-org/llama.cpp', ref:'v1.3.0', date:'2026-12-31',

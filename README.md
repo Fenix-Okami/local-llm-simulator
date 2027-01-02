@@ -1,6 +1,6 @@
 # local-llm-simulator
 
-Compare local models on your hardware. Choose a context length and see which engines and quantizations fit, how quickly they might generate text and where the numbers came from.
+Compare hardware, engines and quantizations for a selected model. See reported generation speeds, the packs behind them and estimates where there is no matching run.
 
 [Open the simulator on GitHub Pages](https://fenix-okami.github.io/local-llm-simulator/)
 
@@ -23,13 +23,13 @@ git push origin refs/remotes/origin/main:refs/heads/gh-pages
 
 ## Compare builds
 
-1. Choose a device and its memory. Pick a context budget from Short to 256K, your preference for speed or quality, and whether to consider measured drafting. **More** reveals seven additional lengths.
+1. Choose a device. **Balanced** is the default preference. **Speed** and **Quality** change how the builds rank.
 2. Choose a checkpoint. Use the score versus parameter count chart or switch to the grid grouped by developer and size.
-3. Inspect the suggested engine and exact file. Pick a different engine, precision or build to compare. A pinned engine stays selected while changing models.
+3. Inspect the suggested engine and quantization. Pin an engine or choose a different quant. **Speed reports** compares published results for this model across engines. Select a quant in that table to see its original runs.
 4. Use the detail tabs to see weight and companion links, per-build quality tests, engine releases, memory estimates, setup guidance and the original speed reports. Expand **All GGUF shards** in Setup for a multipart build or download the [complete parts list](audit/shards.csv). Download the current comparison or the full report list in **Speed reports**.
-5. Choose **Copy setup link** in the result to reopen the same selection. The link stores the configuration in the URL fragment. It includes the active tab, engine, file, context, precision and drafting preference. When the clipboard is unavailable, select and copy the displayed address.
+5. **Copy setup link** preserves the selection and current tab. The default lookup uses the device, engine and quantization within the selected model. **Advanced** enables specific RAM, context and draft settings. Existing links with RAM and context reopen in Advanced.
 
-Try the [RTX 5090 cache comparison at 256K](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&ram=64&model=qwen27&engine=llama&build=uq4km&context=262144&tab=src), [a projection from 32K to 128K on the RTX 3090](https://fenix-okami.github.io/local-llm-simulator/#device=rtx3090&ram=64&model=flash&engine=llama&build=gsstd3xxs&context=131072&tab=src) or [a reported prefill failure](https://fenix-okami.github.io/local-llm-simulator/#device=rtx4090&ram=128&model=ds41&engine=maya&build=mayaxsiq1s&context=262144&tab=src). Scroll to **Speed reports** for individual runs and conditions.
+Try [Basalt on the RTX 5080 with Qwen4 NVFP4](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5080&model=qwen4&engine=basalt&build=bgnv&tab=src). For more specific memory budgets, try the [RTX 5090 cache comparison at 256K](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&ram=64&model=qwen27&engine=llama&build=uq4km&context=262144&tab=src), [a projection from 32K to 128K on the RTX 3090](https://fenix-okami.github.io/local-llm-simulator/#device=rtx3090&ram=64&model=flash&engine=llama&build=gsstd3xxs&context=131072&tab=src) or [a reported prefill failure](https://fenix-okami.github.io/local-llm-simulator/#device=rtx4090&ram=128&model=ds41&engine=maya&build=mayaxsiq1s&context=262144&tab=src). Scroll to **Speed reports** for individual runs and conditions.
 
 The simulated output uses a fixed text sample. All calculations run in the browser. The page does not load weights or send your configuration to a model server.
 
@@ -43,9 +43,15 @@ Colored bands approximate capacity at the indicated bit width. Rings use actual 
 
 ## Evidence and limits
 
-The [1 January 2027 audit](AUDIT.md) covers 17 checkpoints, 16 engines, 24 hardware profiles, 789 builds and 1,787 source observations. The test enumerates **12,724,992 combinations**, including unsupported paths and memory failures. The [compatibility matrix](audit/support.csv) distinguishes engine support, loader matches and gaps. The [build list](audit/builds.csv) links to exact revisions or registry tags.
+The [2 January 2027 audit](AUDIT.md) covers 17 checkpoints, 16 engines, 24 hardware profiles, 789 builds and 2,127 source observations. The default view checks **34,758 compatible combinations** before the memory check. Of 32,368 with a speed, 454 use published measurements or ranges. These cover 164 device and model pairs. The other combinations use labeled estimates.
 
-**Reports** describe single-stream generation on a matching device, model, engine and weight build. The page distinguishes individual observations, study medians, intervals and estimates. [Field notes](audit/field.csv) cover failed requests and other hardware separately. It separates prefill, drafting and incompatible cache settings. See [all observations](audit/reports.csv) for tested versions, prompts and sources. A timing from an older release is historical evidence. The specific runtime, operating system, drivers and available memory still affect what runs today.
+- [Reported results only](audit/measured.csv) includes speeds, original source links and one-click setups.
+- [Recommendations](audit/picks.csv) compares the three goals for each device and model.
+- [Coverage](audit/simple.json), [compatibility matrix](audit/support.csv) and [weight files](audit/builds.csv) document the checks and remaining gaps.
+
+The [Basalt sample](AUDIT.md#basalt-community-benchmarks) includes 336 single-GPU runs from 194 contributors. The table uses the conversation fixture, with prose in its own column. For Qwen4 NVFP4 the chat medians are 188.5 tok/s on the RTX 5060 Ti 16 GB, 315.4 on the 5070 Ti, 346.4 on the 5080 and 514.45 on the 5090. These are community results across versions, power limits and host configurations with drafting enabled.
+
+**Reports** describe single-stream generation. The default comparison allows different amounts of RAM and different context lengths. We prefer short conversational tests and use measured drafting when it improves a comparable result. The memory bar uses a 4K reference budget. Expand **Advanced** to check a specific memory and context budget. [All observations](audit/reports.csv) includes the actual versions and conditions where known. [Field notes](audit/field.csv) cover failures and related hardware.
 
 **Estimates** use active weights, bandwidth, cache and placement, calibrated against related timings. A longer prompt can use a shorter run from the same build and memory placement, with the source identified. Across 275 held-out short-context comparisons, median absolute percentage error was **7.9%** and the 90th percentile was **35.1%**. Median error was 7.5% for 241 resident cases, 23.9% for 28 splits between GPU and RAM and 17.3% for just six disk cases. These retrospective tests leave considerable uncertainty for offload. See the [prediction checks](audit/validation.csv), [long prompts](audit/context.csv) and [peak VRAM comparisons](audit/memory.csv).
 
@@ -71,7 +77,7 @@ The [review instructions](AUDIT.md#reproduce-the-review) cover adding evidence, 
 |---|---|
 | `data.js` | Devices, checkpoints, model scores and source keys |
 | `catalog.js`, `support.js` | Weight metadata, engine revisions, platform and loader checks |
-| `evidence.js` | Speed observations and quantization studies |
+| `evidence.js`, `basalt-runs.js` | Speed observations and quantization studies |
 | `simulator.js` | Memory, evidence matching, speed estimation and ranking |
 | `tools/`, `audit/` | Reproducible tests, registry checks, exports and validation |
 | `app.js`, `index.html`, `style.css` | Interface, text simulation and downloads |
@@ -95,4 +101,4 @@ Epoch AI, [Epoch Capabilities Index](https://epoch.ai/eci), [scores and interval
 
 The simulator and its original artwork are licensed under the [Apache License, Version 2.0](LICENSE).
 
-Benchmark contributors and their terms are listed in the [data credits](AUDIT.md#credits). Third-party icons retain their respective licenses. Product names and logos belong to their owners. See [artwork sources and license notices](artwork/SOURCES.md) for details.
+The Basalt data retains its [MIT notice](THIRD_PARTY.md). Benchmark contributors and their terms are listed in the [data credits](AUDIT.md#credits). Third-party icons retain their respective licenses. Product names and logos belong to their owners. See [artwork sources and license notices](artwork/SOURCES.md) for details.

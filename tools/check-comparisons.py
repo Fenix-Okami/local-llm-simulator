@@ -6,6 +6,8 @@ import csv
 from itertools import product
 import json
 from pathlib import Path
+from statistics import median
+from urllib.parse import parse_qs, urlsplit
 
 AUDIT = Path(__file__).resolve().parent.parent / "audit"
 
@@ -17,6 +19,77 @@ def records(path):
         for n, row in enumerate(reader, 1):
             assert None not in row and None not in row.values(), (path, n)
             yield row
+
+
+def check_simple(directory, builds, keys, excluded):
+    """Independently reproduce the simple speeds, including per-author medians."""
+    stats = json.loads((AUDIT / "simple.json").read_text())["stats"]
+    rows = dict(enumerate(records(AUDIT / "reports.csv"), 2))
+    slots = {device: flags.copy() for device, flags in excluded.items()}
+    measured = iter(records(AUDIT / "measured.csv"))
+    winners = {k: set() for k in ("Balanced", "Speed", "Quality")}
+    counts = Counter()
+
+    def aggregate(source, col):
+        samples = defaultdict(list)
+        for r in source:
+            samples[r["Study group"]].append(float(r[col]))
+        return median(median(values) for values in samples.values())
+
+    for n, r in enumerate(records(directory / "simple.csv"), 1):
+        device, model, engine, build = (r[c] for c in ("Device", "Model", "Engine", "Build ID"))
+        i = keys[build, engine]
+        assert slots[device][i] == 0, (device, engine, build)
+        slots[device][i] = 1
+        assert builds[build]["Model"] == model and builds[build]["Weight URL"] == r["Weight URL"]
+        assert builds[build]["Label"] == r["Quantization"]
+        params = parse_qs(urlsplit(r["Open setup"]).fragment)
+        assert set(params) == {"model", "device", "engine", "build", "tab"} and params["tab"] == ["src"]
+        assert params["model"][0] + "/" + params["build"][0] == build
+        for goal, pairs in winners.items():
+            if r[goal] == "true":
+                assert (device, model) not in pairs and r["Manual only"] == "false"
+                pairs.add((device, model))
+                if r["Speed sources"]:
+                    counts[goal.lower()+"Reported"] += 1
+        if r["Placement"] == "no":
+            counts["blocked"] += 1
+            assert r["Reason"] and not r["Speed basis"] and not r["Decode tok/s"] and not r["Speed sources"]
+            assert all(r[goal] == "false" for goal in winners)
+            continue
+        basis = r["Speed basis"]
+        counts[basis] += 1
+        assert float(r["High"]) >= float(r["Low"]) > 0
+        if basis != "range":
+            assert float(r["Low"]) <= float(r["Decode tok/s"]) <= float(r["High"])
+        else:
+            assert not r["Decode tok/s"]
+        if basis == "estimate":
+            assert not r["Speed sources"] and not r["Reports CSV rows"] and r["Drafting"] == "false"
+            continue
+        assert next(measured) == r, (device, engine, build)
+        counts["reported"] += 1
+        refs = [rows[int(x)] for x in r["Reports CSV rows"].split()]
+        assert len(refs) == int(r["Primary runs"]) > 0
+        assert set(r["Speed sources"].split()) == {x["Source URL"] for x in refs}
+        for x in refs:
+            assert x["Eligible for simple comparison"] == "true"
+            assert x["Device"] == device and x["Model"] == model and x["Engine"] == engine
+            assert x["Build ID"] == build and (x["Drafting"] == "Assisted") == (r["Drafting"] == "true")
+        points = [x for x in refs if x["Generation tok/s"]]
+        assert len({x["Study group"] for x in points or refs}) == int(r["Study groups"])
+        if points:
+            assert abs(aggregate(points, "Generation tok/s") - float(r["Decode tok/s"])) < .00001
+        assert abs(min(float(x["Range low"] or x["Generation tok/s"]) for x in refs) - float(r["Low"])) < .00001
+        assert abs(max(float(x["Range high"] or x["Generation tok/s"]) for x in refs) - float(r["High"])) < .00001
+        prose = [x for x in refs if x["Prose tok/s"]]
+        if prose:
+            assert abs(aggregate(prose, "Prose tok/s") - float(r["Prose tok/s"])) < .00001
+    assert next(measured, None) is None
+    assert n == stats["listed"] and all(0 not in flags for flags in slots.values())
+    assert all(counts[key] == stats[key] for key in counts), counts
+    assert all(len(pairs) == stats["pairsWithPick"] for pairs in winners.values())
+    print(f"Checked {n:,} simple combinations and reconstructed {counts['reported']} reported results.")
 
 
 def check(directory):
@@ -37,6 +110,7 @@ def check(directory):
         i = keys[build, engine]
         assert not excluded[device][i], (device, engine, build)
         excluded[device][i] = 1
+    check_simple(directory, builds, keys, excluded)
     unavailable = set()
     for r in records(directory / "unavailable.csv"):
         key = r["Device"], r["RAM (GB)"], r["Model"], r["Engine"]

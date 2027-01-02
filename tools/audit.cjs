@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname,'..');
-const source = ['data','catalog','support','evidence','simulator'].map(file=>
+const source = ['data','catalog','support','basalt-runs','evidence','simulator'].map(file=>
   fs.readFileSync(path.join(root,file+'.js'),'utf8')).join('\n');
 const flags = new Set(process.argv.slice(2));
 const write = flags.has('--write');
@@ -290,6 +290,14 @@ function exactDepthTest() {
       .sort((a,b)=>Math.abs(a.ram-preferred)-Math.abs(b.ram-preferred));
     const p=plans.find(x=>allReportRows(r.draft?x.assisted:x.plain).includes(r));
     if (!p) {
+      // The community preset records visible GiB, not installed RAM.
+      // A split can therefore supply the simple view but not the RAM filter.
+      if (r.community) {
+        assert(r.hostGiB && !r.ram && plans.every(x=>x.place!=='fit'),r.src);
+        const simple=plan(t,r.h,r.m,r.f,r.e,preferred,4096,true,true);
+        assert(allReportRows(simple.assisted).includes(r),r.src);
+        continue;
+      }
       // Some tests forced experts onto the CPU when the weights fit on the
       // GPU. They appear in the source list but cannot be marked resident.
       assert(r.offload && plans.every(x=>x.place==='fit'),JSON.stringify(r));
@@ -552,11 +560,13 @@ function main(){
   exactDepthTest();
   validate();
   choicesTest();
+  simpleMatrix(devices);
   if(full) matrix(devices);
 }
 const programs = [registry,regression,blindTarget,exactDepthTest,memoryTest,validate,choicesTest,slider,matrix,main].map(fn=>fn.toString()).join('\n');
 const bindings = {assert,console,artifact,csv,rounded,full,exportDir,fs,path,csvLine};
-vm.compileFunction(source+'\n'+programs+'\nmain();',Object.keys(bindings))(...Object.values(bindings));
+const simple=fs.readFileSync(path.join(__dirname,'simple.cjs'),'utf8');
+vm.compileFunction(source+'\n'+programs+'\n'+simple+'\nmain();',Object.keys(bindings))(...Object.values(bindings));
 
 function slider(all,goal) {
   // Check the chart independently against the flat list of builds. For a tie,

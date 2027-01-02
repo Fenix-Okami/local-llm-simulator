@@ -1,4 +1,7 @@
 Device,Model,Host GB,Placement,Code only,Files,Goal,Predicted pick,Predicted tok/s,Actual tok/s,Build selected with actual speeds,Best actual tok/s for goal,Same choice,Utility loss %,Fastest observed tok/s
+RTX 5090,Qwen4 35B-A3B,,fit,false,11,balanced,llama.cpp / UD-Q6_K,213.66621,197.835,llama.cpp / UD-Q6_K,197.835,true,0,313
+RTX 5090,Qwen4 35B-A3B,,fit,false,11,speed,llama.cpp / UD-Q5_K_M,222.02725,201.315,Basalt / NVFP4,313,false,1.74059,313
+RTX 5090,Qwen4 35B-A3B,,fit,false,11,quality,llama.cpp / UD-Q6_K,213.66621,197.835,llama.cpp / UD-Q6_K,197.835,true,0,313
 DGX Spark,gpt-oss 20B,128,fit,false,3,balanced,llama.cpp / MXFP4,53.39953,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
 DGX Spark,gpt-oss 20B,128,fit,false,3,speed,llama.cpp / MXFP4,53.39953,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
 DGX Spark,gpt-oss 20B,128,fit,false,3,quality,llama.cpp / MXFP4,53.39953,83.43,llama.cpp / MXFP4,83.43,true,0,83.43
@@ -92,9 +95,6 @@ RTX 5090,Gemma 4 26B,,fit,false,5,quality,llama.cpp / Q8_0,175.97714,210.975,lla
 RTX 5090,Inkling 2 Mini,,fit,false,3,balanced,llama.cpp / IQ4_NL,165.11736,94.5,vLLM / NVFP4 / MXFP8,158.2,false,3.4036,158.2
 RTX 5090,Inkling 2 Mini,,fit,false,3,speed,llama.cpp / IQ4_NL,165.11736,94.5,vLLM / NVFP4 / MXFP8,158.2,false,5.62902,158.2
 RTX 5090,Inkling 2 Mini,,fit,false,3,quality,llama.cpp / IQ4_NL,165.11736,94.5,vLLM / NVFP4 / MXFP8,158.2,false,1.19153,158.2
-RTX 5090,Qwen4 35B-A3B,,fit,false,11,balanced,llama.cpp / UD-Q6_K,213.66621,197.835,llama.cpp / UD-Q6_K,197.835,true,0,313
-RTX 5090,Qwen4 35B-A3B,,fit,false,11,speed,llama.cpp / UD-Q5_K_M,222.02725,201.315,Basalt / NVFP4,313,false,1.14926,313
-RTX 5090,Qwen4 35B-A3B,,fit,false,11,quality,llama.cpp / UD-Q6_K,213.66621,197.835,llama.cpp / UD-Q6_K,197.835,true,0,313
 Used dual Xeon,gpt-oss 120B,256,fit,false,2,balanced,ik_llama.cpp / MXFP4,13.82946,19.9915,ik_llama.cpp / MXFP4,19.9915,true,0,19.9915
 Used dual Xeon,gpt-oss 120B,256,fit,false,2,speed,ik_llama.cpp / MXFP4,13.82946,19.9915,ik_llama.cpp / MXFP4,19.9915,true,0,19.9915
 Used dual Xeon,gpt-oss 120B,256,fit,false,2,quality,ik_llama.cpp / MXFP4,13.82946,19.9915,ik_llama.cpp / MXFP4,19.9915,true,0,19.9915
