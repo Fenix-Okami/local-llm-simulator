@@ -2,6 +2,14 @@
 // Format = [name, nominal bits or EXL3/STQ rate, container or pack family].
 // A key identifies a recipe within a model. Similar labels in other containers are separate.
 const FORMATS = {
+  "aug2xxs": ["UD-IQ2_XXS · Aug 2026",2,"GGUF"],
+  "aug2m": ["UD-IQ2_M · Aug 2026",2,"GGUF"],
+  "aug3xxs": ["UD-IQ3_XXS · Aug 2026",3,"GGUF"],
+  "aug4km": ["Q4_K_M · Aug 2026",4,"GGUF"],
+  "aug4xl": ["UD-Q4_K_XL · Aug 2026",4,"GGUF"],
+  "aug6k": ["Q6_K · Aug 2026",6,"GGUF"],
+  "sep2xl": ["UD-Q2_K_XL · Sep 2026",2,"GGUF"],
+  "unsnv": ["Unsloth NVFP4 · MTP",4,"Safetensors"],
   "bfp8": ["FP8",8,"Basalt"],
   "buiq2xxs": ["UD-IQ2_XXS · NVFP4 down",2,"Basalt"],
   "bunsnv": ["Unsloth NVFP4",4,"Basalt"],
@@ -418,6 +426,7 @@ const PULSAR_DRAFT = {
 
 // Optional companions by engine/model. Role, repository, revision, path, bytes.
 const COMPANIONS = {
+  "llama/flash": [["MTP","unsloth/Qwen3.8-Flash-Next-GGUF","38bb39ee97821de2c9009abb7e93950eec396e66","MTP/mtp-Qwen3.8-Flash-Next-shared-Q4_K_M.gguf",1907151936]],
   "strata/ink": [
     ["DFlash2","strata-engine/Inkling-2-Mini-DFlash2","04ecd36faef74e696f0a7b6b3c119264442a6234","Inkling-2-Mini-DFlash2-mix.safetensors",551600700],
     ["Vision","strata-engine/Inkling-2-Mini-Strata","5623ceb47d7a01db827460ce1c23e7818a75661b","Inkling-2-Mini-Vision-v2.strata",636551168]
@@ -456,6 +465,9 @@ const COMPANIONS = {
 
 // HF repositories, including named branches where the weights live off main.
 const REVISIONS = {
+  "unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10": "fe1e2a23d973adb629709749dc4f6756df66ef10",
+  "unsloth/Qwen3.8-Flash-Next-GGUF@38bb39ee97821de2c9009abb7e93950eec396e66": "38bb39ee97821de2c9009abb7e93950eec396e66",
+  "unsloth/Qwen3.8-27B-NVFP4": "f0b7c9e722f5565102fff8481c99e4d86ae099c7",
   "Biomanticus/Qwen4-35B-A3B-UD-Q4_K_XL-UD3.5-Basalt": "79f200e43e302d156c67ce2402ae97c59be20491",
   "CaptainArni/Qwen3.8-27B-unsloth-NVFP4-Basalt": "ba8aee1573ed06d195993cb4d81576aa25fb42f5",
   "DACSBR/Inkling-2-Mini-UD-IQ2_XXS-Basalt": "0817317e9d2e0189e3a25a878eb443615ca761c6",
@@ -1021,6 +1033,13 @@ const BUILDS = {
     sq20: ["strata",19374768128,"strata-engine/Inkling-2-Mini-Strata","Inkling-2-Mini-SQv2-20.strata"],
   },
   qwen27: {
+    aug2xxs: ["llama",9010048064,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-IQ2_XXS.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
+    aug2m: ["llama",10319907904,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-IQ2_M.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
+    aug3xxs: ["llama",11913559104,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-IQ3_XXS.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
+    aug4km: ["llama",17106775008,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-Q4_K_M.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
+    aug4xl: ["llama",17923394624,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-Q4_K_XL.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
+    aug6k: ["llama",22884408288,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-Q6_K.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
+    unsnv: ["vllm",22568192096,"unsloth/Qwen3.8-27B-NVFP4","",{"mix":"Compressed tensors with an FP8 output layer · optional two-token MTP","draftSize":849400392,"bundled":849400392,"addons":["model_mtp.safetensors"]}],
     bunsnv: ["basalt",25243146320,"CaptainArni/Qwen3.8-27B-unsloth-NVFP4-Basalt","Qwen3.8-27B-unsloth-NVFP4.basalt",{"communityPack":true,"study":"b27int8","kl":0.01995,"agree":94,"targets":25500,"mix":"Unsloth weights · 2.4 GiB embedding in host RAM · 19.8 GiB on GPU with drafting"}],
     // These recipes share a source snapshot and an intermediate F16 container.
     // Runtime weights approximate 27.3B values at 36 or 64 bytes per 64.
@@ -1512,6 +1531,7 @@ const BUILDS = {
     vmx: ["vllm",65248893184,"openai/gpt-oss-120b","",{"count":15}],
   },
   flash: {
+    sep2xl: ["llama",78869128864,"unsloth/Qwen3.8-Flash-Next-GGUF@38bb39ee97821de2c9009abb7e93950eec396e66","UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00003.gguf",{"legacy":true,"count":3,"mix":"September 2026 Unsloth release · measured with partial expert offload","table":28800138240,"lazy":"llama","embedded":true,"routedBytes":46084915200}],
     bgs3s: ["basalt",87643882716,"geoffsym/ISTA-DASLab_Qwen3.8-Flash-Next-GSQ-RCO-basalt","ISTA-DASLab_Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S.basalt",{"communityPack":true,"mix":"ISTA-DASLab GSQ-RCO weights","table":28800138240,"lazy":"basalt","routedBytes":50292326400}],
     bq4xl8: ["basalt",140905397388,"void-mckenzie/Qwen3.8-Flash-Next-Q4KXL-Q8PLE-Basalt","Qwen3.8-FN-Q4KXL-Q8PLE.basalt",{"communityPack":true,"mix":"Q8_0 n-gram table","table":54400261120,"lazy":"basalt","routedBytes":77017907200}],
     oldq4xl: ["llama strata",111334654784,"unsloth/Qwen3.8-Flash-Next-GGUF@824f539b2710e5a9e47af4952cf6578cf5ee8932","UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",{"table":28800138240,"count":4,"lazy":"llama strata","legacy":true,"embedded":true,"mix":"Strata’s pinned download · 4 GGUF files · the llama.cpp profile is historical","listed":"strata","strata":["unsloth","UD-Q4_K_XL"],"routedBytes":77017907200,"study":"stflash","targets":4995,"kl":0.056,"agree":93.09}],

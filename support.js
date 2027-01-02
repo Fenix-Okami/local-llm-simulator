@@ -138,7 +138,8 @@ const companionURL = ([,repo,revision,file]) => 'https://huggingface.co/'+repo+'
 const sizeOf = (m,f) => PACK[m]?.[f]?.bytes / 1e9;
 const keyOf = h => Object.keys(TYPES).find(t => TYPES[t].dev.includes(h));
 const GEFORCE50 = GPU_FAMILIES.desktop;
-const BLACKWELL = [...GEFORCE50,...GPU_FAMILIES.laptop,...GPU_FAMILIES.pro,'spark'];
+const MOBILE_GPUS = [...GPU_FAMILIES.laptop,...GPU_FAMILIES.mobilePro];
+const BLACKWELL = [...GEFORCE50,...MOBILE_GPUS,...GPU_FAMILIES.pro,'spark'];
 const ADA_PLUS = ['rtx4090',...BLACKWELL];
 const platformReason = (t,h,e) => {
   if (!TYPES[t]?.dev.includes(h) || !TYPES[t].eng.includes(e)) return 'No reviewed backend for this hardware class.';

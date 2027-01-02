@@ -89,7 +89,7 @@
   add('m5max', laptop(true), display);
   add('mac', place(37,6,.83,laptop(true)) + place(-1,93,.56,mac(false,false)), usbC + display);
 
-  // GeForce laptop profiles represent the GPU across many notebook brands.
+  // Laptop GPU profiles represent the GPU across many notebook brands.
   // A common graphite chassis keeps a wattage or laptop SKU out of the art.
   const notebookDefs=`<pattern id="keypad" width="8" height="7.4" patternUnits="userSpaceOnUse">
     <rect width="7" height="6.4" rx=".8" fill="#121317" stroke="#7e8c74" stroke-width=".35"/>
@@ -99,21 +99,24 @@
     <rect width="3" height="2" fill="#07080a"/><path d="M1 0V2" stroke="#646765"/>
   </pattern>
   <clipPath id="glass"><rect x="4" y="4" width="138" height="72" rx="1.8"/></clipPath>`;
-  function geforceLaptop(chip, memory) {
+  function gpuLaptop(chip, memory, pro) {
+    const colors=pro?['#3d3730','#6a5942','#937c59','#c2ad8c','#e2cfb2']:
+      ['#172a05','#2d4f03','#568c02','#70ad04','#76b900'];
+    const accent=pro?'#d9bf94':'#76b900', ink=pro?'#161312':'#0d1308';
     const deck=`<path d="M0 0H146V89L141 94H5L0 89Z" fill="#393c3d" stroke="#a7aaae" stroke-width="1.6"/>
       <rect x="10" y="4" width="126" height="5" fill="url(#vents)"/>
       <path d="M8 11H138L141 14V60H5V14Z" fill="#161718" stroke="#686e71" stroke-width=".8"/>
       <rect x="8" y="13" width="130" height="44.4" fill="url(#keypad)"/>
       <rect x="38" y="51.5" width="42" height="6.8" rx="1.4" fill="#161817" stroke="#a4af9b" stroke-width=".65"/>
-      <path d="M24 31h6m-14 7.5h6m2 0h6m2 0h6M119 14h10" stroke="#76b900" stroke-width="1.8"/>
+      <path d="M24 31h6m-14 7.5h6m2 0h6m2 0h6M119 14h10" stroke="${accent}" stroke-width="1.8"/>
       <path d="M6 64H32M6 67H29M6 70H26" stroke="#202221" stroke-width="1.6"/>
       <rect x="35" y="63" width="56" height="26" rx="2" fill="#414547" stroke="#232526" stroke-width="1.4"/>
       <path d="M36 88H90" stroke="#777b7c"/>
       <rect x="119" y="67" width="17" height="17" rx="1" fill="#0d1308" stroke="#bcbfbd" stroke-width=".7"/>
-      <path d="M120 68H135V74H120Z" fill="#76b900"/>
+      <path d="M120 68H135V74H120Z" fill="${accent}"/>
       <text x="121" y="81" font-family="Arial,sans-serif" font-weight="bold" font-size="6" fill="#fff">RTX</text>`;
     const panel=`<path d="M0-4L5 0H141L146-4V4L141 8H5L0 4Z" fill="#25282a" stroke="#888c8f"/>
-      <path d="M9 4H62M84 4H137" stroke="#76b900" stroke-width="1.6"/>
+      <path d="M9 4H62M84 4H137" stroke="${accent}" stroke-width="1.6"/>
       <path d="M65 1H81L78 3H68Z" fill="#101113"/>`;
     const end=`<path d="M0-3L5 0H94V8H5L0 4Z" fill="#141619" stroke="#595e61"/>
       <rect x="54" y="1" width="36" height="6" fill="url(#vents)"/>
@@ -122,25 +125,25 @@
     const lid=`<rect y="-2" width="146" height="84" rx="3" fill="#414346" stroke="#adaeb2" stroke-width="1.4"/>
       <rect width="146" height="81" rx="2" fill="#111214"/>
       <g clip-path="url(#glass)">
-        <rect width="146" height="79" fill="#0d1308"/>
-        ${['#172a05','#2d4f03','#568c02','#70ad04','#76b900'].map((fill,i)=>`
+        <rect width="146" height="79" fill="${ink}"/>
+        ${colors.map((fill,i)=>`
           <path transform="translate(${i*9} 0)" d="M-16 85L23 40L16 32L63-5H82L34 32L41 40L5 85Z" fill="${fill}"/>
-          <path transform="translate(${i*9} 0)" d="M-16 85L23 40L16 32L63-5" fill="none" stroke="#ccf895" opacity=".58"/>`).join('')}
-        <path d="M32 82L68 42L60 34L112-8H155V84Z" fill="#0d1308"/>
-        <path d="M65 79L145-3H167V25L97 78Z" fill="#192804"/>
-        <path d="M71 79L153-4" stroke="#76b900" stroke-width=".9"/>
+          <path transform="translate(${i*9} 0)" d="M-16 85L23 40L16 32L63-5" fill="none" stroke="${pro?'#fff2d6':'#ccf895'}" opacity=".58"/>`).join('')}
+        <path d="M32 82L68 42L60 34L112-8H155V84Z" fill="${ink}"/>
+        <path d="M65 79L145-3H167V25L97 78Z" fill="${pro?'#352b20':'#192804'}"/>
+        <path d="M54 79L118 14L110 6" fill="none" stroke="${accent}" stroke-width=".9"/>
         <g fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial,sans-serif">
-          <text x="136" y="34" font-size="12">RTX</text>
+          <text x="136" y="34" font-size="${pro?10:12}">${pro?'RTX PRO':'RTX'}</text>
           <text x="136" y="52" font-size="17">${chip}</text>
-          <text x="136" y="66" font-size="9" fill="#b6e97e">${memory} GB</text>
+          <text x="136" y="66" font-size="9" fill="${pro?accent:'#b6e97e'}">${memory} GB</text>
         </g>
       </g>
       <circle cx="73" cy="2" r="1" fill="#757c80"/>
       <path d="M7 81H28M118 81H139" stroke="#676c71" stroke-width="4"/>`;
     return block(146,94,8,deck,panel,end,120,149) + front(120-26*cos,4,lid);
   }
-  for (const key of GPU_FAMILIES.laptop)
-    add(key,geforceLaptop(HW[key].n.split(' Laptop')[0].slice(4),HW[key].mem),notebookDefs);
+  for (const key of MOBILE_GPUS)
+    add(key,gpuLaptop(HW[key].n.split(' Laptop')[0].replace(/^RTX (?:PRO )?/,''),HW[key].mem,GPU_FAMILIES.mobilePro.includes(key)),notebookDefs);
 
   const vents = `<pattern id="slit" width="4" height="10" patternUnits="userSpaceOnUse">
     <rect width="4" height="10" fill="#454a55"/><rect width="2" height="10" fill="#11131b"/>

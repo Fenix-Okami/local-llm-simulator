@@ -2,6 +2,8 @@
 
 [Basalt community benchmarks](https://github.com/jesdga95/basalt/tree/cee3f40f022c6307ca85bf8042929d4d95397026/docs/community/runs) are reproduced in part, filtered and reformatted in `basalt-runs.js` and the audit exports. The individual authors and their original submissions are cited in the simulator and in [reports.csv](audit/reports.csv).
 
+[WITCHEER’s RTX 5090 benchmark dataset](https://huggingface.co/datasets/witcheer/rtx-5090-benchmarks/tree/6123f5b46e81a5a0429e488c631b4f85c2d0459f) is also published under the MIT license below. WITCHEER’s measurements are selected and reformatted in `evidence.js`, [reports.csv](audit/reports.csv) and [tasks.csv](audit/tasks.csv). The copyright notice below applies to the Basalt project.
+
 MIT License
 
 Copyright (c) 2026 Jesús Gulfo

@@ -25,7 +25,7 @@ def check_projection(r, rows, measured):
     """Recalculate the desktop projection from each peer's reported median."""
     specs = {"RTX 5050": (320, 8), "RTX 5060": (448, 8), "RTX 5060 Ti 8 GB": (448, 8),
              "RTX 5060 Ti": (448, 16), "RTX 5070": (672, 12), "RTX 5070 Ti": (896, 16),
-             "RTX 5080": (960, 16), "RTX 5090": (1792, 32)}
+             "RTX 5080": (960, 16), "RTX 5090": (1792, 32), "RTX 5090 D": (1792, 32)}
     bw, capacity = specs[r["Device"]]
     peers = r["Projection devices"].split(" / ")
     assert len(set(peers)) == len(peers) >= 2 and r["Device"] not in peers

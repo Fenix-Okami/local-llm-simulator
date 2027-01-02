@@ -25,6 +25,7 @@ CARDS = {
     ("RTX 5070 Ti", 16): "rtx5070",
     ("RTX 5080", 16): "rtx5080",
     ("RTX 5090", 32): "rtx5090",
+    ("RTX 5090 D", 32): "rtx5090d",
     ("RTX 5050 Laptop GPU", 8): "laptop5050",
     ("RTX 5060 Laptop GPU", 8): "laptop5060",
     ("RTX 5070 Laptop GPU", 8): "laptop5070",
@@ -32,6 +33,10 @@ CARDS = {
     ("RTX 5070 Ti Laptop GPU", 12): "laptop5070ti",
     ("RTX 5080 Laptop GPU", 16): "laptop5080",
     ("RTX 5090 Laptop GPU", 24): "laptop5090",
+    ("RTX PRO 1000 Blackwell Generation Laptop GPU", 8): "laptoppro1000",
+    ("RTX PRO 2000 Blackwell Generation Laptop GPU", 8): "laptoppro2000",
+    ("RTX PRO 5000 Blackwell Generation Laptop GPU", 24): "laptoppro5000",
+    ("RTX PRO 2000 Blackwell", 16): "pro2000",
     ("RTX PRO 4000 Blackwell SFF Edition", 24): "pro4000sff",
     ("RTX PRO 4000 Blackwell", 24): "pro4000",
     ("RTX PRO 4500 Blackwell", 32): "pro4500",
@@ -39,6 +44,7 @@ CARDS = {
     ("RTX PRO 5000 72GB Blackwell", 72): "pro5000-72gb",
     ("RTX PRO 6000 Blackwell Max-Q Workstation Edition", 96): "pro6000mq",
     ("RTX PRO 6000 Blackwell Workstation Edition", 96): "pro6000",
+    ("RTX PRO 6000 Blackwell Server Edition", 96): "pro6000server",
     ("GB10", 122): "spark",
     ("GB10", 120): "spark",
 }
@@ -66,6 +72,9 @@ MODELS = {
 # A generic NVFP4 or STQ label alone does not identify these packs.
 # The second value is the submission PR specifying the file or bitrate.
 PACKS = {
+    # Self-converted GSQ-RCO, with a tuned drafter. The linked pack is
+    # the same quantization. The contributor documents the conversion in #404.
+    "939c0fe58028": ("bgs3s", 404),
     # The author identifies a particular published conversion in the
     # submission. Q8_0 alone, for example, says nothing about the drafter.
     "8ce881a77190": ("buq8mtp", 2287), "4ae9885dfd1f": ("buiq2xxs", 4732),

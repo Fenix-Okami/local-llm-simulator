@@ -265,7 +265,7 @@ function traffic(p) {
   if (p.kvResident) {
     // Every streamed position crosses PCIe for every output token.
     const hostKV = p.kvHost*GiB/1e9;
-    const host = hostKV/(GPU_FAMILIES.laptop.includes(h) ? 12 : 24);
+    const host = hostKV/(MOBILE_GPUS.includes(h) ? 12 : 24);
     const seconds = (active+cache-hostKV)/rate+launch+host;
     return {rate:1/seconds,active,cache,bw,seconds,storage:0,host};
   }
@@ -947,7 +947,7 @@ function reportRows() {
       'Eligible for simple comparison','Prose tok/s','Quant as reported','Visible host GiB','Draft acceptance %','Pack source',
       'Community commit','Verified release commit','Reported tier','Temperature','Release notes line',
       'Reported model name','GPU cores','Benchmark date','Original report URL','KV KiB per token','Fixed state MiB',
-      'Structured tok/s','Prefill 16K tok/s','Prefill 64K tok/s','Weighted decode tok/s','Benchmark preset'],
+      'Structured tok/s','Prefill 16K tok/s','Prefill 64K tok/s','Weighted decode tok/s','Benchmark preset','CPU expert layers'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
@@ -955,7 +955,7 @@ function reportRows() {
       r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
       r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload,usableTiming(r),r.prose,r.reportedQuant,r.hostGiB,r.accept,
       packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine,r.reportedModel,r.cores,r.date,r.reportOrigin,
-      r.kvKiB,r.stateMiB,r.structured,r.pp16,r.pp64,r.weighted,r.community?'community-1':r.preset])
+      r.kvKiB,r.stateMiB,r.structured,r.pp16,r.pp64,r.weighted,r.community?'community-1':r.preset,r.cpuMoe])
   ];
 }
 

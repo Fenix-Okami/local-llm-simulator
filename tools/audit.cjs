@@ -102,7 +102,11 @@ function registry() {
     if (r.companion!=null) {
       const c=companionsOf(r.e,r.m)[r.companion], p=PACK[r.m][r.f];
       assert(r.draft && c[4]>0 && /^[0-9a-f]{40}$/.test(c[2]),r.src);
-      if (r.e!=='strata') assert(c[1]===p.repo && c[2]===REVISIONS[p.repo],r.src);
+      if (r.e==='llama' && r.m==='gem31' && r.f==='qat') {
+        assert(c[1]==='unsloth/gemma-4-31B-it-GGUF' && c[0]==='MTP' && c[4]===514687104);
+      } else if (r.e!=='strata') {
+        assert(c[1]===p.repo.split('@')[0] && c[2]===REVISIONS[p.repo],r.src);
+      }
     }
     assert(r.reason || r.e && r.f && formatsOf(r.e,r.m,r.h).includes(r.f),r.src);
   }
@@ -159,6 +163,17 @@ function registry() {
       ROUTING[p.m],p.routedBytes,p.routedSource ? SRC[p.routedSource][1] : p.routedBytes ? fileURL(p) : '',CONFIG[p.m],EXPERT_LAYERS[p.m],
       p.runtimeBytes,p.expertBytes,p.aux && fileURL(p.aux),p.aux?.bytes])
   ]));
+  artifact('audit/tasks.csv',csv([['Model','Build ID','Quant','MMLU','ARC-C','HellaSwag','GSM8K','HumanEval',
+    'Mean across five tasks','GPQA Diamond','Retrieval at 16K of 15','Retrieval at 32K of 15','Retrieval at 64K of 15',
+    'Task source','GPQA source','Retrieval source'],
+    ...Object.entries(RIG_TASKS).map(([f,row])=>{
+      assert(PACK.qwen27[f] && row.scores.length===5 && row.scores.every(x=>x>0 && x<=100));
+      assert(row.gpqa>0 && row.gpqa<=100 && Math.abs(row.scores.reduce((a,b)=>a+b)/5-row.avg)<.12);
+      assert(!row.retrieval || row.retrieval.length===3 && row.retrieval.every(n=>n>=0 && n<=15));
+      return [MODELS.qwen27.n,'qwen27/'+f,F[f].n,...row.scores,row.avg,row.gpqa,
+        ...(row.retrieval||[null,null,null]),row.source,row.gpqaSource,row.retrievalSource];
+    })
+  ]));
   artifact('audit/quality.csv',csv([['Model','Build ID','Quant','Study','Reference','KL','Agreement %','Log perplexity','Targets','Primary','Used by ranking','Source'],
     ...packs.flatMap(p=>[p,...(p.additional||[])].filter(qualityStudy).map(r=>{
       const [lab,ref,url]=qualityStudy(r);
@@ -188,9 +203,10 @@ function regression() {
   deny('rtx4090','qwen4','basalt','bgnv');
   deny('rtx5090','qwen4','ada','bgnv');
   assert.equal(BLACKWELL.length,new Set(BLACKWELL).size);
-  assert.deepEqual(GEFORCE50.map(h=>HW[h].mem),[8,8,8,16,12,16,16,32]);
+  assert.deepEqual(GEFORCE50.map(h=>HW[h].mem),[8,8,8,16,12,16,16,32,32]);
   for (const h of BLACKWELL.filter(h=>h!=='spark')) {
-    assert(HW[h].spec.startsWith('https://www.nvidia.com/') && HW[h].bw>0,h);
+    const source=h==='rtx5090d'?'www.msi.cn':'www.nvidia.com';
+    assert(HW[h].spec.startsWith('https://'+source+'/') && HW[h].bw>0,h);
     assert(enginesOf('gpu',h).includes('basalt') && !enginesOf('gpu',h).includes('ada'),h);
     assert(EVIDENCE.some(r=>r.community && r.h===h),h+' has no matching community submission');
   }
@@ -211,6 +227,27 @@ function regression() {
   assert(glmSingle.tps===15.22 && !glmSingle.draft && !glmSingle.manual);
   assert(PACK.glm.convuiq1s.fromGGUF==='uiq1s' && PACK.glm.convuiq1s.bytes===93332244714);
   const stock=plan('gpu','rtx5060ti-8gb','qwen4','bgnv','basalt',64,4096,true,true);
+  const reportedSpeed=(h,m,f,e='basalt')=>plan('gpu',h,m,f,e,64,4096,true,true);
+  for (const [h,m,f,rate] of [
+    ['pro2000','qwen4','bgnv',141.6],['laptoppro2000','qwen4','bgnv',118.9],
+    ['laptoppro1000','flash','bgs3s',32.3],['laptoppro5000','qwen4','bgnv',267.2],
+    ['pro6000server','qwen4','bgnv',613.2],['rtx5090d','qwen4','bgnv',552.75]
+  ]) {
+    const p=reportedSpeed(h,m,f);
+    assert(p.tps===rate && p.report.rows.every(r=>r.h===h),h);
+  }
+  const rigV=reportedSpeed('rtx5090','qwen27','unsnv','vllm');
+  assert(rigV.tps===119.79 && rigV.plain.tps===68.95 && rigV.draftBytes===849400392);
+  assert.equal(Math.round(rigV.size*1e9),22568192096+849400392);
+  assert.equal(plan('gpu','rtx5090','qwen27','unsnv','vllm',64,32768,true).tps,113.6);
+  const rigQAT=reportedSpeed('rtx5090','gem31','qat','llama');
+  assert(rigQAT.tps===125 && rigQAT.plain.tps===76.39 && rigQAT.companion[4]===514687104);
+  const rigFlash=reportedSpeed('rtx5090','flash','sep2xl','llama');
+  assert(rigFlash.manual && rigFlash.tps===59.69 && !rigFlash.draft && rigFlash.report.rows[0].cpuMoe===22);
+  assert.equal(plan('gpu','rtx5090','flash','sep2xl','llama',64,32768).tps,51.04);
+  assert(!reportedSpeed('rtx4090','flash','sep2xl','llama').report);
+  assert.deepEqual(RIG_TASKS.aug3xxs.retrieval,[11,10,12]);
+  assert(!RIG_TASKS.q8.retrieval && RIG_TASKS.aug2m.gpqa===39.4);
   assert(stock.tps===59.4 && stock.report.longOnly && !stock.draft && stock.report.n===1);
   assert(stock.report.rows.every(r=>r.control && r.ctx===129024 && !onRelease(r)));
   assert(!plan('gpu','rtx5060ti-8gb','qwen4','bgnv','basalt',64,4096,true).report);

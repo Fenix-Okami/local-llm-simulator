@@ -2,21 +2,21 @@
 const VALIDATION = [
   [
     "Build combination",
-    356,
-    9.8,
-    35.9
+    370,
+    9.7,
+    36.2
   ],
   [
     "Resident",
-    300,
+    312,
     8.4,
-    30.1
+    29.4
   ],
   [
     "GPU with RAM",
-    42,
-    25.9,
-    68
+    44,
+    26.3,
+    67.4
   ],
   [
     "Disk streaming",
@@ -38,38 +38,38 @@ const VALIDATION = [
   ],
   [
     "Entire device",
-    356,
-    11.6,
-    41.7
+    370,
+    11.5,
+    41.4
   ],
   [
     "Entire model",
-    356,
-    14.4,
-    42.5
+    370,
+    13.9,
+    41.8
   ],
   [
     "Entire engine",
-    356,
-    13.6,
-    40
+    370,
+    13.4,
+    39.3
   ],
   [
     "All contributing studies",
-    356,
-    12.4,
-    37.8
+    370,
+    12.3,
+    37.4
   ],
   [
     "Later collection",
-    82,
-    9.2,
-    26.1
+    81,
+    9.3,
+    26.3
   ],
   [
     "Field follow-up",
     7,
-    36.8,
+    36.7,
     69.7
   ],
   [
@@ -104,9 +104,9 @@ const VALIDATION = [
   ],
   [
     "8K from short runs",
-    34,
-    2.7,
-    11.9
+    39,
+    3,
+    11.6
   ],
   [
     "12K from short runs",
@@ -118,7 +118,7 @@ const VALIDATION = [
     "16K from short runs",
     89,
     1.5,
-    7.9
+    7.8
   ],
   [
     "20K from short runs",
@@ -134,8 +134,8 @@ const VALIDATION = [
   ],
   [
     "32K from short runs",
-    34,
-    2.9,
+    39,
+    3.1,
     11.9
   ],
   [
@@ -148,7 +148,7 @@ const VALIDATION = [
     "64K from short runs",
     24,
     5.4,
-    42.3
+    42.1
   ],
   [
     "96K from short runs",
@@ -171,8 +171,8 @@ const VALIDATION = [
   [
     "224K from short runs",
     3,
-    5.2,
-    17.5
+    4.4,
+    17.3
   ],
   [
     "256K from short runs",
@@ -203,21 +203,21 @@ const MEMORY_CHECK = [59,5.3,6.5];
 const SIMPLE_VALIDATION = [
   [
     "All base timings",
-    546,
-    12.4,
-    42.4
+    567,
+    12.1,
+    41.8
   ],
   [
     "Resident",
-    433,
-    9.9,
+    452,
+    9.6,
     34.5
   ],
   [
     "GPU with RAM",
-    87,
-    26.5,
-    83.2
+    89,
+    26.8,
+    77.4
   ],
   [
     "Disk streaming",
@@ -227,22 +227,22 @@ const SIMPLE_VALIDATION = [
   ],
   [
     "Desktop RTX 50",
-    148,
-    10.2,
-    61.9
+    161,
+    9.8,
+    59
   ],
   [
     "Primary base timings",
-    447,
-    11.6,
-    40.9
+    466,
+    11.2,
+    40.7
   ],
   [
     "Short or unspecified, ordinary placement",
-    483,
-    11.2,
-    38.5
+    503,
+    10.7,
+    37.8
   ]
 ];
 const CONTRIBUTOR_CHECK = {"combinations":45,"tests":365,"chat":[12.4,34.8],"prose":[10.2,31.5]};
-const PROJECTION_CHECK = ["Desktop RTX 50 drafting",52,8.7,36.4];
+const PROJECTION_CHECK = ["Desktop RTX 50 drafting",54,9.8,36.4];

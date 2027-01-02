@@ -93,9 +93,11 @@ def check_table(row, cache):
         else:
             match(GEN, 45, col)
     elif pack == 79:
-        require(device == "RTX 5060 Ti" and build == "qwen4/bex608", key)
+        require(device == "RTX 5060 Ti", key)
         # The same line also describes a separate NVFP4 control.
-        for field, pos in [(PP16, 6), (GEN, 7), (ACCEPT, 8), (STRUCT, 9), (PROSE, 11)]:
+        positions = {"qwen4/bex608": [(PP16, 6), (GEN, 7), (ACCEPT, 8), (STRUCT, 9), (PROSE, 11)],
+                     "qwen4/bgnv": [(PP16, 16), (GEN, 17), (STRUCT, 18), (PROSE, 19)]}
+        for field, pos in positions[build]:
             match(field, 46, pos=pos)
     elif pack == 82:
         require(device == "RTX 5060 Ti" and build == "qwen4/buq6kxl", key)

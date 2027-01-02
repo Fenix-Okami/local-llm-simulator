@@ -127,12 +127,14 @@ const SRC = {
 // separate device IDs. System RAM and clock speeds are not device IDs.
 const GPU_FAMILIES = {
   overview:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],
-  desktop:['rtx5050','rtx5060-8gb','rtx5060ti-8gb','rtx5060','rtx5070-12gb','rtx5070','rtx5080','rtx5090'],
+  desktop:['rtx5050','rtx5060-8gb','rtx5060ti-8gb','rtx5060','rtx5070-12gb','rtx5070','rtx5080','rtx5090','rtx5090d'],
   laptop:['laptop5050','laptop5060','laptop5070','laptop5070-12gb','laptop5070ti','laptop5080','laptop5090'],
-  pro:['pro4000sff','pro4000','pro4500','pro5000','pro5000-72gb','pro6000mq','pro6000']
+  pro:['pro2000','pro4000sff','pro4000','pro4500','pro5000','pro5000-72gb','pro6000mq','pro6000','pro6000server'],
+  mobilePro:['laptoppro1000','laptoppro2000','laptoppro5000']
 };
 const geforceSpec = 'https://www.nvidia.com/en-us/geforce/graphics-cards/compare/';
 const laptopSpec = 'https://www.nvidia.com/en-us/geforce/laptops/50-series/';
+const mobileProSpec = 'https://www.nvidia.com/en-us/products/workstations/professional-laptops/compare/';
 const proSpec = sku => 'https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-'+sku+'/';
 // mem: total GiB, use: GiB available before model buffers, bw: memory bandwidth GB/s
 const rtx = (n,mem,bw,spec=geforceSpec,p='') => ({n:'RTX '+n,v:'NVIDIA',mem,use:mem,bw,spec,p});
@@ -148,6 +150,8 @@ const HW = {
   rtx3090:{n:'RTX 3090',      v:'NVIDIA',mem:24, use:24, bw:936, p:'$1,700 used'},
   rtx4090:{n:'RTX 4090',      v:'NVIDIA',mem:24, use:24, bw:1008,p:'$3,182 used'},
   rtx5090:{...rtx('5090',32,1792,geforceSpec,'$6,546 used'),ssd:14},
+  // The 32 GB D has a 512-bit interface at 28 Gbps. The D V2 is a different SKU.
+  rtx5090d:rtx('5090 D',32,1792,'https://www.msi.cn/Graphics-Card/GeForce-RTX-5090-D-32G-SUPRIM-SOC/Specification'),
   laptop5050:rtx('5050 Laptop',8,384,laptopSpec),
   laptop5060:rtx('5060 Laptop',8,384,laptopSpec),
   laptop5070:rtx('5070 Laptop 8 GB',8,384,laptopSpec),
@@ -155,6 +159,10 @@ const HW = {
   laptop5070ti:rtx('5070 Ti Laptop',12,672,laptopSpec),
   laptop5080:rtx('5080 Laptop',16,896,laptopSpec),
   laptop5090:rtx('5090 Laptop',24,896,laptopSpec),
+  laptoppro1000:rtx('PRO 1000 Laptop',8,384,mobileProSpec),
+  laptoppro2000:rtx('PRO 2000 Laptop',8,384,mobileProSpec),
+  laptoppro5000:rtx('PRO 5000 Laptop',24,896,mobileProSpec),
+  pro2000:rtx('PRO 2000',16,288,proSpec('2000')),
   pro4000sff:rtx('PRO 4000 SFF',24,432,proSpec('4000-sff')),
   pro4000:rtx('PRO 4000',24,672,proSpec('4000')),
   pro4500:rtx('PRO 4500',32,896,proSpec('4500')),
@@ -162,6 +170,7 @@ const HW = {
   'pro5000-72gb':rtx('PRO 5000 72 GB',72,1344,proSpec('5000')),
   pro6000mq:rtx('PRO 6000 Max-Q',96,1792,proSpec('6000-max-q')),
   pro6000:rtx('PRO 6000',96,1792,proSpec('6000'),'$16,290'),
+  pro6000server:rtx('PRO 6000 Server',96,1597,'https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/'),
   rx7900: {n:'RX 7900 XTX',   v:'AMD',   mem:24, use:24, bw:960, p:'$1,275 used'},
   r9700:  {n:'Radeon R9700',  v:'AMD',   mem:32, use:32, bw:640, p:'from $1,900'},
   b70:    {n:'Arc Pro B70',   v:'Intel', mem:32, use:32, bw:608, p:''},

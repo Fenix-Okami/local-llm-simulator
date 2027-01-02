@@ -31,7 +31,7 @@
   const inscription = (x, y, name, size, color = '#e8e8e5') =>
     `<text x="${x}" y="${y}" fill="${color}" font-family="Arial,sans-serif" font-size="${size}" font-weight="bold" letter-spacing=".4">${name}</text>`;
 
-  function card(key, {label, trim, depth, front, fans, blades, partner, pro, scale=1}) {
+  function card(key, {label, trim, depth, front, fans, blades, partner, pro, scale=1, top}) {
     const defs = paints + (fans.length ? rotor(blades, partner) : '');
     const rail = `
       <rect width="198" height="${depth}" fill="#444952" stroke="#a3a9b2" stroke-width="1.4"/>
@@ -57,7 +57,7 @@
       ${fans.map(x => fan(...x)).join('')}
       ${label ? inscription(fans[0][0] < 80 ? 123 : 15, 43, label, 9) : ''}
     `;
-    const board=Iso.block(198, depth, 80, rail, panel, end);
+    const board=Iso.block(198, depth, 80, top||rail, panel, end);
     Iso.add(key, scale===1 ? board : Iso.place(120*(1-scale),108*(1-scale),scale,board), defs);
   }
 
@@ -91,6 +91,36 @@
   card('pro6000', {depth:22, trim:'#525358', front:split(true) +
     '<path d="M3 5H59M139 75H195" fill="none" stroke="#c9b594" stroke-width="1.6"/>',
     pro:true, blades:11, fans:[[43, .96], [155, .96]]});
+  // Passive server cooler. The polished fin edges catch the light along
+  // the length of the card. Air flows through the chassis from one end.
+  card('pro6000server',{depth:24,pro:true,trim:'#292827',fans:[],top:`
+    <rect width="198" height="24" rx="1" fill="#a3947e" stroke="#d6c7b4"/>
+    <path d="M1 23V2H197L81 23Z" fill="#b7aa94"/>
+    <path d="M2 21H196M2 3H196" stroke="#d6c8b3" stroke-width=".8"/>
+    <path d="M150 22V14H177V22Z" fill="#161617"/>`,front:`
+    <path d="M1 2H197V59H1Z" fill="#100f0f"/>
+    ${repeat(69,i=>`<path d="M${2+i*2.82} 3v55" stroke="${i<44?'#b1a087':'#d4c9b9'}" stroke-width="1.35"/>`)}
+    <path d="M18 3H137L80 58H1V30Z" fill="#231f19" opacity=".25"/>
+    <path d="M2 60H196V78H2Z" fill="#1c1d1e" stroke="#464544"/>
+    ${inscription(10,73,'NVIDIA',9)}${inscription(131,72,'RTX PRO 6000',6.5,'#b6a58f')}
+    <path d="M94 61V78M188 61V78" stroke="#0a0a0b" stroke-width="1.4"/>`});
+  // Short, low-profile board with a single recessed intake and black grille.
+  card('pro2000',{depth:35,pro:true,trim:'#252526',fans:[],scale:.83,top:`
+    <rect width="198" height="35" fill="#0d0d0e" stroke="#595958"/>
+    <path d="M3 2H195V33H3Z" fill="url(#cooler)"/>
+    <path d="M4 2H52L42 34H4Z" fill="#222323"/>`,front:`
+    <rect x="2" y="2" width="194" height="76" rx="2" fill="#222224" stroke="#474749"/>
+    <path d="M3 4H90L61 75H3Z" fill="#3d3d3f"/>
+    <path d="M4 59H193V76H4Z" fill="#151516"/>
+    ${inscription(10,71,'NVIDIA',8,'#cfbc9f')}${inscription(151,71,'PRO 2000',6.8,'#cfbc9f')}
+    <g transform="translate(51 32)">
+      <circle r="25" fill="#070707" stroke="#535355" stroke-width="1.6"/>
+      <g class="fan">
+        ${repeat(28,i=>`<path transform="rotate(${i*360/28})" d="M1-9Q9-17 7-22L5-22Q7-16-1-9Z" fill="#444445"/>`)}
+      </g>
+      <circle r="10" fill="#636365" stroke="#323235"/>
+    </g>
+    ${[9,187].map(x=>use('screw',`translate(${x} 9)`)).join('')}`});
   // The lower-power workstation boards use a centrifugal blower. Its
   // closely spaced vanes and perforated inlet differ from an axial fan.
   function blower(key, model, depth, trim, scale, edition='') {
@@ -129,6 +159,12 @@
   const face = `<path d="M3 9L11 3H187L195 10V69L186 77H12L3 70Z" fill="url(#fins)"/>
     <path d="M3 10L23 2H175L196 10L186 42L194 72L162 77H25L5 69L14 34Z" fill="#262931"/>
     ${[[9,10],[189,10],[9,70],[189,70]].map(([x,y])=> use('screw', `translate(${x} ${y})`)).join('')}`;
+  card('rtx5090d',{depth:32,trim:'#55565c',partner:true,front:face + `
+    <path d="M4 6H80L49 75H4ZM117 6H194V75H80Z" fill="#151518"/>
+    <path d="M4 61L67 3H87L24 75H4ZM103 75L163 4H188L124 75Z" fill="#717277"/>
+    <path d="M28 76L78 6H97L45 76ZM83 75L141 4H159L107 75Z" fill="#47474b"/>
+    <path d="M53 10L71 5M116 75L138 70" stroke="#c7cee2" stroke-width="2"/>
+    ${inscription(80,76,'5090 D',6.5,'#c3c5ce')}`,blades:7,fans:[[36,.84],[99,.84],[162,.84]]});
   card('rtx3060', {depth:19, trim:graphite, partner:true, front:face + `
     <path fill="#a6adb7" d="M8 22L30 3H67L99 26L132 3H169L192 20L158 11L99 56L44 10ZM13 66L44 72L98 43L163 75H119L99 61L75 76H21Z"/>
     <path d="M61 3L98 34L135 3M63 77L98 54L133 77" stroke="#c7c9ce" fill="none" stroke-width="1.6"/>

@@ -607,8 +607,16 @@ const TABS = {quant:'Quantization',support:'Engine support',src:'Speed reports',
 const review = e => external(releaseURL(e),versionOf(e));
 const formatButton = (p,label) => `<button type="button" class="inline select-file" data-engine="${p.e}" data-format="${p.f}" aria-pressed="${cur.f===p.f && S.e===p.e}">${esc(label)}</button>`;
 function qualityCell(pack) {
-  if (!qualityStudy(pack)) return '—';
-  return [pack,...(pack.additional||[])].map(qualityReading).join('');
+  const items = [pack,...(pack.additional||[])].filter(qualityStudy).map(qualityReading);
+  const data = pack.m==='qwen27' && RIG_TASKS[pack.f];
+  if (data) {
+    const scores=data.retrieval;
+    const retrieval=scores ? external(data.retrievalSource,scores.reduce((a,b)=>a+b)+'/45 retrieval')+
+      ' · '+scores.join(' / ')+' of 15 at 16K / 32K / 64K' : 'Retrieval untested';
+    items.push(external(data.source,'Five tasks '+data.avg+'%')+' · '+external(data.gpqaSource,'GPQA '+data.gpqa+'%')+
+      '<small>'+retrieval+'</small>');
+  }
+  return items.join('') || '—';
 }
 function qualityReading(pack) {
   const [lab,ref,url] = qualityStudy(pack);
@@ -638,8 +646,10 @@ function quantTable() {
   const list = comparison.choices[S.e].list, M=MODELS[S.m], E=ENG[S.e];
   if (!list.length) return `<h3>No verified build for ${E.n} with ${M.n}</h3><p class="lead">${cur.reason} ${openTab('support','Compare engine support')}</p>`;
   const max = Math.max(1,...list.map(r=>r.tps||0));
-  const any = list.some(p=>qualityStudy(PACK[p.m][p.f]));
-  const qnote = any ? 'Lower KL means closer next-token probabilities. Lower log perplexity means the observed tokens were more likely. Agreement measures identical top choices. Compare only within one study and reference.' :
+  const taskTests = S.m==='qwen27' && list.some(p=>RIG_TASKS[p.f]);
+  const distribution = list.some(p=>qualityStudy(PACK[p.m][p.f]));
+  const any = distribution || taskTests;
+  const qnote = distribution ? 'Lower KL means closer next-token probabilities. Lower log perplexity means the observed tokens were more likely. Agreement measures identical top choices. Compare only within one study and reference.' : taskTests ? '' :
     'There are no matched quality measurements in this list. Precision guides the recommendation.';
   const rows = list.map(p=>{
     const pack=PACK[p.m][p.f], Fmt=F[p.f], good=p.place!=='no';
@@ -655,6 +665,7 @@ function quantTable() {
   }).join('');
   return `<h3>${list.length} ${list.length===1?'build':'builds'} for ${M.n} · ${E.n}</h3>
     <p class="lead">Select a format to try it. Download size includes required lookup files. Memory includes cache and runtime space. A tilde marks an estimate. ${qnote}</p>
+    ${taskTests?'<p class="lead">WITCHEER tested these files with thinking off. The five-task score averages MMLU, ARC-C, HellaSwag, GSM8K and HumanEval. GPQA Diamond has 198 questions. Small differences can be noise. '+external('audit/tasks.csv','Download scores')+'</p>':''}
     <div class="wrap"><table class="tb quants"><thead><tr><th>Format</th><th>Download</th><th>Memory</th><th class="wm">Decode speed</th><th>Tok/s</th>${any?'<th>Quality test</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>
     <p class="lead foot">${review(S.e)} · ${external(docsURL(S.e),'Engine docs')} · ${openTab('support','Other engines')} · ${auditLink}</p>`;
 }
@@ -1062,6 +1073,7 @@ function steps() {
   }
   const qwenDFlash=qwenStrata && HW[S.h].v==='NVIDIA';
   const companions = companionsOf(e,m).filter(c=>c!==cur.companion &&
+    (e!=='llama' || m!=='flash' || c[2]===id) &&
     (e!=='llama' || m!=='qwen4' || (c[1].startsWith('ggml-org/')===pack.repo.startsWith('ggml-org/'))) &&
     (!qwenStrata || c[0]!=='DFlash2' || qwenDFlash) &&
     (c[0]!=='Native MTP' || F[f].family==='Strata'));
@@ -1076,9 +1088,14 @@ function steps() {
   if (qwenStrata && pack.paired) list.push(['Match the lookup table',
     (pack.table>40e9 ? 'Choose the optional BF16 PLE table (40.96 GB). The standard Q8 table has different results.' :
       'Use the standard Q8_0 PLE table (21.76 GB).')+' '+external(docsURL(e,'terminal/strata_control/qwen4_family.py')+'#L2069-L2070','Strata table definitions')]);
-  const sources=[...parts,pack.extra,cur.companion?.[1]===repo && cur.companion[3]].filter(Boolean);
+  const sameSnapshot=cur.companion?.[1]===repo && cur.companion?.[2]===id;
+  const sources=[...parts,pack.extra,sameSnapshot && cur.companion[3]].filter(Boolean);
   const fetch = pack.file ? sources.map(s=>'"'+s+'"').join(' ') : '';
   let download = !chooser ? `hf download ${repo} ${fetch} --revision ${id} --local-dir "${root}"` : '';
+  if (cur.companion && !sameSnapshot && e==='llama') {
+    const [,other,revision,file]=cur.companion;
+    download+=`\nhf download ${other} "${file}" --revision ${revision} --local-dir "${root}"`;
+  }
   if (pack.aux) download+=`\nhf download ${pack.aux.repo} --revision ${REVISIONS[pack.aux.repo]} --local-dir "${root}-quark"`;
   if (e==='ollama') download = 'ollama pull '+pack.file;
   if (blob) {
@@ -1127,11 +1144,16 @@ function steps() {
   }
   const table = pack.extra && !pack.paired ? ` --ple "${root}/${pack.extra}"` : '';
   const spec = cur.companion && {
-    'EAGLE-3':['draft-eagle3',3], MTP:['draft-mtp',4], DSpark:['draft-dspark',3], DFlash:['draft-dflash',7]
+    'EAGLE-3':['draft-eagle3',3], MTP:['draft-mtp',m==='flash'?2:4], DSpark:['draft-dspark',3], DFlash:['draft-dflash',7]
   }[cur.companion[0]];
   const draftArgs = spec ? ` -md "${root}/${cur.companion[3]}" --spec-type ${spec[0]} --spec-draft-n-max ${spec[1]}` : '';
   const cacheReport = cur.report || cur.prediction?.anchor;
   const cacheRows = cacheReport?.rows || [];
+  const cpuMoe=cur.report?.rows[0]?.cpuMoe;
+  const expertArgs=cpuMoe && cur.report.rows.every(r=>r.cpuMoe===cpuMoe) ?
+    ' -ngl 99 --n-cpu-moe '+cpuMoe : '';
+  const vllmDraft=cur.draft && pack.f==='unsnv' ?
+    ` --speculative-config '{"method":"mtp","num_speculative_tokens":2}'` : '';
   const kvArgs=cur.layout ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() : '';
   const kvHint = kvArgs ? 'The command uses the tested K and V types with flash attention.' :
     cur.hostEmbedding ? 'The INT8 cache uses 33 KiB per position. '+(cur.kvResident?'The first '+cur.kvResident.toLocaleString('en-US')+' positions stay on the GPU. The rest use host RAM.':'The cache stays on the GPU.') :
@@ -1156,10 +1178,10 @@ function steps() {
   const basaltStart=glmPack ? `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${convertedPath} --max-context ${depth} --spec 0` :
     `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${embeddedArgs}`;
   const start = {
-    llama:`llama serve -m ${path}${table} -c ${depth} -np 1${S.t==='cpu'||S.t==='ssd'?' --device none':''}${kvArgs}${draftArgs}${cur.tuned || (place==='ssd' && S.t!=='ssd')?' --moe-cache-fit':''}`,
+    llama:`llama serve -m ${path}${table} -c ${depth} -np 1${S.t==='cpu'||S.t==='ssd'?' --device none':''}${expertArgs}${kvArgs}${draftArgs}${cur.tuned || (place==='ssd' && S.t!=='ssd')?' --moe-cache-fit':''}`,
     ik:`llama-server -m ${path} -c ${depth}`,
     ollama:'ollama run '+pack.file,
-    vllm:`vllm serve ${path} --max-model-len ${depth}`,
+    vllm:`vllm serve ${path} --max-model-len ${depth}${vllmDraft}`,
     mlx:`mlx_lm.server --model ${path} --port 8080`,
     pulsar:'./pulsar serve --model '+pulseID+(f==='m4text'?' --language-only':''),
     strata:qwenDFlash && cur.companion?.[0]==='DFlash2'?'strata launch --drafting dflash2':strataLaunch,
@@ -1395,7 +1417,7 @@ $('gpuFamily').onchange=()=>{
   if (cards.includes(S.h)) return render();
   const modelNumber=h=>name(h).match(/\d{4}(?: Ti)?/)?.[0];
   const similar=cards.filter(h=>modelNumber(h)===modelNumber(S.h));
-  const defaults={overview:'rtx4090',desktop:'rtx5070-12gb',laptop:'laptop5090',pro:'pro6000'};
+  const defaults={overview:'rtx4090',desktop:'rtx5070-12gb',laptop:'laptop5090',pro:'pro6000',mobilePro:'laptoppro5000'};
   setDevice(similar.find(h=>HW[h].mem===HW[S.h].mem) || similar[0] || defaults[S.family]);
 };
 click('ram',k=>settle({ram:+k}));
