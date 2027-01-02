@@ -223,15 +223,15 @@
   chat(q48,100,'rtx4090','sc3',668.8,'Compact · 128K window',{pp:10209});
   chat(q48,110,'m5max','q4xl',126.8,'Metal · 512K window',{ram:128,pp:2949});
   chat(q47,84,'rtx5090','q4xl',240.4,'Plain · UD v3.5 · 128K window',{draft:false});
-  chat(q47,84,'rtx5090','q4xl',470,'DFlash 2 · UD v3.5 · 128K window',{previous:true});
+  chat(q47,84,'rtx5090','q4xl',470,'DFlash 2 · UD v3.5 · 128K window',{previous:true,companion:2});
   chat(q47,85,'rtx4090','sc3',206.9,'Plain · 128K and 512K windows',{draft:false});
   chat(q47,85,'rtx4090','sc3',297.5,'MTP · 128K and 512K windows',{companion:0,previous:true});
-  chat(q47,85,'rtx4090','sc3',[344.6,518.7],'DFlash 2 · 128K and 512K windows',{previous:true});
+  chat(q47,85,'rtx4090','sc3',[344.6,518.7],'DFlash 2 · 128K and 512K windows',{previous:true,companion:2});
   chat(q47,87,'rtx5060','sc3',[87.8,165.1],'Plain · 128K window · Linux',{draft:false});
-  chat(q47,87,'rtx5060','sc3',99.4,'DFlash 2 · 128K window · Linux');
+  chat(q47,87,'rtx5060','sc3',99.4,'DFlash 2 · 128K window · Linux',{companion:2});
   chat(q47,93,'spark','q4xl',60.6,'Plain · 128K and 512K windows',{draft:false,pp:2245});
   chat(q47,93,'spark','q4xl',90.8,'MTP · 128K window',{previous:true});
-  chat(q47,93,'spark','q4xl',81.4,'DFlash 2 · 512K window',{previous:true});
+  chat(q47,93,'spark','q4xl',81.4,'DFlash 2 · 512K window',{previous:true,companion:2});
 
   const pulse=table('pulsar','v1.6.0');
   const single={machineLine:11,study:'pulsar',ram:128,temp:0,draft:true,work:'conversation'};

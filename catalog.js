@@ -2,6 +2,13 @@
 // Format = [name, nominal bits or EXL3/STQ rate, container or pack family].
 // A key identifies a recipe within a model. Similar labels in other containers are separate.
 const FORMATS = {
+  "ci4": ["INT4 g64",4,"Colibri"],
+  "ci4row": ["INT4 per row",4,"Colibri"],
+  "cd4": ["INT4 at load",4,"Colibri"],
+  "cdmix": ["INT4 MLP and head",5.3,"Colibri"],
+  "cd8": ["INT8 at load",8,"Colibri"],
+  "cfp8i4": ["FP8 + INT4 g64 experts",4,"Colibri"],
+  "cfp8mx": ["FP8 + MXFP4 experts",4.25,"Colibri"],
   "oldq4xl": ["UD-Q4_K_XL · Aug 2026",4,"GGUF"],
   "oldiq3xxs": ["UD-IQ3_XXS · Aug 2026",3,"GGUF"],
   "oldiq4xs": ["UD-IQ4_XS · Aug 2026",4,"GGUF"],
@@ -339,6 +346,7 @@ const FORMATS = {
   "std3xxs": ["IQ3_XXS",3,"GGUF"],
   "std4xs": ["IQ4_XS",4,"GGUF"],
   "stdq2k": ["Q2_K",2,"GGUF"],
+  "stdq8": ["Q8_0 · ggml-org",8,"GGUF"],
   "su": ["Ultra",5,"Strata"],
   "sunano": ["Nano Ultra",4,"Strata"],
   "tw4": ["W4A16 INT4",4,"Safetensors"],
@@ -397,7 +405,8 @@ const COMPANIONS = {
   ],
   "strata/qwen4": [
     ["Native MTP","strata-engine/Qwen4-35B-A3B-Strata","7075570aadec5c33168c9295521d032bc2b83c48","Qwen4-35B-A3B-MTP-ptq-e45bb9529f2e.strata",375226368],
-    ["Vision","strata-engine/Qwen4-35B-A3B-Strata","7075570aadec5c33168c9295521d032bc2b83c48","Qwen4-35B-A3B-Vision.strata",893190144]
+    ["Vision","strata-engine/Qwen4-35B-A3B-Strata","7075570aadec5c33168c9295521d032bc2b83c48","Qwen4-35B-A3B-Vision.strata",893190144],
+    ["DFlash2","RadixArk/Qwen4-35B-A3B-Dflash2","e2d573467f835d61d460885e34eb2b0fdd52f187","model.safetensors",790326352]
   ],
   "strata/ds41": [["DSpark","ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF","02631ea947c2548e52b520d72a8fe63d43804bf5","dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf",8506280032]],
   "maya/qwen4": [["MTP","peasantsmith/Qwen4-35B-A3B-Maya-GGUF","0297d65f17075c2cffae431aecc988bc05bd722c","MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf",2006805984],["Vision","unsloth/Qwen4-35B-A3B-GGUF","85a51187d937d87d799be9a10fa30732ee31432c","mmproj-BF16.gguf",902822144]],
@@ -415,11 +424,14 @@ const COMPANIONS = {
   "llama/ink": [["DSpark","unsloth/Inkling-2-Mini-GGUF","8078d149286eec7193795413b9e0643da6d11fa1","dspark-Inkling-2-Mini-Q8_0.gguf",503889952]],
   "llama/muse30": [["DFlash","unsloth/Muse-Glimmer-1.5-30B-GGUF","3fd47b689ebdc2e160b537717cae869a85e1811a","dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",1883987232]],
   "llama/qwen27": [["MTP","unsloth/Qwen3.8-27B-GGUF","4af51b3542f775b0a8e4b310bfb3f17e01c306c9","MTP/mtp-Qwen3.8-27B-Q4_0.gguf",1369590656]],
-  "llama/qwen4": [["MTP","unsloth/Qwen4-35B-A3B-GGUF","e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda","MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",2006805984],["DFlash","unsloth/Qwen4-35B-A3B-GGUF","e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda","MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf",240357440]]
+  "llama/qwen4": [["MTP","unsloth/Qwen4-35B-A3B-GGUF","e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda","MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",2006805984],["DFlash","unsloth/Qwen4-35B-A3B-GGUF","e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda","MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf",240357440],["MTP","ggml-org/Qwen4-35B-A3B-GGUF","3491e7cd686ae33d406931faf76db98fc6cb9c06","mtp-Qwen4-35B-A3B-Q8_0.gguf",2006806176]]
 };
 
 // HF repositories, including named branches where the weights live off main.
 const REVISIONS = {
+  "Kreuzzelg/qwen36-35b-a3b-colibri-i4-gs64": "c619aa594ad1e70af82168fb6b4878427896e21c",
+  "Kreuzzelg/qwen36-35b-a3b-colibri-i4": "9ccfbfa09bc55410a9c9102558ee63077d8a477d",
+  "amd/Qwen3.8-Flash-Next-Quark-MXFP4": "f4b2bf2d4189558ff4cf0acafac93775a35ea467",
   "unsloth/Qwen3.8-Flash-Next-GGUF@824f539b2710e5a9e47af4952cf6578cf5ee8932": "824f539b2710e5a9e47af4952cf6578cf5ee8932",
   "AtomicChat/DeepSeek-V4.1-Flash-1214-GGUF": "257561e8cee63bcbc11fe03ec9e7bb78309d25bd",
   "AtomicChat/Inkling-2-Mini-GGUF": "47c07b050279e0ed91f31a5d5743784137cf90d8",
@@ -879,6 +891,7 @@ const BUILDS = {
     vbf: ["vllm",51612009916,"google/gemma-4-26B-A4B-it","",{"count":2}],
   },
   ink: {
+    ci4: ["colibri",19526019168,"thinkingmachines/Inkling-2-Mini","",{"convert":"colibri","runtimeBytes":18000000000,"bundled":635801416,"addons":["mtp.safetensors"],"mix":"Convert the NVFP4 and MXFP8 experts to INT4 groups of 64. Allow about 18 GB for the new container"}],
     atadiq1m: ["llama",7263669856,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-IQ1_M.gguf",{"kl":0.236,"agree":81.1}],
     atadiq1s: ["llama",6881463904,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-IQ1_S.gguf",{"kl":0.278,"agree":79.5}],
     atadiq2m: ["llama",8665091680,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-IQ2_M.gguf",{"kl":0.13,"agree":85.7}],
@@ -940,6 +953,12 @@ const BUILDS = {
     sq20: ["strata",19374768128,"strata-engine/Inkling-2-Mini-Strata","Inkling-2-Mini-SQv2-20.strata"],
   },
   qwen27: {
+    // These recipes share a source snapshot and an intermediate F16 container.
+    // Runtime weights approximate 27.3B values at 36 or 64 bytes per 64.
+    // In the mixed recipe 17.1B MLP and 1.27B head weights use INT4.
+    cd4: ["colibri",55563006776,"Qwen/Qwen3.8-27B","",{"count":18,"convert":"colibri","runtimeBytes":15356250000,"mix":"INT4 in groups of 64, all dense matrices. COLI_DENSE_BITS=4"}],
+    cdmix: ["colibri",55563006776,"Qwen/Qwen3.8-27B","",{"count":18,"convert":"colibri","runtimeBytes":19254375000,"mix":"INT4 MLP and language model head with INT8 projections. COLI_DENSE_BITS=4 and COLI_DENSE_INT4=shexp,lmhead"}],
+    cd8: ["colibri",55563006776,"Qwen/Qwen3.8-27B","",{"count":18,"convert":"colibri","runtimeBytes":27300000000,"mix":"INT8 dense matrices, the default. COLI_DENSE_BITS=8"}],
     atadiq1m: ["llama",8498107872,"AtomicChat/Qwen3.8-27B-GGUF","Qwen3.8-27B-AD-IQ1_M.gguf",{"kl":0.342121,"agree":76.344}],
     atadiq2s: ["llama",11141912032,"AtomicChat/Qwen3.8-27B-GGUF","Qwen3.8-27B-AD-IQ2_S.gguf",{"kl":0.098319,"agree":87.181}],
     atadiq2siq2xs: ["llama",10221458912,"AtomicChat/Qwen3.8-27B-GGUF","Qwen3.8-27B-AD-IQ2_S-IQ2_XS.gguf",{"kl":0.13807,"agree":84.765}],
@@ -1174,6 +1193,8 @@ const BUILDS = {
     vbf: ["vllm",62546338248,"google/gemma-4-31B-it","",{"count":2}],
   },
   q36: {
+    ci4: ["colibri",23018430392,"Kreuzzelg/qwen36-35b-a3b-colibri-i4-gs64","",{"count":41,"study":"coli36","kl":0.080,"mix":"Colibri recommends this INT4 expert pack. One scale per 64 weights"}],
+    ci4row: ["colibri",21130957832,"Kreuzzelg/qwen36-35b-a3b-colibri-i4","",{"count":41,"study":"coli36","kl":0.109,"mix":"One scale per expert row. The smaller download had higher divergence than the g64 pack"}],
     bgnv: ["basalt ada",22642604981,"jesdga/Qwen3.6-35B-A3B-Basalt","Qwen3.6-35B-A3B-NVFP4.basalt"],
     e200: ["exl",11642160369,"yeasah/Qwen3.6-35B-A3B-exl3@2.00bpw-H5","",{"count":2}],
     e300: ["exl",15844338813,"yeasah/Qwen3.6-35B-A3B-exl3@3.00bpw-H5","",{"count":2}],
@@ -1271,9 +1292,9 @@ const BUILDS = {
     e417: ["exl",40544634204,"turboderp/Qwen4-35B-A3B-exl3@4.17bpw_h5_ng8","",{"count":4,"table":20800491544,"lazy":"exl","variant":"4.17bpw_h5_ng8","bundled":471453567,"addons":["mtp4.safetensors"]}],
     e513: ["exl",44634742408,"turboderp/Qwen4-35B-A3B-exl3@5.13bpw_h6_ng8","",{"count":4,"table":20800491544,"lazy":"exl","variant":"5.13bpw_h6_ng8","bundled":573165593,"addons":["mtp5.safetensors"]}],
     e608: ["exl",48661267906,"turboderp/Qwen4-35B-A3B-exl3@6.08bpw_h6_ng8","",{"count":5,"table":20800491544,"lazy":"exl","variant":"6.08bpw_h6_ng8","bundled":674877569,"addons":["mtp6.safetensors"]}],
-    uiq1m: ["llama infer mag colibri strata",22984134944,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata","count":2}],
-    uiq1s: ["llama infer mag colibri strata",21894140192,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata","count":2}],
-    iq2xxs: ["llama infer ik mag colibri strata",23916876064,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata ik","count":2}],
+    uiq1m: ["llama infer mag colibri",22984134944,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri","count":2}],
+    uiq1s: ["llama infer mag colibri",21894140192,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri","count":2}],
+    iq2xxs: ["llama infer ik mag colibri",23916876064,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri ik","count":2}],
     q2k: ["llama infer mag colibri strata pulsar",27681796384,"unsloth/Qwen4-35B-A3B-GGUF","UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata","count":2}],
     stdq2k: ["llama infer ik mag",27864673920,"ggml-org/Qwen4-35B-A3B-GGUF","Qwen4-35B-A3B-Q2_K-00001-of-00003.gguf",{"count":3,"kl":0.234132,"table":11520258048,"lazy":"llama","embedded":true}],
     uiq2m: ["llama infer ik mag colibri strata",26612994336,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata ik","count":2}],
@@ -1295,25 +1316,26 @@ const BUILDS = {
     uq6k: ["llama infer ik mag colibri strata",50947469600,"unsloth/Qwen4-35B-A3B-GGUF","UD-Q6_K/Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",{"table":21760487616,"lazy":"llama infer mag colibri strata ik","count":2}],
     uq6kxl: ["llama infer mag colibri strata",52211487008,"unsloth/Qwen4-35B-A3B-GGUF","UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",{"table":21760487616,"lazy":"llama infer mag colibri strata","count":2}],
     mayapinq8: ["maya",59993231392,"unsloth/Qwen4-35B-A3B-GGUF@85a51187d937d87d799be9a10fa30732ee31432c","Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",{"table":21760487616,"lazy":"maya","count":2}],
+    stdq8: ["llama",49003965856,"ggml-org/Qwen4-35B-A3B-GGUF","Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",{"count":3,"table":11520258048,"lazy":"llama","embedded":true,"mix":"Includes the IQ4_NL lookup table"}],
     q8: ["llama infer ik mag colibri strata",59993231392,"unsloth/Qwen4-35B-A3B-GGUF","Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",{"table":21760487616,"lazy":"llama infer mag colibri strata ik","count":2}],
     uq8kxl: ["llama infer mag colibri strata",63411568928,"unsloth/Qwen4-35B-A3B-GGUF","UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",{"table":21760487616,"lazy":"llama infer mag colibri strata","count":2,"listed":"mag","study":"bq4","kl":0.033,"agree":95.78,"targets":205459}],
     bf16: ["llama infer ik mag colibri",112810988000,"unsloth/Qwen4-35B-A3B-GGUF","BF16/Qwen4-35B-A3B-BF16-00001-of-00003.gguf",{"table":40960917696,"lazy":"llama infer mag colibri ik","count":3}],
     gsiq2s: ["strata colibri mag llama infer",35146879456,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.283627,"agree":80.985,"paired":true}],
-    gsiq2stb: ["llama colibri infer",54347309536,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
+    gsiq2stb: ["llama colibri infer strata",54347309536,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     gsq2kxl: ["strata colibri mag llama infer",36223414752,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.21509,"agree":83.456,"paired":true}],
-    gsq2kxltb: ["llama colibri infer",55423844832,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
+    gsq2kxltb: ["llama colibri infer strata",55423844832,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     gsiq3s: ["strata colibri mag llama infer",38374437344,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.130233,"agree":86.999,"paired":true}],
-    gsiq3stb: ["llama colibri infer",57574867424,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
+    gsiq3stb: ["llama colibri infer strata",57574867424,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     gsq3kxl: ["strata colibri mag llama infer",40533193184,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.094369,"agree":88.991,"paired":true}],
-    gsq3kxltb: ["llama colibri infer",59733623264,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
+    gsq3kxltb: ["llama colibri infer strata",59733623264,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     gsq3kxxs: ["strata colibri mag llama infer",36221014496,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.275489,"agree":81.353,"paired":true}],
-    gsq3kxxstb: ["llama colibri infer",55421444576,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
+    gsq3kxxstb: ["llama colibri infer strata",55421444576,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     gsstd3xxs: ["strata colibri mag llama infer",37298401760,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.165562,"agree":85.419,"paired":true}],
-    gsstd3xxstb: ["llama colibri infer",56498831840,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
+    gsstd3xxstb: ["llama colibri infer strata",56498831840,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     gsstdq3k: ["strata colibri mag llama infer",38375223776,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.173447,"agree":85.244,"paired":true}],
-    gsstdq3ktb: ["llama colibri infer",57575653856,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
+    gsstdq3ktb: ["llama colibri infer strata",57575653856,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     gsq4ks: ["strata colibri mag llama infer",42684871136,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q4_K_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.057274,"agree":91.317,"paired":true}],
-    gsq4kstb: ["llama colibri infer",61885301216,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q4_K_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
+    gsq4kstb: ["llama colibri infer strata",61885301216,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q4_K_S-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     ikiq1kt: ["ik",32024800640,"ji-farthing/Qwen4-35B-A3B-ik-llama-GGUF","Qwen4-35B-A3B-ik_llama-IQ1_KT.gguf",{"table":22324800640,"lazy":"ik"}],
     ikiq2ks: ["ik",33891265920,"ji-farthing/Qwen4-35B-A3B-ik-llama-GGUF","Qwen4-35B-A3B-ik_llama-IQ2_KS.gguf",{"table":22391265920,"lazy":"ik"}],
     ikiq3ks: ["ik",37750025600,"ji-farthing/Qwen4-35B-A3B-ik-llama-GGUF","Qwen4-35B-A3B-ik_llama-IQ3_KS.gguf",{"table":22350025600,"lazy":"ik"}],
@@ -1340,7 +1362,8 @@ const BUILDS = {
     o8e: ["omlx",62053903613,"mlx-community/Qwen4-35B-A3B-oQ8e-mtp","",{"count":13,"table":23040516098,"lazy":"omlx"}],
     awq: ["vllm",45744411348,"Brian6145/Qwen4-35B-A3B-AWQ-INT4","",{"count":14,"table":20480458756}],
     nvm: ["vllm",46877949588,"nvidia/Qwen4-35B-A3B-NVFP4","",{"count":4,"table":20480458756}],
-    fp8: ["vllm",60165780266,"Qwen/Qwen4-35B-A3B-FP8","",{"count":33,"table":20480458754}],
+    fp8: ["vllm colibri",60165780266,"Qwen/Qwen4-35B-A3B-FP8","",{"count":33,"table":20480458754,"lazy":"colibri"}],
+    cfp8i4: ["colibri",60165780266,"Qwen/Qwen4-35B-A3B-FP8","",{"count":33,"table":20480458754,"lazy":"colibri","convert":"colibri","expertBytes":18119393280,"runtimeBytes":46072918826,"mix":"Keep the FP8 release and build a local INT4 g64 expert directory of about 18.1 GB"}],
     vbf: ["vllm",113646722552,"Qwen/Qwen4-35B-A3B","",{"count":33,"table":40960917504}],
     sc: ["strata",23009555440,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Compact.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"For an existing v2 install, keep the separate PLE file","table":11520226288,"legacy":true}],
     sb: ["strata",34156426224,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Balanced.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"For an existing v2 install, keep the separate PLE file","table":11520226288,"legacy":true}],
@@ -1470,7 +1493,9 @@ const BUILDS = {
     o8e: ["omlx",194858557249,"mlx-community/Qwen3.8-Flash-Next-oQ8e-mtp","",{"count":36,"table":57600276482,"lazy":"omlx"}],
     awq: ["vllm",188286106928,"cyankiwi/Qwen3.8-Flash-Next-AWQ-INT4","",{"count":38,"table":102400491520}],
     nvm: ["vllm",132680249378,"nvidia/Qwen3.8-Flash-Next-NVFP4","",{"count":11,"table":51200245762}],
-    fp8: ["vllm",185523317458,"Qwen/Qwen3.8-Flash-Next-FP8","",{"count":131,"table":51200245762}],
+    fp8: ["vllm colibri",185523317458,"Qwen/Qwen3.8-Flash-Next-FP8","",{"count":131,"table":51200245762,"lazy":"colibri"}],
+    cfp8i4: ["colibri",185523317458,"Qwen/Qwen3.8-Flash-Next-FP8","",{"count":131,"table":51200245762,"lazy":"colibri","convert":"colibri","expertBytes":67947724800,"runtimeBytes":132675087058,"mix":"Keep the FP8 release and build a local INT4 g64 expert directory of about 68 GB"}],
+    cfp8mx: ["colibri",185523317458,"Qwen/Qwen3.8-Flash-Next-FP8","",{"count":131,"table":51200245762,"lazy":"colibri","convert":"colibri","expertBytes":64223182848,"runtimeBytes":128950545106,"aux":{"repo":"amd/Qwen3.8-Flash-Next-Quark-MXFP4","count":131,"bytes":182255135872},"mix":"Copy the AMD Quark expert records into the FP8 directory. Allow another 64.3 GB and select Q38_EXPERT_LOWBIT=mxfp4"}],
     vbf: ["vllm",360000192888,"Qwen/Qwen3.8-Flash-Next","",{"count":131,"table":102400491520}],
   },
   mflash: {

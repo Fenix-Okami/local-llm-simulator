@@ -44,7 +44,7 @@ const ENG = {
   },
   strata: {
     n:'Strata', repo:'Niko1221/Strata', ref:'v0.2.49', date:'2027-01-01',
-    docs:['docs/MODELS.md','docs/DETAILS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json','terminal/data/qwen4-builds.json'], t:'Mixtures in GPU and RAM',
+    docs:['docs/MODELS.md','docs/DETAILS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json','terminal/data/qwen4-builds.json','terminal/strata_control/qwen4_family.py','docs/QWEN4_35B.md'], t:'Mixtures in GPU and RAM',
     note:'Choose a native pack or a listed GGUF in setup. GSQ-RCO builds can need a separate lookup table. Qwen3.6 uses the MTP build on NVIDIA or AMD.'
   },
   basalt: {
@@ -77,7 +77,7 @@ const ENG = {
   },
   colibri: {
     n:'Colibri', repo:'JustVugg/colibri', ref:'v2.5.0', date:'2026-12-28',
-    docs:['README.md','docs/benchmarks.md','docs/kimi_k3.md'], t:'Stream from NVMe',
+    docs:['README.md','docs/benchmarks.md','docs/kimi_k3.md','docs/qwen36.md','docs/qwen38.md','docs/inkling.md'], t:'Stream from NVMe',
     note:'Uses model-specific readers on CPU, Metal, Vulkan or CUDA. Large mixtures can read experts from local storage. The original Kimi K3.1 Pro checkpoint needs about 1.56 TB.'
   },
   infer: {
@@ -151,6 +151,8 @@ function familyReason(e,m,h) {
   return '';
 }
 function packReason(e,h,p) {
+  if (e==='strata' && p.m==='qwen4' && ['gsq2kxl','gsq2kxltb'].includes(p.f) && HW[h]?.v==='Apple')
+    return 'Strata lists CUDA, HIP and SYCL for this Q2_K_XL build. Metal is excluded.';
   if (e==='llama' && p.blob && keyOf(h)!=='cpu') return 'The registry GGUF was tested as a direct file on CPU only.';
   if (p.blackwell && !BLACKWELL.includes(h)) return 'This recipe targets Blackwell GPUs.';
   if (p.f === 'tw4' && h !== 'rtx3090') return 'The overlay recipe was reviewed on the RTX 3090 only.';
@@ -176,6 +178,7 @@ function formatsOf(e,m,h) {
 }
 function unavailable(e,m,h,f) {
   return platformReason(keyOf(h),h,e) || familyReason(e,m,h) ||
+    (e==='strata' && m==='qwen4' && ['uiq1s','uiq1m','iq2xxs'].includes(f) && 'Strata excludes mixed gate and up projections in this Unsloth build.') ||
     (PACK[m]?.[f]?.engines.includes(e) && packReason(e,h,PACK[m][f])) ||
     'No matching build was confirmed in the reviewed release.';
 }

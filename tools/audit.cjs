@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname,'..');
-const source = ['data','catalog','support','basalt-runs','infer-runs','evidence','release-runs','simulator'].map(file=>
+const source = ['data','catalog','support','basalt-runs','infer-runs','evidence','omlx-runs','release-runs','simulator'].map(file=>
   fs.readFileSync(path.join(root,file+'.js'),'utf8')).join('\n');
 const flags = new Set(process.argv.slice(2));
 const write = flags.has('--write');
@@ -55,6 +55,8 @@ function registry() {
     assert(F[p.f].bits>0 && Q[F[p.f].c] && CONFIG[p.m],key);
     assert(p.bytes>0 && Number.isSafeInteger(p.bytes) && p.engines.length,key);
     assert(!p.table || p.table>0 && p.table<p.bytes,key);
+    if (p.runtimeBytes) assert(p.convert==='colibri' && p.runtimeBytes>(p.table||0) && p.runtimeBytes<p.bytes,key);
+    if (p.aux) assert(p.aux.bytes>0 && fileURL(p.aux).includes(REVISIONS[p.aux.repo]),key);
     if (MODELS[p.m].moe) {
       assert(ROUTING[p.m]>0 && ROUTING[p.m]<1 && EXPERT_LAYERS[p.m]>0 && routedSize(p.m,p)>0 && routedSize(p.m,p)<p.bytes,key);
       if (p.routedBytes) assert(SRC[p.routedSource]?.[1].startsWith('https://'));
@@ -98,6 +100,18 @@ function registry() {
     assert(r.reason || r.e && r.f && formatsOf(r.e,r.m,r.h).includes(r.f),r.src);
   }
   assert.equal(EVIDENCE.length,new Set(EVIDENCE.map(r=>JSON.stringify(r))).size,'Duplicate observation');
+  const om=EVIDENCE.filter(r=>r.listing);
+  assert.equal(om.length,OMLX_RUNS.length);
+  assert.equal(om.length,new Set(om.map(r=>r.id)).size);
+  for (const r of om) {
+    const pack=PACK[r.m][r.f];
+    assert(pack.engines.includes('omlx') && keyOf(r.h)==='mac' && r.ctx===4096);
+    assert.equal(r.reportedModel.toLowerCase().replace(/^mlx-community--/,''),pack.repo.split('/')[1].toLowerCase());
+    assert.equal(SRC[r.src][1],'https://omlx.ai/benchmarks/performance/'+r.id);
+    assert.equal(r.study,'omlxbench');
+    assert(r.cores>0 && r.ram>0 && r.pp>0 && (!r.draft || /DFlash|MTP/.test(r.test)));
+    assert(!/SpecPrefill/i.test(r.test));
+  }
   const table = [['Model','Engine','Revision','Matched builds','Families','Devices with matching loader','Direct standard rows','Direct assisted rows','Release','Engine source','Config']];
   for (const m of PICK) for (const [e,E] of Object.entries(ENG)) {
     const builds=Object.values(PACK[m]).filter(p=>p.engines.includes(e));
@@ -128,13 +142,15 @@ function registry() {
   artifact('audit/builds.csv',csv([['Model','Build ID','Label','Nominal bits or bpw','Family','Engines before platform checks',
     'Weight bytes','Optional bundle bytes','Table bytes','Table may be mapped by','Part count','Revision or tag digest',
     'Weight URL','Separate table','Tag aliases','KL','Agreement %','Quality source','Notes','Log perplexity','Quality targets',
-    'Routed expert fraction per token','Routed weight bytes from header','Tensor source','Config','Routed layers'],
+    'Routed expert fraction per token','Routed weight bytes from header','Tensor source','Config','Routed layers',
+    'Estimated repacked bytes including table','Repacked expert bytes','Additional checkpoint','Additional weight bytes'],
     ...packs.map(p=>[MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,F[p.f].bits,F[p.f].family,
       p.engines.map(e=>ENG[e].n).join(' / '),p.bytes,p.bundled,p.table,p.lazy.map(e=>ENG[e].n).join(' / '),
       p.repo==='ollama'?'':p.count||1,p.digest||REVISIONS[p.repo],fileURL(p),p.extra?fileURL(p,true):'',
       p.aliases?.join(' / '),p.kl,p.agree,qualityStudy(p)?.[2],
       [p.mix,p.patch,p.legacy?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. '),p.logPpl,p.targets,
-      ROUTING[p.m],p.routedBytes,p.routedSource && SRC[p.routedSource][1],CONFIG[p.m],EXPERT_LAYERS[p.m]])
+      ROUTING[p.m],p.routedBytes,p.routedSource && SRC[p.routedSource][1],CONFIG[p.m],EXPERT_LAYERS[p.m],
+      p.runtimeBytes,p.expertBytes,p.aux && fileURL(p.aux),p.aux?.bytes])
   ]));
   artifact('audit/quality.csv',csv([['Model','Build ID','Quant','Study','Reference','KL','Agreement %','Log perplexity','Targets','Primary','Used by ranking','Source'],
     ...packs.flatMap(p=>[p,...(p.additional||[])].filter(qualityStudy).map(r=>{
@@ -177,6 +193,12 @@ function regression() {
   deny('spark','glm','maya','mayasv2iq2xxs');
   deny('m5max','qwen4','mlx','m4text');
   deny('m4max','q36','strata','mtq4xl');
+  for (const f of ['uiq1s','uiq1m','iq2xxs']) deny('rtx5090','qwen4','strata',f);
+  for (const f of ['gsq2kxl','gsq2kxltb']) {
+    deny('m4max','qwen4','strata',f);
+    assert(formatsOf('strata','qwen4','rtx5070').includes(f));
+  }
+  assert(formatsOf('strata','qwen4','m4max').includes('gsq4kstb'));
   deny('rtx4090','glm54','ik','q4m');
   deny('rtx4090','qwen27','llama','nvm');
   deny('rtx4090','qwen27','ik','q4xl');
@@ -775,7 +797,7 @@ function matrix(devices) {
               const sources=[...new Set([...allReportRows(p.plain),...allReportRows(p.assisted)].map(x=>SRC[x.src][1]))].join(' ');
               const companion = a.companion ? companionURL(a.companion) :
                 e==='pulsar' ? 'https://huggingface.co/'+PULSAR_DRAFT[m][0]+'/tree/'+PULSAR_DRAFT[m][1] :
-                pack.extra ? fileURL(pack,true) : '';
+                pack.extra ? fileURL(pack,true) : pack.aux ? fileURL(pack.aux) : '';
               const row=[name(h),ram,MODELS[m].n,depth,ENG[e].n,ENG[e].ref,F[p.f].n,pack.file||pack.repo,supportLevel(e,m,p.f),
                 Math.round(p.size*1e9),...[p.need,p.kv,p.reserve,p.table].map(rounded),p.place,p.reason,
                 p.draft?'assisted only':p.kind,p.draft||p.kind==='range'?'':rounded(p.tps),

@@ -35,6 +35,7 @@ function fileLinks(p, full=false) {
     full ? pack.file?.split('/').pop() || pack.repo.split('@')[0] :
     pack.file && pack.count>1 ? 'Shard 1 of '+pack.count : pack.file ? 'File' : 'Weights';
   const links = [external(fileURL(pack), title)];
+  if (pack.aux) links.push(external(fileURL(pack.aux),'AMD Quark weights'));
   if (pack.extra) links.push(external(fileURL(pack,true),'Lookup table'));
   if (full && pack.addons) {
     for (const path of pack.addons) links.push(external(fileURL({...pack,file:path}),path));
@@ -377,7 +378,11 @@ function sourceSummary(p) {
       p.simple && r.longOnly && rows.length!==1 ? contextNote(r.rows[0]):'';
     const sampling=rows[0]?.temp!=null && rows.every(x=>x.temp===rows[0].temp) ?
       (rows[0].temp===0?'Greedy':'Temperature '+rows[0].temp) : '';
-    return [details,conditions,sampling,r.rows.every(x=>x.offload)?'CPU split':'',r.codeOnly?'Code only':'',r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
+    return [details,conditions,sampling,r.rows.every(x=>x.offload)?'CPU split':'',r.codeOnly?'Code only':'',
+      r.rows.every(x=>x.hardwareNote && x.hardwareNote===r.rows[0].hardwareNote)?esc(r.rows[0].hardwareNote):'',
+      r.rows.every(x=>x.work==='unspecified')?'Workload unspecified':'',
+      r.rows.every(x=>x.work==='prose')?'Prose':'',
+      r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
   }
   const pred = p.prediction;
   if (pred.peers) {
@@ -465,6 +470,7 @@ function result() {
   if (S.simple && p.need) {
     $('tH').textContent=`Estimated at 4K · ${gib(p.need)} including weights, cache and runtime.`+
       (p.table?' Another '+gib(p.table)+' loads on demand.':'')+
+      (p.referenceLimit?' Above the '+gib(p.referenceLimit)+' reference budget. Check the actual memory limit and offload settings.':'')+
       (p.place==='fit' && p.report?.rows.every(r=>r.offload)?' The timed run used CPU offload even though the 4K budget fits on this card.':'')+
       (ok && p.place==='ram'?' Allow at least '+gib(p.need-p.fast)+' of free system RAM.':'')+
       (ok && p.place==='ssd'?' Disk performance can change this rate substantially.':'');
@@ -492,8 +498,9 @@ function result() {
   else if (p.conditional) notes.push('Read the setup notes before using this build.');
   if (p.report?.rows.some(r=>r.src==='mayaNeedle')) notes.push('Historical retrieval test. The later retest gives no new decode speed.');
   else if (p.report?.rows.some(r=>r.approx)) notes.push('The source gives approximate rates.');
-  if (p.report?.rows.some(r=>r.release && r.ram!==p.ram)) {
-    notes.push('Tested with '+p.report.rows[0].ram+' GB '+(H?.uni?'shared memory':'system RAM')+'.');
+  if (p.report?.rows.some(r=>(r.release || r.listing) && r.ram!==p.ram)) {
+    const amounts=[...new Set(p.report.rows.map(r=>r.ram).filter(Number.isFinite))].sort((a,b)=>a-b);
+    notes.push('Tested with '+amounts.join(' / ')+' GB '+(H?.uni?'shared memory':'system RAM')+'.');
   }
   if (p.report?.rows.some(r=>r.earlier)) notes.push('This pack was timed on Maya 1.x. Core 2 performance may differ.');
   if (p.report?.rows.some(r=>r.constrained)) notes.push('The benchmark limited memory to 8 GiB.');
@@ -555,7 +562,15 @@ function restoreSetup() {
   }
   return true;
 }
-window.addEventListener('hashchange',()=>{ if (restoreSetup()) render(); });
+window.addEventListener('hashchange',()=>{
+  if (reportsURL()) return showReports();
+  const fromReports=$('reports').open;
+  if (fromReports) $('reports').close();
+  if (restoreSetup()) {
+    render();
+    if (fromReports && S.tab==='src') goToTab('src');
+  }
+});
 $('tE').addEventListener('click',async event=>{
   const button=event.target.closest('#share');
   if (!button) return;
@@ -597,7 +612,7 @@ const evidenceNote = 'A loader match means that the architecture and file type a
 function supportTable() {
   const rows = Object.keys(ENG).map(e=>{
     const E=ENG[e], list=comparison.choices[e]?.list||[], p=comparison.choices[e]?.selected;
-    const fits=list.filter(x=>x.place!=='no').length;
+    const fits=list.filter(x=>x.place!=='no' && !x.referenceLimit).length;
     const info=E.docs.map((d,i)=>external(docsURL(e,d),d.split('/').pop())).join(' · ');
     const same=cur.f && list.find(x=>x.f===cur.f);
     const cell=same ? `${formatButton(same,F[same.f].n)}<small>${same.place==='no'?same.reason:supportLevel(e,S.m,same.f)}</small>` :
@@ -658,7 +673,7 @@ function runTable(rows) {
     const value = r.onlyRange ? '' : (r.approx?'≈':'')+exact(r.tps)+(r.prose?`<small>Chat</small>${exact(r.prose)}<small>Prose</small>`:'');
     const notes = [r.test,contextNote(r),r.ram?r.ram+' GB RAM':'',
       r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',r.draft?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
-    return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||'')}${onRelease(r)?' · Release commit':''}</small></td>
+    return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||(r.listing?'· Version unspecified':''))}${onRelease(r)?' · Release commit':''}</small></td>
       <td>${build}<small>${esc(runReason(r))}</small></td>
       <td>${value}${r.range?`<small>${r.range.map(exact).join('–')}</small>`:''}</td><td>${r.pp ? exact(r.pp) : '—'}</td>
       <td>${esc(notes.join(' · ')||'Settings unreported')}</td><td>${link(r.src)}${r.id?`<small>${esc(r.id)}</small>`:''}${r.pr?external(packDetailsURL(r),'Pack details'):''}</td></tr>`;
@@ -687,6 +702,102 @@ function reportsForModel(m) {
   }
   return modelReports.get(m);
 }
+// A read-only view of the same measured combinations and URLs as measured.csv.
+// No estimates or matches from neighbouring devices are substituted here.
+const reportFilters=[
+  ['device','h','reportDevice','All hardware',name],
+  ['model','m','reportModel','All models',m=>MODELS[m].n],
+  ['engine','e','reportEngine','All engines',e=>ENG[e].n],
+  ['build','f','reportBuild','All quants',f=>F[f].n+' · '+F[f].family]
+];
+let library, matches=[], previousHash='';
+const reportsIntro=$('reportsIntro').textContent;
+const reportsURL=()=>/^#reports(?:&|$)/.test(location.hash);
+function reportBrowserRow(p) {
+  const r=p.report, rows=r.rows;
+  const tags=[p.draft?'Drafting':'',r.codeOnly?'Code only':r.extraction?'Extraction':
+    rows.every(x=>x.work==='conversation')?'Chat':rows.every(x=>x.work==='prose')?'Prose':'',
+    rows.every(x=>x.hardwareNote && x.hardwareNote===rows[0].hardwareNote)?esc(rows[0].hardwareNote):'',
+    r.longOnly?'Long prompt':'',r.tuned?'Tuned cache':'',p.manual?'Manual':''].filter(Boolean);
+  const value=p.kind==='range' ? exact(p.lo)+'–'+exact(p.hi) : exact(p.tps);
+  const unit=rows.every(x=>x.community) ? 'contributor' : 'study';
+  const group=r.n===1?unit:unit==='study'?'studies':'contributors';
+  const sample=rows.length===1 ? rows[0].ver||'Single run' : r.n+' '+group;
+  const label=[name(p.h),MODELS[p.m].n,buildName(p),'speed reports'].join(' · ');
+  const url=setupLink(p,{tab:'src',goal:S.goal,view:S.view},'');
+  return `<tr>
+    <td>${esc(name(p.h))}</td>
+    <td>${esc(MODELS[p.m].n)}</td>
+    <td>${esc(ENG[p.e].n)}<small>${tags.join(' · ')}</small></td>
+    <td><a href="${esc(url)}" aria-label="${esc(label)}">${esc(F[p.f].n)}</a><small>${gbs(p.size)}</small></td>
+    <td><b>${rows.some(x=>x.approx)?'≈':''}${value}</b><small>${r.prose?'Prose '+exact(r.prose):''}</small></td>
+    <td>${speedLabel(p)}<small>${esc(sample)}</small></td>
+  </tr>`;
+}
+function filterReports() {
+  const query=new URLSearchParams();
+  for (const [param,,id] of reportFilters) if ($(id).value) query.set(param,$(id).value);
+  const accepts=(p,skip)=>reportFilters.every(([param,key])=>param===skip ||
+    !query.has(param) || p[key]===query.get(param));
+  matches=library.filter(p=>accepts(p));
+  $('reportsIntro').textContent=reportsIntro;
+  for (const [param,key,id] of reportFilters) {
+    const keys=new Set(library.filter(p=>accepts(p,param)).map(p=>p[key]));
+    for (const o of $(id).options) o.disabled=!!o.value && !keys.has(o.value);
+  }
+  $('reportCount').textContent=matches.length+' of '+library.length+' combinations';
+  $('resetReports').disabled=!query.size;
+  $('matchedRows').innerHTML=matches.map(reportBrowserRow).join('');
+  $('reportScroll').scrollTop=0;
+  const hash='#reports'+(query.size?'&'+query:'');
+  if (location.hash!==hash) history.replaceState(null,'',hash);
+}
+function showReports() {
+  if (!library) {
+    library=PICK.flatMap(reportsForModel).sort((a,b)=>b.tps-a.tps || name(a.h).localeCompare(name(b.h)));
+    for (const [,key,id,all,title] of reportFilters) {
+      const options=[...new Set(library.map(p=>p[key]))].sort((a,b)=>title(a).localeCompare(title(b),'en',{numeric:true}));
+      $(id).add(new Option(all,''));
+      for (const value of options) $(id).add(new Option(title(value),value));
+    }
+  }
+  const linked=reportsURL();
+  if (!$('reports').open) previousHash=linked?'':location.hash;
+  const query=new URLSearchParams(linked?location.hash.slice(1):'');
+  if (!linked) query.set('device',S.h);
+  // Accept a deep link only when the chosen combination exists.
+  let subset=library;
+  for (const [param,key,id] of reportFilters) {
+    const value=query.get(param);
+    const next=subset.filter(p=>p[key]===value);
+    $(id).value=next.length?value:'';
+    if (next.length) subset=next;
+  }
+  filterReports();
+  if (!linked && !$('reportDevice').value) {
+    $('reportsIntro').textContent='No published speeds for '+name(S.h)+' yet. Showing reports from other hardware.';
+  }
+  if (!$('reports').open) $('reports').showModal();
+}
+$('browse').insertAdjacentHTML('afterbegin',ic('run'));
+$('browse').onclick=showReports;
+$('reportFilters').onchange=filterReports;
+$('resetReports').onclick=()=>{
+  for (const [,,id] of reportFilters) $(id).value='';
+  filterReports();
+  $('reportDevice').focus();
+};
+$('exportMatches').onclick=()=>csv('reported-speeds.csv',[combinationHeader,...matches.map(combinationRow)]);
+$('closeReports').onclick=()=>$('reports').close();
+$('reports').onclose=()=>{
+  if (reportsURL() && !$('reports').open) history.replaceState(null,'',previousHash||location.pathname+location.search);
+};
+$('reports').onclick=event=>{
+  if (event.target!==$('reports')) return;
+  const b=event.target.getBoundingClientRect();
+  if (event.clientX<b.left || event.clientX>b.right || event.clientY<b.top || event.clientY>b.bottom)
+    $('reports').close();
+};
 function otherDevices() {
   if (!S.simple) return '';
   const outside=reportsForModel(S.m).filter(x=>x.h!==S.h);
@@ -885,7 +996,8 @@ function steps() {
   list.push(['Install '+engine.n,`${system}Use the ${guide} for ${review(e)} and verify the installed version. Check the ${docs} for backend requirements.`,setup]);
   const blob = e==='llama' && !!pack.blob;
   const root = './models/'+m+'-'+f, path = blob ? '"$model"' : '"'+root+(pack.file?'/'+pack.file:'')+'"';
-  const chooser = blob || ['maya','strata','pulsar','ollama','colibri','ds4'].includes(e);
+  const coliFiles = e==='colibri' && F[f].family!=='GGUF' && F[f].family!=='GSQ-RCO' && m!=='kimi';
+  const chooser = blob || ['maya','strata','pulsar','ollama','ds4'].includes(e) || (e==='colibri' && !coliFiles);
   const [repo,branch] = pack.repo.split('@');
   const id = REVISIONS[pack.repo];
   const draft = e==='pulsar' ? ' Its installer also fetches '+external(draftURL(m),PULSAR_DRAFT[m][0])+' ('+gbs(cur.draftBytes/1e9)+').' : '';
@@ -899,10 +1011,15 @@ function steps() {
       (pack.min?' Requires Ollama '+pack.min+' or later.':'')+' Check the registry digest starting with '+pack.digest.slice(0,12)+'.' : '',
     pack.aliases ? 'Same weights in '+pack.aliases.map(file=>external(fileURL({...pack,file}),file)).join(', ')+'. Templates or defaults may differ.' : '',
     pack.legacy ? 'This loader uses the earlier file layout.' : '',
-    pack.convert ? 'Convert the source weights using the GLM guide before serving.' : '',
+    pack.convert==='colibri' ? 'This is a local conversion. The download size covers the source weights. The memory estimate uses the repacked layout.' :
+      pack.convert ? 'Convert the source weights using the GLM guide before serving.' : '',
     pack.bundled ? 'Bundled draft or projector files add '+gbs(pack.bundled/1e9)+', included in the download total.' : '',
     draft].filter(Boolean).join(' ');
+  const qwenStrata=e==='strata' && m==='qwen4';
+  const qwenDFlash=qwenStrata && HW[S.h].v==='NVIDIA';
   const companions = companionsOf(e,m).filter(c=>c!==cur.companion &&
+    (e!=='llama' || m!=='qwen4' || (c[1].startsWith('ggml-org/')===pack.repo.startsWith('ggml-org/'))) &&
+    (!qwenStrata || c[0]!=='DFlash2' || qwenDFlash) &&
     (c[0]!=='Native MTP' || F[f].family==='Strata'));
   if (companions.length) {
     const links=companions.map(c=>external(companionURL(c),c[0]+' · '+gbs(c[4]/1e9))).join(' · ');
@@ -910,9 +1027,15 @@ function steps() {
       (e==='strata' && m==='ink'?'. Strata setup also downloads the vision file and DFlash 2.':
         '. Check the selected release and allocate extra memory when enabling these components.')]);
   }
-  const sources=[...parts,pack.extra,cur.companion?.[3]].filter(Boolean);
+  if (qwenDFlash) list.push(['Qwen4 drafting','Auto selects MTP. To use DFlash2 on NVIDIA, fetch its weights once. Strata verifies the download and creates a 222.7 MB pack. '+external(docsURL(e,'docs/QWEN4_35B.md')+'#13-dflash2-through-the-server-opt-in-nvidia-drafting-config-chosen-packs-and-the-qwen4-tap','Drafting guide'),
+    'strata drafting fetch']);
+  if (qwenStrata && pack.paired) list.push(['Match the lookup table',
+    (pack.table>40e9 ? 'Choose the optional BF16 PLE table (40.96 GB). The standard Q8 table has different results.' :
+      'Use the standard Q8_0 PLE table (21.76 GB).')+' '+external(docsURL(e,'terminal/strata_control/qwen4_family.py')+'#L2069-L2070','Strata table definitions')]);
+  const sources=[...parts,pack.extra,cur.companion?.[1]===repo && cur.companion[3]].filter(Boolean);
   const fetch = pack.file ? sources.map(s=>'"'+s+'"').join(' ') : '';
   let download = !chooser ? `hf download ${repo} ${fetch} --revision ${id} --local-dir "${root}"` : '';
+  if (pack.aux) download+=`\nhf download ${pack.aux.repo} --revision ${REVISIONS[pack.aux.repo]} --local-dir "${root}-quark"`;
   if (e==='ollama') download = 'ollama pull '+pack.file;
   if (blob) {
     const show='ollama show '+pack.file+' --modelfile';
@@ -926,6 +1049,18 @@ function steps() {
     blob?'Use Ollama to fetch the GGUF and locate it in the local store. Confirm that the printed path ends with sha256-'+pack.blob+' and is readable. Keep the same shell open to run llama.cpp directly.' :
     e==='ollama'?'Tags may change. Check the registry before downloading.':'Match the file and precision in the project installer.';
   list.push(['Get '+label,info+' '+tool,download,files]);
+  if (pack.convert==='colibri') {
+    const source=m==='qwen27'?'qwen36':m==='ink'?'inkling':'qwen38';
+    const doc=external(docsURL(e,'docs/'+source+'.md'),'conversion guide');
+    const out=`"${root}-converted"`;
+    const command=m==='qwen27' ? `python3 c/tools/convert_qwen36.py --model ${path} --out ${out}` :
+      m==='ink' ? `python3 c/tools/convert_inkling2_int4.py --indir ${path} --outdir ${out}` :
+      pack.aux ? `python3 c/tools/convert_qwen38_experts_mxfp4.py --model ${path} --quark "${root}-quark"` :
+      `python3 c/tools/convert_qwen38_experts_int4.py --model ${path}`;
+    const hint=m==='qwen27'?'Keep about 51 GB free for the intermediate F16 container. Set the dense precision variables above in the engine environment.':
+      m==='ink'?'Open the converted directory in the engine.':'Keep the original snapshot and point the loader at it. The converter writes a separate expert directory.';
+    list.push(['Prepare the local weights',`Follow the ${doc} in the ${versionOf(e)} source checkout. Run the download and conversion commands from that checkout. ${hint}`,command]);
+  }
   if (pack.preview && e==='basalt') {
     list.push(['Alternative for source builds',
       'Use the standard file above with '+versionOf(e)+'. The separate '+external(previewURL(pack),'STQ DFlash 2 pack')+
@@ -967,7 +1102,7 @@ function steps() {
     vllm:`vllm serve ${path} --max-model-len ${depth}`,
     mlx:`mlx_lm.server --model ${path} --port 8080`,
     pulsar:'./pulsar serve --model '+pulseID+(f==='m4text'?' --language-only':''),
-    strata:'strata launch',
+    strata:qwenDFlash && cur.companion?.[0]==='DFlash2'?'strata launch --drafting dflash2':'strata launch',
     basalt:pack.convert?'':`${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${museArgs}`,
     ada:pack.convert?'':`${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${museArgs}`,
     maya:win?'START-MAYA.bat launch':'./maya.sh launch',
@@ -983,7 +1118,7 @@ function steps() {
     ds4:'Verify the path printed by the download script.'+(ds4Slots?' The cache slot count comes from the speed test. Remove the slot override to let this version fit the cache automatically.':''),
     ollama:'Start the service, then run the exact tag below. Set num_ctx in the client and verify the loaded model with ollama ps.',
     strata:'Select this exact build, including its table if offered. Check the selected offload and draft settings.',
-    colibri:'Select the same model and format in the launcher. Place streamed weights on the fastest drive available.',
+    colibri:coliFiles?'Load the local directory with the matching engine in the '+external(docsURL(e,'docs/'+(['qwen27','q36'].includes(m)?'qwen36':m==='ink'?'inkling':'qwen38')+'.md'),'model guide')+'. Confirm the loaded format in the startup log.':'Select the same model and format in the launcher. Place streamed weights on the fastest drive available.',
     basalt:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':
       cur.report?.rows.every(r=>r.community)?'This starts the server. The community benchmark runs its own workload and chooses a separate window.':'',
     ada:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':
@@ -1040,7 +1175,7 @@ function exportOptions() {
       const pack=PACK[p.m][p.f], trial=cacheScenario(p), anchor=p.prediction?.anchor;
       rows.push([...prefix,F[p.f].n,supportLevel(e,p.m,p.f),p.reason || placeText[p.place],p.size,+p.need.toFixed(3),
         speedLabel(p),p.draft,p.kind==='range'?'':p.tps,p.lo,p.hi,badge(p),fileURL(pack),
-        e==='pulsar'?draftURL(p.m):p.companion?companionURL(p.companion):pack.extra?fileURL(pack,true):'',
+        e==='pulsar'?draftURL(p.m):p.companion?companionURL(p.companion):pack.extra?fileURL(pack,true):pack.aux?fileURL(pack.aux):'',
         [...new Set(p.report?.rows.map(r=>SRC[r.src][1]))].join(' '),pack.kl,qualityStudy(pack)?.[2],
         p.report?.kvType,otherKVSpeeds(p.report),[...new Set(p.report?.otherKV?.flatMap(x=>x.rows.map(r=>SRC[r.src][1])))].join(' '),
         trial?.tps,trial?.lo,trial?.hi,pack.agree,pack.logPpl,pack.targets,
@@ -1225,6 +1360,7 @@ function boot(d) {
   if (!GOALS[S.goal]) S.goal='balanced';
   if (!DEPTHS[S.depth]) S.depth=4096;
   motion(); render();
+  if (reportsURL()) showReports();
   let w = 0; new ResizeObserver(() => { const n = $('picker').offsetWidth + $('picker').offsetHeight * 1e4; if (n !== w) { w = n; trace(false); } }).observe($('picker'));
   new ResizeObserver(()=>{
     const width=$('chart').clientWidth;

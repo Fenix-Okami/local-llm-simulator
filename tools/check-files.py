@@ -16,7 +16,7 @@ SCRIPT = """
 const vm = require('node:vm'), fs = require('node:fs');
 const files = ['data', 'catalog', 'support'];
 const source = files.map(s => fs.readFileSync(s+'.js','utf8')).join('\\n');
-vm.runInNewContext(source+'\\nconsole.log(JSON.stringify({PACK, F, REVISIONS, PULSAR_DRAFT, COMPANIONS, ENG}))',{console});
+vm.runInNewContext(source+'\\nconst strata = Object.fromEntries(["rtx5090","halo","m4max"].map(h=>[h,formatsOf("strata","qwen4",h)]));console.log(JSON.stringify({PACK, F, REVISIONS, PULSAR_DRAFT, COMPANIONS, ENG, strata}))',{console});
 """
 HUB = "https://huggingface.co/api/models/"
 OLLAMA = "https://registry.ollama.ai/v2/library/"
@@ -46,10 +46,52 @@ def get(url, cache):
 
 
 def metadata(repo, revision, cache):
+    return {x["rfilename"]: x["size"] for x in registry_files(repo, revision, cache)}
+
+
+def registry_files(repo, revision, cache):
     url = HUB + repo.split("@")[0] + "/revision/" + quote(revision, safe="") + "?blobs=true"
     data = json.loads(get(url, cache))
     require(data["sha"] == revision, "registry returned a different revision")
-    return {x["rfilename"]: x["size"] for x in data["siblings"]}
+    return data["siblings"]
+
+
+def check_strata(data, cache):
+    # Restrict the engine's manifest to the base checkpoint. Fine-tunes
+    # share some format names and would otherwise inflate coverage.
+    engine = data["ENG"]["strata"]
+    url = f"https://raw.githubusercontent.com/{engine['repo']}/{engine['ref']}/terminal/data/qwen4-builds.json"
+    manifest = json.loads(get(url, cache))
+    repos = {"unsloth/Qwen4-35B-A3B-GGUF", "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"}
+    rows = {(r["repo"], r["shard1_name"]): r for r in manifest["builds"] if r["repo"] in repos}
+    require(rows and manifest["family"] == "qwen4-35b-a3b", "Strata manifest scope")
+    hashes = {repo: {f["rfilename"]: f.get("lfs", {}).get("sha256") for f in
+                     registry_files(repo, data["REVISIONS"][repo], cache)} for repo in repos}
+    backends = {"rtx5090": "cuda", "halo": "hip", "m4max": "metal"}
+    seen = set()
+    variants = 0
+    for key, p in data["PACK"]["qwen4"].items():
+        if "strata" not in p["engines"] or not p["file"].endswith(".gguf"):
+            continue
+        identity = (p["repo"], Path(p["file"]).name)
+        require(identity in rows, "Strata does not list " + key)
+        r = rows[identity]
+        require(p["bytes"] - p["table"] == r["shard1_bytes"], key + " Strata first shard")
+        require(hashes[p["repo"]][p["file"]] == r["shard1_sha256"], key + " Strata file digest")
+        if p.get("extra", "").endswith("-BF16.gguf"):
+            # Optional table in terminal/strata_control/qwen4_family.py GGUF_PLE_EXTRA.
+            require(p["table"] == 40960917696 and hashes[p["repo"]][p["extra"]] ==
+                    "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+                    key + " Strata BF16 table")
+            variants += 1
+        else:
+            require(p["table"] == r["ple_bytes"], key + " default lookup table")
+            seen.add(identity)
+        for h, backend in backends.items():
+            require((key in data["strata"][h]) == (backend in r["backends"]), key + " " + backend)
+    require(seen == set(rows), "Missing Strata builds " + str(set(rows) - seen))
+    print(f"Strata Qwen4 · {len(rows)} primary files and {variants} BF16 table variants across {len(backends)} backends")
+    return 0
 
 
 def files_of(pack, listing):
@@ -150,8 +192,11 @@ def main():
     jobs = {}
     errors = checked = 0
     with futures.ThreadPoolExecutor(args.jobs) as pool:
+        jobs[pool.submit(check_strata, data, args.cache)] = "Strata Qwen4 release"
         for repo, rev in data["REVISIONS"].items():
             group = [p for p in builds if p["repo"] == repo]
+            group += [dict(p["aux"], file="", m=p["m"], f=p["f"]+"/aux")
+                      for p in builds if p.get("aux", {}).get("repo") == repo]
             require(group, "unused registry entry " + repo)
             jobs[pool.submit(check_repo, repo, rev, group, args.cache)] = repo
         for p in builds:
@@ -168,7 +213,7 @@ def main():
             except Exception as e:
                 errors += 1
                 print(f"{jobs[job]}: {e}", file=sys.stderr, flush=True)
-    expected = len(builds)+len(data["PULSAR_DRAFT"])+len(extras)
+    expected = len(builds)+sum("aux" in p for p in builds)+len(data["PULSAR_DRAFT"])+len(extras)
     aliases = sum(len(p.get("aliases", [])) for p in builds)
     print(f"{checked}/{expected} entries, {aliases} aliases in scope, {errors} failed registry checks")
     return int(errors > 0 or checked != expected)

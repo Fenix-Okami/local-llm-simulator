@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recheck published numerical values in GitHub issues and the Strata archive.
+"""Recheck published values in GitHub issues, engine docs and benchmark logs.
 
 This catches typos, stale links, and source edits. Reading the report is still
 necessary to verify which rate describes which hardware, workload and build.
@@ -16,7 +16,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ISSUE = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/issues/(\d+)(?:#issuecomment-(\d+))?")
-ARCHIVE = re.compile(r"https://github\.com/(Niko1221/Strata)/blob/(v[\d.]+)/(docs/bench-results/[\w./-]+)")
+ARCHIVE = re.compile(r"https://github\.com/(Niko1221/Strata|JustVugg/colibri)/blob/(v[\d.]+)/(docs/(?:bench-results/[\w./-]+|qwen(?:36|38)\.md))(?:#[\w-]+)?")
+PINNED = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/blob/([0-9a-f]{40})/([\w./-]+\.(?:md|csv|json|txt|log))")
+RANGE = re.compile(r"L(\d+)(?:-L(\d+))?")
 FIELDS = ("Generation tok/s", "Range low", "Range high", "Prefill tok/s", "Prose tok/s")
 
 
@@ -27,7 +29,7 @@ def fetch(url):
         path = "comments/" + comment if comment else number
         args = ["repos/" + repo + "/issues/" + path, "--jq", ".body"]
     else:
-        repo, revision, path = ARCHIVE.fullmatch(url).groups()
+        repo, revision, path = (ARCHIVE.fullmatch(url) or PINNED.fullmatch(url)).groups()
         args = [f"repos/{repo}/contents/{path}?ref={revision}", "-H", "Accept: application/vnd.github.raw+json"]
     return subprocess.run(["gh", "api", *args], text=True, capture_output=True, check=True, timeout=45).stdout
 
@@ -39,18 +41,25 @@ def check(item):
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as err:
         return 0, [f"{url} could not be checked. {err.stderr or err}"]
     # Preserve decimal points. Unwrap grouping marks in values such as 3,241.7.
-    body = re.sub(r"(?<=\d)[,\u202f](?=\d{3}(?!\d))", "", body)
-    values = {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", body)}
+    if url.endswith(".csv"):
+        body = body.replace(",", " ")
+    else:
+        body = re.sub(r"(?<=\d)[,\u202f](?=\d{3}(?!\d))", "", body)
+    lines = body.splitlines()
+    values = {}
     errors = []
     count = 0
-    for n, row in rows:
+    for n, row, bounds in rows:
+        if bounds not in values:
+            excerpt = "\n".join(lines[slice(*bounds)])
+            values[bounds] = {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", excerpt)}
         for field in FIELDS:
             raw = row[field]
             if not raw:
                 continue
             count += 1
-            if Decimal(raw) not in values:
-                errors.append(f"Row {n} · {field} {raw} missing from {url}")
+            if Decimal(raw) not in values[bounds]:
+                errors.append(f"Row {n} · {field} {raw} missing from {row['Source URL']}")
     return count, errors
 
 
@@ -59,8 +68,15 @@ def main():
     with (ROOT / "audit/reports.csv").open(encoding="utf-8", newline="") as f:
         for n, row in enumerate(csv.DictReader(f), 2):
             url = row["Source URL"]
-            if ISSUE.fullmatch(url) or ARCHIVE.fullmatch(url):
-                reports[url].append((n, row))
+            if row["Source key"].startswith("benchLog"):
+                base, _, anchor = url.partition("#")
+                span = RANGE.fullmatch(anchor)
+                if not (PINNED.fullmatch(base) and span):
+                    raise ValueError(f"Row {n} needs a pinned benchmark and line numbers")
+                first, last = span.groups()
+                reports[base].append((n, row, (int(first) - 1, int(last or first))))
+            elif ISSUE.fullmatch(url) or ARCHIVE.fullmatch(url):
+                reports[url].append((n, row, (None, None)))
     if not reports:
         raise ValueError("No GitHub field reports found")
     total = problems = 0

@@ -12,8 +12,34 @@
 <body>
 <header>
   <h1>Local LLM simulator</h1>
+  <button id="browse" type="button" class="mini" aria-haspopup="dialog" aria-controls="reports">Reported speeds</button>
   <button id="motion" type="button" class="mini" aria-pressed="true"></button>
 </header>
+<dialog id="reports" aria-labelledby="reportsTitle" aria-describedby="reportsIntro">
+  <div class="report-head">
+    <h2 id="reportsTitle">Reported speeds</h2>
+    <button class="mini" id="closeReports" type="button" autofocus>Close <span aria-hidden="true">×</span></button>
+  </div>
+  <p id="reportsIntro">Published decode rates only. Select a quant to see the runs, settings and sources.</p>
+  <div id="reportFilters">
+    <label>Hardware<select id="reportDevice"></select></label>
+    <label>Model<select id="reportModel"></select></label>
+    <label>Engine<select id="reportEngine"></select></label>
+    <label>Quant<select id="reportBuild"></select></label>
+  </div>
+  <div class="report-tools">
+    <span id="reportCount" role="status"></span>
+    <button type="button" class="inline" id="resetReports">Show all</button>
+    <button type="button" class="inline" id="exportMatches">Download CSV</button>
+  </div>
+  <div id="reportScroll" tabindex="0" role="region" aria-label="Matching speed reports">
+    <table class="tb" id="matched">
+      <thead><tr><th scope="col">Hardware</th><th scope="col">Model</th><th scope="col">Engine</th><th scope="col">Quant</th><th scope="col">Decode tok/s</th><th scope="col">Evidence</th></tr></thead>
+      <tbody id="matchedRows"></tbody>
+    </table>
+  </div>
+  <p class="report-foot">Results can vary with workload, engine version and memory. Repeated runs are grouped by study or contributor before taking the median.</p>
+</dialog>
 <main>
 <div id="sim">
   <div id="picker">
@@ -71,6 +97,7 @@
 <script src="basalt-runs.js"></script>
 <script src="infer-runs.js"></script>
 <script src="evidence.js"></script>
+<script src="omlx-runs.js"></script>
 <script src="release-runs.js"></script>
 <script src="simulator.js"></script>
 <script src="audit/validation.js"></script>

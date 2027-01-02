@@ -95,7 +95,9 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // single file must be downloaded either way. Leave unified RAM intact.
   const staged = gpu && ['basalt','ada'].includes(e) && m==='muse30' ? 1.61 : 0;
   const embeddedDraft = staged ? Math.round(1.74*GiB) : 0;
-  const weights = (bytes+draftBytes-embeddedDraft)/GiB-table-staged;
+  // Some Colibri builds convert a source checkpoint or repack the dense
+  // matrices at load. The download retains the original shard sizes.
+  const weights = ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft)/GiB-table-staged;
   const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
   const reserve = engineReserve + weights*({vllm:.055,omlx:.05,mlx:.04,exl:.03}[e] || .018);
   const freeHost = hostBudget(r);
@@ -118,7 +120,7 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   const available = fast + second;
   const a = {t,h,m,f,e,ram:r,depth,need,kv,reserve,weights,table,fast,second,available,
     kvHost,kvMode:int8?'INT8':layout?.kvType,layout,
-    size:(bytes+draftBytes+(p.bundled||0)-(companionBytes ? (p.draftSize||embeddedDraft) : 0))/1e9,
+    size:(bytes+draftBytes+(p.bundled||0)+(p.aux?.bytes||0)-(companionBytes ? (p.draftSize||embeddedDraft) : 0))/1e9,
     draftBytes,staged,embeddedDraft,conditional:isConditional(e,p)};
   // Integer alignment and the exact split chosen by the runtime can affect borderline fits.
   if (depth>contextLimit(m)) return {...a,...no('context',model.n+' supports up to '+
@@ -159,9 +161,10 @@ function routedSize(m,pack) {
   // Total minus active parameters counts the experts that did not fire.
   // Use a GGUF tensor inventory where available instead of uniform precision.
   if (pack.routedBytes) return pack.routedBytes;
+  if (pack.expertBytes) return pack.expertBytes;
   const model=MODELS[m];
   const share=clamp((1-model.act/model.tot)/(1-ROUTING[m]),0,1);
-  return (pack.bytes-(pack.table||0))*share;
+  return ((pack.runtimeBytes||pack.bytes)-(pack.table||0))*share;
 }
 const driveRate = (t,h) => t==='ssd' ? DEV[h].bw : HW[h]?.ssd || DEV.gen4.bw;
 // For a warmed expert cache, approximate selection frequency at fractional
@@ -197,7 +200,7 @@ function traffic(p) {
   const model = MODELS[m], pack = PACK[m][f], moe = !!model.moe;
   const cpu = t==='cpu' || t==='ssd', gpu = t==='gpu';
   const bw = t==='ssd' ? DEV.ddr5.bw : (HW[h]||DEV[h]).bw;
-  const main = pack.bytes - (pack.table || 0) - (p.embeddedDraft || 0) - (p.staged || 0)*GiB;
+  const main = (pack.runtimeBytes||pack.bytes) - (pack.table || 0) - (p.embeddedDraft || 0) - (p.staged || 0)*GiB;
   let active = main/1e9 * (moe ? model.act/model.tot : .96);
   // Quantized MoEs often retain more precise embeddings and shared projections.
   // Account for those fixed costs, especially in extreme low-bit expert packs.
@@ -260,6 +263,17 @@ function fieldNotes(p) {
     (p.h===r.h && p.ram===r.ram && p.depth>=r.min));
 }
 const studyOf = r => r.study || r.src;
+// A Mac can have a different GPU memory limit or an offload configuration
+// outside our presets. Preserve the actual run for manual inspection if it
+// fits the physical memory, without raising the automatic budget for estimates.
+for (const r of EVIDENCE) {
+  if (!r.listing) continue;
+  const budget=allocation('mac',r.h,r.m,r.f,r.e,HW[r.h].mem);
+  if (budget.place==='no') {
+    r.combo=budget.why==='size' && budget.need<=budget.ram-4;
+    r.reason=r.combo?'Exceeds the default shared memory budget':'Outside the reference Mac configuration';
+  }
+}
 const byTuple = grouped(EVIDENCE,tupleKey);
 const byDeviceModel = grouped(EVIDENCE,r=>r.h+'/'+r.m);
 function atDepth(r, depth) {
@@ -319,9 +333,15 @@ function kvSettings(rows) {
   return {...primary,otherKV:options.filter(x=>x!==primary)};
 }
 function separateSettings(rows) {
-  const general = kvSettings(rows.filter(r=>r.work!=='coding'));
-  const code = kvSettings(rows.filter(r=>r.work==='coding'));
-  return general && code ? {...general,code} : general || code;
+  // A paired experiment can change the drafter or tune a single knob.
+  // Compare with the standard protocol whenever both arms are available.
+  const standard=rows.filter(r=>!r.otherProtocol);
+  const primary=standard.length ? standard : rows;
+  const general = kvSettings(primary.filter(r=>r.work!=='coding'));
+  const code = kvSettings(primary.filter(r=>r.work==='coding'));
+  const result=general && code ? {...general,code} : general || code;
+  if (primary.length<rows.length) result.alternates=rows.filter(r=>r.otherProtocol);
+  return result;
 }
 // Only adopt a specific llama.cpp layout if a matching test states both
 // the cache type and its actual allocation. Do not reuse it on another
@@ -426,7 +446,9 @@ function referenceSet(rows) {
         const raw = traffic({...p,tuned:sample.tuned}).rate;
         examples.push({...p,...sample,raw,key:tupleKey(p),err:Math.log(sample.tps/raw)});
       }
-      if (sample && t==='gpu' && p.place==='fit') break;
+      // An unspecified RAM capacity describes one resident CPU result.
+      // Do not give that observation another vote for each larger preset.
+      if (sample && p.place==='fit' && (t==='gpu' || !plain.some(s=>s.ram))) break;
     }
   }
   return examples;
@@ -672,6 +694,11 @@ function comparisonAllocation(t,h,m,f,e,extra=0) {
   // host space, show its larger budget instead of hiding the measurement.
   const allocate=r=>allocation(t,h,m,f,e,r,4096,extra);
   let p=allocate(referenceRam(t,h));
+  if (t==='mac' && p.why==='size' && p.need<=p.ram-4 &&
+      byTuple.get(tupleKey(p))?.some(r=>r.listing && usableTiming(r))) {
+    p={...p,place:'fit',conditional:true,referenceLimit:p.fast,fast:p.need,available:p.need,
+      why:'custom',reason:'Above the default shared memory budget'};
+  }
   if ((p.why==='size' || p.place==='ssd') && (p.second || t==='cpu')) {
     const rows=byTuple.get(tupleKey(p))?.filter(usableTiming) || [];
     if (rows.some(r=>!r.ssdExperts)) {
@@ -721,11 +748,15 @@ function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false,simple=false) {
     const index = p.assisted.rows[0].companion;
     const companion = index!=null && p.assisted.rows.every(r=>r.companion===index) ?
       companionsOf(e,m)[index] : null;
-    const extra = companion?.[4] || PACK[m][f].draftSize || p.embeddedDraft;
+    // Strata's Qwen4 loader converts the 790 MB DFlash2 download into a
+    // 222.7 MB selector pack. Only the latter counts against active memory.
+    const repack = e==='strata' && m==='qwen4' && companion?.[0]==='DFlash2';
+    const extra = repack ? 222700000 : companion?.[4] || PACK[m][f].draftSize || p.embeddedDraft;
     if (extra) {
       const withDraft = allocate(extra);
       if (p.assisted.rows.every(r=>matchesReport(withDraft,r))) {
         Object.assign(p,withDraft,{companion});
+        if (repack) p.size+=(companion[4]-extra)/1e9;
       } else p.draft = false;
     }
   }
@@ -850,14 +881,15 @@ function reportRows() {
     ['Device','RAM (GB)','Model','Engine','Tested build','Quantization','Generation tok/s','Range low','Range high','Prefill tok/s','Context','Drafting','Conditions','Advanced exclusion reason','Source','Source URL','Trial','Reviewed file','Study group','Attribution','Build ID','Workload','Expert cache MiB','Draft file','Source key','llama.cpp KV type','Exact host RAM required for lookup table','Legacy dense mask',
       'Peak VRAM MiB','Reported KV MiB','Resident KV tokens','DwarfStar cache slots','Forced split',
       'Eligible for simple comparison','Prose tok/s','Quant as reported','Visible host GiB','Draft acceptance %','Pack source',
-      'Community commit','Verified release commit','Reported tier','Temperature','Release notes line'],
+      'Community commit','Verified release commit','Reported tier','Temperature','Release notes line',
+      'Reported model name','GPU cores','Benchmark date'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
       reportFile(r),studyOf(r),'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/AUDIT.md#credits',
       r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
       r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload,usableTiming(r),r.prose,r.reportedQuant,r.hostGiB,r.accept,
-      packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine])
+      packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine,r.reportedModel,r.cores,r.date])
   ];
 }
 
