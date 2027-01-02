@@ -155,6 +155,8 @@ main{max-width:1480px;margin:0 auto;padding:6px max(16px,2.4vw) 64px}
 .abyss-results .tests{margin:0}
 .abyss-results :is(td,th){overflow-wrap:anywhere}
 .abyss-results small{display:block;color:var(--d)}
+.power-runs .tests.pairs th:first-child{width:24%}
+.power-runs .tests.pairs th:last-child{width:32%}
 .qwen-extra .tests.pairs th:first-child{width:55%}
 .qwen-extra .tests.pairs td:first-child{overflow-wrap:anywhere}
 .qwen-extra .tests.pairs small{display:block;margin-top:4px}

@@ -155,15 +155,15 @@ Strix Halo,Kimi K3.1 Pro,0,0,llama.cpp,KLX-IQ2_XXS,estimate,llama.cpp,KLX-IQ1_S,
 DGX Spark,Gemma 4 12B,0,0,llama.cpp,IQ4_XS,estimate,llama.cpp,UD-IQ3_XXS,llama.cpp,Q6_K,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=gem12&engine=llama&build=std4xs&tab=src
 DGX Spark,gpt-oss 20B,3,3,llama.cpp,MXFP4,report,llama.cpp,MXFP4,llama.cpp,MXFP4,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=oss20&engine=llama&build=mx&tab=src
 DGX Spark,Gemma 4 26B,4,4,llama.cpp,Q4_K_M,report,llama.cpp,Q4_K_M,vLLM,BF16,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=gem26&engine=llama&build=q4m&tab=src
-DGX Spark,Inkling 2 Mini,8,8,Strata,UD-Q4_K_XL,report,Strata,UD-Q4_K_XL,Strata,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=ink&engine=strata&build=q4xl&tab=src
-DGX Spark,Qwen3.8 27B,4,4,vLLM,NVFP4 mixed,summary,Colibri,UD-IQ2_XXS,vLLM,NVFP4 mixed,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=qwen27&engine=vllm&build=nvm&tab=src
+DGX Spark,Inkling 2 Mini,9,9,Strata,UD-Q4_K_XL,report,Strata,UD-Q4_K_XL,Strata,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=ink&engine=strata&build=q4xl&tab=src
+DGX Spark,Qwen3.8 27B,5,5,Basalt,QUASAR-NVFP4,report,Basalt,QUASAR-NVFP4,Basalt,QUASAR-NVFP4,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=qwen27&engine=basalt&build=bquasarnvfp4&tab=src
 DGX Spark,Muse Glimmer 1.5,9,7,Strata,NVFP4,report,Basalt,STQ 2.00,Strata,NVFP4,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=muse30&engine=strata&build=gnv&tab=src
 DGX Spark,Gemma 4 31B,6,6,llama.cpp,Q4_K_M,report,ik_llama.cpp,UD-IQ2_XXS,vLLM,AWQ INT8,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=gem31&engine=llama&build=q4m&tab=src
 DGX Spark,Qwen3.6 35B-A3B,4,4,vLLM,NVFP4 mixed,summary,vLLM,NVFP4 mixed,vLLM,FP8,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=q36&engine=vllm&build=nvm&tab=src
 DGX Spark,Qwen4 35B-A3B,15,12,Basalt,NVFP4,summary,Basalt,NVFP4,Basalt,MXFP8,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=qwen4&engine=basalt&build=bgnv&tab=src
 DGX Spark,Mistral 5 Nano,3,3,Basalt,MXFP4,summary,Basalt,MXFP4,Basalt,MXFP4,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=nano&engine=basalt&build=bmx&tab=src
 DGX Spark,gpt-oss 120B,3,3,llama.cpp,MXFP4,report,llama.cpp,MXFP4,llama.cpp,MXFP4,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=oss120&engine=llama&build=mx&tab=src
-DGX Spark,Qwen3.8 Flash-Next,9,9,Basalt,NVFP4-DQ8,report,Magnitude,GSQ Q2_0,Colibri,UD-Q6_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=flash&engine=basalt&build=bnvfp4dq8&tab=src
+DGX Spark,Qwen3.8 Flash-Next,10,10,Basalt,NVFP4-DQ8,report,Magnitude,GSQ Q2_0,Colibri,UD-Q6_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=flash&engine=basalt&build=bnvfp4dq8&tab=src
 DGX Spark,Mistral 5 Flash,3,3,llama.cpp,IQ2_XXS · Xylolabs,estimate,llama.cpp,IQ2_XXS · Xylolabs,llama.cpp,MXFP4_MOE · Xylolabs,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=mflash&engine=llama&build=xsiq2xxs&tab=src
 DGX Spark,GLM-5.3 Flash,6,6,Abyss,IQ2_XS · S1 · 32G96G,report,Abyss,IQ2_XS · S1 · 32G96G,InferSSD,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=glm&engine=abyss&build=abs1&tab=src
 DGX Spark,DeepSeek V4.1 Flash,4,4,Magnitude,GSQ IQ2_XXS,report,Magnitude,GSQ IQ2_XXS,InferSSD,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=spark&model=ds41&engine=mag&build=gsstd2xxs&tab=src
@@ -175,7 +175,7 @@ Mac M4 Pro,Gemma 4 26B,5,5,MLX-LM,LM Studio QAT MLX 4-bit,report,MLX-LM,LM Studi
 Mac M4 Pro,Inkling 2 Mini,5,5,oMLX,MLX 4-bit,summary,oMLX,MLX 4-bit,oMLX,MLX 4-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m4pro&model=ink&engine=omlx&build=m4&tab=src
 Mac M4 Pro,Qwen3.8 27B,8,8,oMLX,oQ8e,report,oMLX,oQ4e,oMLX,oQ8e,https://fenix-okami.github.io/local-llm-simulator/#device=m4pro&model=qwen27&engine=omlx&build=o8e&tab=src
 Mac M4 Pro,Muse Glimmer 1.5,5,5,oMLX,oQ4e,report,oMLX,oQ4e,oMLX,oQ8e,https://fenix-okami.github.io/local-llm-simulator/#device=m4pro&model=muse30&engine=omlx&build=o4e&tab=src
-Mac M4 Pro,Gemma 4 31B,3,3,oMLX,MLX 8-bit,report,llama.cpp,UD-IQ2_XXS,oMLX,MLX 6-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m4pro&model=gem31&engine=omlx&build=m8&tab=src
+Mac M4 Pro,Gemma 4 31B,3,3,oMLX,MLX 6-bit,summary,oMLX,MLX 6-bit,oMLX,MLX 6-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m4pro&model=gem31&engine=omlx&build=m6&tab=src
 Mac M4 Pro,Qwen3.6 35B-A3B,10,8,oMLX,oQ4e,report,oMLX,oQ4e,oMLX,oQ6e,https://fenix-okami.github.io/local-llm-simulator/#device=m4pro&model=q36&engine=omlx&build=o4e&tab=src
 Mac M4 Pro,Qwen4 35B-A3B,6,6,oMLX,oQ6e,report,oMLX,MLX 4-bit,oMLX,oQ6e,https://fenix-okami.github.io/local-llm-simulator/#device=m4pro&model=qwen4&engine=omlx&build=o6e&tab=src
 Mac M4 Pro,Mistral 5 Nano,1,1,Magnitude,IQ2_XXS,report,Magnitude,IQ2_XXS,Strata,Nano Ultra,https://fenix-okami.github.io/local-llm-simulator/#device=m4pro&model=nano&engine=mag&build=magstd2xxs&tab=src
@@ -214,7 +214,7 @@ Mac M4 Max,Qwen3.6 35B-A3B,7,7,oMLX,oQ8e,report,oMLX,oQ8e,oMLX,oQ8e,https://feni
 Mac M4 Max,Qwen4 35B-A3B,12,12,oMLX,oQ8e,report,oMLX,oQ8e,oMLX,MLX 8-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=qwen4&engine=omlx&build=o8e&tab=src
 Mac M4 Max,Mistral 5 Nano,2,2,oMLX,oQ4e,report,oMLX,oQ3e,oMLX,oQ4e,https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=nano&engine=omlx&build=o4e&tab=src
 Mac M4 Max,gpt-oss 120B,2,2,oMLX,MXFP4 + Q8,summary,oMLX,MXFP4 + Q8,oMLX,MXFP4 + Q8,https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=oss120&engine=omlx&build=mmx8&tab=src
-Mac M4 Max,Qwen3.8 Flash-Next,7,6,oMLX,oQ4,report,oMLX,oQ4,llama.cpp,AD-5.00bpw-Q5_K_M-M64,https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=flash&engine=omlx&build=o4&tab=src
+Mac M4 Max,Qwen3.8 Flash-Next,7,6,oMLX,MLX 4-bit,summary,oMLX,MLX 4-bit,llama.cpp,AD-5.00bpw-Q5_K_M-M64,https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=flash&engine=omlx&build=m4&tab=src
 Mac M4 Max,Mistral 5 Flash,0,0,llama.cpp,IQ1_S · Xylolabs,estimate,llama.cpp,IQ1_S · Xylolabs,llama.cpp,MXFP4_MOE · Xylolabs,https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=mflash&engine=llama&build=xsiq1s&tab=src
 Mac M4 Max,GLM-5.3 Flash,0,0,DwarfStar,Q2,estimate,DwarfStar,Q2,llama.cpp,UD-IQ4_XS,https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=glm&engine=ds4&build=dq2&tab=src
 Mac M4 Max,DeepSeek V4.1 Flash,0,0,Magnitude,IQ2_XXS,estimate,llama.cpp,GSQ IQ1_S,InferSSD,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=m4max&model=ds41&engine=mag&build=magstd2xxs&tab=src
@@ -226,14 +226,14 @@ Mac M5 Max,Gemma 4 26B,4,4,oMLX,MLX 6-bit,report,llama.cpp,UD-Q4_K_M,oMLX,MLX 6-
 Mac M5 Max,Inkling 2 Mini,9,9,Pulsar,MLX 4-bit,report,Pulsar,MLX 4-bit,Strata,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=ink&engine=pulsar&build=m4&tab=src
 Mac M5 Max,Qwen3.8 27B,9,9,Pulsar,MLX 4-bit,report,Pulsar,MLX 4-bit,oMLX,MLX 8-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=qwen27&engine=pulsar&build=m4&tab=src
 Mac M5 Max,Muse Glimmer 1.5,9,9,Pulsar,Meta INT4,report,Pulsar,Meta INT4,oMLX,oQ8e,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=muse30&engine=pulsar&build=p4&tab=src
-Mac M5 Max,Gemma 4 31B,8,8,llama.cpp,Q4_K_M,report,Magnitude,UD-IQ2_XXS,oMLX,MLX 6-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=gem31&engine=llama&build=q4m&tab=src
+Mac M5 Max,Gemma 4 31B,8,8,oMLX,MLX 8-bit,report,llama.cpp,UD-IQ2_XXS,oMLX,MLX 8-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=gem31&engine=omlx&build=m8&tab=src
 Mac M5 Max,Qwen3.6 35B-A3B,9,9,Pulsar,MLX 4-bit,report,Pulsar,MLX 4-bit,oMLX,oQ6e,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=q36&engine=pulsar&build=m4&tab=src
 Mac M5 Max,Qwen4 35B-A3B,15,15,Pulsar,MLX 4-bit text,report,Pulsar,MLX 4-bit text,oMLX,MLX 8-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=qwen4&engine=pulsar&build=m4text&tab=src
 Mac M5 Max,Mistral 5 Nano,7,7,DwarfStar,MXFP4,report,Strata,GSQ IQ2_S,DwarfStar,MXFP4,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=nano&engine=ds4&build=dmx&tab=src
 Mac M5 Max,gpt-oss 120B,2,2,oMLX,MXFP4 + Q4,summary,oMLX,MXFP4 + Q4,oMLX,MXFP4 + Q4,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=oss120&engine=omlx&build=mmx4&tab=src
 Mac M5 Max,Qwen3.8 Flash-Next,18,14,Strata,UD-Q4_K_XL · Aug 2026,report,Strata,GSQ Q2_0,Strata,UD-Q4_K_XL · Aug 2026,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=flash&engine=strata&build=oldq4xl&tab=src
 Mac M5 Max,Mistral 5 Flash,1,1,DwarfStar,IQ2_XXS-Q2_K,report,DwarfStar,IQ2_XXS-Q2_K,llama.cpp,MXFP4_MOE · Xylolabs,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=mflash&engine=ds4&build=diq2xxsq2k&tab=src
-Mac M5 Max,GLM-5.3 Flash,2,2,DwarfStar,Q2,estimate,DwarfStar,Q2,llama.cpp,UD-IQ4_XS,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=glm&engine=ds4&build=dq2&tab=src
+Mac M5 Max,GLM-5.3 Flash,2,2,llama.cpp,UD-IQ3_XXS,estimate,DwarfStar,Q2,llama.cpp,UD-IQ4_XS,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=glm&engine=llama&build=iq3xxs&tab=src
 Mac M5 Max,DeepSeek V4.1 Flash,3,3,InferSSD,UD-Q4_K_XL,report,InferSSD,GSQ IQ1_M,InferSSD,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=ds41&engine=infer&build=q4xl&tab=src
 Mac M5 Max,GLM-5.4,0,0,llama.cpp,IQ3_S,estimate,llama.cpp,IQ1_M,llama.cpp,Q4_K_M,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=glm54&engine=llama&build=iq3s&tab=src
 Mac M5 Max,Kimi K3.1 Pro,0,0,llama.cpp,KLX-IQ2_XXS,estimate,llama.cpp,KLX-IQ1_S,Colibri,QAT MXFP4,https://fenix-okami.github.io/local-llm-simulator/#device=m5max&model=kimi&engine=llama&build=klxstd2xxs&tab=src
@@ -260,7 +260,7 @@ Mac M5 Ultra,Gemma 4 26B,2,2,oMLX,MLX 8-bit,summary,oMLX,MLX 8-bit,oMLX,MLX 8-bi
 Mac M5 Ultra,Inkling 2 Mini,4,4,oMLX,oQ4e,report,oMLX,oQ2.5e,llama.cpp,UD-Q8_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=m5u&model=ink&engine=omlx&build=o4e&tab=src
 Mac M5 Ultra,Qwen3.8 27B,6,6,oMLX,oQ4e,summary,oMLX,oQ4e,oMLX,oQ8e,https://fenix-okami.github.io/local-llm-simulator/#device=m5u&model=qwen27&engine=omlx&build=o4e&tab=src
 Mac M5 Ultra,Muse Glimmer 1.5,3,3,oMLX,oQ4e,report,oMLX,oQ4e,oMLX,oQ8e,https://fenix-okami.github.io/local-llm-simulator/#device=m5u&model=muse30&engine=omlx&build=o4e&tab=src
-Mac M5 Ultra,Gemma 4 31B,2,2,oMLX,MLX 4-bit,summary,llama.cpp,UD-IQ2_XXS,oMLX,MLX 8-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m5u&model=gem31&engine=omlx&build=m4&tab=src
+Mac M5 Ultra,Gemma 4 31B,2,2,oMLX,MLX 4-bit,summary,oMLX,MLX 4-bit,oMLX,MLX 8-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m5u&model=gem31&engine=omlx&build=m4&tab=src
 Mac M5 Ultra,Qwen3.6 35B-A3B,8,8,oMLX,oQ8e,report,oMLX,oQ8e,oMLX,oQ8e,https://fenix-okami.github.io/local-llm-simulator/#device=m5u&model=q36&engine=omlx&build=o8e&tab=src
 Mac M5 Ultra,Qwen4 35B-A3B,8,8,oMLX,MLX 8-bit,summary,oMLX,oQ4e,oMLX,MLX 8-bit,https://fenix-okami.github.io/local-llm-simulator/#device=m5u&model=qwen4&engine=omlx&build=m8&tab=src
 Mac M5 Ultra,Mistral 5 Nano,2,2,oMLX,oQ4e,report,oMLX,oQ4e,oMLX,oQ4e,https://fenix-okami.github.io/local-llm-simulator/#device=m5u&model=nano&engine=omlx&build=o4e&tab=src
@@ -313,7 +313,7 @@ RTX 5070 Ti,Qwen3.8 27B,4,4,llama.cpp,Q3_K_M,summary,llama.cpp,UD-Q2_K_XL,ik_lla
 RTX 5070 Ti,Muse Glimmer 1.5,2,2,Basalt,STQ 3.00,summary,Basalt,STQ 3.00,Basalt,STQ 3.00,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=muse30&engine=basalt&build=st300&tab=src
 RTX 5070 Ti,Gemma 4 31B,1,1,llama.cpp,UD-IQ3_XXS,estimate,llama.cpp,UD-IQ2_XXS,Ollama,Q4_K_M · Ollama,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=gem31&engine=llama&build=iq3xxs&tab=src
 RTX 5070 Ti,Qwen3.6 35B-A3B,2,2,llama.cpp,UD-Q4_K_M,summary,llama.cpp,UD-IQ3_XXS,Magnitude,UD-Q6_K,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=q36&engine=llama&build=uq4km&tab=src
-RTX 5070 Ti,Qwen4 35B-A3B,9,9,Basalt,STQ 4.00,report,Basalt,STQ 4.00,Basalt,MXFP8,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=qwen4&engine=basalt&build=st400&tab=src
+RTX 5070 Ti,Qwen4 35B-A3B,10,9,Basalt,STQ 4.00,report,Basalt,STQ 4.00,Basalt,MXFP8,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=qwen4&engine=basalt&build=st400&tab=src
 RTX 5070 Ti,Mistral 5 Nano,2,2,Basalt,MXFP4,summary,Basalt,MXFP4,Basalt,MXFP4,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=nano&engine=basalt&build=bmx&tab=src
 RTX 5070 Ti,gpt-oss 120B,0,0,InferSSD,Q4_K_M,estimate,InferSSD,Q4_K_M,InferSSD,Q4_K_M,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=oss120&engine=infer&build=q4m&tab=src
 RTX 5070 Ti,Qwen3.8 Flash-Next,12,12,Basalt,NVFP4-DQ8,summary,Basalt,UD-IQ1_S,Basalt,NVFP4-DQ8,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5070&model=flash&engine=basalt&build=bnvfp4dq8&tab=src
@@ -387,7 +387,7 @@ RTX 5090,gpt-oss 120B,2,2,llama.cpp,F16 / MXFP4,summary,llama.cpp,F16 / MXFP4,ll
 RTX 5090,Qwen3.8 Flash-Next,22,21,Basalt,NVFP4-DQ6_K,report,Basalt,UD-IQ3_XXS,Basalt,Q8_0,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=flash&engine=basalt&build=bnvfp4dq6k&tab=src
 RTX 5090,Mistral 5 Flash,1,0,llama.cpp,IQ2_XXS · Xylolabs,estimate,llama.cpp,IQ1_S · Xylolabs,llama.cpp,MXFP4_MOE · Xylolabs,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=mflash&engine=llama&build=xsiq2xxs&tab=src
 RTX 5090,GLM-5.3 Flash,6,5,Basalt,NVIDIA NVFP4,summary,llama.cpp,UD-Q3_K_XL,Basalt,NVIDIA NVFP4,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=glm&engine=basalt&build=bnvopt&tab=src
-RTX 5090,DeepSeek V4.1 Flash,12,10,Abyss,LDLQ IQ2_XXS · 132G,range,Abyss,GSQ IQ1_S,InferSSD,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=ds41&engine=abyss&build=ld132&tab=src
+RTX 5090,DeepSeek V4.1 Flash,13,10,Abyss,LDLQ IQ2_XXS · 132G,range,Abyss,GSQ IQ1_S,InferSSD,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=ds41&engine=abyss&build=ld132&tab=src
 RTX 5090,GLM-5.4,1,1,Abyss,GSQ-RCO IQ1_M · Atomic,report,Abyss,GSQ-RCO IQ1_M · Atomic,llama.cpp,Q4_K_M,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=glm54&engine=abyss&build=aglm1m&tab=src
 RTX 5090,Kimi K3.1 Pro,0,0,llama.cpp,KLX-IQ2_XXS,estimate,llama.cpp,KLX-IQ1_S,Colibri,QAT MXFP4,https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=kimi&engine=llama&build=klxstd2xxs&tab=src
 RTX PRO 6000,Gemma 4 12B,2,2,llama.cpp,Q8_0,summary,llama.cpp,Q4_K_M,llama.cpp,Q8_0,https://fenix-okami.github.io/local-llm-simulator/#device=pro6000&model=gem12&engine=llama&build=q8&tab=src
@@ -758,7 +758,7 @@ RTX 5070 Ti Laptop,Qwen3.6 35B-A3B,0,0,Magnitude,UD-IQ4_XS,estimate,llama.cpp,UD
 RTX 5070 Ti Laptop,Qwen4 35B-A3B,2,2,Basalt,NVFP4,summary,Basalt,STQ 2.75,Basalt,NVFP4,https://fenix-okami.github.io/local-llm-simulator/#device=laptop5070ti&model=qwen4&engine=basalt&build=bgnv&tab=src
 RTX 5070 Ti Laptop,Mistral 5 Nano,0,0,Strata,Nano Ultra,estimate,Magnitude,GSQ IQ3_XXS,Strata,Nano Ultra,https://fenix-okami.github.io/local-llm-simulator/#device=laptop5070ti&model=nano&engine=strata&build=sunano&tab=src
 RTX 5070 Ti Laptop,gpt-oss 120B,0,0,InferSSD,Q4_K_M,estimate,InferSSD,Q4_K_M,InferSSD,Q4_K_M,https://fenix-okami.github.io/local-llm-simulator/#device=laptop5070ti&model=oss120&engine=infer&build=q4m&tab=src
-RTX 5070 Ti Laptop,Qwen3.8 Flash-Next,1,1,Basalt,UD-IQ3_XXS,report,Basalt,UD-IQ3_XXS,Magnitude,UD-IQ4_XS,https://fenix-okami.github.io/local-llm-simulator/#device=laptop5070ti&model=flash&engine=basalt&build=biq3xxs&tab=src
+RTX 5070 Ti Laptop,Qwen3.8 Flash-Next,2,1,Basalt,UD-IQ3_XXS,report,Basalt,UD-IQ3_XXS,Magnitude,UD-IQ4_XS,https://fenix-okami.github.io/local-llm-simulator/#device=laptop5070ti&model=flash&engine=basalt&build=biq3xxs&tab=src
 RTX 5070 Ti Laptop,Mistral 5 Flash,0,0,llama.cpp,IQ2_XXS · Xylolabs,estimate,llama.cpp,IQ1_S · Xylolabs,llama.cpp,MXFP4_MOE · Xylolabs,https://fenix-okami.github.io/local-llm-simulator/#device=laptop5070ti&model=mflash&engine=llama&build=xsiq2xxs&tab=src
 RTX 5070 Ti Laptop,GLM-5.3 Flash,0,0,Abyss,IQ2_XS · S1 · 32G96G,estimate,Abyss,IQ2_XS · S1 · 32G96G,llama.cpp,UD-IQ4_XS,https://fenix-okami.github.io/local-llm-simulator/#device=laptop5070ti&model=glm&engine=abyss&build=abs1&tab=src
 RTX 5070 Ti Laptop,DeepSeek V4.1 Flash,0,0,InferSSD,UD-Q4_K_XL,estimate,llama.cpp,GSQ IQ1_S,InferSSD,UD-Q4_K_XL,https://fenix-okami.github.io/local-llm-simulator/#device=laptop5070ti&model=ds41&engine=infer&build=q4xl&tab=src

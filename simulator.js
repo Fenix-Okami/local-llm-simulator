@@ -587,7 +587,7 @@ function referenceSet(rows) {
 // Robust multiplicative corrections. More specific groups shrink toward their
 // broader parents when there are few independent combinations. The fit uses
 // only reference rows passed to this function, including during validation.
-function makeEstimator(examples, compareChips=false) {
+function makeEstimator(examples, compareChips=false, matchFiles=compareChips) {
   const buckets = new Map();
   function features(p) {
     const arch = MODELS[p.m].moe ? 'moe' : 'dense';
@@ -611,8 +611,16 @@ function makeEstimator(examples, compareChips=false) {
   // A chip with many published quantizations should not determine the
   // adjustment for the entire family. Count each resident chip once.
   const chipPeers = new Map();
+  const macFiles = new Map();
   if (compareChips) {
     const fit = examples.filter(r=>r.t==='mac' && r.place==='fit');
+    const specified=fit.filter(r=>r.rows.every(x=>!x.otherProtocol));
+    if (matchFiles) for (const [key,build] of grouped(specified,caseKey)) {
+      macFiles.set(key,[...grouped(build,r=>r.h)].map(([h,runs])=>({
+        h, bw:HW[h].bw, tps:median(runs.map(r=>r.tps)), err:median(runs.map(r=>r.err)),
+        rows:runs.flatMap(r=>r.rows)
+      })));
+    }
     for (const [m,records] of grouped(fit,r=>r.m)) {
       const chips = [...grouped(records,r=>r.h)].map(([h,xs])=>({
         bw:HW[h].bw, err:median(xs.map(x=>x.err))
@@ -690,12 +698,35 @@ function makeEstimator(examples, compareChips=false) {
     // A single sequence without speculative decoding cannot read more
     // effective weight and KV bytes per second than the memory interface.
     const roof = baseline.bw/(baseline.active+baseline.cache);
-    const tps = Math.min(roof,baseline.rate*factor);
+    const priorRate = Math.min(roof,baseline.rate*factor);
+    let tps=priorRate, macTransfer=null;
+    // Transfer only an identical engine and quant. Each other chip contributes
+    // once. Mac speeds typically grow more slowly than bandwidth. Scale the
+    // physical model's log correction to use a 2/3 bandwidth exponent here.
+    if (!anchor && p.place==='fit' && p.t==='mac' && macFiles.has(caseKey(p))) {
+      const matches=macFiles.get(caseKey(p)).filter(x=>x.h!==p.h);
+      if (matches.length) {
+        const distance=matches.map(r=>Math.log(HW[p.h].bw/r.bw));
+        const errors=matches.map((r,i)=>r.err-distance[i]/3);
+        const center=median(errors);
+        const disagreement=median(errors.map(e=>Math.abs(e-center)));
+        const prior=2*(1+median(distance.map(Math.abs))+2*disagreement);
+        const share=matches.length/(matches.length+prior);
+        const projected=baseline.rate*Math.exp(center);
+        tps=Math.min(roof,priorRate*Math.exp(share*Math.log(projected/priorRate)));
+        macTransfer={priorRate,projected,share,matches:matches.map((r,i)=>({
+          ...r,adjusted:baseline.rate*Math.exp(errors[i])
+        }))};
+      }
+    }
     const uncertainty = p.place==='ssd' ? 5 : p.place==='ram' ? 3.5 :
       p.t==='cpu' || level<3 ? 2 : level<4 || count<3 ? 1.65 : 1.4;
     const spread = uncertainty*(p.depth>4096?1.3:1)*(p.conditional?1.25:1);
-    return {tps,lo:tps/spread,hi:Math.min(roof,tps*spread),level,count,
-      baseline:baseline.rate,anchor,roof};
+    // If the physical and cross-chip predictions disagree, show their
+    // separation in the interval instead of hiding a large discrepancy.
+    const rates=macTransfer ? [priorRate,macTransfer.projected] : [];
+    return {tps,lo:Math.min(tps/spread,...rates),hi:Math.min(roof,Math.max(tps*spread,...rates)),level,count,
+      baseline:baseline.rate,anchor,roof,macTransfer};
   }
   return estimate;
 }
@@ -706,6 +737,8 @@ const estimateSpeed = makeEstimator(references);
 // the default comparison when the entire model is resident. Keep such
 // samples out of the memory-specific Advanced model, never count an
 // existing combination twice, and omit unspecified benchmark protocols.
+// A short code workload with known settings is a fallback only when
+// there are no eligible ordinary prompts for that same device and file.
 function residentMacReferences(base) {
   const covered=new Set(base.map(tupleKey)), extra=[];
   for (const [key,rows] of byTuple) {
@@ -713,13 +746,15 @@ function residentMacReferences(base) {
     if (!e || !f || keyOf(h)!=='mac' || covered.has(key)) continue;
     const p=allocation('mac',h,m,f,e,referenceRam('mac',h),4096);
     if (p.place!=='fit') continue;
-    const sample=typicalReport(rows.filter(r=>usableTiming(r) && !r.draft && !r.onlyRange &&
+    const valid=rows.filter(r=>usableTiming(r) && !r.draft && !r.onlyRange &&
       !r.otherProtocol && r.ram>=p.need && !r.approx &&
       !r.offload && !r.expertOffload && !r.ssdExperts && !r.hostTable && !r.cache && !r.earlier && !r.previous &&
-      r.work!=='coding' && r.work!=='extraction' && atDepth(r,4096)));
+      r.work!=='extraction' && atDepth(r,4096));
+    const normal=typicalReport(valid.filter(r=>r.work!=='coding'));
+    const sample=normal || typicalReport(valid.filter(r=>r.work==='coding'));
     if (!sample) continue;
     const raw=traffic(p).rate;
-    extra.push({...p,...sample,raw,key,err:Math.log(sample.tps/raw)});
+    extra.push({...p,...sample,raw,key,err:Math.log(sample.tps/raw),codeFallback:!normal});
   }
   return base.concat(extra);
 }

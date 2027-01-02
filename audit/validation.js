@@ -2,15 +2,15 @@
 const VALIDATION = [
   [
     "Build combination",
-    491,
-    10.2,
-    36.4
+    495,
+    10.3,
+    36.5
   ],
   [
     "Resident",
-    427,
-    8.8,
-    30.7
+    431,
+    8.9,
+    30.8
   ],
   [
     "GPU with RAM",
@@ -38,27 +38,27 @@ const VALIDATION = [
   ],
   [
     "Entire device",
-    491,
-    11.1,
-    41.6
+    495,
+    11.5,
+    42.7
   ],
   [
     "Entire model",
-    491,
+    495,
     13,
-    39.7
+    40.5
   ],
   [
     "Entire engine",
-    491,
-    13.8,
-    42.6
+    495,
+    14,
+    44.3
   ],
   [
     "All contributing studies",
-    491,
-    12.3,
-    40.8
+    495,
+    12.6,
+    41.4
   ],
   [
     "Later collection",
@@ -81,7 +81,7 @@ const VALIDATION = [
   [
     "Desktop to laptop",
     2,
-    10.4,
+    10.5,
     16.7
   ],
   [
@@ -104,9 +104,9 @@ const VALIDATION = [
   ],
   [
     "8K from short runs",
-    56,
-    2.9,
-    17.2
+    57,
+    3,
+    20.6
   ],
   [
     "12K from short runs",
@@ -116,9 +116,9 @@ const VALIDATION = [
   ],
   [
     "16K from short runs",
-    103,
-    1.5,
-    14.5
+    104,
+    1.6,
+    14.3
   ],
   [
     "20K from short runs",
@@ -134,9 +134,9 @@ const VALIDATION = [
   ],
   [
     "32K from short runs",
-    62,
-    3.4,
-    13.3
+    63,
+    3.3,
+    13.2
   ],
   [
     "48K from short runs",
@@ -146,9 +146,9 @@ const VALIDATION = [
   ],
   [
     "64K from short runs",
-    43,
-    5.6,
-    48.8
+    44,
+    5.4,
+    47.8
   ],
   [
     "96K from short runs",
@@ -210,14 +210,14 @@ const SIMPLE_VALIDATION = [
   [
     "All base timings",
     755,
-    12.6,
-    46.2
+    12.1,
+    45.9
   ],
   [
     "Resident",
     618,
-    10.5,
-    37.3
+    10.2,
+    35.2
   ],
   [
     "GPU with RAM",
@@ -239,17 +239,17 @@ const SIMPLE_VALIDATION = [
   ],
   [
     "Primary base timings",
-    564,
-    12.2,
-    43.1
+    560,
+    11.8,
+    43.3
   ],
   [
     "Short or unspecified, ordinary placement",
     654,
-    11.4,
-    39.2
+    11,
+    37.7
   ]
 ];
-const CONTRIBUTOR_CHECK = {"combinations":45,"tests":365,"chat":[12.4,34.8],"prose":[10.2,31.5]};
+const CONTRIBUTOR_CHECK = {"combinations":46,"tests":369,"chat":[12.8,35.4],"prose":[10.2,32.5]};
 const PROJECTION_CHECK = ["Desktop RTX 50 drafting",54,9.8,36.4];
-const TRANSFER_CHECK = [["Hardware",755,14,51.7],["Study and combination",755,14.8,50],["Hardware and study",755,15.3,50.7],["Model",755,15.3,48.4],["Engine",755,16.4,51.6]];
+const TRANSFER_CHECK = [["Hardware",755,13.2,51.4],["Study and combination",755,14.9,50.2],["Hardware and study",755,14.9,50.3],["Model",755,15.3,47.7],["Engine",755,15.9,51]];

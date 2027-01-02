@@ -55,7 +55,12 @@ function registry() {
     assert(F[p.f].bits>0 && Q[F[p.f].c] && CONFIG[p.m],key);
     assert(p.bytes>0 && Number.isSafeInteger(p.bytes) && p.engines.length,key);
     assert(!p.table || p.table>0 && p.table<p.bytes,key);
-    if (p.runtimeBytes) assert(p.convert==='colibri' && p.runtimeBytes>(p.table||0) && p.runtimeBytes<p.bytes,key);
+    if (p.convert==='basalt') {
+      assert.deepEqual(p.engines,['basalt']);
+      assert(p.conversionPr && p.runtimeBytes>p.table && p.runtimeBytes<p.bytes+p.aux.bytes+2e9,key);
+      assert(p.aux.members.length===(p.aux.count||1) && p.aux.members.includes(p.aux.file),key);
+      assert(p.expertBytes<p.runtimeBytes-p.table && patchFor('basalt',p)==null,key);
+    } else if (p.runtimeBytes) assert(p.convert==='colibri' && p.runtimeBytes>(p.table||0) && p.runtimeBytes<p.bytes,key);
     if (p.aux) assert(p.aux.bytes>0 && fileURL(p.aux).includes(REVISIONS[p.aux.repo]),key);
     if (MODELS[p.m].moe) {
       assert(ROUTING[p.m]>0 && ROUTING[p.m]<1 && EXPERT_LAYERS[p.m]>0 && routedSize(p.m,p)>0 && routedSize(p.m,p)<p.bytes,key);
@@ -69,7 +74,8 @@ function registry() {
     if (p.extra) assert(p.table && fileURL(p,true)!==fileURL(p),key);
     if (p.members) {
       const files=weightParts(p);
-      assert(!p.file && files.length===p.count && new Set(files).size===p.count && files.every(file=>
+      assert((!p.file || (p.convert==='basalt' && p.extra && p.file===files[0])) &&
+        files.length===p.count && new Set(files).size===p.count && files.every(file=>
         file.split('/').every(part=>part!=='.' && part!=='..' && /^[\w.-]+$/.test(part))),key);
     } else if (p.file && p.count>1) {
       const parts=weightParts(p);
@@ -346,6 +352,12 @@ function regression() {
   assert.equal(BASALT_ARCHIVE.filter(r=>r[21]==='used').length,BASALT_RUNS.length);
   assert.equal(BASALT_ARCHIVE.filter(r=>r[5].length>1).length,191);
   assert.equal(BASALT_ARCHIVE.filter(r=>r[17]!=null).length,897);
+  const gb10=EVIDENCE.filter(r=>r.h==='spark' && r.community);
+  assert.deepEqual(gb10.filter(r=>r.pr===1650).map(r=>r.tps).sort((a,b)=>a-b),[34.6,63.4,77.4]);
+  const asus=gb10.filter(r=>r.test.includes('ASUS Ascent GX10'));
+  assert(asus.length===4 && asus.every(r=>[3756,4103].includes(r.pr) && entries.get(r.id)[22]==='ASUS Ascent GX10'));
+  assert.equal(entries.get('e1dca0761868')[21],'unresolved or unlisted pack');
+  assert.equal(entries.get('a4a01f293677')[21],'different hardware');
   // A raw submission can provide context without identifying a catalog
   // file or a single GPU. Only reviewed chat runs feed the planner.
   for (const [slug,id,h,m,f,quant,author,date,version,commit,os,ram,,kv,chat,prose,accept,,,
@@ -461,6 +473,24 @@ function regression() {
     assert(weightParts(PACK.flash[f]).length>1);
   }
   const simpleRate=(h,m,f,e)=>plan(keyOf(h),h,m,f,e,64,4096,true,true);
+  const conversions=[
+    ['rtx5090','ds41','cbdq2',4,106.55,96.6],
+    ['rtx5070','qwen4','cbq8',1,184.8,186.9],
+    ['laptop5070ti','flash','cbflash',1,82.1,76.8]
+  ];
+  for (const [h,m,f,count,chat,prose] of conversions) {
+    const p=simpleRate(h,m,f,'basalt'), pack=PACK[m][f];
+    assert(p.manual && p.draft && rankPlan(p)===-Infinity && p.report.n===1,f);
+    assert(p.report.rows.length===count && p.report.rows.every(r=>r.community && r.pr && r.watts>0),f);
+    assert.equal(p.tps,chat);
+    assert.equal(p.report.prose,prose);
+    assert.equal(p.size,(pack.bytes+pack.aux.bytes)/1e9);
+    assert(!formatsOf('ada',m,'rtx4090').includes(f));
+    assert(!draftPeers.has(caseKey(p)));
+  }
+  const converted=EVIDENCE.filter(r=>r.f==='cbdq2');
+  assert.deepEqual(converted.map(r=>r.watts).sort((a,b)=>a-b),[400,450,500,600]);
+  assert(!fidelity('flash','cbflash').compared);
   const overlay=simpleRate('rtx3090','glm54','abglm5','abyss');
   assert(overlay.manual && rankPlan(overlay)===-Infinity && overlay.tps===8 && overlay.report.rows.length===1);
   assert.equal(overlay.report.rows[0].firstText,3.77);

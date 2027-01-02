@@ -134,6 +134,7 @@ Mistral 5 Nano,nano/dtq2tq25,TQ2-TQ2_5,DwarfStar,MXFP4,,91.11,0.4374,844,true,tr
 Mistral 5 Nano,nano/q4xl,UD-Q4_K_XL,Abyss,BF16 and MXFP4 · llama.cpp,0.0014,97.8,,4599,true,true,https://github.com/zephel01/Abyss/blob/b3a1cd00cac1f1dc6dc450e9fe4a4e9bebddf444/docs/MODELS.md#L562-L573
 Mistral 5 Nano,nano/mayasiq2m,Maya-S IQ2_M,Project Maya,Maya-L,0.0444,,,,true,false,https://github.com/mw00/MayaEngine/blob/v2.0.3/docs/MEMORY.md
 Mistral 5 Nano,nano/mayamiq3s,Maya-M IQ3_S,Project Maya,Maya-L,0.0197,,,,true,false,https://github.com/mw00/MayaEngine/blob/v2.0.3/docs/MEMORY.md
+Qwen3.8 Flash-Next,flash/cbflash,UD-IQ2_XS · BF16 table → Basalt,Hunting4you,BF16 · contributor test,0.1766,86.36,,,true,false,https://github.com/jesdga95/basalt/pull/957
 Qwen3.8 Flash-Next,flash/oldq4xl,UD-Q4_K_XL · Aug 2026,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.056,93.09,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
 Qwen3.8 Flash-Next,flash/oldiq4xs,UD-IQ4_XS · Aug 2026,"Strata · HIP · 4,995 targets",Q8_0 · v1 · top 64,0.101,88.91,,4995,true,true,https://github.com/Niko1221/Strata/blob/v0.2.49/docs/QUANTS.md#quality-the-yardstick
 Qwen3.8 Flash-Next,flash/atad384bpwiq4xsm64,AD-3.84bpw-IQ4_XS-M64,Atomic Chat,BF16,0.2277,82.68,,,true,true,https://huggingface.co/AtomicChat/Qwen3.8-Flash-Next-GGUF/blob/5099aa6425400669a013bfb44eed7023d9b8ad9d/README.md

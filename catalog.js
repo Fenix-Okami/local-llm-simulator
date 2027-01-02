@@ -206,6 +206,9 @@ const FORMATS = {
   "buq6kxl": ["UD-Q6_K_XL",6,"Basalt"],
   "conviq2xxs": ["UD-IQ2_XXS → Basalt",2,"Conversion"],
   "conviq3xxs": ["UD-IQ3_XXS → Basalt",3,"Conversion"],
+  "cbdq2": ["UD-Q2_K_XL · DSpark → Basalt",2,"Conversion"],
+  "cbq8": ["Q8_0 · NVFP4 base → Basalt",8,"Conversion"],
+  "cbflash": ["UD-IQ2_XS · BF16 table → Basalt",2,"Conversion"],
   "convq4xl": ["UD-Q4_K_XL → Basalt",4,"Conversion"],
   "dbf16": ["BF16",16,"DwarfStar"],
   "diq2xxsq2k": ["IQ2_XXS-Q2_K",2,"DwarfStar"],
@@ -1600,6 +1603,7 @@ const BUILDS = {
     vbf: ["vllm",71903776776,"Qwen/Qwen3.6-35B-A3B","",{"count":26}],
   },
   qwen4: {
+    cbq8: ["basalt",59993231392,"unsloth/Qwen4-35B-A3B-GGUF","Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",{"convert":"basalt","lazy":"basalt","count":2,"table":21760487616,"expertBytes":34225520640,"basaltDraft":["dflash2",8],"mix":"Q8_0 weights and lookup table · the NVFP4 pack supplies DFlash 2 and vision. The converted size is approximate.","conversionPr":2192,"projectorBytes":902821632,"runtimeBytes":61461633152,"aux":{"repo":"jesdga/Qwen4-35B-A3B-Basalt","file":"Qwen4-35B-A3B-NVFP4.basalt","bytes":34384266513,"members":["Qwen4-35B-A3B-NVFP4.basalt"],"label":"DFlash 2 and vision source"}}],
     ab4xl: ["abyss",36616810784,"unsloth/Qwen4-35B-A3B-GGUF","UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",{"table":11520258240,"extra":"engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file","paired":true,"mix":"Unsloth Dynamic v3.5 with the separate IQ4_NL table pinned by Abyss.","lazy":"abyss","abyss":["qwen4-35b","UD-Q4_K_XL"],"study":"abQ4","targets":2048,"kl":0.04}],
     u2pre: ["abyss",23396782368,"unsloth/Qwen4-35B-A3B-GGUF@252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c","UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",{"table":11520258240,"extra":"engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file","paired":true,"mix":"Unsloth’s 11.9 GB first shard and the matching 11.5 GB lookup table. Abyss pins these exact files.","lazy":"abyss","abyss":["qwen4-35b","UD-IQ2_XXS"],"study":"abQ4","targets":2048,"kl":0.171}],
     acvq80: ["atomic llama",59310575936,"AtomicChat/Qwen4-35B-A3B-GGUF","Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",{"lazy":"llama atomic","count":2,"table":21760487648,"mix":"Embedded MTP-v2 · lookup table in part 2"}],
@@ -1804,6 +1808,7 @@ const BUILDS = {
     vmx: ["vllm",65248893184,"openai/gpt-oss-120b","",{"count":15}],
   },
   flash: {
+    cbflash: ["basalt",149432446618,"unsloth/Qwen3.8-Flash-Next-GGUF","UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00001-of-00003.gguf",{"convert":"basalt","lazy":"basalt","count":2,"table":102400491712,"expertBytes":42283827200,"kl":0.1766,"agree":86.36,"study":"flashCustom","mix":"A custom BF16 Engram table replaces the standard third shard. The reporter supplied the table locally. The linked file requires different split metadata.","conversionPr":957,"extra":"engram/Qwen3.8-Flash-Next-engram-BF16.gguf_file","members":["UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00001-of-00003.gguf","UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00002-of-00003.gguf"],"runtimeBytes":153459700874,"aux":{"repo":"jesdga/Qwen3.8-Flash-Next-Basalt","file":"Qwen3.8-FN-UD-IQ2_XS.basalt","bytes":79859347594,"members":["Qwen3.8-FN-UD-IQ2_XS.basalt"],"label":"MTP and vision source"}}],
     abl448: ["abyss",67534268186,"zephel01/Qwen3.8-Flash-Next-E448-IQ2_M-12G32G-GGUF","L448/Qwen3.8-Flash-Next-12G32G-L448-00001-of-00003.gguf",{"manual":"abyss","mix":"Pruned model. Keeps 448 of 512 experts. Select manually.","count":3,"abyss":["qwen38","12G32G"]}],
     ab16: ["abyss",86890131136,"zephel01/Qwen3.8-Flash-Next-IQ3_M-16G64G-GGUF","Qwen3.8-Flash-Next-16G64G-00001-of-00003.gguf",{"count":3,"abyss":["qwen38","16G64G"]}],
     ab24: ["abyss",93682584224,"zephel01/Qwen3.8-Flash-Next-IQ3_M-24G64G-GGUF","Qwen3.8-Flash-Next-24G64G-00001-of-00003.gguf",{"count":3,"abyss":["qwen38","24G64G"]}],
@@ -1949,6 +1954,7 @@ const BUILDS = {
     fp8: ["vllm",328337455672,"zai-org/GLM-5.3-Flash","",{"count":62}],
   },
   ds41: {
+    cbdq2: ["basalt",334793555357,"unsloth/DeepSeek-V4.1-Flash-1214-GGUF","UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00001-of-00007.gguf",{"convert":"basalt","lazy":"basalt","count":7,"table":135172021792,"runtimeBytes":344300000000,"expertBytes":191138365440,"aux":{"repo":"deepseek-ai/DeepSeek-V4.1-Flash-1214","file":"model.safetensors.index.json","members":["model-00044-of-00048.safetensors","model-00045-of-00048.safetensors","model-00046-of-00048.safetensors","config.json","model.safetensors.index.json","tokenizer.json","tokenizer_config.json"],"bytes":7946971471,"count":7,"label":"DSpark source"},"mix":"Manual text conversion · Q5_K Engram and the 1214 DSpark drafter. The owner reported a 344.3 GB output file.","conversionPr":3032}],
     ld132: ["abyss",275809023520,"zephel01/DeepSeek-V4.1-Flash-1214-IQ2_XXS-32G96G-GGUF","132G/DeepSeek-V4.1-Flash-1214-LDLQ-132G-00001-of-00008.gguf",{"table":135172021792,"kl":0.196,"agree":80.4,"study":"abDeep","mix":"Q5_K Engram on disk. 132G names the working weights.","count":8,"lazy":"abyss","abyss":["v41-1214","132G"],"targets":8184}],
     ld139: ["abyss",283028469280,"zephel01/DeepSeek-V4.1-Flash-1214-IQ2_XXS-32G96G-GGUF","139G/DeepSeek-V4.1-Flash-1214-LDLQ-139G-00001-of-00008.gguf",{"table":135172021792,"kl":0.182,"agree":81.1,"study":"abDeep","mix":"Q5_K Engram on disk. 139G names the working weights.","count":8,"lazy":"abyss","abyss":["v41-1214","139G"],"targets":8184}],
     at2xxs: ["abyss",213512114848,"AtomicChat/DeepSeek-V4.1-Flash-1214-GGUF@b26cf7244a61c4590c8940ab4421694f4a483e33","IQ2_XXS/DeepSeek-V4.1-Flash-1214-Atomic-IQ2_XXS-00001-of-00007.gguf",{"table":64513919616,"mix":"Original 1214 layout with a 64.5 GB Engram table.","count":7,"lazy":"abyss","abyss":["v41-1214-atomic","Atomic-IQ2_XXS"]}],

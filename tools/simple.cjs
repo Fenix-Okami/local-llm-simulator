@@ -205,8 +205,44 @@ function simpleChecks(plans) {
   const raw=percent(median(trials.map(r=>r.raw))), inside=trials.filter(r=>r.hit).length;
   console.log('Simple estimates',metrics,{raw,inside,skipped});
   return {metrics,raw,inside,skipped,transfer:transferChecks(trials),community:checkContributors(),projection:checkDraftProjection(plans),
-    apple:checkMacFamilies(trials),repeat:checkStudyRanks(plans),
+    apple:checkMacFamilies(trials),macFiles:checkMacFiles(trials),repeat:checkStudyRanks(plans),
     ranking:checkSimpleRanks(plans,trials)};
+}
+
+// Reproduce the earlier resident Mac calibration on exactly the same held-out
+// files. Track every row that contributes to a transfer to make leakage visible.
+function checkMacFiles(trials) {
+  const table=[['Device','Model','Engine','Build ID','Reported tok/s','Prior calibration tok/s',
+    'Updated calibration before transfer tok/s','Other chips adjusted tok/s','Other chips weight',
+    'Estimate tok/s','Prior error %','Updated error %','Chips','Training reports CSV rows',
+    'Held-out reports CSV rows','Inside range','Open setup']];
+  const results=[];
+  for (const {p,predicted:y,error,hit} of trials) {
+    if (p.t!=='mac' || y.place!=='fit') continue;
+    const key=tupleKey(p);
+    const training=macReferences.filter(r=>r.key!==key && !r.codeFallback);
+    const old=makeEstimator(training,true,false)(blindTarget(y));
+    const oldError=absoluteError(old.tps,p.plain.tps);
+    const match=y.macTransfer, others=match?.matches||[], rows=others.flatMap(r=>r.rows);
+    assert(new Set(others.map(r=>r.h)).size===others.length);
+    assert(rows.every(r=>r.h!==p.h && caseKey(r)===caseKey(p) && !r.draft && !r.otherProtocol &&
+      !r.onlyRange && atDepth(r,4096) && !p.plain.rows.includes(r)),key);
+    if (match) {
+      assert(match.share>0 && match.share<1 && match.projected>0 && others.length>0);
+      assert(y.lo<=Math.min(match.priorRate,match.projected) && y.hi<=y.roof);
+      assert(Math.abs(Math.exp(median(others.map(r=>Math.log(r.adjusted)))) - match.projected)<1e-6,key);
+      assert(Math.abs(Math.min(y.roof,match.priorRate**(1-match.share)*match.projected**match.share)-y.tps)<1e-6,key);
+    }
+    table.push([name(p.h),MODELS[p.m].n,ENG[p.e].n,p.m+'/'+p.f,rounded(p.plain.tps),rounded(old.tps),
+      rounded(match?.priorRate??y.tps),match && rounded(match.projected),match && rounded(match.share),
+      rounded(y.tps),rounded(oldError),rounded(error),others.map(r=>name(r.h)).join(' / '),
+      reportNumbers(rows),reportNumbers(p.plain.rows),hit,setupLink(p,{tab:'src'})]);
+    results.push({oldError,error,hit,used:others.length>0});
+  }
+  artifact('audit/apple-builds.csv',csv(table));
+  const errors=field=>[median,values=>quantile(values,.9)].map(fn=>percent(fn(results.map(x=>x[field]))));
+  return {tests:results.length,used:results.filter(r=>r.used).length,inside:results.filter(r=>r.hit).length,
+    before:errors('oldError'),after:errors('error'),codeFallbacks:macReferences.filter(x=>x.codeFallback).length};
 }
 
 // Hide every chip in one generation, including Pro, Max and Ultra. Compare

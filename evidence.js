@@ -704,6 +704,7 @@ const MISTRAL_TESTS=[
     extra:study==='xlStd'?{hardware:'2 × NVIDIA DGX Spark',engine:'llama.cpp',f:'xsiq3xxs',pp:301,tps:8.59}:null};
 });
 const QUALITY_SOURCES = {
+  flashCustom: ['Hunting4you','BF16 · contributor test','https://github.com/jesdga95/basalt/pull/957'],
   abProbe: abyssQuality('DeepSeek IQ2_XS · mixed text and code','97-L105'),
   abQ4: abyssQuality('ggml-org Q8_0 · four texts','981-L988'),
   abInk: abyssQuality('Abyss Q8_0 · English, Japanese and code','284-L378'),
@@ -3664,16 +3665,17 @@ const EVIDENCE = [
 
 // Basalt reports measured host GiB, which can differ from installed memory.
 // Use one study per contributor, even if they changed clocks, RAM or power.
-for (const [slug,id,h,m,f,reportedQuant,author,date,version,commit,os,hostGiB,watts,kv,tps,prose,accept,ssdExperts,pr,structured,pp16,pp64,weighted] of BASALT_RUNS) {
+for (const [slug,id,h,m,f,reportedQuant,author,date,version,commit,os,hostGiB,watts,kv,tps,prose,accept,ssdExperts,pr,structured,pp16,pp64,weighted,system] of BASALT_RUNS) {
   const src='basalt_'+id;
   SRC[src]=['Basalt · '+author+' · '+date,
     'https://github.com/jesdga95/basalt/blob/'+BASALT_COMMIT+'/docs/community/runs/'+slug+'/'+id+'.json'];
-  const test=['Conversation',os,watts+' W',kv.toUpperCase()+' KV',hostGiB+' GiB visible',
+  const test=['Conversation',system,h==='spark'?'GB10':'',os,watts+(h==='spark'?' W label':' W'),kv.toUpperCase()+' KV',hostGiB+' GiB visible',
+    PACK[m][f].convert==='basalt'?'Local conversion · '+reportedQuant:'',
     id==='939c0fe58028'?'Self-converted GSQ-RCO · tuned MTP · AC power · performance profile':'',
     accept==null?'Drafting off':accept+'% draft acceptance',ssdExperts?ssdExperts+' SSD experts':''].filter(Boolean).join(' · ');
   EVIDENCE.push({h,m,e:'basalt',f,src,id,ver:[version,commit].filter(Boolean).join(' · '),test,
     study:'basalt-bench/'+author.toLowerCase(),community:true,work:'conversation',draft:accept!=null,
-    tps,prose,accept,hostGiB,reportedQuant,pr,ssdExperts,kv,commit,structured,pp16,pp64,weighted});
+    tps,prose,accept,hostGiB,reportedQuant,pr,ssdExperts,kv,commit,structured,pp16,pp64,weighted,watts});
 }
 
 // Versioned releases use the same 4K fixture. Use the newest result for

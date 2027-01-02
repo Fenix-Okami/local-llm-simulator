@@ -72,8 +72,9 @@ const ENG = {
     docs:['README.md','docs/models/index.md','docs/arm64.md','docs/models/museglimmer.md',
       'docs/models/qwen38-flash-next.md','docs/models/mistral5.md','docs/models/deepseek41.md',
       'docs/models/qwen38-27b.md','docs/models/glm-5-3-flash.md','docs/models/qwen4-35b-a3b.md',
-      'docs/models/gemma4.md','docs/models/inkling2.md','include/basalt/core/model_format.hpp'], t:'Blackwell and Spark',
-    note:'Requires Blackwell SM 120 or 121. Use a .basalt pack with its bundled drafters. Some GLM quants require local conversion. Qwen3.6 is a deprecated opt-in.'
+      'docs/models/gemma4.md','docs/models/inkling2.md','include/basalt/core/model_format.hpp',
+      'docs/model-file/qwen4-35b-a3b.md','tools/convert/convert.py','tools/convert/model_sections.py'], t:'Blackwell and Spark',
+    note:'Requires Blackwell SM 120 or 121. Use a .basalt pack with its bundled drafters. Local conversions are labeled separately. Qwen3.6 is a deprecated opt-in.'
   },
   ada: {
     n:'Basalt-Ada', repo:'KurrynDev13/Basalt-Ada', ref:'v0.12.0-ada.4', date:'2027-01-02',

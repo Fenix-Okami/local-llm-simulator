@@ -35,7 +35,7 @@ function fileLinks(p, full=false) {
     full ? pack.file?.split('/').pop() || pack.repo.split('@')[0] :
     pack.file && pack.count>1 ? 'Shard 1 of '+pack.count : pack.file ? 'File' : 'Weights';
   const links = [external(fileURL(pack),p.e==='abyss' && patchFor(p.e,pack) ? 'Changed file · '+title : title)];
-  if (pack.aux) links.push(external(fileURL(pack.aux),'AMD Quark weights'));
+  if (pack.aux) links.push(external(fileURL(pack.aux),pack.aux.label||'AMD Quark weights'));
   if (pack.extra) links.push(external(fileURL(pack,true),'Lookup table'));
   if (full && pack.addons) {
     for (const path of pack.addons) links.push(external(fileURL({...pack,file:path}),path));
@@ -406,6 +406,10 @@ function sourceSummary(p) {
       r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
   }
   const pred = p.prediction;
+  if (pred.macTransfer) {
+    const n=pred.macTransfer.matches.length;
+    return `Estimated with the same build on ${n===1?'one other Mac chip':n+' other Mac chips'}. Rough range ${interval(p)} tok/s. ${openTab('src','See the calculation')}`;
+  }
   if (pred.peers) {
     return `No direct report. Projected from ${pred.peers.length} other RTX 50 cards using this pack with drafting. Rough range ${interval(p)} tok/s. ${openTab('src','See the calculation')}`;
   }
@@ -814,14 +818,14 @@ function submissionArchive() {
   const devices=new Map(), models=new Map();
   const matched=new Map(BASALT_RUNS.map(([,id,,,f])=>[id,f]));
   const rows=BASALT_ARCHIVE.map(([slug,id,code,m,model,cards,quant,author,date,version,commit,os,ram,kv,
-      mixed,pp16,pp64,chat,prose,structured,accept,reason])=>{
+      mixed,pp16,pp64,chat,prose,structured,accept,reason,system])=>{
     const names=cards.map(([label,mem])=>label.replace(' Blackwell Generation','').replace(' (6144-core Blackwell RTX GPU)','')+' '+mem+' GB');
     const groups=new Map();
     for (const label of names) groups.set(label,(groups.get(label)||0)+1);
     const multi=cards.length>1;
-    const hardware=[...groups].map(([label,n])=>n===1?label:n+' × '+label).join(' + ');
+    const hardware=(system?system+' · ':'')+[...groups].map(([label,n])=>n===1?label:n+' × '+label).join(' + ');
     const h=code && reason!=='different hardware'?code:hardware;
-    devices.set(h,h==='spark'?name(h):hardware);
+    devices.set(h,h==='spark'?'GB10 · DGX Spark / GX10':hardware);
     models.set(m,MODELS[m]?.n||model);
     const f=matched.get(id);
     const url='https://github.com/jesdga95/basalt/blob/'+BASALT_COMMIT+'/docs/community/runs/'+slug+'/'+id+'.json';
@@ -1359,6 +1363,24 @@ function abyssComparison(rows) {
 function comparisonTest(rows) {
   if (!S.simple) return '';
   if (S.e==='abyss') return abyssComparison(rows);
+  if (S.e==='basalt' && cur.f && PACK[S.m][cur.f].convert==='basalt') {
+    const p=PACK[S.m][cur.f], details=external('https://github.com/jesdga95/basalt/pull/'+p.conversionPr,'Original report');
+    const test=rows.filter(r=>r.community && r.f===cur.f).sort((a,b)=>a.watts-b.watts);
+    const intro=`<p class="lead">${esc(p.mix)} ${details} · ${openTab('setup','Conversion steps')}</p>`;
+    if (!test.length) return intro;
+    if (p.f==='cbflash') return `<h3>Flash-Next · custom BF16 table</h3>${intro}
+      <p class="lead">The ${link(test[0].src)} run kept experts in VRAM and RAM while reading the table from disk.
+      ${qualityReading(p)} · Perplexity 3.2737. The test length and the exact table hash were unspecified.</p>`;
+    if (p.f!=='cbdq2') return intro;
+    const items=test.map(r=>`<tr><td>${external(SRC[r.src][1],r.watts+' W')}<small>v${r.ver.split(' · ')[0]}</small></td>
+      <td>${r.tps.toFixed(1)}</td><td>${r.prose.toFixed(1)}</td><td>${r.structured.toFixed(1)}</td></tr>`);
+    return `<section class="abyss-results power-runs"><h3>RTX 5090 · DeepSeek 1214 with DSpark</h3>${intro}
+      <p class="lead">These four runs count as one contributor. Rates are in tok/s. Power limits and versions vary,
+        so the differences cannot be attributed to power alone.</p>
+      <div class="wrap">${pairTable('DeepSeek 1214 · converted UD-Q2_K_XL',['Limit','Chat','Prose','Structured'],items)}</div>
+      <p class="lead">The 600 W run used a ${external('https://github.com/jesdga95/basalt/pull/4537','later release')}.
+        Only chat contributes to the main rate.</p></section>`;
+  }
   const pure=rows.filter(r=>r.pureTensor && usableTiming(r));
   if (pure.length) return vllmComparison(pure);
   const metal=rows.filter(r=>r.metalPair && usableTiming(r));
@@ -1429,6 +1451,26 @@ function releaseDetails(p) {
 }
 function projectionDetails(p) {
   const y=p.prediction;
+  if (y?.macTransfer) {
+    const {matches,share,projected,priorRate}=y.macTransfer;
+    const items=matches.map(x=>{
+      const href=setupLink({h:x.h,m:p.m,e:p.e,f:p.f,simple:true},{tab:'src'},'');
+      const workload=x.rows.every(r=>r.work==='coding')?'Code · ':'';
+      const sources=[...new Set(x.rows.map(r=>SRC[r.src][1]))];
+      const links=sources.map((u,i)=>external(u,sources.length===1?'Source':String(i+1))).join(' · ');
+      return `<tr><td><a href="${esc(href)}">${esc(name(x.h))}</a><small>${workload}${links}</small></td>
+        <td>${reportedRate(x.tps)}</td><td>${x.adjusted.toFixed(1)}</td></tr>`;
+    });
+    return `<section class="abyss-results"><h3>Estimate for ${esc(name(p.h))}</h3>
+      <p class="lead">The same engine, model and quantization ran on these chips without drafting.
+        The last column adjusts each rate for this Mac’s bandwidth. Values are in tok/s.</p>
+      <div class="wrap">${pairTable('Other Mac chips · tok/s',['Chip','Reported','Adjusted'],items)}</div>
+      <p class="lead">The estimate gives ${Math.round(100*share)}% weight to the other chips
+        (${projected.toFixed(1)} tok/s) and the rest to the calibrated model (${priorRate.toFixed(1)} tok/s).
+        We combine them on a log scale and cap the result at the memory bandwidth limit.
+        ${external(repoBase+'AUDIT.md#transferring-speeds-between-mac-chips','Method')} ·
+        <a href="audit/apple-builds.csv" download>Validation data</a></p></section>`;
+  }
   if (!y?.peers) return '';
   const rows=y.peers.map(x=>`<tr><td><a href="${esc(setupLink(x,{tab:'src'},''))}">${esc(name(x.h))}</a></td><td>${x.n}</td>
       <td>${exact(x.tps)}</td><td>${HW[x.h].mem}</td><td>${HW[x.h].bw}</td><td>${reportedRate(x.tps*draftScale(p,x))}</td></tr>`).join('');
@@ -1674,13 +1716,57 @@ function abyssSteps(p,pack,win,lead,list,files) {
     win?'.\\START-ABYSS.bat --config "abyss-<name>.json"':'../Abyss-tools/abyss.sh start']);
   return {lead,list};
 }
+function basaltConversion(p,pack,win,lead,list,files) {
+  const {m,f,e,depth}=p, engine=ENG[e], aux=pack.aux;
+  const python=win?'python':'python3', bin=win?'.\\bin\\basalt.exe':'./bin/basalt';
+  const root='./models/'+m+'-'+f, base=root+'/base', target=`"${root}/${f}.basalt"`;
+  const source=external('https://github.com/'+engine.repo+'/pull/'+pack.conversionPr,'Contributor’s setup');
+  const guide=external(docsURL(e,m==='ds41'?'docs/models/deepseek41.md':
+    m==='flash'?'docs/models/qwen38-flash-next.md':'docs/model-file/qwen4-35b-a3b.md'),'Conversion guide');
+  const quote=arg=>'"'+arg+'"';
+  const get=(file,paths,dir)=>`hf download ${file.repo} ${paths.map(quote).join(' ')} --revision ${REVISIONS[file.repo]} --local-dir "${dir}"`;
+  const shards=weightParts(pack), sourceFiles=[...shards,...(pack.extra?[pack.extra]:[])];
+  list.push(['Prepare a source checkout',
+    `${source} · ${guide}. Use ${review(e)} and its Python dependencies. Run the remaining commands from the checkout.
+      Place the compiled binary in bin. Keep about ${gbs(pack.runtimeBytes/1e9)} free for the output in addition to the downloads.`,
+    `git clone --depth 1 --branch ${engine.ref} https://github.com/${engine.repo}.git\ncd basalt\ngit checkout --detach ${engine.commit}`]);
+  const extras=aux.members.length===1?'':`<details class="parts"><summary>${aux.members.length} files for DSpark</summary>
+    ${aux.members.map(file=>external(fileURL({...aux,file}),file)).join('')}</details>`;
+  list.push(['Download both inputs',fileLinks(p,true)+'. '+esc(pack.mix)+
+    (m==='ds41'?' Shards 44–46 contain the draft tensors. The text-only conversion omits the vision projector.':''),
+    get(pack,sourceFiles,root)+'\n'+get(aux,aux.members,base),files+extras]);
+  const revised=root+'/BF16-00003-of-00003.gguf';
+  if (m==='flash') {
+    list.push(['Prepare a separate BF16 table',
+      'The contributor used a local table. To try the linked equivalent, save <a href="tools/prepare-flash-table.py" download>prepare-flash-table.py</a> in the checkout. '+
+      'This simulator helper checks the input hash and writes a new 102.4 GB copy with '+external(docsURL(e,'tools/convert/model_sections.py')+'#L117-L162','split 3 of 3')+
+      '. It preserves the BF16 tensor. The resulting pack has not been benchmarked here.',
+      `${python} prepare-flash-table.py "${root}/${pack.extra}" "${revised}"`]);
+  }
+  const gguf=(m==='flash'?[...shards.map(file=>root+'/'+file),revised]:[root+'/'+pack.file])
+    .map(arg=>'--gguf '+quote(arg)).join(' ');
+  const more=m==='ds41'?`--dspark "${base}" --no-vision`:
+    `--compat-bf16 --sections-from "${base}/${aux.file}"`;
+  const tool=python+' tools/convert/convert.py';
+  const convert=`${tool} ${gguf} ${more} --out ${target}`;
+  list.push(['Check the inputs',external(docsURL(e,'tools/convert/convert.py'),'Basalt converter')+
+    ' · Start with a dry run. Check the detected architecture, table and drafter before creating the pack.',convert+' --dry-run']);
+  list.push(['Create and verify the pack','The verification reads the pack and compares it to the source GGUF. Stop if either command fails.',
+    convert+'\n'+tool+' --verify '+target+' '+gguf]);
+  const options=(m==='ds41'?' --kv fp8':' --kv int8 --ple-io direct')+
+    (!p.draft?' --spec 0':m==='qwen4'?' --drafter dflash2 --spec 8':m==='flash'?' --drafter mtp --spec 8':' --spec 8');
+  list.push(['Start the model',
+    'This command uses the selected context. The '+link('basaltCommunity')+' benchmark chooses its own window and prompt.',
+    `${bin} serve ${target} --max-context ${depth}${options}`]);
+  return {lead,list};
+}
 function steps() {
   const {e,m,f,depth,place} = cur;
   const engine = ENG[e], os = S.os, mac = S.t==='mac', win = os==='win';
   const docs = external(docsURL(e),'compatibility guide');
   const pack = PACK[m][f], list = [];
   const parts=pack ? weightParts(pack) : [];
-  const files=parts.length>1 ? `<details class="parts"><summary>All ${parts.length} ${pack.members?'installer files':pack.file.endsWith('.basalt')?'Basalt parts':'GGUF shards'}</summary>
+  const files=parts.length>1 ? `<details class="parts"><summary>${pack.convert==='basalt' && pack.extra?'First':'All'} ${parts.length} ${pack.members && !pack.file?'installer files':pack.file.endsWith('.basalt')?'Basalt parts':'GGUF shards'}</summary>
     ${parts.map(file=>external(fileURL({...pack,file}),pack.members?file:file.split('/').pop())).join('')}</details>` : '';
   if (place==='no') return {lead:cur.reason+' '+openTab('support','Check alternatives'),
     list:files ? [['Weight files for reference',fileLinks(cur,true),null,files]] : []};
@@ -1693,6 +1779,7 @@ function steps() {
   if (cur.caution) list.push(['Check the reported failure',fieldNoteText(cur.caution)]);
   if (S.t==='gpu') list.push(['Check your card','Confirm that the selected GPU is visible and check its free VRAM.','nvidia-smi']);
   if (e==='abyss') return abyssSteps(cur,pack,win,lead,list,files);
+  if (pack.convert==='basalt') return basaltConversion(cur,pack,win,lead,list,files);
   const setup = {
     atomic:`git clone --depth 1 --branch ${engine.ref} https://github.com/${engine.repo}.git\ncd atomic-engine\ngit checkout --detach ${engine.commit}`,
     llama:win?'winget install llama.cpp':'',

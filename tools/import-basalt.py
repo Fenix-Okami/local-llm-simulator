@@ -73,6 +73,18 @@ MODELS = {
 # A generic NVFP4 or STQ label alone does not identify these packs.
 # The second value is the submission PR specifying the file or bitrate.
 PACKS = {
+    # Single GB10, 128 GB shared. The CPU count visible to the process is
+    # immaterial. PR 1650 confirms the DGX Spark and the three quant names.
+    "81dbc6913198": ("bnvfp4mx8", 1650), "0cdf975e4d23": ("bquasarnvfp4", 1650),
+    "0f3e1f69af2c": ("buiq1s", 1650),
+    # Same chip and memory on an ASUS Ascent GX10. Keep the OEM name.
+    "6b0cfb6fafea": ("bgnv", 3756), "cad314ab3f86": ("bmxfp8", 3756),
+    "cd6b7a41574c": ("bmx", 4103), "8ee918553f00": ("bgnv", 4103),
+    # These conversions identify the source GGUF and second input. A generic
+    # Q8_0, IQ2_XS or Q2_K_XL submission does not identify these recipes.
+    "54288c1ce49d": ("cbdq2", 3032), "bbc60e6c1b76": ("cbdq2", 3032),
+    "de67cda9ad7b": ("cbdq2", 3032), "73ffc2f81d81": ("cbdq2", 4537),
+    "0ff0ba9df041": ("cbq8", 2192), "42ca9cc92b3c": ("cbflash", 957),
     # Self-converted GSQ-RCO, with a tuned drafter. The linked pack is
     # the same quantization. The contributor documents the conversion in #404.
     "939c0fe58028": ("bgs3s", 404),
@@ -129,7 +141,7 @@ EXCLUDE = {
     "d0061816b232": 5863,  # modified STQ drafter
 }
 DIFFERENT = re.compile(r"swift|unbound|abliter|heretic|uncensor|distill|fine[- ]?tune|lora\b|"
-                       r"pi-agent|gsq-rco|huihui|alternate pack|RadixArk|GX10", re.I)
+                       r"pi-agent|gsq-rco|huihui|alternate pack|RadixArk", re.I)
 
 
 def read(source, revision=REV):
@@ -172,8 +184,11 @@ def extract(rows, *, historical=False, archive=None):
         counts[decision] += 1
         if archive is not None:
             archive[-1].append(decision)
+            if system:
+                archive[-1].append(system)
 
     for slug, key, r in sorted(rows):
+        system = "ASUS Ascent GX10" if "GX10" in r.get("notes", "") else ""
         assert re.fullmatch("[a-f0-9]{12}", key) and r["model"].lower() == slug
         assert r["preset"] == "community-1"
         if archive is not None:
@@ -183,7 +198,7 @@ def extract(rows, *, historical=False, archive=None):
             continue
         card = r["gpus"][0]
         h = CARDS.get((card["name"], card["vram_gib"]))
-        if not h or (h == "spark" and "20 cores" not in r.get("cpu", "")):
+        if not h:
             log("different hardware")
             continue
         if not r.get("decode_conv_tps") or not r.get("decode_prose_tps"):
@@ -197,6 +212,14 @@ def extract(rows, *, historical=False, archive=None):
             continue
         model, quant = MODELS[r["model"]]
         f, pr = PACKS.get(key, (quant.get(r["quant"]), None))
+        if system or pr == 1650:
+            assert h == "spark" and card["name"] == "GB10" and r["ram_gib"] in (120, 122)
+            assert f == quant.get(r["quant"]), key
+        if f in ("cbdq2", "cbq8", "cbflash"):
+            terms = {"cbdq2": ("1214", "ud-q2_k_xl", "dspark"),
+                     "cbq8": ("unsloth", "q8_0", "--compat-bf16", "--sections-from", "nvfp4"),
+                     "cbflash": ("ud-iq2_xs", "--compat-bf16", "bf16 engram")}[f]
+            assert all(term in r["notes"].lower() for term in terms), key
         if not f:
             log("unresolved or unlisted pack")
             continue
@@ -218,6 +241,8 @@ def extract(rows, *, historical=False, archive=None):
                           r.get("engine_version", ""), r["commit"], r["os"], r["ram_gib"],
                           card["power_w"], r["kv"], r["decode_conv_tps"], r["decode_prose_tps"],
                           r.get("accept_conv_pct"), r.get("ssd_experts", 0), pr, *metrics])
+        if system:
+            collected[-1].append(system)
     assert sum(counts.values()) == (807 if historical else 953)
     assert len({r[1] for r in collected}) == len(collected)
     if not historical:
