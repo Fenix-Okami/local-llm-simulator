@@ -1,4 +1,14 @@
 Model,Engine,Role,Bytes,URL,Required by default
+DeepSeek V4.1 Flash,Abyss,DSpark,4923041440,https://huggingface.co/Lucebox/DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF/blob/8b218357ba980f6f20a235683ab4084b402a58a3/DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf,No
+Muse Glimmer 1.5,Abyss,DFlash2 · Unsloth,2959526912,https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/29b3d2c34632b7d5f2df1a915c00cba1657d00b2/dflash/dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf,No
+Muse Glimmer 1.5,Abyss,DFlash2 · Meta,1883980192,https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/blob/916bf4e6737f6e99751310a7d4c569f21da516aa/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf,No
+Gemma 4 26B,Abyss,MTP,461766816,https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/blob/c099eb48e663fd284577b04978a94ffccb261841/mtp-gemma-4-26B-A4B-it.gguf,No
+Qwen4 35B-A3B,Abyss,DFlash2,790326352,https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/blob/cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7/model.safetensors,No
+Qwen3.8 27B,Abyss,DFlash2,1143006816,https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2-GGUF/blob/2d9571f8ce46e151f61c6499c99dee6079e1d610/Qwen3.8-27B-DFlash2-Q4_K_M.gguf,No
+Qwen3.8 27B,Abyss,MTP,1369590656,https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/MTP/mtp-Qwen3.8-27B-Q4_0.gguf,No
+Qwen3.8 Flash-Next,Abyss,DFlash2,652101056,https://huggingface.co/nazeshinjite/Qwen3.8-Flash-Next-DFlash2-GGUF/blob/cbe1b23f1466458b9d839f6cbaef7d3b52d8cc9b/Qwen3.8-Flash-Next-DFlash2-Q8_0.gguf,No
+Inkling 2 Mini,Abyss,DSpark,402278560,https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/dspark-Inkling-2-Mini-Q8_0_Old.gguf,No
+Inkling 2 Mini,Abyss,DFlash2,989975616,https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/blob/4f9088ea66c21f2b99ed657d1941c306b03e84d2/model.safetensors,No
 Qwen3.6 35B-A3B,vLLM,DFlash,771819674,https://huggingface.co/z-lab/Qwen3.6-35B-A3B-DFlash/blob/f181eece646affea2c38b2765f1aaa01a9734ccd/model.safetensors,No
 Gemma 4 26B,vLLM,Gemma assistant,839427840,https://huggingface.co/google/gemma-4-26B-A4B-it-assistant/blob/6e5aaaf4c42b98394530b8fda2e95cadd65c151c/model.safetensors,No
 Gemma 4 31B,vLLM,Gemma assistant,939042560,https://huggingface.co/google/gemma-4-31B-it-assistant/blob/627c5ec1458b9086b841a91e0512fd31fd2fbbf1/model.safetensors,No

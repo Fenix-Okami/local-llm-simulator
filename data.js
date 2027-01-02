@@ -295,9 +295,9 @@ const DEV = {
 const TYPES = {
   ssd: {n:'SSD',d:'Model streams from disk',dev:['sata','gen3','gen4','gen5'],eng:['llama','colibri','infer','mag'],g:['Fits fully in RAM','Streams from the SSD','Will not run'],ram:16,rams:[16,32,64,128],home:['gen4','infer','qwen4']},
   cpu: {n:'RAM and CPU only',d:'No graphics card',dev:['ddr4','ddr5','xeon','epyc'],eng:['llama','ik','ollama','colibri','mag','infer'],g:['Fits fully in RAM','Spills onto the SSD','Will not fit'],ram:64,rams:[16,32,64,96,128],home:['ddr5','llama','q36']},
-  box: {n:'AI mini PCs',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ik','ollama','vllm','strata','atomic','basalt','maya','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
+  box: {n:'AI mini PCs',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ik','ollama','vllm','strata','atomic','abyss','basalt','maya','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
   mac: {n:'Mac',d:'Apple silicon',dev:['m4pro','m5pro','m4max','m5max','m3u','m5u'],eng:['mlx','omlx','llama','ollama','pulsar','strata','atomic','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['m5max','omlx','qwen4']},
-  gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:[...new Set(Object.values(GPU_FAMILIES).flat())],eng:['llama','ik','ollama','vllm','exl','strata','atomic','basalt','ada','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}
+  gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:[...new Set(Object.values(GPU_FAMILIES).flat())],eng:['llama','ik','ollama','vllm','exl','strata','atomic','abyss','basalt','ada','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}
 };
 const PICK = ['gem12','oss20','gem26','ink','qwen27','muse30','gem31','q36','qwen4','nano','oss120','flash','mflash','glm','ds41','glm54','kimi'];
 const name = h => (HW[h] || DEV[h]).n;

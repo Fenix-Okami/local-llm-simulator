@@ -34,6 +34,7 @@ Hardware uses a common 30° isometric view. Engines, model providers and control
 | [Pulsar](https://github.com/loopai-hq/pulsar/blob/main/server/favicon.svg) | The server favicon's lightning bolt combines the light and dark theme colors `#171717` and `#ECECEC` so it stays visible on both button backgrounds. |
 | [Strata](https://github.com/Niko1221/Strata) | Pale `#EEF1F3` and mint `#34D399` stacked bars. |
 | [Atomic Engine](https://github.com/AtomicBot-ai/atomic-engine/blob/atomic-v0.1.66-r24/terminal/serve/web/favicon.svg) | Emerald `#10B981` layers with a lit tile from the engine banner. |
+| [Abyss](https://github.com/zephel01/Abyss/blob/v1.3.337/serve/web/icon.svg) | Three white tiers with the source opacities on a violet `#8B7CFF` to blue `#38BDF8` gradient. |
 | [Basalt](https://basaltllm.com/favicon.svg) and [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) | Slate hexagons with an orange `#F2662B` center. The letter A identifies the fork. |
 | [Project Maya](https://github.com/mw00/project-maya) | Pearl ribbon and circles on `#200F6D`. |
 | [Magnitude](https://github.com/magnitudedev/magnitude) and [DwarfStar](https://github.com/antirez/ds4) | Smiling monitor and black-and-white monolith. |

@@ -151,6 +151,10 @@ main{max-width:1480px;margin:0 auto;padding:6px max(16px,2.4vw) 64px}
 .test-depth select:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .tests{margin-bottom:26px;table-layout:fixed}
 .tests.pairs th:first-child{width:44%}
+.abyss-results .tests.pairs th:first-child{width:38%}
+.abyss-results .tests{margin:0}
+.abyss-results :is(td,th){overflow-wrap:anywhere}
+.abyss-results small{display:block;color:var(--d)}
 .qwen-extra .tests.pairs th:first-child{width:55%}
 .qwen-extra .tests.pairs td:first-child{overflow-wrap:anywhere}
 .qwen-extra .tests.pairs small{display:block;margin-top:4px}

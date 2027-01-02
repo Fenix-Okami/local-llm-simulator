@@ -49,6 +49,15 @@ const ENG = {
       'terminal/setup.py','terminal/strata_control/mac_fit.py','docs/MAC.md','docs/GYRO.md','docs/QUANTS.md','docs/NVFP4.md'], t:'Mixtures in GPU and RAM',
     note:'Choose a native pack or a listed GGUF in setup. GSQ-RCO builds can need a separate lookup table. Qwen3.6 uses the MTP build on NVIDIA or AMD.'
   },
+  abyss: {
+    n:'Abyss', repo:'zephel01/Abyss', ref:'v1.3.337', date:'2027-01-02',
+    commit:'b3a1cd00cac1f1dc6dc450e9fe4a4e9bebddf444',
+    docs:['docs/MODELS.md','tools/abyss_setup.py','README.md','docs/MANUAL.md','docs/DGX-SPARK.md',
+      'docs/SMALL-VRAM.md','docs/amd/README.md','docs/deepseek41/README.md','docs/qwen38/README.md','docs/WINDOWS.md',
+      'tools/dense_overlay.py','tools/iq_pack.py','CHANGELOG.md'],
+    t:'GPU, RAM and NVMe expert cache',
+    note:'Keeps frequently used experts on the GPU and reads others from RAM or NVMe. Check the exact installer preset. When weights spill to disk, some presets skip experts to speed up generation.'
+  },
   atomic: {
     n:'Atomic Engine', repo:'AtomicBot-ai/atomic-engine', ref:'atomic-v0.1.66-r24', date:'2027-01-01',
     commit:'7e54cce8b0fa5828986a49d7c2e3695857c7f4c6',
@@ -163,6 +172,10 @@ const platformReason = (t,h,e) => {
 };
 const enginesOf = (t,h) => TYPES[t].eng.filter(e => !platformReason(t,h,e));
 function familyReason(e,m,h) {
+  if (e==='abyss' && h==='spark' && !['flash','glm'].includes(m))
+    return 'The Spark guide covers Flash-Next and GLM-5.3 Flash. Its DeepSeek V4.1 tests used an earlier checkpoint.';
+  if (e==='abyss' && h==='halo' && !['glm','flash','muse30'].includes(m))
+    return 'This profile covers the reviewed AMD families on the experimental Radeon backend.';
   if (e==='atomic' && h==='spark' && !['qwen4','muse30'].includes(m))
     return 'Only Qwen4 and Muse Glimmer were verified with the ARM64 CUDA worker.';
   if (e==='atomic' && m==='glm' && HW[h]?.v==='NVIDIA' && HW[h].mem<16)
@@ -178,6 +191,10 @@ function familyReason(e,m,h) {
   return '';
 }
 function packReason(e,h,p) {
+  if (e==='abyss' && p.f==='abglm5' && h!=='rtx3090')
+    return 'The GLM-5.4 dense overlay was verified only on the RTX 3090.';
+  if (e==='abyss' && h==='spark' && !['abs1','ab16'].includes(p.f))
+    return 'This preset has no verified DGX Spark recipe in the release guide.';
   if (p.f==='air2xxs' && ['strata','llama'].includes(e) && !['rtx4090','rtx5090'].includes(h))
     return 'The seven-shard Atomic R2 layout was tested on 24 GB and 32 GB cards in this engine.';
   if (p.testedRuntime?.[e] && !p.testedRuntime[e].includes(HW[h]?.v))
@@ -224,12 +241,14 @@ function unavailable(e,m,h,f) {
     'No matching build was confirmed in the reviewed release.';
 }
 // These labels describe strength of compatibility evidence, never speed.
+const patchFor = (e,p) => (!p.patchEngine || p.patchEngine===e) && p.patch;
 function supportLevel(e,m,f) {
   const pack = PACK[m][f];
   if (pack.communityPack) return 'Community pack';
   if (e==='atomic' && pack.atomicVariant) return 'Listed by engine';
   if (e==='llama' && pack.blob) return 'Registry GGUF';
-  if (pack.patch || pack.manual===e || pack.testedRuntime?.[e]) return 'Custom setup';
+  if (patchFor(e,pack) || pack.manual===e || pack.testedRuntime?.[e]) return 'Custom setup';
+  if (e==='abyss' && pack.abyss) return 'Listed by engine';
   if (pack.convert) return 'Conversion required';
   if (pack.legacy && pack.listed!==e) return 'Legacy file';
   if (pack.prepare) return 'Local preparation';

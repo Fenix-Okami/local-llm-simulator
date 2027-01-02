@@ -8,6 +8,15 @@
     <path d="M6 53L29 14Q32 9 38 9H67L42 53Z" fill="#fafafa" stroke="#141519" stroke-width="2"/>
     <path d="M29 86L54 42H91L69 81Q66 86 60 86Z" fill="#ee6c1e" stroke="#141519" stroke-width="2"/>`;
   add('llama', llama);
+  add('abyss', `
+    <rect x="3" y="3" width="90" height="90" rx="22.5" fill="url(#depth)"/>
+    <g fill="#fff">
+      <path d="M37 20h22v11H37z" opacity=".95"/>
+      <path d="M27 37h42v13H27z" opacity=".8"/>
+      <path d="M18 56h60v17H18z" opacity=".65"/>
+    </g>`, `<linearGradient id="depth" x2="100%" y2="100%">
+      <stop stop-color="#8b7cff"/><stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>`);
   add('atomic', `
     <path fill="#10b981" d="M48 5L90 27L48 49L6 27Z"/>
     <path fill="none" stroke="#10b981" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"

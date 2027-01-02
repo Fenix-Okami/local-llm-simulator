@@ -11,6 +11,8 @@ import subprocess
 import sys
 from urllib.parse import quote
 from check_flash import check_flash
+from check_abyss import check_abyss
+from check_mistral import check_mistral
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = """
@@ -190,6 +192,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--jobs", type=int, default=4, choices=range(1, 13))
     ap.add_argument("--cache", type=Path, help="Optional JSON cache for retries. Omit for a fresh check.")
+    ap.add_argument("--write-abyss", action="store_true", help="Refresh the Abyss installer ledger after review.")
     args = ap.parse_args()
     if args.cache:
         args.cache.mkdir(parents=True, exist_ok=True)
@@ -199,6 +202,8 @@ def main():
     errors = checked = 0
     with futures.ThreadPoolExecutor(args.jobs) as pool:
         jobs[pool.submit(check_strata, data, args.cache)] = "Strata Qwen4 release"
+        jobs[pool.submit(check_abyss, data, args.cache, get, registry_files, files_of, args.write_abyss)] = "Abyss release"
+        jobs[pool.submit(check_mistral, data, args.cache, get, registry_files, files_of)] = "Mistral Flash"
         jobs[pool.submit(check_flash, data, args.cache, get, registry_files, files_of)] = "Strata Flash-Next release"
         for repo, rev in data["REVISIONS"].items():
             group = [p for p in builds if p["repo"] == repo]

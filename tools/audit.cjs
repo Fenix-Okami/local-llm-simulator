@@ -60,6 +60,7 @@ function registry() {
     if (MODELS[p.m].moe) {
       assert(ROUTING[p.m]>0 && ROUTING[p.m]<1 && EXPERT_LAYERS[p.m]>0 && routedSize(p.m,p)>0 && routedSize(p.m,p)<p.bytes,key);
       if (p.routedBytes) assert((p.routedSource ? SRC[p.routedSource]?.[1] : fileURL(p)).startsWith('https://'));
+      if (p.expertGB) assert(p.expertGB>0 && p.expertGB*1e9<p.bytes && SRC[p.expertSource],key);
     }
     assert(p.lazy.every(e=>p.table && p.engines.includes(e)),key);
     assert.equal(p.engines.length,new Set(p.engines).size,key);
@@ -93,6 +94,19 @@ function registry() {
   for (const r of EVIDENCE) {
     assert(SRC[r.src]?.[1].startsWith('https://') && PICK.includes(r.m) && keyOf(r.h),JSON.stringify(r));
     assert(Number.isFinite(r.tps) && r.tps>0 && (!r.pp || r.pp>0),r.src);
+    if (r.abyssTrial) {
+      if (r.f==='abglm5') {
+        assert(SRC[r.src][1].startsWith('https://github.com/'+ENG.abyss.repo+'/issues/89'),r.src);
+        assert(r.e==='abyss' && r.h==='rtx3090' && r.ram===256 && r.m==='glm54');
+      } else {
+        assert(SRC[r.src][1].startsWith('https://github.com/'+ENG.abyss.repo+'/blob/'+ENG.abyss.commit+'/'),r.src);
+        assert(['abyss','llama'].includes(r.e) && PACK[r.m][r.f].abyss,r.src);
+      }
+      assert(!r.draft || r.method,r.src);
+      assert(!r.combo || r.reason,r.src);
+      if (/capped at/.test(r.test)) assert(r.h==='rtx5090' && !usableTiming(r),r.src);
+      if (r.m==='glm54' && r.ssdExperts) assert(!usableTiming(r),r.src);
+    }
     if (r.atomicTrial) {
       assert(SRC[r.src][1].startsWith('https://github.com/'+ENG.atomic.repo+'/blob/'+ENG.atomic.commit+'/docs/'),r.src);
       assert(!r.combo || r.reason,r.src);
@@ -154,6 +168,8 @@ function registry() {
           oss120:'z-lab/gpt-oss-120b-DFlash',q36:'z-lab/Qwen3.6-35B-A3B-DFlash'}[r.m],r.src);
         assert.equal(c[3],'model.safetensors');
         assert(r.methodSteps>0 && (c[1].startsWith('z-lab/')?r.method==='DFlash':['Gemma assistant','MTP'].includes(r.method)));
+      } else if (r.abyssTrial) {
+        assert(r.e==='abyss' && c[0].startsWith(r.method),r.src);
       } else if (r.atomicTrial) {
         assert((r.m==='ds41' && p.atomicVariant && c[0]==='DSpark · R2' && c[4]===8506279680) ||
           (r.m==='qwen4' && c[1].startsWith('RadixArk/') && c[4]===790326352) ||
@@ -208,14 +224,15 @@ function registry() {
     'Weight bytes','Optional bundle bytes','Table bytes','Table may be mapped by','Part count','Revision or tag digest',
     'Weight URL','Separate table','Tag aliases','KL','Agreement %','Quality source','Notes','Log perplexity','Quality targets',
     'Routed expert fraction per token','Routed weight bytes from header','Tensor source','Config','Routed layers',
-    'Estimated repacked bytes including table','Repacked expert bytes','Additional checkpoint','Additional weight bytes'],
+    'Estimated repacked bytes including table','Repacked expert bytes','Additional checkpoint','Additional weight bytes',
+    'Rounded expert size (GB)','Expert size source','Published bpw'],
     ...packs.map(p=>[MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,F[p.f].bits,F[p.f].family,
       p.engines.map(e=>ENG[e].n).join(' / '),p.bytes,p.bundled,p.table,p.lazy.map(e=>ENG[e].n).join(' / '),
       p.repo==='ollama'?'':p.count||1,p.digest||REVISIONS[p.repo],fileURL(p),p.extra?fileURL(p,true):'',
       p.aliases?.join(' / '),p.kl,p.agree,qualityStudy(p)?.[2],
       [p.mix,p.patch,p.legacy&&!p.listed?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. '),p.logPpl,p.targets,
       ROUTING[p.m],p.routedBytes,p.routedSource ? SRC[p.routedSource][1] : p.routedBytes ? fileURL(p) : '',CONFIG[p.m],EXPERT_LAYERS[p.m],
-      p.runtimeBytes,p.expertBytes,p.aux && fileURL(p.aux),p.aux?.bytes])
+      p.runtimeBytes,p.expertBytes,p.aux && fileURL(p.aux),p.aux?.bytes,p.expertGB,SRC[p.expertSource]?.[1],p.bpw])
   ]));
   artifact('audit/tasks.csv',csv([['Model','Build ID','Quant','MMLU','ARC-C','HellaSwag','GSM8K','HumanEval',
     'Mean across five tasks','GPQA Diamond','Retrieval at 16K of 15','Retrieval at 32K of 15','Retrieval at 64K of 15',
@@ -234,6 +251,25 @@ function registry() {
       return [MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,lab,ref,r.kl,r.agree,r.logPpl,r.targets,p===r,p===r&&fidelity(p.m,p.f).compared,url];
     }))
   ]));
+  const mistral=MISTRAL_TESTS.flatMap(({study,label,hardware,engine,builds,source,notes,extra})=>{
+    assert(builds.length===(study==='xlStd'?7:4) && (study==='xlStd' ? engine==='llama.cpp' : !engine));
+    const rows=builds.map(p=>{
+      assert(p.publisherRate>0 && p.kl>0 && p.agree>0 && p.agree<100 && p.targets===81920);
+      assert(qualityStudy(p)[2]===notes && !EVIDENCE.some(r=>r.f===p.f && r.e==='llama' && r.tps===p.publisherRate));
+      return [label,'mflash/'+p.f,p.file.split('/')[0],hardware,engine,p.bytes,p.bpw,p.publisherRate,null,
+        p.agree,p.kl,p.targets,qualityStudy(p)[1],fileURL(p),source,notes];
+    });
+    if (extra) {
+      const p=builds.find(p=>p.f===extra.f);
+      assert(p.file.startsWith('IQ3_XXS/') && extra.pp===301 && extra.tps===8.59);
+      rows.push([label,'mflash/'+p.f,'IQ3_XXS',extra.hardware,extra.engine,p.bytes,p.bpw,extra.tps,extra.pp,
+        null,null,null,null,fileURL(p),notes+'#L9',notes]);
+    }
+    return rows;
+  });
+  assert(mistral.length===12 && mistral.every(row=>row.length===16));
+  artifact('audit/mistral.csv',csv([['Format','Build ID','Quant','Hardware','Engine','Bytes','Bits per weight',
+    'Decode tok/s','Prompt tok/s','Top-1 agreement %','KL','Test tokens','Reference','Weights','Speed source','Method'],...mistral]));
   artifact('audit/shards.csv',csv([['Model','Build ID','Label','Part','Parts','File','Revision','URL'],
     ...packs.filter(p=>(p.file || p.members) && p.count>1).flatMap(p=>weightParts(p).map((file,i)=>[
       MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,i+1,p.count,file,REVISIONS[p.repo],fileURL({...p,file})]))
@@ -425,6 +461,23 @@ function regression() {
     assert(weightParts(PACK.flash[f]).length>1);
   }
   const simpleRate=(h,m,f,e)=>plan(keyOf(h),h,m,f,e,64,4096,true,true);
+  const overlay=simpleRate('rtx3090','glm54','abglm5','abyss');
+  assert(overlay.manual && rankPlan(overlay)===-Infinity && overlay.tps===8 && overlay.report.rows.length===1);
+  assert.equal(overlay.report.rows[0].firstText,3.77);
+  deny('rtx5090','glm54','abyss','abglm5');
+  const rerun=EVIDENCE.filter(r=>r.src==='abyssRerun' && usableTiming(r));
+  assert.deepEqual(rerun.filter(r=>r.denseTier).map(r=>r.ctx),[28,8279,14169,20588]);
+  assert.equal(rerun.length,8);
+  assert.equal(simpleRate('rtx5090','glm54','aglm1m','abyss').tps,12);
+  assert.notEqual(allocation('gpu','rtx5090','glm54','aglm1m','abyss',192,32768).place,'no');
+  assert.equal(allocationAtTokens('gpu','rtx5090','glm54','aglm1m','abyss',192,32769).why,'context');
+  assert.notEqual(allocationAtTokens('gpu','rtx5090','glm54','iq1m','llama',192,32769).why,'context');
+  for (const f of ['xyflash2','xyflashxs']) {
+    const p=simpleRate('rtx5090','mflash',f,'abyss');
+    assert(p.manual && rankPlan(p)===-Infinity);
+    assert.equal(p.report?.tps,f==='xyflash2'?44:undefined);
+    assert(!simpleRate('rtx5090','mflash',f,'llama').manual);
+  }
   // A prompt can be validated even when the runtime is a private fork.
   const privateRuns=EVIDENCE.filter(r=>r.privateFork);
   assert.equal(privateRuns.length,2);
@@ -1077,11 +1130,13 @@ function matrix(devices) {
             }
             last.set(key,nominal);
             if (p.layout) assert(p.report?.kvType===p.kvMode && p.report.rows.every(r=>hasCacheSize(r) && r.ctx===depth),key);
+            // v1.3.337 defines GLM54_CONTEXT independently of the checkpoint.
+            const maxDepth=e==='abyss' && m==='glm54' ? 32768 : contextLimit(m);
             if (p.place==='no') {
               assert(p.reason && p.tps===null && a.tps===null,key);
-              assert.equal(p.why==='context',depth>contextLimit(m),key);
+              assert.equal(p.why==='context',depth>maxDepth,key);
             } else {
-              assert(depth<=contextLimit(m),key);
+              assert(depth<=maxDepth,key);
               assert(p.place!=='fit' || p.need<=p.fast,key);
               assert(p.place!=='ram' || t==='gpu' && p.need>p.fast && p.need<=p.available,key);
               assert(p.place!=='ssd' || canStream(t,m,e) && p.need>p.available && p.floor<=p.available,key);

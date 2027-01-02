@@ -62,8 +62,8 @@ function kvCache(m, depth) {
   };
   return bytes[m]/GiB;
 }
-const isConditional = (e,p) => Boolean(p.manual===e || p.testedRuntime?.[e] || p.patch || (p.legacy && p.listed!==e) || p.convert || (['basalt','ada'].includes(e) && p.m==='q36'));
-const splitEngines = ['llama','ik','ollama','mag','infer','colibri','strata','atomic','maya','basalt','ada','exl'];
+const isConditional = (e,p) => Boolean(p.manual===e || p.testedRuntime?.[e] || patchFor(e,p) || (p.legacy && p.listed!==e) || p.convert || (['basalt','ada'].includes(e) && p.m==='q36'));
+const splitEngines = ['llama','ik','ollama','mag','infer','colibri','strata','atomic','abyss','maya','basalt','ada','exl'];
 function canStream(t,m,e) {
   // The desktop SSD profile models CPU file paging. The explicit expert
   // cache requires a GPU backend and unlocked mmap for disk-backed experts.
@@ -72,7 +72,17 @@ function canStream(t,m,e) {
   if (e==='ds4') return ['glm','ds41','mflash','nano'].includes(m) || (t==='mac' && m==='qwen4');
   if (e==='maya') return ['ds41','glm','nano'].includes(m);
   if (e==='basalt' || e==='ada') return ['flash','nano','ds41'].includes(m);
-  return ['colibri','infer','mag','strata','atomic'].includes(e);
+  return ['colibri','infer','mag','strata','atomic','abyss'].includes(e);
+}
+// v1.3.337 tools/abyss_setup.py, DENSE27_VRAM and dense_gpu_check. The
+// installer rounds file sizes to hundredths of a decimal GB. It can move
+// FFN rows to the CPU and, up to 8K only, part of the output head.
+function abyssDenseBudget(bytes,depth,vram) {
+  const size=Math.round(bytes/1e7)/100, delta=size-17.66;
+  const required=(depth<=8192?21:depth<=32768?23.5:depth<=65536?26:depth<=131072?30:40)+delta;
+  const ffn=9.5*size/17.66;
+  return {required, fits: vram+.5>=required,
+    split:vram+.5+ffn>=required || (depth<=8192 && vram>=7.5+Math.max(0,delta-ffn+9.5))};
 }
 function allocation(t,h,m,f,e,ram,depth=4096,companionBytes=0,layout=null) {
   return allocationAtTokens(t,h,m,f,e,ram,Object.hasOwn(DEPTHS,depth) ? depth : NaN,companionBytes,layout);
@@ -114,13 +124,18 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // matrices at load. The download retains the original shard sizes.
   // Only QUASAR has a separate no-draft figure. For the Unsloth file
   // budget its full published 19.8 GiB on-card footprint either way.
+  // The RTX 3090 GLM overlay replaces 13.44 GB of dense tensors with
+  // 10.48 GB. All six original shards still need to be downloaded.
+  const overlaySavings = e==='abyss' && f==='abglm5' ? 2.96e9 : 0;
   const weights = dense27 ? (quasar ? 14+draftBytes/GiB : 19.8) :
-    ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft-projector)/GiB-table-staged;
-  const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,atomic:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
+    ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft-projector-overlaySavings)/GiB-table-staged;
+  const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,atomic:1.45,abyss:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
+  const denseAbyss=e==='abyss' && m==='qwen27' && gpu ? abyssDenseBudget(bytes,depth,HW[h].mem) : null;
   // The Qwen4 STQ guide budgets about 4.5 GiB in total beside routed
   // experts and KV. Some of this is already counted in the file.
   const stq = discreteBasalt && m==='qwen4' && F[f].family==='Basalt STQ';
-  const reserve = dense27 ? 2 : stq ? Math.max(.5, 4.5+p.routedBytes/GiB-weights) :
+  const reserve = denseAbyss ? Math.max(.5,denseAbyss.required-bytes/GiB-kvCache(m,depth)) :
+    dense27 ? 2 : stq ? Math.max(.5, 4.5+p.routedBytes/GiB-weights) :
     engineReserve + weights*({vllm:.055,omlx:.05,mlx:.04,exl:.03}[e] || .018);
   const freeHost = hostBudget(r);
   const fast = host ? freeHost : HW[h].use;
@@ -145,24 +160,32 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // Strata's Glimmer planner can stage overflow FFN layers in pinned
   // host memory even though this checkpoint is dense.
   const split = gpu && !residentOnly && splitEngines.includes(e) &&
-    (model.moe || (['strata','atomic'].includes(e) && m==='muse30') || ['llama','ik','ollama','infer','mag','colibri'].includes(e));
+    (model.moe || (['strata','atomic','abyss'].includes(e) && m==='muse30') || denseAbyss || ['llama','ik','ollama','infer','mag','colibri'].includes(e));
   const second = kvResident ? freeHost-hostEmbedding : split ? freeHost : 0;
   const available = fast + second;
   const a = {t,h,m,f,e,ram:r,depth,need,kv,reserve,weights,table,fast,second,available,
     kvHost,kvResident,kvStride,kvMode:kvStride?'INT8':layout?.kvType,layout,hostEmbedding,
     size:(bytes+draftBytes+(p.bundled||0)+(p.aux?.bytes||0)-(companionBytes ? (p.draftSize||embeddedDraft) : 0))/1e9,
     draftBytes,staged,projector,embeddedDraft,conditional:isConditional(e,p) ||
-      (e==='atomic' && t==='mac' && ['glm','gem26'].includes(m))};
+      (e==='atomic' && t==='mac' && ['glm','gem26'].includes(m)) ||
+      (e==='abyss' && h==='halo')};
   // Integer alignment and the exact split chosen by the runtime can affect borderline fits.
   if (depth>contextLimit(m)) return {...a,...no('context',model.n+' supports up to '+
     contextLimit(m).toLocaleString('en-US')+' tokens. Choose a shorter context.')};
+  if (e==='abyss' && m==='glm54' && depth>32768)
+    return {...a,...no('context','The Abyss GLM-5.4 profile supports up to 32,768 tokens.')};
+  if (denseAbyss && !denseAbyss.fits) {
+    if (!denseAbyss.split) return {...a,...no('vram','The Abyss installer cannot fit this context even with CPU offload.')};
+    if (r<32) return {...a,...no('size','The Abyss CPU split needs at least 32 GB of RAM.')};
+  }
   if (need<=fast) return {...a,place:'fit'};
   if (dense27) {
     if (kvResident && kvHost<=second) return {...a,place:'ram'};
     return {...a,...no('vram','The Qwen3.8 27B dense stack and runtime need more GPU memory. Only embeddings and cache can use host RAM.')};
   }
-  const gpuFloor = Math.min(weights,({ds41:5.8,glm:5,flash:4.5,nano:4,ink:3.5})[m] || Math.min(5,.14*weights));
-  const pinned = ['basalt','ada','strata','atomic','maya','exl','ds4'].includes(e);
+  const abyssFloor = e==='abyss' && ({glm54:f==='abglm5'?15:18,mflash:12,nano:10})[m];
+  const gpuFloor = Math.min(weights,abyssFloor || ({ds41:5.8,glm:5,flash:4.5,nano:4,ink:3.5})[m] || Math.min(5,.14*weights));
+  const pinned = !denseAbyss && ['basalt','ada','strata','atomic','abyss','maya','exl','ds4'].includes(e);
   if (gpu && pinned && gpuFloor+deviceKV+engineReserve>fast)
     return {...a,...no('vram','The GPU budget is too small for the shared layers, cache and runtime.')};
   if (need<=available) return {...a,place:'ram'};
@@ -197,6 +220,7 @@ function routedSize(m,pack) {
   // Use a GGUF tensor inventory where available instead of uniform precision.
   if (pack.routedBytes) return pack.routedBytes;
   if (pack.expertBytes) return pack.expertBytes;
+  if (pack.expertGB) return pack.expertGB*1e9;
   const model=MODELS[m];
   const share=clamp((1-model.act/model.tot)/(1-ROUTING[m]),0,1);
   return ((pack.runtimeBytes||pack.bytes)-(pack.table||0))*share;
@@ -271,7 +295,7 @@ function traffic(p) {
     return {rate:1/seconds,active,cache,bw,seconds,storage:0,host};
   }
   const cached = moe && (p.tuned || (e==='llama' && place==='ssd' && !cpu) ||
-    ['strata','atomic','maya','basalt','ada','mag','colibri','infer'].includes(e));
+    ['strata','atomic','abyss','maya','basalt','ada','mag','colibri','infer'].includes(e));
   if (cached && !cpu && place!=='fit') {
     const {slow,host,storage,overhead}=expertTraffic(p,active,hostRate,io);
     const seconds=(active-slow+cache)/rate+launch+host+storage+overhead;
@@ -343,7 +367,7 @@ function matchesReport(p,r) {
 // different size of the same Mac. Never round these to a RAM preset.
 // In the default comparison they still describe the same three choices.
 for (const r of EVIDENCE) {
-  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial) || r.reason || !usableTiming(r)) continue;
+  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial || r.abyssTrial) || r.reason || !usableTiming(r)) continue;
   const t=keyOf(r.h);
   const depths=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d));
   const sizes=ramOptions(t,r.h);
@@ -569,7 +593,8 @@ function makeEstimator(examples, compareChips=false) {
     const arch = MODELS[p.m].moe ? 'moe' : 'dense';
     const backend = p.t==='box' ? p.h : p.t;
     const loc = p.place==='ram' ?
-      (p.tuned || ['strata','atomic','maya','basalt','ada','mag','colibri','infer'].includes(p.e) ? 'cache' : 'cpu-split') : p.place;
+      (p.tuned || ['strata','atomic','maya','basalt','ada','mag','colibri','infer'].includes(p.e) ||
+        (p.e==='abyss' && arch==='moe') ? 'cache' : 'cpu-split') : p.place;
     return [loc,loc+'/'+arch,loc+'/'+backend+'/'+arch,
       loc+'/'+backend+'/'+p.m,loc+'/'+p.h+'/'+p.m,
       loc+'/'+p.h+'/'+p.m+'/'+p.e].map((v,i)=>i+'|'+v);
@@ -797,6 +822,18 @@ function fidelity(m,f) {
       q=qualityPrior(clamp(equivalent,1,cap));
       compared=true;
     }
+  } else if (['abDeep','abNano','xlStd','xlGsq'].includes(pack.study)) {
+    // Compare mixed recipes within the same nominal precision, reference
+    // model and evaluation, including separate Xylolabs reference engines.
+    // Use a log ratio so a twofold improvement balances a twofold loss.
+    const family=Object.values(PACK[m]).filter(p=>p.study===pack.study && p.targets===pack.targets &&
+      F[p.f].c===F[f].c && p.kl>0);
+    if (family.length>1) {
+      const center=median(family.map(p=>Math.log2(p.kl)));
+      const delta=clamp(center-Math.log2(pack.kl),-1,1);
+      q=.6*q+.4*qualityPrior(clamp(bits+delta,1,cap));
+      compared=true;
+    }
   } else if (pack.kl>0) {
     // Compare divergence only within the same checkpoint, reference and corpus.
     // A halving of KL carries at most one nominal precision step before blending.
@@ -910,8 +947,9 @@ function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false,simple=false) {
       companionsOf(e,m)[index] : null;
     // Strata's Qwen4 loader converts the 790 MB DFlash2 download into a
     // 222.7 MB selector pack. Only the latter counts against active memory.
-    const repack = e==='strata' && m==='qwen4' && companion?.[0]==='DFlash2';
-    const extra = repack ? 222700000 : companion?.[4] || PACK[m][f].draftSize || p.embeddedDraft;
+    const repack = companion?.[0]==='DFlash2' &&
+      ({'strata/qwen4':222700000, 'abyss/ink':526000000})[e+'/'+m];
+    const extra = repack || companion?.[4] || PACK[m][f].draftSize || p.embeddedDraft;
     if (extra) {
       const withDraft = allocate(extra);
       if (p.assisted.rows.every(r=>matchesReport(withDraft,r))) {
@@ -1065,7 +1103,8 @@ function reportRows() {
       'Structured tok/s','Prefill 16K tok/s','Prefill 64K tok/s','Weighted decode tok/s','Benchmark preset','CPU expert layers',
       'Peak server MiB','CPU decoder blocks','Draft type','Draft maximum','All layers on GPU',
       'Output tokens','Reported window','Separate prefill tokens','Reported peak VRAM GB',
-      'LocalMaxxing prompt','Reported model revision','Reported KV type','Prefill 32K tok/s','Expert offload enabled','Trials'],
+      'LocalMaxxing prompt','Reported model revision','Reported KV type','Prefill 32K tok/s','Expert offload enabled','Trials',
+      'First output (s)','Perplexity','Test VRAM budget (GB)','Host CPU','Hardware note','Earlier test','Other protocol'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
@@ -1078,7 +1117,8 @@ function reportRows() {
       r.outputTokens,r.window,r.ppTokens,r.peakGB,
       r.localmaxxing ? (r.canonical ? (r.work==='coding'?'code-v1':'reasoning-v1') :
         r.work==='extended'?'extended':'unverified') : '',
-      r.revision,r.kvType,r.pp32,r.expertOffload,r.trials])
+      r.revision,r.kvType,r.pp32,r.expertOffload,r.trials,r.firstText,r.perplexity,r.limitGB,r.hostCPU,
+      r.hardwareNote,r.earlier,r.otherProtocol])
   ];
 }
 

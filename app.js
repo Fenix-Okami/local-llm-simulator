@@ -34,7 +34,7 @@ function fileLinks(p, full=false) {
   const title = pack.repo==='ollama' ? pack.file :
     full ? pack.file?.split('/').pop() || pack.repo.split('@')[0] :
     pack.file && pack.count>1 ? 'Shard 1 of '+pack.count : pack.file ? 'File' : 'Weights';
-  const links = [external(fileURL(pack), title)];
+  const links = [external(fileURL(pack),p.e==='abyss' && patchFor(p.e,pack) ? 'Changed file · '+title : title)];
   if (pack.aux) links.push(external(fileURL(pack.aux),'AMD Quark weights'));
   if (pack.extra) links.push(external(fileURL(pack,true),'Lookup table'));
   if (full && pack.addons) {
@@ -362,8 +362,8 @@ function tween(el,to,format) {
 
 // ---------- the result ----------
 const openTab = (k,title) => `<button type="button" class="inline" data-open="${k}">${title}</button>`;
-const contextNote = r=>r.ppTokens ? 'TG'+r.outputTokens+' · PP'+r.ppTokens+(r.ctx?' · '+r.ctx.toLocaleString('en-US')+' context':'') :
-  (r.localmaxxing || ((r.dataset || r.atomicTrial || r.qwenTrial) && r.outputTokens && r.ctx!=null)) ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
+const contextNote = r=>r.ppTokens ? (r.outputTokens?'TG'+r.outputTokens+' · ':'')+'PP'+r.ppTokens+(r.ctx?' · '+r.ctx.toLocaleString('en-US')+' context':'') :
+  (r.localmaxxing || ((r.dataset || r.atomicTrial || r.qwenTrial || r.abyssTrial) && r.outputTokens && r.ctx!=null)) ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
   promptTier(r) ? promptTier(r)+' prompt tier' :
   r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'';
 function taskLabel(rows) {
@@ -380,6 +380,8 @@ function taskLabel(rows) {
 }
 function sourceSummary(p) {
   if (p.place==='no') return p.reason;
+  if (p.e==='abyss' && patchFor(p.e,PACK[p.m][p.f]))
+    return 'Original files required. The installer rejects the new header. '+openTab('src','Check the test');
   if (p.caution) return 'Prefill failed in a published test. Manual review only. '+openTab('src','View report');
   if (p.report) {
     const r = p.report, rows = r.rows.filter(x=>!x.onlyRange), n = rows.length;
@@ -395,7 +397,9 @@ function sourceSummary(p) {
       p.simple && r.longOnly && rows.length!==1 ? contextNote(r.rows[0]):'';
     const sampling=rows[0]?.temp!=null && rows.every(x=>x.temp===rows[0].temp) ?
       (rows[0].temp===0?'Greedy':'Temperature '+rows[0].temp) : '';
-    return [details,conditions,sampling,r.rows.every(x=>x.offload)?'CPU split':'',
+    const setup = r.rows.every(x=>x.abyssTrial) && r.rows[0].ram && r.rows.every(x=>x.ram===r.rows[0].ram)
+      ? r.rows[0].ram+' GB in test' : '';
+    return [details,conditions,setup,sampling,r.rows.every(x=>x.offload)?'CPU split':'',
       r.rows.every(x=>x.expertOffload)?'Expert offload':'',r.codeOnly?'Code only':'',
       r.rows.every(x=>x.hardwareNote && x.hardwareNote===r.rows[0].hardwareNote)?esc(r.rows[0].hardwareNote):'',
       taskLabel(r.rows),esc(r.method || ''),
@@ -728,9 +732,10 @@ function runTable(rows) {
       .map(([v,label])=>exact(v)+(label?`<small>${label}</small>`:'')).join('') || '—';
     const also = [[r.structured,'Structured'],[r.weighted,'Weighted mix']].filter(([v])=>v)
       .map(([v,label])=>label+' '+exact(v)+' tok/s').join(' · ');
-    const task=r.localmaxxing && r.canonical ? r.work==='coding'?'Code v1':'Reasoning v1' :
+    const task=r.abyssTrial ? '' : r.localmaxxing && r.canonical ? r.work==='coding'?'Code v1':'Reasoning v1' :
       r.work==='coding'?'Code':r.work==='prose'?'Prose':'';
     const notes = [task,r.atomicTrial && r.method && r.method+(r.draftSteps?' × '+r.draftSteps:''),r.test,
+      r.abyssTrial && !r.ppTokens && r.ctx==null && r.outputTokens && r.outputTokens+' out',
       contextNote(r),r.window?r.window.toLocaleString('en-US')+' window':'',
       r.ram?+r.ram.toFixed(1)+' GB RAM':'',r.peakGB?+r.peakGB.toFixed(2)+' GB peak VRAM':'',
       r.localmaxxing && r.accept!=null?+r.accept.toFixed(2)+'% accepted':'',
@@ -1137,6 +1142,29 @@ function qwenMetalComparison(rows) {
     <p class="lead">Each draft accepted 390 of 526 proposed tokens. The three drafts produced identical outputs.
       Turning drafting off changed the prose answer at token 67. ${external(metal.tests,'Timings and token IDs')}</p>`;
 }
+function mistralTests() {
+  if (S.m!=='mflash') return '';
+  const groups=MISTRAL_TESTS.map(({label,hardware,engine,builds,source,notes,extra})=>{
+    const rows=builds.map(p=>{
+      const name=p.file.split('/')[0], plan=comparison.choices.llama?.list.find(x=>x.f===p.f);
+      const select=plan?formatButton(plan,name):esc(name);
+      return `<tr><td>${select}<small>${external(fileURL(p),(p.bytes/1e9).toFixed(1)+' GB')}</small></td>
+        <td>${p.agree.toFixed(2)}%</td><td>${p.kl.toFixed(4)}</td><td>${p.publisherRate.toFixed(1)}</td></tr>`;
+    });
+    const rig=engine?engine+' · '+hardware:hardware;
+    const note=extra?`On ${extra.hardware} over 200 GbE, ${PACK.mflash[extra.f].file.split('/')[0]} reached
+      ${extra.tps} tok/s for generation and ${extra.pp} tok/s for prompt processing.`:
+      'The model card identifies H200 for the accuracy test. The CSV leaves the decode setup unspecified.';
+    return `<section class="abyss-results"><h3>${label}</h3><p class="lead">${rig}</p>
+      <div class="wrap">${pairTable(label+' · Xylolabs',['Quant','Top 1','KL','Tok/s'],rows)}</div>
+      <p class="lead">${note} ${external(source,'Source CSV')} · ${external(notes,'Method')}</p></section>`;
+  });
+  return `<details class="peer-list mistral-tests"><summary>Mistral 5 Flash · 11 quantizations tested by Xylolabs</summary>
+    <p class="lead">Speeds show generation. These rigs stay outside single-device rankings. Top 1 is next-token agreement with the reference.
+      Lower KL means closer output probabilities. Both tests used 81,920 tokens. Compare within each table because the reference
+      calculations used different software.</p>${groups.join('')}
+    <p class="lead"><a href="audit/mistral.csv" download>Download all 12 timings</a></p></details>`;
+}
 function qwenOtherTests() {
   if (S.m!=='qwen4' || !S.simple) return '';
   const {hardware,a10,upstream}=QWEN4_TESTS;
@@ -1244,8 +1272,93 @@ function metalMtpComparison(rows) {
       The notes give a 131,072-token window. The form lists 2,048. Raw timing logs and acceptance counts are missing.</p>
     <div class="wrap">${pairTable('Qwen3.8 · M5 Max · tok/s',['Target','Off tok/s','MTP × 2 tok/s'],body)}</div>`;
 }
+// Separate decode from prompt processing, changes in routing and tests
+// with artificial memory limits. Link each comparison to the actual rows.
+function abyssComparison(rows) {
+  if (S.e!=='abyss') return '';
+  const find=src=>rows.filter(r=>r.abyssTrial && r.src==='abyss'+src);
+  const rate=r=>r.onlyRange ? r.range.map(exact).join('–') : exact(r.tps);
+  const table=(title,intro,headers,items,sources)=>{
+    const sourceLinks=sources.map(id=>link('abyss'+id)).join(' · ');
+    return `<section class="abyss-results"><h3>${title}</h3><p class="lead">${intro}</p>
+      <div class="wrap">${pairTable(title+' · tok/s',headers,items.map(cells=>'<tr>'+
+        cells.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>'))}</div>
+      <p class="lead">${sourceLinks} · <a href="audit/abyss.csv" download>Download trials</a></p></section>`;
+  };
+  if (S.h==='rtx3090' && S.m==='glm54' && cur.f==='abglm5') {
+    // Keep the 14,169-token pair even though it falls between the advanced
+    // context presets. The repeat with 8,277 cached tokens stays separate.
+    const trials=find('Rerun').filter(r=>usableTiming(r) && r.denseTier===1);
+    const before=r=>find('Rerun').find(x=>x.ctx===r.ctx && x.denseTier===0);
+    const pair=(r,key)=>exact(before(r)[key])+' → '+exact(r[key]);
+    return table('GLM-5.4 · RTX 3090 with Q5_K overlay',
+      'One RTX 3090, 256 GB RAM and 46 CPU threads. Stock weights fell short of four expert slots per layer. The tester converted 546 dense tensors. These pairs show the dense prefill tier off and on in v1.3.302. Prompt processing benefits most.',
+      ['Prompt tokens','First token (s)','Decode tok/s'],trials.map(r=>
+        [r.ctx.toLocaleString('en-US'),pair(r,'firstText'),pair(r,'tps')]),['Overlay','Rerun']);
+  }
+  if (S.h!=='rtx5090') return '';
+  if (S.m==='mflash') {
+    const results=find('Flash');
+    return table('Mistral 5 Flash · original IQ2_XXS',
+      'The RTX 5090 used a 60 GB RAM tier and NVMe. Skipping two or three disk experts per token raised divergence from 0.055 to 0.096. Only full routing counts toward the reported rate. The installer requires the original first shard. Abyss gives no IQ2_XS timing.',
+      ['Task','Full tok/s','Skip tok/s'],['Japanese','Code'].map(task=>
+        [task,...results.filter(r=>r.test.startsWith(task)).map(rate)]),['Flash']);
+  }
+  if (S.m==='glm54') {
+    const hot=find('Elastic'), disk=find('GLM');
+    return table('GLM-5.4 · where the experts fit',
+      'With 192 GB RAM, every expert was in memory. With 121 GB and a 60 GB RAM tier, chat ran at '+
+      rate(disk[0])+' tok/s while skipping disk experts. Repeating one prompt gave '+rate(disk[2])+
+      ' tok/s with skipping and '+rate(disk[1])+' without it. These disk tests are excluded from ranking.',
+      ['192 GB RAM','Fixed KV','Elastic KV'],['Japanese','Code','Chat after 19K'].map(task=>
+        [task,...hot.filter(r=>r.test.startsWith(task)).map(rate)]),['Elastic','GLM']);
+  }
+  if (S.m==='ds41') {
+    const results=find('ISTA');
+    return table('DeepSeek 1214 · ISTA and DSpark',
+      'Geometric mean decode across six answers on an RTX 5090 with 192 GB RAM. Lower perplexity means better prediction on the same 11,999 tokens. Both files use the IQ4_NL lookup table.',
+      ['Quant · perplexity','Base tok/s','DSpark tok/s'],['gsiq1s','gsiq1m'].map(f=>{
+        const pair=results.filter(r=>r.f===f);
+        return [formatButton(pair[0],F[f].n)+'<small>'+pair[0].perplexity+'</small>',...pair.map(rate)];
+      }),['ISTA']);
+  }
+  if (S.m==='muse30') {
+    const paired=find('Muse');
+    return table('Muse Glimmer · same file on two engines',
+      'Generation in tok/s after a short prompt. Abyss used n-gram drafting. The reference used llama-bench. Select a quant to inspect the results.',
+      ['Quant','Abyss','llama.cpp'],paired.filter(x=>x.e==='abyss').map(x=>
+        [formatButton(x,F[x.f].n),rate(x),rate(paired.find(r=>r.e==='llama' && x.f===r.f))]),['Muse']);
+  }
+  if (S.m==='qwen4' && find('Q4').some(r=>r.f===cur.f && usableTiming(r))) {
+    const results=find('Q4').filter(r=>r.f===cur.f && usableTiming(r) && !r.otherProtocol);
+    return table('Qwen4 · '+esc(F[cur.f].n),
+      'Each rate averages two greedy generations on an RTX 5090 with a 32K window. The benchmark generated 512 tokens per request. Code and Japanese are shown separately in tok/s.',
+      ['Method','Japanese','Code'],[...new Set(results.map(r=>r.method))].map(method=>{
+        const match=work=>rate(results.find(r=>r.method===method && r.work===work));
+        return [esc(method),match('conversation'),match('coding')];
+      }),['Q4']);
+  }
+  if (S.m==='gem26' && cur.f==='q4xl') {
+    const results=find('GemMTP');
+    return table('Gemma 4 26B · MTP by task',
+      'Abyss served 400 tokens on one RTX 5090. Chat supplies the speed for this quant. Copying supplied text and producing JSON can be much faster.',
+      ['Task','Base tok/s','MTP tok/s'],['Japanese','Chat','Code','JSON','Editing'].map(label=>
+        [label,...results.filter(r=>r.test.startsWith(label)).map(rate)]),['GemMTP']);
+  }
+  if (S.m==='qwen27' && cur.f==='q4xl') {
+    const results=find('Dense').filter(r=>r.e==='abyss' && r.f===cur.f);
+    return table('Qwen3.8 27B · limited VRAM',
+      'All tests used the same RTX 5090. The author reduced available VRAM to test CPU offload. Only the full 32 GB result counts toward the speed for this card.',
+      ['VRAM','Base tok/s','MTP tok/s'],[32,16,12,8].map(gb=>{
+        const pair=results.filter(r=>r.limitGB===gb);
+        return [gb+' GB',rate(pair.find(r=>!r.draft)),rate(pair.find(r=>r.draft))];
+      }),['Dense']);
+  }
+  return '';
+}
 function comparisonTest(rows) {
   if (!S.simple) return '';
+  if (S.e==='abyss') return abyssComparison(rows);
   const pure=rows.filter(r=>r.pureTensor && usableTiming(r));
   if (pure.length) return vllmComparison(pure);
   const metal=rows.filter(r=>r.metalPair && usableTiming(r));
@@ -1344,7 +1457,7 @@ function reports() {
   };
   const ct = cur.prediction?.anchor;
   const trial=cacheTrial();
-  return `${comparisonTest(same)}${reportedList()}${standardPrompts(same)}${otherDevices()}${qwenOtherTests()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
+  return `${comparisonTest(same)}${reportedList()}${standardPrompts(same)}${otherDevices()}${qwenOtherTests()}${mistralTests()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
     <p class="lead">${desc} ${context} File links point to the reviewed downloads. Individual versions can differ.</p>
     ${releaseDetails(cur)}${projectionDetails(cur)}
     ${matches.some(r=>r.localmaxxing)?`<p class="lead">LocalMaxxing checks the prompt for Code v1 and Reasoning v1. Other submissions are labeled self-report. The window is the configured limit. Input and output counts describe the test. ${external(repoBase+'audit/localmaxxing.csv','Run data')}</p>`:''}
@@ -1492,6 +1605,75 @@ function vllmSpeculation(p,root) {
   if (p.companion) config.model=root+'-draft';
   return ` --speculative-config '${JSON.stringify(config)}'`;
 }
+// The Abyss installer chooses files from a preset, sometimes overriding the
+// revision of individual shards. Do not replace this with a generic download.
+function abyssSteps(p,pack,win,lead,list,files) {
+  const engine=ENG.abyss, [model,quant]=pack.abyss || [];
+  const method=p.draft ? p.report?.method : null;
+  const manual=external(docsURL('abyss','docs/MANUAL.md'),'manual');
+  const ledger='<a href="audit/abyss-files.csv" download>File names and hashes</a>';
+  const links=fileLinks(p,true)+' · '+ledger;
+  if (p.f==='abglm5') {
+    const intro='Manual Linux recipe for the reported RTX 3090 setup. The standard GLM-5.4 installer offers IQ1_M. This test used a different six-part file with 546 tensors converted locally.';
+    if (win) return {lead:intro+' Choose Linux to view the preparation steps.',list:[]};
+    const repo=pack.repo.split('@')[0], rev=REVISIONS[pack.repo];
+    list.push(['Check the test conditions',link('abyssOverlay')+' · '+link('abyssRerun')+
+      '. The owner used 256 GB RAM with 46 EPYC threads on Linux. Follow the '+manual+' for the CUDA build. Install NumPy and set LIBGGML to the path of libggml-base.so from llama.cpp.',
+      `git clone --depth 1 --branch ${engine.ref} https://github.com/${engine.repo}.git\ncd Abyss\ngit checkout --detach ${engine.commit}`]);
+    list.push(['Get the base shards',fileLinks(p,true)+'. '+esc(pack.mix)+' Allow another 10 GB for the overlay and space for the engine pack.',
+      `hf download ${repo} --revision ${rev} --include "IQ2_XXS/*.gguf" --local-dir ./glm54`,files]);
+    list.push(['Make the Q5_K overlay',external(docsURL('abyss','tools/dense_overlay.py'),'Conversion tool')+
+      ' · '+external(docsURL('abyss','tools/iq_pack.py'),'Pack tool')+'. Verify the conversion count and keep all six original files.',
+      `python3 tools/dense_overlay.py "./glm54/${pack.file}" ./glm54-overlay --type=q5_k --from=q8_0,q6_k '^blk\\.[0-9]+\\.attn_(q_a|q_b|kv_a_mqa|output)\\.weight$' '^blk\\.[0-9]+\\.ffn_(down|gate|up)(_shexp)?\\.weight$'\npython3 tools/iq_pack.py --gguf ./glm54-overlay/overlay-00001-of-00007.gguf --out ./glm54-pack --first-wins`]);
+    list.push(['Match the reported settings','Use the custom pack with a 32,768-token window and automatic prefill. Set STRATA_GLM_RAM_KEEP_GB=16, STRATA_GLM_RESERVE_MB=700, STRATA_GLM_TAIL_SKIP=0 and STRATA_GLM_PREFILL_DENSE_TIER=1 in the config. Verify the log shows all experts in memory. The linked issue describes the benchmark.']);
+    return {lead:intro,list};
+  }
+  if (patchFor('abyss',pack)) {
+    list.push(['Original files required',esc(pack.patch)+' '+links,null,files]);
+    list.push(['Review the installer check',external(docsURL('abyss','tools/abyss_setup.py')+'#L2887-L2912','Hash verification')+
+      ' · '+openTab('src','Historical tests')+'. Check the current release before attempting setup.']);
+    return {lead:'The reviewed installer cannot fetch this preset from a fresh checkout.',list};
+  }
+  const system=p.h==='halo' ? 'docs/amd/README.md' : p.h==='spark' ? 'docs/DGX-SPARK.md' : win ? 'docs/WINDOWS.md' : 'README.md';
+  const platform=p.h==='halo' ? 'Experimental HIP. Use ROCm 10 on Linux or AMD’s ROCm SDK 7.14 on Windows.' :
+    p.h==='spark' ? 'Use the ARM64 build on DGX OS.' :
+    'For a source build, use CUDA 13 and Python 3.10 or newer.';
+  list.push(['Install Abyss',platform+' '+external(docsURL('abyss',system),'Platform guide')+' · '+review('abyss'),
+    `git clone --depth 1 --branch ${engine.ref} https://github.com/${engine.repo}.git\ncd Abyss\ngit checkout --detach ${engine.commit}`]);
+  const options=['--model '+model,'--quant '+quant,'--backend '+(p.h==='halo'?'hip':'cuda'),
+    '--context '+p.depth,'--no-vision'];
+  if (['flash','qwen4','qwen27','muse30'].includes(p.m))
+    options.push(method==='DFlash2'?'--dflash':'--no-dflash');
+  if (p.m==='qwen4') options.push(method==='MTP'?'--mtp':'--no-mtp');
+  if (p.m==='ds41') options.push(method==='DSpark'?'--dspark':'--no-dspark');
+  if (p.m==='ink' && !method) options.push('--no-dspark');
+  options.push('--download-model');
+  const setup=win?'.\\setup-deepseek.bat':'./setup-deepseek.sh';
+  list.push(['Prepare '+esc(F[p.f].n),[esc(pack.mix||''),links,
+    'Setup creates the expert pack and prints a config name. Keep all shards together. Check available NVMe space first.'].filter(Boolean).join(' '),
+    setup+' '+options.join(' '),files]);
+  if (p.m==='ink' && method==='DSpark') {
+    const [,repo,rev,file]=p.companion;
+    list.push(['Place the draft file','Place this file beside the model in the data directory. Confirm that STRATA_INK_DSPARK points to it in the generated config.',
+      `hf download ${repo} "${file}" --revision ${rev} --local-dir .`]);
+  } else if (p.m==='ink' && method==='DFlash2') {
+    const [,repo,rev]=p.companion;
+    list.push(['Convert the draft model','Set STRATA_INK_DSPARK in the config to the absolute path of the converted file. The converted draft uses about 526 MB.',
+      `hf download ${repo} model.safetensors config.json --revision ${rev} --local-dir ./ink-draft\npython tools/ink_dflash2_convert.py ./ink-draft ./ink-draft.gguf --outtype=q8_0`]);
+  }
+  const check=[
+    ['glm54','ds41','glm','flash'].includes(p.m) &&
+      'For full routing, set STRATA_GLM_TAIL_SKIP to 0 in the config’s env section. Skipping experts can raise speed and change answers.',
+    p.m==='gem26' && !method && 'Set STRATA_GEM4_MTP to 0 to disable drafting.',
+    method ? 'Match the reported '+esc(method)+' setting in the startup log.' :
+      'Some models enable drafting by default. Check the '+manual+' before comparing base speeds.',
+    win?'Use the config name printed by setup in place of the example below.':'Confirm the active config before starting the server.',
+    'Open http://127.0.0.1:8082 after startup.'
+  ].filter(Boolean);
+  list.push(['Check settings and start',check.join(' '),
+    win?'.\\START-ABYSS.bat --config "abyss-<name>.json"':'../Abyss-tools/abyss.sh start']);
+  return {lead,list};
+}
 function steps() {
   const {e,m,f,depth,place} = cur;
   const engine = ENG[e], os = S.os, mac = S.t==='mac', win = os==='win';
@@ -1510,6 +1692,7 @@ function steps() {
   const guide = external('https://github.com/'+engine.repo+'/tree/'+engine.ref,'installation instructions');
   if (cur.caution) list.push(['Check the reported failure',fieldNoteText(cur.caution)]);
   if (S.t==='gpu') list.push(['Check your card','Confirm that the selected GPU is visible and check its free VRAM.','nvidia-smi']);
+  if (e==='abyss') return abyssSteps(cur,pack,win,lead,list,files);
   const setup = {
     atomic:`git clone --depth 1 --branch ${engine.ref} https://github.com/${engine.repo}.git\ncd atomic-engine\ngit checkout --detach ${engine.commit}`,
     llama:win?'winget install llama.cpp':'',
@@ -1541,7 +1724,7 @@ function steps() {
     pack.fromGGUF ? 'This is a ready-to-use Basalt file. Its '+external(fileURL(PACK[m][pack.fromGGUF]),'original GGUF')+
       ' is only needed to repeat the conversion.' : '',
     pack.manual===e ? 'The engine lists this family, but the built-in installer omits this branch. Use only with a matching local loader.' : '',
-    pack.patch ? esc(pack.patch) : '',
+    patchFor(e,pack) ? esc(pack.patch) : '',
     e==='ollama' ? (pack.mlxRuntime ? 'MLX runner. Use Apple silicon or a compatible CUDA 13 build.' : 'GGUF runner.')+
       (pack.min?' Requires Ollama '+pack.min+' or later.':'')+' Check the registry digest starting with '+pack.digest.slice(0,12)+'.' : '',
     pack.aliases ? 'Same weights in '+pack.aliases.map(file=>external(fileURL({...pack,file}),file)).join(', ')+'. Templates or defaults may differ.' : '',
