@@ -78,6 +78,17 @@
     front:split(false, true), fans:[[43, 1]], blades:9, label:'RTX 3090'});
   card('rtx4090', {depth:31, trim:'#c9bda9',
     front:split(false), fans:[[154, 1.034]], blades:7, label:'RTX 4090'});
+  card('rtx4080', {depth:30, trim:'#bdb7ab',
+    front:split(false), fans:[[154, 1.034]], blades:7, label:'RTX 4080'});
+  const blackFinish = (label) => split(false).replace('#262931','#1a1b1e') + `
+    <path d="M7 11V68M75 8L97 37L120 8M75 72L97 43L120 72" fill="none" stroke="#9b9fa4" opacity=".51"/>
+    ${inscription(14,42,label,9,'#dadbdd')}
+    <rect x="14" y="47" width="31" height="9" rx="1" fill="#d6d9db"/>
+    ${inscription(16,54,'SUPER',7,'#191b20')}`;
+  card('rtx4080s', {depth:30, trim:'#36393c', front:blackFinish('RTX 4080'),
+    fans:[[154,1.034]], blades:7});
+  card('rtx4070s', {depth:20, trim:'#303336', scale:.91,
+    front:blackFinish('RTX 4070'), fans:[[154,.973]], blades:9});
   // Show the exhaust side of the 5080, the fan side of the 5090.
   const exhaust = `<g id="exhaust">
     <path d="M6 10Q6 6 11 6H57Q65 6 72 14L90 36Q94 40 90 44L72 66Q65 74 57 74H11Q6 74 6 70Z" fill="#131418"/>
@@ -159,6 +170,11 @@
   const face = `<path d="M3 9L11 3H187L195 10V69L186 77H12L3 70Z" fill="url(#fins)"/>
     <path d="M3 10L23 2H175L196 10L186 42L194 72L162 77H25L5 69L14 34Z" fill="#262931"/>
     ${[[9,10],[189,10],[9,70],[189,70]].map(([x,y])=> use('screw', `translate(${x} ${y})`)).join('')}`;
+  card('rtx4070ti',{depth:26,trim:'#a6a6a7',partner:true,front:face + `
+    <path fill="#8f9297" d="M8 6H47L55 12H84L97 5H134L149 16H178L193 7V21L166 29H112L93 17H62L32 24H19ZM6 62L33 51H86L104 64H135L163 56H181L190 74H153L143 68H114L99 75H65L49 64H18L6 72Z"/>
+    <path d="M50 7L81 24M132 7L156 24M117 56L148 74M43 56L68 74" stroke="#e0e4e8" stroke-width="3"/>
+    <path d="M32 76H81L88 69H106L114 76H171" fill="#23252b"/>
+    ${inscription(80,76,'4070 Ti',6.5,'#dee2e6')}`, blades:9, fans:[[36,.83],[99,.83],[162,.83]]});
   card('rtx5090d',{depth:32,trim:'#55565c',partner:true,front:face + `
     <path d="M4 6H80L49 75H4ZM117 6H194V75H80Z" fill="#151518"/>
     <path d="M4 61L67 3H87L24 75H4ZM103 75L163 4H188L124 75Z" fill="#717277"/>

@@ -2,6 +2,17 @@
 // Format = [name, nominal bits or EXL3/STQ rate, container or pack family].
 // A key identifies a recipe within a model. Similar labels in other containers are separate.
 const FORMATS = {
+  "ag7950": ["GSQ-RCO 7.95 GB",2,"GGUF"],
+  "adiq2v2": ["AD-IQ2_V2",2,"GGUF"],
+  "adiq2xxxxs": ["AD-IQ2_XXXXS",2,"GGUF"],
+  "ag7460": ["GSQ-RCO 7.46 GB",2,"GGUF"],
+  "ar8700": ["RCO 8.70 GB",2,"GGUF"],
+  "ar9800": ["RCO 9.80 GB",2,"GGUF"],
+  "ar10650": ["RCO 10.65 GB",3,"GGUF"],
+  "ora25v1": ["Ora 2.5 bpw · v1",2.5,"GGUF"],
+  "ora25v2": ["Ora 2.5 bpw · v2",2.5,"GGUF"],
+  "ora31": ["Ora 3.1 bpw",3.1,"GGUF"],
+  "aug4xs": ["UD-IQ4_XS · Aug 19",4,"GGUF"],
   "aug2xxs": ["UD-IQ2_XXS · Aug 2026",2,"GGUF"],
   "aug2m": ["UD-IQ2_M · Aug 2026",2,"GGUF"],
   "aug3xxs": ["UD-IQ3_XXS · Aug 2026",3,"GGUF"],
@@ -458,13 +469,29 @@ const COMPANIONS = {
   "llama/gem12": [["MTP","unsloth/gemma-4-12b-it-GGUF","fc034cfff751157913579611efad8462ac1be606","mtp-gemma-4-12b-it.gguf",465109248]],
   "llama/gem31": [["MTP","unsloth/gemma-4-31B-it-GGUF","c1ac76e99d5513b141e8adde7288b85c3f9c32ec","MTP/mtp-gemma-4-31B-it-Q8_0.gguf",514687104]],
   "llama/ink": [["DSpark","unsloth/Inkling-2-Mini-GGUF","8078d149286eec7193795413b9e0643da6d11fa1","dspark-Inkling-2-Mini-Q8_0.gguf",503889952]],
-  "llama/muse30": [["DFlash","unsloth/Muse-Glimmer-1.5-30B-GGUF","3fd47b689ebdc2e160b537717cae869a85e1811a","dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",1883987232]],
+  "llama/muse30": [
+    ["DFlash","unsloth/Muse-Glimmer-1.5-30B-GGUF","3fd47b689ebdc2e160b537717cae869a85e1811a","dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",1883987232],
+    ["DFlash2 · Stock 309","realmistaking/Muse-Glimmer-1.5-30B-DFlash2-CompactVRAM-309MiB-563MiB-GGUF","aaef5f1dd18c71f35e3f353b34b5c2c0d7ae862a","Glimmer-1.5-30B-DFlash2-309MiB-stock-IQ2_XXS.gguf",337532576],
+    ["DFlash2 · Stock 563","realmistaking/Muse-Glimmer-1.5-30B-DFlash2-CompactVRAM-309MiB-563MiB-GGUF","aaef5f1dd18c71f35e3f353b34b5c2c0d7ae862a","Glimmer-1.5-30B-DFlash2-563MiB-stock-mixed-IQ2_XXS.gguf",658914720],
+    ["DFlash2 · Stock 794","realmistaking/Muse-Glimmer-1.5-30B-DFlash2-CompactVRAM-309MiB-563MiB-GGUF","aaef5f1dd18c71f35e3f353b34b5c2c0d7ae862a","Glimmer-1.5-30B-DFlash2-794MiB-stock-mixed-IQ2_XXS.gguf",845998496],
+    ["DFlash2 · LowVRAM L3","ARRANCORE/DFlash2-Muse-Glimmer-1.5-30B-LowVRAM","203c933c7ae1b715a1f860ae493473481ebaf31e","DFlash2-Muse-Glimmer-1.5-30B-LowVRAM-L3.gguf",903473312],
+    ["DFlash2 · Meta Q4_K","meta-models/Muse-Glimmer-1.5-30B-GGUF","916bf4e6737f6e99751310a7d4c569f21da516aa","dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",1883980192]
+  ],
   "llama/qwen27": [["MTP","unsloth/Qwen3.8-27B-GGUF","4af51b3542f775b0a8e4b310bfb3f17e01c306c9","MTP/mtp-Qwen3.8-27B-Q4_0.gguf",1369590656]],
-  "llama/qwen4": [["MTP","unsloth/Qwen4-35B-A3B-GGUF","e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda","MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",2006805984],["DFlash","unsloth/Qwen4-35B-A3B-GGUF","e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda","MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf",240357440],["MTP","ggml-org/Qwen4-35B-A3B-GGUF","3491e7cd686ae33d406931faf76db98fc6cb9c06","mtp-Qwen4-35B-A3B-Q8_0.gguf",2006806176]]
+  "llama/qwen4": [
+    ["MTP","unsloth/Qwen4-35B-A3B-GGUF","e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda","MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",2006805984],
+    ["DFlash","unsloth/Qwen4-35B-A3B-GGUF","e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda","MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf",240357440],
+    ["MTP","ggml-org/Qwen4-35B-A3B-GGUF","3491e7cd686ae33d406931faf76db98fc6cb9c06","mtp-Qwen4-35B-A3B-Q8_0.gguf",2006806176],
+    ["DFlash2 · BF16","linsonkurian/Qwen4-35B-A3B-Dflash2-GGUF","b30ca2cf385f3b8d7f29cdbe002c0b639cd6ec14","dflash2-Qwen4-35B-A3B-BF16.gguf",801484128]
+  ],
 };
 
 // HF repositories, including named branches where the weights live off main.
 const REVISIONS = {
+  "AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d": "be525b363f07782fd30093f0cae6fe6dae9cee9d",
+  "oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF@58f7004c2a7fec4c466aa8ea4522209f01e1b626": "58f7004c2a7fec4c466aa8ea4522209f01e1b626",
+  "oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF@a3a81973fb4231246bbf498d35529167044295cf": "a3a81973fb4231246bbf498d35529167044295cf",
+  "unsloth/Qwen3.8-27B-GGUF@4ca720788d1e01f1bff70c033e0d0028fd02e502": "4ca720788d1e01f1bff70c033e0d0028fd02e502",
   "unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10": "fe1e2a23d973adb629709749dc4f6756df66ef10",
   "unsloth/Qwen3.8-Flash-Next-GGUF@38bb39ee97821de2c9009abb7e93950eec396e66": "38bb39ee97821de2c9009abb7e93950eec396e66",
   "unsloth/Qwen3.8-27B-NVFP4": "f0b7c9e722f5565102fff8481c99e4d86ae099c7",
@@ -1033,6 +1060,7 @@ const BUILDS = {
     sq20: ["strata",19374768128,"strata-engine/Inkling-2-Mini-Strata","Inkling-2-Mini-SQv2-20.strata"],
   },
   qwen27: {
+    aug4xs: ["llama",14252845984,"unsloth/Qwen3.8-27B-GGUF@4ca720788d1e01f1bff70c033e0d0028fd02e502","Qwen3.8-27B-UD-IQ4_XS.gguf",{"legacy":true,"mix":"August 19, 2026 Unsloth revision · 13.26 GiB of tensors reported in the depth test"}],
     aug2xxs: ["llama",9010048064,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-IQ2_XXS.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
     aug2m: ["llama",10319907904,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-IQ2_M.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
     aug3xxs: ["llama",11913559104,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-IQ3_XXS.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
@@ -1164,6 +1192,16 @@ const BUILDS = {
     vbf: ["vllm mlx",55563006776,"Qwen/Qwen3.8-27B","",{"count":18}],
   },
   muse30: {
+    ag7950: ["llama",7949829152,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d","Muse-Glimmer-1.5-30B-GSQ-RCO-7950M-IQ2_XXS_S.gguf",{"study":"acmRco","kl":0.313409,"agree":81.5,"mix":"GSQ-RCO-7950M-IQ2_XXS_S","additional":[{"study":"acmCode","kl":0.319388,"agree":82.252}]}],
+    adiq2v2: ["llama",7205245728,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d","Muse-Glimmer-1.5-30B-AD-IQ2_V2.gguf",{"study":"acm2","kl":0.596165,"agree":73.198}],
+    adiq2xxxxs: ["llama",7268730656,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d","Muse-Glimmer-1.5-30B-AD-IQ2_XXXXS.gguf",{"study":"acm2","kl":0.536077,"agree":74.89}],
+    ag7460: ["llama",7459970848,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d","Muse-Glimmer-1.5-30B-GSQ-RCO-7460M-IQ2_XXS_XS.gguf",{"study":"acmRco","kl":0.452002,"agree":77.511,"mix":"GSQ-RCO-7460M-IQ2_XXS_XS","additional":[{"study":"acmCode","kl":0.420337,"agree":79.955}]}],
+    ar8700: ["llama",8699840544,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d","Muse-Glimmer-1.5-30B-RCO-8700M-IQ2_XXS_RM.gguf",{"study":"acmRco","kl":0.193622,"agree":84.983,"mix":"RCO-8700M-IQ2_XXS_RM","additional":[{"study":"acmCode","kl":0.209463,"agree":85.63}]}],
+    ar9800: ["llama",9799984160,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d","Muse-Glimmer-1.5-30B-RCO-9800M-IQ2_XXS_RL.gguf",{"study":"acmRco","kl":0.115503,"agree":88.795,"mix":"RCO-9800M-IQ2_XXS_RL","additional":[{"study":"acmCode","kl":0.131727,"agree":88.924}]}],
+    ar10650: ["llama",10649952032,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d","Muse-Glimmer-1.5-30B-RCO-10650M-IQ3_S_RCO.gguf",{"study":"acmRco","kl":0.081397,"agree":90.451,"mix":"RCO-10650M-IQ3_S_RCO","additional":[{"study":"acmCode","kl":0.092646,"agree":90.634}]}],
+    ora25v1: ["llama",8878685888,"oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF@58f7004c2a7fec4c466aa8ea4522209f01e1b626","Muse-Glimmer-1.5-30B-Ora-2.5bpw.gguf",{"mix":"Ora-compressed GGUF · original release"}],
+    ora25v2: ["llama",8878616000,"oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF@a3a81973fb4231246bbf498d35529167044295cf","Muse-Glimmer-1.5-30B-Ora-2.5bpw.gguf",{"mix":"Ora-compressed GGUF · revised 2.5 bpw file"}],
+    ora31: ["llama",10740545472,"oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF@58f7004c2a7fec4c466aa8ea4522209f01e1b626","Muse-Glimmer-1.5-30B-Ora-3.1bpw.gguf",{"mix":"Ora-compressed GGUF · 3.1 bits per weight"}],
     atiq2m: ["llama",9845178400,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF","Muse-Glimmer-1.5-30B-IQ2_M.gguf",{"kl":0.167472,"agree":86.559}],
     atiq2s: ["llama",9130803232,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF","Muse-Glimmer-1.5-30B-IQ2_S.gguf",{"kl":0.252431,"agree":83.187}],
     atiq2xs: ["llama",8713868064,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF","Muse-Glimmer-1.5-30B-IQ2_XS.gguf",{"kl":0.30189,"agree":81.421}],

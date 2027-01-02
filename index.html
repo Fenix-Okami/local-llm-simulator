@@ -12,7 +12,7 @@
 <body>
 <header>
   <h1>Local LLM simulator</h1>
-  <button id="browse" type="button" class="mini" aria-haspopup="dialog" aria-controls="reports">Reported speeds</button>
+  <button id="browse" type="button" class="mini" aria-haspopup="dialog" aria-controls="reports">Reported speeds <span id="deviceReports"></span></button>
   <button id="motion" type="button" class="mini" aria-pressed="true"></button>
 </header>
 <dialog id="reports" aria-labelledby="reportsTitle" aria-describedby="reportsIntro">
@@ -49,6 +49,7 @@
       <h2 id="l2">Device</h2>
       <select id="gpuFamily" aria-label="GPU family" aria-controls="t2">
         <option value="overview">Overview</option>
+        <option value="ada">RTX 40</option>
         <option value="desktop">RTX 50</option>
         <option value="laptop">Laptops</option>
         <option value="pro">RTX PRO</option>

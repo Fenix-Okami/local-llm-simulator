@@ -2,15 +2,15 @@
 const VALIDATION = [
   [
     "Build combination",
-    370,
-    9.7,
-    36.2
+    376,
+    9.5,
+    36.3
   ],
   [
     "Resident",
-    312,
-    8.4,
-    29.4
+    318,
+    8.2,
+    29.1
   ],
   [
     "GPU with RAM",
@@ -38,27 +38,27 @@ const VALIDATION = [
   ],
   [
     "Entire device",
-    370,
+    376,
     11.5,
-    41.4
+    40.9
   ],
   [
     "Entire model",
-    370,
-    13.9,
-    41.8
+    376,
+    13.4,
+    41.7
   ],
   [
     "Entire engine",
-    370,
-    13.4,
+    376,
+    13.2,
     39.3
   ],
   [
     "All contributing studies",
-    370,
+    376,
     12.3,
-    37.4
+    37.2
   ],
   [
     "Later collection",
@@ -76,12 +76,12 @@ const VALIDATION = [
     "CPU and archived builds",
     8,
     23.4,
-    72.6
+    72.5
   ],
   [
     "Desktop to laptop",
     2,
-    10.7,
+    10.6,
     16.9
   ],
   [
@@ -134,9 +134,9 @@ const VALIDATION = [
   ],
   [
     "32K from short runs",
-    39,
-    3.1,
-    11.9
+    46,
+    3.2,
+    11.6
   ],
   [
     "48K from short runs",
@@ -146,9 +146,9 @@ const VALIDATION = [
   ],
   [
     "64K from short runs",
-    24,
-    5.4,
-    42.1
+    30,
+    5.5,
+    40.8
   ],
   [
     "96K from short runs",
@@ -158,9 +158,9 @@ const VALIDATION = [
   ],
   [
     "128K from short runs",
-    22,
-    7,
-    115.8
+    50,
+    13.9,
+    24.6
   ],
   [
     "192K from short runs",
@@ -203,21 +203,21 @@ const MEMORY_CHECK = [59,5.3,6.5];
 const SIMPLE_VALIDATION = [
   [
     "All base timings",
-    567,
-    12.1,
-    41.8
+    621,
+    12.9,
+    44.9
   ],
   [
     "Resident",
-    452,
-    9.6,
-    34.5
+    504,
+    10.2,
+    37.4
   ],
   [
     "GPU with RAM",
-    89,
-    26.8,
-    77.4
+    91,
+    29.7,
+    71.7
   ],
   [
     "Disk streaming",
@@ -227,22 +227,23 @@ const SIMPLE_VALIDATION = [
   ],
   [
     "Desktop RTX 50",
-    161,
-    9.8,
-    59
+    164,
+    9.6,
+    58.7
   ],
   [
     "Primary base timings",
-    466,
-    11.2,
-    40.7
+    482,
+    11.9,
+    42.7
   ],
   [
     "Short or unspecified, ordinary placement",
-    503,
-    10.7,
-    37.8
+    526,
+    11,
+    38.9
   ]
 ];
 const CONTRIBUTOR_CHECK = {"combinations":45,"tests":365,"chat":[12.4,34.8],"prose":[10.2,31.5]};
 const PROJECTION_CHECK = ["Desktop RTX 50 drafting",54,9.8,36.4];
+const TRANSFER_CHECK = [["Hardware",621,14.2,51.5],["Study and combination",621,15.6,45.8],["Hardware and study",621,15.9,50.4],["Model",621,15.8,47],["Engine",621,15.3,46.3]];

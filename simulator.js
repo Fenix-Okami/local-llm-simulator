@@ -394,7 +394,12 @@ function separateSettings(rows) {
 // fixed recurrent state. Keep allocations and calculations in separate fields.
 // Only apply either to the tested device, depth and file. Blind estimates
 // use the normal allocation.
-const hasCacheSize = r => r.kvMiB>0 || (r.kvKiB>0 && r.stateMiB>=0);
+// The Glimmer study gives the formats rather than an allocated buffer size.
+// Q4_1 is 20 bytes per block of 32 values. Only 13 global layers use it.
+// The other 39 layers retain up to 2,048 positions in half precision.
+const glimmerCache = r => r.m==='muse30' && r.e==='llama' && r.kvType==='Q4_1 + F16';
+const glimmerCacheMiB = depth => 2*2*128*(13*depth*20/32 + 39*Math.min(2048,depth)*2)/2**20;
+const hasCacheSize = r => r.kvMiB>0 || (r.kvKiB>0 && r.stateMiB>=0) || glimmerCache(r);
 const measuredLayouts=new Map();
 for (const [key,rows] of byTuple) {
   for (const depth of new Set(rows.filter(r=>hasCacheSize(r) && r.kvType && r.ctx>8192).map(r=>r.ctx))) {
@@ -403,6 +408,7 @@ for (const [key,rows] of byTuple) {
     if (!report?.kvType || !report.rows.every(r=>r.ctx===depth && hasCacheSize(r) && r.fa)) continue;
     const direct=report.rows.filter(r=>r.kvMiB>0);
     const size=direct.length ? {kvMiB:median(direct.map(r=>r.kvMiB))} :
+      report.rows.every(glimmerCache) ? {derivedMiB:glimmerCacheMiB(depth),mixed:true} :
       {derivedMiB:median(report.rows.map(r=>r.stateMiB+r.kvKiB*depth/1024))};
     measuredLayouts.set(key+'/'+depth,{...size,kvType:report.kvType});
   }
@@ -947,7 +953,8 @@ function reportRows() {
       'Eligible for simple comparison','Prose tok/s','Quant as reported','Visible host GiB','Draft acceptance %','Pack source',
       'Community commit','Verified release commit','Reported tier','Temperature','Release notes line',
       'Reported model name','GPU cores','Benchmark date','Original report URL','KV KiB per token','Fixed state MiB',
-      'Structured tok/s','Prefill 16K tok/s','Prefill 64K tok/s','Weighted decode tok/s','Benchmark preset','CPU expert layers'],
+      'Structured tok/s','Prefill 16K tok/s','Prefill 64K tok/s','Weighted decode tok/s','Benchmark preset','CPU expert layers',
+      'Peak server MiB','CPU decoder blocks','Draft type','Draft maximum','All layers on GPU'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
@@ -955,7 +962,8 @@ function reportRows() {
       r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
       r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload,usableTiming(r),r.prose,r.reportedQuant,r.hostGiB,r.accept,
       packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine,r.reportedModel,r.cores,r.date,r.reportOrigin,
-      r.kvKiB,r.stateMiB,r.structured,r.pp16,r.pp64,r.weighted,r.community?'community-1':r.preset,r.cpuMoe])
+      r.kvKiB,r.stateMiB,r.structured,r.pp16,r.pp64,r.weighted,r.community?'community-1':r.preset,r.cpuMoe,
+      r.serverMiB,r.hostBlocks,r.draftSpec,r.draftSteps,r.fullGPU])
   ];
 }
 

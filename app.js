@@ -421,6 +421,7 @@ function recommendation(p) {
   if (!best) return p.manual ? 'This setup requires manual review.' : 'No automatic pick for this device and model.';
   const kind = best.kind==='estimate'?'estimated':best.kind==='range'?'reported range':'reported';
   const why = best.report?.rows.every(r=>r.offload) ? 'was tested with CPU offload' :
+    best.report?.rows.every(r=>r.fullGPU) ? 'ran entirely on the GPU' :
     best.place==='fit' ? 'fits in fast memory' : best.place==='ram' ? 'uses some system RAM' : 'needs disk streaming';
   const alternatives = Object.values(comparison.choices).flatMap(c=>c.list)
     .filter(x=>x.place!=='no' && !x.manual && !badge(x) && (S.autoBits || nominalBits(x)===comparison.target));
@@ -474,7 +475,9 @@ function result() {
       (p.table?' Another '+gib(p.table)+' loads on demand.':'')+
       (p.referenceLimit?' Above the '+gib(p.referenceLimit)+' reference budget. Check the actual memory limit and offload settings.':'')+
       (p.place==='fit' && p.report?.rows.every(r=>r.offload)?' The timed run used CPU offload even though the 4K budget fits on this card.':'')+
-      (ok && p.place==='ram'?' Allow at least '+gib(p.need-p.fast)+' of free system RAM.':'')+
+      (ok && p.place==='ram' && p.report?.rows.every(r=>r.fullGPU) ?
+        ' The reported run fit all decoder layers on the GPU. This budget allows extra runtime space.' :
+        ok && p.place==='ram'?' Allow at least '+gib(p.need-p.fast)+' of free system RAM.':'')+
       (ok && p.place==='ssd'?' Disk performance can change this rate substantially.':'');
   }
   if (p.staged) $('tH').textContent+=' Text only. Vision uses '+gib(p.staged)+' of host memory.'+
@@ -498,7 +501,12 @@ function result() {
   if (p.report?.other) notes.push((p.report.tuned?'Runs without the tuned expert cache':'Runs with a tuned expert cache')+' reported '+otherRate(p.report.other)+'.');
   if (p.report?.otherKV?.length) notes.push('Other reports included '+esc(otherKVSpeeds(p.report))+'.');
   if (p.report?.kvType && p.report.kvType!=='F16' && !p.kvMode) notes.push('The memory budget assumes FP16 KV.');
-  if (p.layout) notes.push(p.layout.derivedMiB
+  if (p.report?.rows.every(r=>r.serverMiB)) {
+    const peak=Math.max(...p.report.rows.map(r=>r.serverMiB));
+    notes.push('The benchmark server peaked at '+peak.toLocaleString('en-US')+' MiB of VRAM.');
+  }
+  if (p.layout?.mixed) notes.push('The cache budget uses Q4_1 across 13 full-attention layers and FP16 for 39 sliding windows of 2,048 tokens.');
+  else if (p.layout) notes.push(p.layout.derivedMiB
     ? 'Cache memory is calculated from the reported bytes per token and fixed state.'
     : 'Memory uses the reported KV allocation.');
   if (p.e==='pulsar' && ok && !p.draft) notes.push('Pulsar uses a drafter. Its speedup is unknown, so only the base rate is modeled.');
@@ -680,7 +688,7 @@ function runReason(r) {
   if (!S.simple && r.offload && cur.place==='fit') return 'Forced split';
   if (!S.simple && !atDepth(r,cur.depth)) return 'Another context';
   if (!matchesReport(cur,r)) return 'Different host memory';
-  return [r.draft?'Drafting':'Base or unspecified',r.kvType?r.kvType+' KV':'',r.cache?'Tuned cache':'',r.work==='coding'?'Code':'',r.reason].filter(Boolean).join(' · ');
+  return [r.draft?'Drafting':'Base or unspecified',r.kvType?r.kvType+' KV':'',r.cache?'Tuned cache':'',r.reason].filter(Boolean).join(' · ');
 }
 function runTable(rows) {
   if (!rows.length) return '';
@@ -695,7 +703,7 @@ function runTable(rows) {
       .map(([v,label])=>exact(v)+(label?`<small>${label}</small>`:'')).join('') || '—';
     const also = [[r.structured,'Structured'],[r.weighted,'Weighted mix']].filter(([v])=>v)
       .map(([v,label])=>label+' '+exact(v)+' tok/s').join(' · ');
-    const notes = [r.test,contextNote(r),r.ram?r.ram+' GB RAM':'',
+    const notes = [r.work==='coding'?'Code':r.work==='prose'?'Prose':'',r.test,contextNote(r),r.ram?r.ram+' GB RAM':'',
       r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',
       r.kvKiB?r.kvKiB+' KiB/token + '+r.stateMiB+' MiB fixed':'',r.draft?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
     return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||(r.listing?'· Version unspecified':''))}${onRelease(r)?' · Release commit':''}</small></td>
@@ -717,6 +725,18 @@ function reportedChoices() {
 // Materialize only measured builds. Cache by checkpoint so toggling a card
 // doesn't recompute the complete device × engine × quantization matrix.
 const modelReports = new Map();
+// Count each tested device/model/engine/build once, including setups with
+// multiple prompt lengths or many independent benchmark contributors.
+const reportTotals=new Map();
+for (const rows of byTuple.values()) if (rows.some(usableTiming)) {
+  const {h}=rows[0];
+  reportTotals.set(h,(reportTotals.get(h)||0)+1);
+}
+function reportHint(h) {
+  const n=reportTotals.get(h);
+  return n ? name(h)+' · '+n+' reported '+(n===1?'combination':'combinations') :
+    name(h)+' · No reported speeds yet';
+}
 function reportsForModel(m) {
   if (!modelReports.has(m)) {
     const results=[];
@@ -942,6 +962,9 @@ function validationSummary() {
   const c=CONTRIBUTOR_CHECK;
   return `<p class="lead">For each test we hid all timings for one combination, then predicted its base speed at 4K. Errors are absolute percentages of reported speed. These overlapping tests include runs with unspecified drafting, RAM and prompt lengths. Offload can produce large errors.</p>
     ${table(SIMPLE_VALIDATION)}
+    ${typeof TRANSFER_CHECK==='undefined' ? '' : `<details><summary>How well does the estimator handle unfamiliar hardware?</summary>
+      <p class="lead">We reran the same tests while excluding whole groups from calibration. The hardware and study test removes both the selected device and every study that supplied its test speed. A study can cover several devices or builds. ${external(repoBase+'audit/transfer.csv','See individual tests')}</p>
+      ${table(TRANSFER_CHECK)}</details>`}
     <p class="lead">For missing Basalt chat timings we can project drafting speed from at least two desktop RTX 50 cards with the same pack and memory placement. Hiding the target card gave ${PROJECTION_CHECK[1]} comparisons with ${PROJECTION_CHECK[2]}% median error and ${PROJECTION_CHECK[3]}% at the 90th percentile. ${external(repoBase+'audit/draft-projections.csv','Projection checks')}</p>
     <p class="lead">We checked Basalt’s drafting results separately. In ${c.tests} comparisons across ${c.combinations} combinations, we compared each person’s speed with the median from the others. The median difference was ${c.chat[0]}% for chat and ${c.prose[0]}% for prose. ${external(repoBase+'audit/contributors.csv','Contributor checks')}</p>
     <details><summary>Advanced settings and context tests</summary>${advanced}</details>`;
@@ -1143,9 +1166,11 @@ function steps() {
         `ln "${root}/${pack.extra}" "${root}/${sibling}"`]);
   }
   const table = pack.extra && !pack.paired ? ` --ple "${root}/${pack.extra}"` : '';
-  const spec = cur.companion && {
+  const arm=cur.report?.rows[0];
+  const mixed=arm && glimmerCache(arm);
+  const spec = cur.companion && (arm?.draftSpec ? [arm.draftSpec,arm.draftSteps] : {
     'EAGLE-3':['draft-eagle3',3], MTP:['draft-mtp',m==='flash'?2:4], DSpark:['draft-dspark',3], DFlash:['draft-dflash',7]
-  }[cur.companion[0]];
+  }[cur.companion[0]]);
   const draftArgs = spec ? ` -md "${root}/${cur.companion[3]}" --spec-type ${spec[0]} --spec-draft-n-max ${spec[1]}` : '';
   const cacheReport = cur.report || cur.prediction?.anchor;
   const cacheRows = cacheReport?.rows || [];
@@ -1154,8 +1179,11 @@ function steps() {
     ' -ngl 99 --n-cpu-moe '+cpuMoe : '';
   const vllmDraft=cur.draft && pack.f==='unsnv' ?
     ` --speculative-config '{"method":"mtp","num_speculative_tokens":2}'` : '';
-  const kvArgs=cur.layout ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() : '';
-  const kvHint = kvArgs ? 'The command uses the tested K and V types with flash attention.' :
+  const kvArgs=cur.layout && !cur.layout.mixed ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() :
+    arm?.study==='oracomputing' && arm.kvType==='Q8_0' ? ' -fa on -ctk q8_0 -ctv q8_0' : '';
+  const kvHint = mixed || cur.layout?.mixed ?
+    'The standard release uses one cache format per tensor across all layers. Its default cache may need more memory than the benchmark.' :
+    kvArgs ? 'The command uses the tested K and V types with flash attention.' :
     cur.hostEmbedding ? 'The INT8 cache uses 33 KiB per position. '+(cur.kvResident?'The first '+cur.kvResident.toLocaleString('en-US')+' positions stay on the GPU. The rest use host RAM.':'The cache stays on the GPU.') :
     cur.kvMode==='INT8' ? 'Choose --kv int8.'+(cur.kvHost?' Use --kv-streaming on --kv-resident 32768 on a native installation. WSL keeps the cache in VRAM.':'') :
     cacheReport?.kvType ? 'The benchmark used '+esc(cacheReport.kvType)+' KV. Check the K and V settings in the report before comparing speeds.' : '';
@@ -1213,6 +1241,14 @@ function steps() {
   list.push(['Start the model',[tips[e],`Set a ${depth.toLocaleString('en-US')}-token window. ${note}`,cacheHint,kvHint,
     cur.hostEmbedding?'Allow 2.4 GiB of pinned RAM for the '+external(docsURL(e,'docs/models/qwen38-27b.md'),'token embedding')+'.':
     place==='ram'?'Check how many layers or experts land in host RAM.':place==='ssd'?'Cold reads can be much slower than warm runs.':''].filter(Boolean).join(' '),pack.patch || pack.manual===e || (pack.convert && !glmPack) || (m==='q36' && ['ada','basalt'].includes(e))?'':start]);
+  if (mixed) {
+    const build=external('https://github.com/ggml-org/llama.cpp/commit/e09483ccbf39153b8b8825586cb5d0bf7006d7dc','the tested llama.cpp build');
+    const method=external(SRC[arm.src][1].split('/evidence/')[0]+'/evidence/quant-sweep/METHODS.md','benchmark instructions');
+    list.push(['Reproduce the mixed cache run',
+      `Stop the first server. Use ${build} for separate sliding-window cache flags. The ${method} use a warmed ${arm.ctx/1024}K window, ${arm.hostBlocks} decoder blocks on CPU and one request at a time.`,
+      `llama-server -m ${path} --override-kv tokenizer.ggml.pre=str:inkling2 --fit off -ngl ${53-arm.hostBlocks} -np 1 -c ${arm.ctx} -b 64 -ub 64 -fa on -ctk q4_1 -ctv q4_1 --cache-type-k-swa f16 --cache-type-v-swa f16 --reasoning-effort medium --jinja --no-ui --no-context-shift --host 127.0.0.1 --port 8080 -lv 4`+
+      (arm.draft ? ' -ngld 99 -ctkd f16 -ctvd f16'+draftArgs+' --spec-draft-p-min 0' : '')]);
+  }
   const trial=cacheTrial();
   if (trial) list.push(['Optional expert cache trial',trial+' Stop the previous server first. Check the cache size in the startup log and compare the same prompts after warmup.',start+' --moe-cache-fit']);
   const port = {llama:8080,ik:8080,ollama:11434,vllm:8000,mlx:8080}[e];
@@ -1365,6 +1401,11 @@ function render() {
   $('gpuFamily').value=S.family;
   fill('t2',gpu?GPU_FAMILIES[S.family]:T.dev,S.h,k=>btn(k,false,Art.svg(k),
     two(name(k).replace(/^Mac /,'').replace(/ \d+ GB$/,''),DEV[k]?DEV[k].mem:HW[k].mem+' GB')));
+  for (const b of $('t2').children) b.title=reportHint(b.dataset.k);
+  $('deviceReports').textContent=reportTotals.get(S.h)||'All';
+  $('browse').title=reportHint(S.h);
+  $('browse').setAttribute('aria-label','Reported speeds · '+reportHint(S.h)+
+    (reportTotals.has(S.h)?'':'. View other hardware'));
   const ram=T.rams && !DEV[S.h]?.ram;
   $('mode').setAttribute('aria-expanded',String(!S.simple));
   $('advanced').hidden=S.simple;
@@ -1417,7 +1458,7 @@ $('gpuFamily').onchange=()=>{
   if (cards.includes(S.h)) return render();
   const modelNumber=h=>name(h).match(/\d{4}(?: Ti)?/)?.[0];
   const similar=cards.filter(h=>modelNumber(h)===modelNumber(S.h));
-  const defaults={overview:'rtx4090',desktop:'rtx5070-12gb',laptop:'laptop5090',pro:'pro6000',mobilePro:'laptoppro5000'};
+  const defaults={overview:'rtx4090',ada:'rtx4080s',desktop:'rtx5070-12gb',laptop:'laptop5090',pro:'pro6000',mobilePro:'laptoppro5000'};
   setDevice(similar.find(h=>HW[h].mem===HW[S.h].mem) || similar[0] || defaults[S.family]);
 };
 click('ram',k=>settle({ram:+k}));

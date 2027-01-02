@@ -27,10 +27,16 @@ Gemma 4 12B,llama.cpp,MTP,465109248,https://huggingface.co/unsloth/gemma-4-12b-i
 Gemma 4 31B,llama.cpp,MTP,514687104,https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/blob/c1ac76e99d5513b141e8adde7288b85c3f9c32ec/MTP/mtp-gemma-4-31B-it-Q8_0.gguf,No
 Inkling 2 Mini,llama.cpp,DSpark,503889952,https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/dspark-Inkling-2-Mini-Q8_0.gguf,No
 Muse Glimmer 1.5,llama.cpp,DFlash,1883987232,https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/3fd47b689ebdc2e160b537717cae869a85e1811a/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf,No
+Muse Glimmer 1.5,llama.cpp,DFlash2 · Stock 309,337532576,https://huggingface.co/realmistaking/Muse-Glimmer-1.5-30B-DFlash2-CompactVRAM-309MiB-563MiB-GGUF/blob/aaef5f1dd18c71f35e3f353b34b5c2c0d7ae862a/Glimmer-1.5-30B-DFlash2-309MiB-stock-IQ2_XXS.gguf,No
+Muse Glimmer 1.5,llama.cpp,DFlash2 · Stock 563,658914720,https://huggingface.co/realmistaking/Muse-Glimmer-1.5-30B-DFlash2-CompactVRAM-309MiB-563MiB-GGUF/blob/aaef5f1dd18c71f35e3f353b34b5c2c0d7ae862a/Glimmer-1.5-30B-DFlash2-563MiB-stock-mixed-IQ2_XXS.gguf,No
+Muse Glimmer 1.5,llama.cpp,DFlash2 · Stock 794,845998496,https://huggingface.co/realmistaking/Muse-Glimmer-1.5-30B-DFlash2-CompactVRAM-309MiB-563MiB-GGUF/blob/aaef5f1dd18c71f35e3f353b34b5c2c0d7ae862a/Glimmer-1.5-30B-DFlash2-794MiB-stock-mixed-IQ2_XXS.gguf,No
+Muse Glimmer 1.5,llama.cpp,DFlash2 · LowVRAM L3,903473312,https://huggingface.co/ARRANCORE/DFlash2-Muse-Glimmer-1.5-30B-LowVRAM/blob/203c933c7ae1b715a1f860ae493473481ebaf31e/DFlash2-Muse-Glimmer-1.5-30B-LowVRAM-L3.gguf,No
+Muse Glimmer 1.5,llama.cpp,DFlash2 · Meta Q4_K,1883980192,https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/blob/916bf4e6737f6e99751310a7d4c569f21da516aa/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf,No
 Qwen3.8 27B,llama.cpp,MTP,1369590656,https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/MTP/mtp-Qwen3.8-27B-Q4_0.gguf,No
 Qwen4 35B-A3B,llama.cpp,MTP,2006805984,https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf,No
 Qwen4 35B-A3B,llama.cpp,DFlash,240357440,https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda/MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf,No
 Qwen4 35B-A3B,llama.cpp,MTP,2006806176,https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/3491e7cd686ae33d406931faf76db98fc6cb9c06/mtp-Qwen4-35B-A3B-Q8_0.gguf,No
+Qwen4 35B-A3B,llama.cpp,DFlash2 · BF16,801484128,https://huggingface.co/linsonkurian/Qwen4-35B-A3B-Dflash2-GGUF/blob/b30ca2cf385f3b8d7f29cdbe002c0b639cd6ec14/dflash2-Qwen4-35B-A3B-BF16.gguf,No
 Qwen3.8 27B,Pulsar,Draft,3848817896,https://huggingface.co/incoai/Qwen3.8-27B-DFlash2/tree/015e795645c74b1a0eeef3b570031fb62e769bc5,Yes
 Qwen3.6 35B-A3B,Pulsar,Draft,1052513456,https://huggingface.co/incoai/Qwen3.6-35B-A3B-DFlash2/tree/51ef7b6923ad6c14cb1bb41c37a9041446496ab6,Yes
 Qwen3.8 Flash-Next,Pulsar,Draft,1206140008,https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2/tree/a22a1744e85c17364dcc54a6a420af7135d4c7f6,Yes

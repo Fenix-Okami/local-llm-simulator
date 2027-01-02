@@ -12,12 +12,12 @@ DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/d
 DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/tetsuo420,1,5,A,B,B,1.49251,0,1840 1841 1842 1843,3391
 DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/canary233,1,5,A,B,B,0.21396,0,1840 1841 1842 1843,3403
 DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/johnlockejrr,1,5,A,B,B,0.92216,0,1840 1841 1842 1843,3405
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/afif-muiz,1,5,B,B,A,3.67807,3.67807,4383,3294
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/hyacinthlo,1,5,B,B,B,0,0,4383,3314
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/tacval-lab,1,5,B,B,B,0,0,4383,3323
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/tetsuo420,1,5,B,B,A,0.60934,0.60934,4383,3391
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/canary233,1,5,B,B,A,1.88283,1.88283,4383,3403
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/johnlockejrr,1,5,B,B,A,1.18149,1.18149,4383,3405
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/afif-muiz,1,5,B,B,A,3.67807,3.67807,4686,3294
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/hyacinthlo,1,5,B,B,B,0,0,4686,3314
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/tacval-lab,1,5,B,B,B,0,0,4686,3323
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/tetsuo420,1,5,B,B,A,0.60934,0.60934,4686,3391
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/canary233,1,5,B,B,A,1.88283,1.88283,4686,3403
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/johnlockejrr,1,5,B,B,A,1.18149,1.18149,4686,3405
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/rimjaynor,1,7,B,B,B,0,0,1865,2938
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/parker,1,7,B,B,B,0,0,1865,2939
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/recklessactn,1,7,B,B,B,0,0,1865,2948
@@ -26,14 +26,14 @@ RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/kidkal,1,7,B,B,B,0,0,1865,2966
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/ky36ac,1,7,B,B,B,0,0,1865,2967
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/orany,1,7,B,B,B,0,0,1865,2968
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/rimjaynor,1,7,B,B,B,0,0,4366,2938
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/parker,1,7,B,B,B,0,0,4366,2939
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/recklessactn,1,7,B,B,B,0,0,4366,2948
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/tonours,1,7,B,B,B,0,0,4366,2953
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/tselle,1,7,B,B,B,0,0,4366,2958
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/kidkal,1,7,B,B,B,0,0,4366,2966
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/ky36ac,1,7,B,B,B,0,0,4366,2967
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/orany,1,7,B,B,B,0,0,4366,2968
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/rimjaynor,1,7,B,B,B,0,0,4669,2938
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/parker,1,7,B,B,B,0,0,4669,2939
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/recklessactn,1,7,B,B,B,0,0,4669,2948
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/tonours,1,7,B,B,B,0,0,4669,2953
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/tselle,1,7,B,B,B,0,0,4669,2958
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/kidkal,1,7,B,B,B,0,0,4669,2966
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/ky36ac,1,7,B,B,B,0,0,4669,2967
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/orany,1,7,B,B,B,0,0,4669,2968
 RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/rimjaynor,1,31,B,B,B,0,0,3363,3195
 RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/zyf0717,1,32,B,B,B,0,0,3363,3200
 RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/juncodiego,1,31,B,B,B,0,0,3363,3202
@@ -289,12 +289,12 @@ RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,gi
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/arsfabula,1,5,B,B,B,0,0,1944,2985
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/zyf0717,1,5,B,B,B,0,0,1944,3031
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/morsun,1,5,B,B,B,0,0,1944,3033
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/fortun8te,1,5,B,B,B,0,0,4422,2977 2983 3027
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/puiul,1,5,B,B,B,0,0,4422,2982
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/davidbellerive,1,5,B,B,B,0,0,4422,2984
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/arsfabula,1,5,B,B,B,0,0,4422,2985
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/zyf0717,1,5,B,B,B,0,0,4422,3031
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/morsun,1,5,B,B,B,0,0,4422,3033
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/fortun8te,1,5,B,B,B,0,0,4725,2977 2983 3027
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/puiul,1,5,B,B,B,0,0,4725,2982
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/davidbellerive,1,5,B,B,B,0,0,4725,2984
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/arsfabula,1,5,B,B,B,0,0,4725,2985
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/zyf0717,1,5,B,B,B,0,0,4725,3031
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/morsun,1,5,B,B,B,0,0,4725,3033
 RTX 3090,Qwen3.8 27B,rtx3090/qwen27/llama/uq4km,rtx3090/qwen27/llama/q4m,kingy,tps,1,2,A,B,B,0.176,0,24 25,60
 RTX 3090,Qwen3.8 27B,rtx3090/qwen27/llama/uq4km,rtx3090/qwen27/llama/q4m,kingy,speed,1,2,B,B,A,2.51198,2.51198,24 25,73 75 77 81 89
 RTX 3090,Qwen3.8 27B,rtx3090/qwen27/llama/uq4km,rtx3090/qwen27/llama/q4m,kingy,tpsbench,1,2,A,B,B,0.153,0,24 25,1374
@@ -315,12 +315,12 @@ RTX 4090,gpt-oss 20B,rtx4090/oss20/llama/q4m,rtx4090/oss20/llama/mx,lla,measured
 RTX 4090,gpt-oss 20B,rtx4090/oss20/llama/q4m,rtx4090/oss20/llama/mx,lla,kolta,1,2,B,B,A,0.67482,0.67482,1158 1159,1578 1579 1580
 RTX 4090,Qwen3.8 27B,rtx4090/qwen27/llama/uq4km,rtx4090/qwen27/llama/uq6k,kingy,kingy,2,1,A,A,B,0.08708,0.08708,32 33,38 39
 RTX 4090,Qwen3.8 27B,rtx4090/qwen27/llama/uq4km,rtx4090/qwen27/llama/uq6k,lla,lla,2,1,A,A,A,0,0,1170 1171,1175 1176
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,kingy,witcheer,3,2,A,A,A,0,0,40 41,3541
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,kingy,witcheer,3,2,A,A,A,0,0,40 41,3726
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,cfg,kingy,2,3,A,A,A,0,0,66,46 47
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,cfg,lla,2,3,A,A,A,0,0,66,1275 1276
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,cfg,khadim,2,3,A,A,A,0,0,66,1379 1382
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,lla,witcheer,3,2,A,A,A,0,0,1270 1271,3541
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,khadim,witcheer,3,2,A,A,A,0,0,1413 1414 1420 1421,3541
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,lla,witcheer,3,2,A,A,A,0,0,1270 1271,3726
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/llama/q8,khadim,witcheer,3,2,A,A,A,0,0,1413 1414 1420 1421,3726
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/basalt/bquasarnvfp4,kingy,basalt-bench/giveen,3,8,B,B,B,0,0,40 41,3086
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/basalt/bquasarnvfp4,kingy,basalt-bench/liangqi,3,8,B,B,B,0,0,40 41,3088
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/uq4km,rtx5090/qwen27/basalt/bquasarnvfp4,kingy,basalt-bench/kolianik,3,8,B,B,B,0,0,40 41,3090
@@ -384,15 +384,15 @@ RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,khadim,basalt-bench/faizal,3,8,B,B,B,0,0,1379 1382,3096
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,khadim,basalt-bench/mrtuktuk,3,8,B,B,B,0,0,1379 1382,3097
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,khadim,basalt-bench/puiul,3,8,B,B,B,0,0,1379 1382,3098
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/giveen,3,8,B,B,B,0,0,3541,3086
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/liangqi,3,8,B,B,B,0,0,3541,3088
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/kolianik,3,8,B,B,B,0,0,3541,3090
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/gihaume,3,8,B,B,B,0,0,3541,3091
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/neuro,3,8,B,B,B,0,0,3541,3092
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/jesdga95,3,8,B,B,B,0,0,3541,3095
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/faizal,3,8,B,B,B,0,0,3541,3096
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/mrtuktuk,3,8,B,B,B,0,0,3541,3097
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/puiul,3,8,B,B,B,0,0,3541,3098
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/giveen,3,8,B,B,B,0,0,3726,3086
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/liangqi,3,8,B,B,B,0,0,3726,3088
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/kolianik,3,8,B,B,B,0,0,3726,3090
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/gihaume,3,8,B,B,B,0,0,3726,3091
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/neuro,3,8,B,B,B,0,0,3726,3092
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/jesdga95,3,8,B,B,B,0,0,3726,3095
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/faizal,3,8,B,B,B,0,0,3726,3096
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/mrtuktuk,3,8,B,B,B,0,0,3726,3097
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/puiul,3,8,B,B,B,0,0,3726,3098
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,speed,basalt-bench/puiul,1,2,B,B,B,0,0,98 101 102 103 104 109 112 113 115 116 118 119 120 121 122 123 125 128 130 131 132 135 142 143 144 145 147 148 151 152 153 155 156,2930
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,speed,basalt-bench/giveen,1,2,B,B,B,0,0,98 101 102 103 104 109 112 113 115 116 118 119 120 121 122 123 125 128 130 131 132 135 142 143 144 145 147 148 151 152 153 155 156,2931
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,speed,basalt-bench/tselle,1,2,B,B,B,0,0,98 101 102 103 104 109 112 113 115 116 118 119 120 121 122 123 125 128 130 131 132 135 142 143 144 145 147 148 151 152 153 155 156,2932

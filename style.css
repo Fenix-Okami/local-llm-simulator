@@ -280,6 +280,7 @@ body:not(.move) *,body:not(.move) .b::before,body:not(.move) .b::after{transitio
 
 /* The report browser has a single scroll area, with the filters always in view. */
 #browse{margin-left:auto;color:var(--c);font-weight:500}
+#deviceReports{font-variant-numeric:tabular-nums;padding:1px 6px;border:1px solid currentColor}
 #browse:hover{color:var(--y)}
 body:has(#reports[open]){overflow:hidden}
 #reports{color:var(--t);background:var(--k2);border:1px solid var(--ln);width:min(1120px,96vw);max-width:100%;
@@ -341,6 +342,7 @@ body:has(#reports[open]){overflow:hidden}
   #reportFilters select{margin-top:0;height:38px}
 }
 @media(max-width:405px){
+  #browse{gap:5px;padding-right:2px}
   #reportCount{flex-basis:100%}
   #matched tr{gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 83px;padding:9px 6px}
   #matched td:nth-child(4) a,#matched td b{font-size:14px}

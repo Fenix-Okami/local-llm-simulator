@@ -127,6 +127,7 @@ const SRC = {
 // separate device IDs. System RAM and clock speeds are not device IDs.
 const GPU_FAMILIES = {
   overview:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],
+  ada:['rtx4070s','rtx4070ti','rtx4080','rtx4080s','rtx4090'],
   desktop:['rtx5050','rtx5060-8gb','rtx5060ti-8gb','rtx5060','rtx5070-12gb','rtx5070','rtx5080','rtx5090','rtx5090d'],
   laptop:['laptop5050','laptop5060','laptop5070','laptop5070-12gb','laptop5070ti','laptop5080','laptop5090'],
   pro:['pro2000','pro4000sff','pro4000','pro4500','pro5000','pro5000-72gb','pro6000mq','pro6000','pro6000server'],
@@ -140,6 +141,10 @@ const proSpec = sku => 'https://www.nvidia.com/en-us/products/workstations/profe
 const rtx = (n,mem,bw,spec=geforceSpec,p='') => ({n:'RTX '+n,v:'NVIDIA',mem,use:mem,bw,spec,p});
 const HW = {
   rtx3060:{n:'RTX 3060',      v:'NVIDIA',mem:12, use:12, bw:360, p:'$357 used'},
+  rtx4070s:rtx('4070 SUPER',12,504,'https://www.msi.com/Graphics-Card/GeForce-RTX-4070-SUPER-12G-VENTUS-2X-OC/Specification'),
+  rtx4070ti:rtx('4070 Ti',12,504,'https://www.msi.com/Graphics-Card/GeForce-RTX-4070-Ti-VENTUS-3X-12G-OC/Specification'),
+  rtx4080:rtx('4080',16,716.8,'https://www.msi.com/Graphics-Card/GeForce-RTX-4080-16GB-VENTUS-3X-OC/Specification'),
+  rtx4080s:rtx('4080 SUPER',16,736,'https://www.msi.com/Graphics-Card/GeForce-RTX-4080-SUPER-16G-VENTUS-3X-OC/Specification'),
   rtx5050:rtx('5050',8,320),
   'rtx5060-8gb':rtx('5060',8,448),
   'rtx5060ti-8gb':rtx('5060 Ti 8 GB',8,448),

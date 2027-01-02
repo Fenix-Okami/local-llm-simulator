@@ -8,7 +8,7 @@ const ENG = {
     t:'GGUF on CPU or GPU', note:'Keep every numbered shard together. The loader can split layers, map large tables on demand and cache experts. The disk-backed expert cache needs a GPU and unlocked memory mapping.'
   },
   ik: {
-    n:'ik_llama.cpp', repo:'ikawrakow/ik_llama.cpp', ref:'f68c64b7e967d54e85968103ca7fdd1f4884aed2', date:'2026-12-31',
+    n:'ik_llama.cpp', repo:'ikawrakow/ik_llama.cpp', ref:'c86b31ac0f03ef60e25271faa10c04eb9c1afda1', date:'2027-01-02',
     docs:['README.md','src/llama-arch.cpp'], t:'CPU and CUDA kernels',
     note:'Use AVX2 or newer, ARM NEON or CUDA. The fork has its own IQ_K formats and warns against Unsloth _XL files. Its Metal and Vulkan paths are outside this audit.'
   },
@@ -140,11 +140,11 @@ const keyOf = h => Object.keys(TYPES).find(t => TYPES[t].dev.includes(h));
 const GEFORCE50 = GPU_FAMILIES.desktop;
 const MOBILE_GPUS = [...GPU_FAMILIES.laptop,...GPU_FAMILIES.mobilePro];
 const BLACKWELL = [...GEFORCE50,...MOBILE_GPUS,...GPU_FAMILIES.pro,'spark'];
-const ADA_PLUS = ['rtx4090',...BLACKWELL];
+const ADA_PLUS = [...GPU_FAMILIES.ada,...BLACKWELL];
 const platformReason = (t,h,e) => {
   if (!TYPES[t]?.dev.includes(h) || !TYPES[t].eng.includes(e)) return 'No reviewed backend for this hardware class.';
   if (e === 'basalt' && !BLACKWELL.includes(h)) return 'Requires a Blackwell GPU.';
-  if (e === 'ada' && h !== 'rtx4090') return 'Requires an Ada GPU.';
+  if (e === 'ada' && !GPU_FAMILIES.ada.includes(h)) return 'Requires an Ada GPU.';
   if (e === 'ds4' && t === 'gpu' && !ADA_PLUS.includes(h)) return 'This CUDA profile starts with Ada.';
   if (e === 'vllm' && h === 'halo') return 'This serving profile uses CUDA.';
   if (e === 'ik' && h === 'halo') return 'Only the CPU and CUDA paths are reviewed for this fork.';

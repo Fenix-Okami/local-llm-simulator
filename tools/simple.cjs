@@ -204,9 +204,57 @@ function simpleChecks(plans) {
   }
   const raw=percent(median(trials.map(r=>r.raw))), inside=trials.filter(r=>r.hit).length;
   console.log('Simple estimates',metrics,{raw,inside,skipped});
-  return {metrics,raw,inside,skipped,community:checkContributors(),projection:checkDraftProjection(plans),
+  return {metrics,raw,inside,skipped,transfer:transferChecks(trials),community:checkContributors(),projection:checkDraftProjection(plans),
     repeat:checkStudyRanks(plans),
     ranking:checkSimpleRanks(plans,trials)};
+}
+
+// Asking about a new card can be harder than filling one missing benchmark.
+// Keep exactly the same base tests and 4K assumptions in each experiment.
+// If a calibration row pooled contributors, remove it in full when even one
+// of them supplied the hidden observation.
+function transferChecks(trials) {
+  const table=[['Hidden','Device','Model','Engine','Quant','Build ID','Test study groups','Calibration cases',
+    'Reported tok/s','Estimate tok/s','Low','High','Absolute % error','Inside range','Reports CSV rows','Open setup']];
+  const metrics=[];
+  for (const [label,dimension,excludeStudies] of [
+    ['Hardware','h',false],['Study and combination','key',true],
+    ['Hardware and study','h',true],['Model','m',false],['Engine','e',false]
+  ]) {
+    const fits=new Map(), errors=[];
+    for (const {p,predicted} of trials) {
+      const {h,m,e,f,plain}=p;
+      const studies=new Set(plain.rows.map(studyOf));
+      const value=dimension==='key'?tupleKey(p):p[dimension];
+      const id=JSON.stringify([value,excludeStudies?[...studies].sort():[]]);
+      if (!fits.has(id)) {
+        const samples=references.filter(r=>r[dimension]!==value &&
+          (!excludeStudies || !r.rows.some(row=>studies.has(studyOf(row)))));
+        assert(samples.length);
+        for (const r of samples) {
+          assert(r.key!==tupleKey(p));
+          assert(r.rows.every(row=>dimension==='key'?tupleKey(row)!==value:row[dimension]!==value));
+          if (excludeStudies) assert(r.rows.every(row=>!studies.has(studyOf(row))));
+        }
+        fits.set(id,{estimate:makeEstimator(samples),n:samples.length});
+      }
+      const {estimate,n}=fits.get(id);
+      const y=estimate(blindTarget(predicted));
+      assert(!y.anchor && y.tps>0 && Number.isFinite(y.tps));
+      const error=absoluteError(y.tps,plain.tps);
+      errors.push(error);
+      table.push([label,name(h),MODELS[m].n,ENG[e].n,F[f].n,m+'/'+f,[...studies].sort().join(' '),n,
+        ...[plain.tps,y.tps,y.lo,y.hi,error].map(rounded),y.lo<=plain.tps && plain.tps<=y.hi,
+        reportNumbers(plain.rows.filter(r=>!r.onlyRange)),setupLink(p,{tab:'src'})]);
+      // Every per-combination training set is used only once.
+      if (dimension==='key') fits.delete(id);
+    }
+    metrics.push([label,errors.length,percent(median(errors)),percent(quantile(errors,.9))]);
+  }
+  assert.equal(table.length,1+metrics.length*trials.length);
+  artifact('audit/transfer.csv',csv(table));
+  console.log('Transfer to hidden hardware and sources',metrics);
+  return metrics;
 }
 
 // Compare two measured options on independent reports. Remove *both*

@@ -1,31 +1,31 @@
 {
   "stats": {
-    "devices": 47,
+    "devices": 51,
     "models": 17,
-    "all": 636192,
-    "unlisted": 559144,
-    "listed": 77048,
-    "blocked": 5427,
-    "runnable": 71621,
-    "estimate": 70595,
-    "report": 602,
-    "summary": 405,
+    "all": 699312,
+    "unlisted": 614687,
+    "listed": 84625,
+    "blocked": 6003,
+    "runnable": 78622,
+    "estimate": 77535,
+    "report": 649,
+    "summary": 419,
     "range": 19,
-    "drafting": 581,
+    "drafting": 626,
     "projectedDrafts": 31,
-    "reported": 1026,
-    "onlyManual": 28,
-    "pairsWithReports": 280,
-    "pairsWithUsableReports": 279,
-    "pairsWithPick": 777,
-    "balancedReported": 267,
-    "speedReported": 258,
-    "qualityReported": 226
+    "reported": 1087,
+    "onlyManual": 29,
+    "pairsWithReports": 287,
+    "pairsWithUsableReports": 286,
+    "pairsWithPick": 845,
+    "balancedReported": 274,
+    "speedReported": 265,
+    "qualityReported": 229
   },
   "counts": {
-    "all": 4563,
-    "eligible": 4067,
-    "simpleOnly": 1389,
+    "all": 4866,
+    "eligible": 4370,
+    "simpleOnly": 1525,
     "community": 539,
     "standalonePreset": 3,
     "communityContributors": 280,
@@ -36,329 +36,357 @@
   },
   "perDevice": {
     "SATA SSD": {
-      "runnable": 881,
+      "runnable": 892,
       "reported": 0,
       "balanced": 12,
       "measuredPicks": 0,
       "basaltPicks": 0
     },
     "PCIe 3 NVMe": {
-      "runnable": 881,
+      "runnable": 892,
       "reported": 1,
       "balanced": 12,
       "measuredPicks": 1,
       "basaltPicks": 0
     },
     "PCIe 4 NVMe": {
-      "runnable": 881,
+      "runnable": 892,
       "reported": 0,
       "balanced": 12,
       "measuredPicks": 0,
       "basaltPicks": 0
     },
     "PCIe 5 NVMe": {
-      "runnable": 881,
+      "runnable": 892,
       "reported": 0,
       "balanced": 12,
       "measuredPicks": 0,
       "basaltPicks": 0
     },
     "DDR4 desktop": {
-      "runnable": 1311,
+      "runnable": 1322,
       "reported": 4,
       "balanced": 16,
       "measuredPicks": 1,
       "basaltPicks": 0
     },
     "DDR5 desktop": {
-      "runnable": 1312,
+      "runnable": 1323,
       "reported": 8,
       "balanced": 16,
       "measuredPicks": 3,
       "basaltPicks": 0
     },
     "Used dual Xeon": {
-      "runnable": 1386,
+      "runnable": 1397,
       "reported": 8,
       "balanced": 17,
       "measuredPicks": 3,
       "basaltPicks": 0
     },
     "EPYC server": {
-      "runnable": 1400,
+      "runnable": 1411,
       "reported": 0,
       "balanced": 17,
       "measuredPicks": 0,
       "basaltPicks": 0
     },
     "Strix Halo": {
-      "runnable": 1323,
+      "runnable": 1334,
       "reported": 57,
       "balanced": 17,
       "measuredPicks": 14,
       "basaltPicks": 0
     },
     "DGX Spark": {
-      "runnable": 1622,
+      "runnable": 1633,
       "reported": 63,
       "balanced": 17,
       "measuredPicks": 13,
       "basaltPicks": 3
     },
     "Mac M4 Pro": {
-      "runnable": 1380,
-      "reported": 43,
+      "runnable": 1391,
+      "reported": 47,
       "balanced": 17,
       "measuredPicks": 12,
       "basaltPicks": 0
     },
     "Mac M5 Pro": {
-      "runnable": 1389,
-      "reported": 50,
+      "runnable": 1400,
+      "reported": 52,
       "balanced": 17,
-      "measuredPicks": 9,
+      "measuredPicks": 10,
       "basaltPicks": 0
     },
     "Mac M4 Max": {
-      "runnable": 1437,
-      "reported": 46,
+      "runnable": 1448,
+      "reported": 50,
       "balanced": 17,
       "measuredPicks": 12,
       "basaltPicks": 0
     },
     "Mac M5 Max": {
-      "runnable": 1437,
-      "reported": 84,
+      "runnable": 1448,
+      "reported": 87,
       "balanced": 17,
       "measuredPicks": 14,
       "basaltPicks": 0
     },
     "Mac M3 Ultra": {
-      "runnable": 1453,
-      "reported": 42,
+      "runnable": 1464,
+      "reported": 46,
       "balanced": 17,
-      "measuredPicks": 13,
+      "measuredPicks": 14,
       "basaltPicks": 0
     },
     "Mac M5 Ultra": {
-      "runnable": 1453,
-      "reported": 40,
+      "runnable": 1464,
+      "reported": 45,
       "balanced": 17,
-      "measuredPicks": 13,
+      "measuredPicks": 14,
       "basaltPicks": 0
     },
     "RTX 3060": {
-      "runnable": 1559,
+      "runnable": 1570,
       "reported": 44,
       "balanced": 17,
       "measuredPicks": 10,
       "basaltPicks": 0
     },
     "RTX 5060 Ti": {
-      "runnable": 1640,
-      "reported": 54,
+      "runnable": 1651,
+      "reported": 56,
       "balanced": 17,
       "measuredPicks": 9,
       "basaltPicks": 7
     },
     "RTX 5070 Ti": {
-      "runnable": 1640,
+      "runnable": 1651,
       "reported": 47,
       "balanced": 17,
       "measuredPicks": 10,
       "basaltPicks": 7
     },
     "RTX 5080": {
-      "runnable": 1641,
+      "runnable": 1652,
       "reported": 43,
       "balanced": 17,
       "measuredPicks": 11,
       "basaltPicks": 8
     },
     "RTX 3090": {
-      "runnable": 1622,
+      "runnable": 1633,
       "reported": 49,
       "balanced": 17,
       "measuredPicks": 12,
       "basaltPicks": 0
     },
     "RTX 4090": {
-      "runnable": 1673,
-      "reported": 50,
+      "runnable": 1684,
+      "reported": 52,
       "balanced": 17,
       "measuredPicks": 12,
       "basaltPicks": 0
     },
     "RTX 5090": {
-      "runnable": 1719,
-      "reported": 127,
+      "runnable": 1730,
+      "reported": 128,
       "balanced": 17,
       "measuredPicks": 14,
       "basaltPicks": 10
     },
     "RTX PRO 6000": {
-      "runnable": 1756,
+      "runnable": 1767,
       "reported": 43,
       "balanced": 17,
       "measuredPicks": 13,
       "basaltPicks": 8
     },
+    "RTX 4070 SUPER": {
+      "runnable": 1607,
+      "reported": 2,
+      "balanced": 17,
+      "measuredPicks": 1,
+      "basaltPicks": 0
+    },
+    "RTX 4070 Ti": {
+      "runnable": 1607,
+      "reported": 1,
+      "balanced": 17,
+      "measuredPicks": 1,
+      "basaltPicks": 0
+    },
+    "RTX 4080": {
+      "runnable": 1635,
+      "reported": 1,
+      "balanced": 17,
+      "measuredPicks": 1,
+      "basaltPicks": 0
+    },
+    "RTX 4080 SUPER": {
+      "runnable": 1635,
+      "reported": 30,
+      "balanced": 17,
+      "measuredPicks": 1,
+      "basaltPicks": 0
+    },
     "RTX 5050": {
-      "runnable": 1579,
+      "runnable": 1590,
       "reported": 5,
       "balanced": 17,
       "measuredPicks": 4,
       "basaltPicks": 4
     },
     "RTX 5060": {
-      "runnable": 1579,
+      "runnable": 1590,
       "reported": 1,
       "balanced": 17,
       "measuredPicks": 1,
       "basaltPicks": 5
     },
     "RTX 5060 Ti 8 GB": {
-      "runnable": 1579,
+      "runnable": 1590,
       "reported": 2,
       "balanced": 17,
       "measuredPicks": 2,
       "basaltPicks": 5
     },
     "RTX 5070": {
-      "runnable": 1612,
+      "runnable": 1623,
       "reported": 19,
       "balanced": 17,
       "measuredPicks": 6,
       "basaltPicks": 4
     },
     "RTX 5090 D": {
-      "runnable": 1717,
+      "runnable": 1728,
       "reported": 3,
       "balanced": 17,
       "measuredPicks": 3,
       "basaltPicks": 5
     },
     "RTX 5050 Laptop": {
-      "runnable": 1579,
+      "runnable": 1590,
       "reported": 1,
       "balanced": 17,
       "measuredPicks": 1,
       "basaltPicks": 1
     },
     "RTX 5060 Laptop": {
-      "runnable": 1579,
+      "runnable": 1590,
       "reported": 4,
       "balanced": 17,
       "measuredPicks": 1,
       "basaltPicks": 1
     },
     "RTX 5070 Laptop 8 GB": {
-      "runnable": 1579,
+      "runnable": 1590,
       "reported": 4,
       "balanced": 17,
       "measuredPicks": 2,
       "basaltPicks": 2
     },
     "RTX 5070 Laptop 12 GB": {
-      "runnable": 1612,
+      "runnable": 1623,
       "reported": 1,
       "balanced": 17,
       "measuredPicks": 1,
       "basaltPicks": 1
     },
     "RTX 5070 Ti Laptop": {
-      "runnable": 1612,
+      "runnable": 1623,
       "reported": 5,
       "balanced": 17,
       "measuredPicks": 4,
       "basaltPicks": 4
     },
     "RTX 5080 Laptop": {
-      "runnable": 1640,
+      "runnable": 1651,
       "reported": 5,
       "balanced": 17,
       "measuredPicks": 2,
       "basaltPicks": 2
     },
     "RTX 5090 Laptop": {
-      "runnable": 1692,
+      "runnable": 1703,
       "reported": 11,
       "balanced": 17,
       "measuredPicks": 5,
       "basaltPicks": 5
     },
     "RTX PRO 2000": {
-      "runnable": 1640,
+      "runnable": 1651,
       "reported": 1,
       "balanced": 17,
       "measuredPicks": 1,
       "basaltPicks": 2
     },
     "RTX PRO 4000 SFF": {
-      "runnable": 1692,
+      "runnable": 1703,
       "reported": 2,
       "balanced": 17,
       "measuredPicks": 2,
       "basaltPicks": 2
     },
     "RTX PRO 4000": {
-      "runnable": 1692,
+      "runnable": 1703,
       "reported": 15,
       "balanced": 17,
       "measuredPicks": 3,
       "basaltPicks": 3
     },
     "RTX PRO 4500": {
-      "runnable": 1717,
+      "runnable": 1728,
       "reported": 12,
       "balanced": 17,
       "measuredPicks": 7,
       "basaltPicks": 7
     },
     "RTX PRO 5000 48 GB": {
-      "runnable": 1732,
+      "runnable": 1743,
       "reported": 3,
       "balanced": 17,
       "measuredPicks": 2,
       "basaltPicks": 3
     },
     "RTX PRO 5000 72 GB": {
-      "runnable": 1750,
+      "runnable": 1761,
       "reported": 4,
       "balanced": 17,
       "measuredPicks": 3,
       "basaltPicks": 3
     },
     "RTX PRO 6000 Max-Q": {
-      "runnable": 1756,
+      "runnable": 1767,
       "reported": 13,
       "balanced": 17,
       "measuredPicks": 7,
       "basaltPicks": 7
     },
     "RTX PRO 6000 Server": {
-      "runnable": 1756,
+      "runnable": 1767,
       "reported": 9,
       "balanced": 17,
       "measuredPicks": 8,
       "basaltPicks": 8
     },
     "RTX PRO 1000 Laptop": {
-      "runnable": 1579,
+      "runnable": 1590,
       "reported": 1,
       "balanced": 17,
       "measuredPicks": 1,
       "basaltPicks": 2
     },
     "RTX PRO 2000 Laptop": {
-      "runnable": 1579,
+      "runnable": 1590,
       "reported": 1,
       "balanced": 17,
       "measuredPicks": 1,
       "basaltPicks": 1
     },
     "RTX PRO 5000 Laptop": {
-      "runnable": 1692,
+      "runnable": 1703,
       "reported": 1,
       "balanced": 17,
       "measuredPicks": 1,
@@ -367,52 +395,52 @@
   },
   "perEngine": {
     "llama.cpp": {
-      "runnable": 18010,
-      "reported": 279,
-      "balanced": 317
+      "runnable": 20123,
+      "reported": 318,
+      "balanced": 351
     },
     "InferSSD": {
-      "runnable": 13835,
+      "runnable": 15047,
       "reported": 33,
-      "balanced": 58
+      "balanced": 64
     },
     "Magnitude": {
-      "runnable": 13770,
+      "runnable": 14978,
       "reported": 27,
-      "balanced": 111
+      "balanced": 119
     },
     "Colibri": {
-      "runnable": 8258,
+      "runnable": 8978,
       "reported": 19,
       "balanced": 5
     },
     "ik_llama.cpp": {
-      "runnable": 6731,
+      "runnable": 7477,
       "reported": 3,
-      "balanced": 25
+      "balanced": 29
     },
     "Ollama": {
-      "runnable": 1612,
+      "runnable": 1728,
       "reported": 25,
       "balanced": 2
     },
     "Strata": {
-      "runnable": 3474,
-      "reported": 179,
-      "balanced": 42
+      "runnable": 3838,
+      "reported": 181,
+      "balanced": 50
     },
     "Project Maya": {
-      "runnable": 480,
+      "runnable": 540,
       "reported": 5,
       "balanced": 3
     },
     "DwarfStar": {
-      "runnable": 384,
+      "runnable": 410,
       "reported": 11,
       "balanced": 6
     },
     "vLLM": {
-      "runnable": 338,
+      "runnable": 340,
       "reported": 18,
       "balanced": 3
     },
@@ -424,12 +452,12 @@
     "MLX-LM": {
       "runnable": 199,
       "reported": 11,
-      "balanced": 5
+      "balanced": 3
     },
     "oMLX": {
       "runnable": 353,
-      "reported": 212,
-      "balanced": 54
+      "reported": 231,
+      "balanced": 58
     },
     "Pulsar": {
       "runnable": 111,
@@ -437,35 +465,35 @@
       "balanced": 5
     },
     "ExLlamaV3": {
-      "runnable": 2598,
+      "runnable": 2898,
       "reported": 1,
       "balanced": 18
     },
     "Basalt-Ada": {
-      "runnable": 38,
-      "reported": 2,
-      "balanced": 1
+      "runnable": 172,
+      "reported": 3,
+      "balanced": 7
     }
   },
   "checks": {
     "metrics": [
       [
         "All base timings",
-        567,
-        12.1,
-        41.8
+        621,
+        12.9,
+        44.9
       ],
       [
         "Resident",
-        452,
-        9.6,
-        34.5
+        504,
+        10.2,
+        37.4
       ],
       [
         "GPU with RAM",
-        89,
-        26.8,
-        77.4
+        91,
+        29.7,
+        71.7
       ],
       [
         "Disk streaming",
@@ -475,26 +503,58 @@
       ],
       [
         "Desktop RTX 50",
-        161,
-        9.8,
-        59
+        164,
+        9.6,
+        58.7
       ],
       [
         "Primary base timings",
-        466,
-        11.2,
-        40.7
+        482,
+        11.9,
+        42.7
       ],
       [
         "Short or unspecified, ordinary placement",
-        503,
-        10.7,
-        37.8
+        526,
+        11,
+        38.9
       ]
     ],
-    "raw": 15.7,
-    "inside": 538,
+    "raw": 15.9,
+    "inside": 589,
     "skipped": 5,
+    "transfer": [
+      [
+        "Hardware",
+        621,
+        14.2,
+        51.5
+      ],
+      [
+        "Study and combination",
+        621,
+        15.6,
+        45.8
+      ],
+      [
+        "Hardware and study",
+        621,
+        15.9,
+        50.4
+      ],
+      [
+        "Model",
+        621,
+        15.8,
+        47
+      ],
+      [
+        "Engine",
+        621,
+        15.3,
+        46.3
+      ]
+    ],
     "community": {
       "combinations": 45,
       "tests": 365,
@@ -534,42 +594,42 @@
     "ranking": {
       "One hidden": {
         "balanced": {
-          "tests": 423,
+          "tests": 438,
           "estimatedPicks": 2,
-          "same": 358,
-          "withinFive": 401
+          "same": 367,
+          "withinFive": 413
         },
         "speed": {
-          "tests": 423,
+          "tests": 438,
           "estimatedPicks": 10,
-          "same": 369,
-          "withinFive": 395
+          "same": 380,
+          "withinFive": 406
         },
         "quality": {
-          "tests": 423,
-          "estimatedPicks": 25,
-          "same": 363,
-          "withinFive": 417
+          "tests": 438,
+          "estimatedPicks": 27,
+          "same": 374,
+          "withinFive": 432
         }
       },
       "Pair hidden": {
         "balanced": {
-          "tests": 116,
-          "estimatedPicks": 116,
-          "same": 84,
-          "withinFive": 100
+          "tests": 120,
+          "estimatedPicks": 120,
+          "same": 87,
+          "withinFive": 104
         },
         "speed": {
-          "tests": 116,
-          "estimatedPicks": 116,
-          "same": 74,
-          "withinFive": 90
+          "tests": 120,
+          "estimatedPicks": 120,
+          "same": 76,
+          "withinFive": 93
         },
         "quality": {
-          "tests": 116,
-          "estimatedPicks": 116,
-          "same": 94,
-          "withinFive": 113
+          "tests": 120,
+          "estimatedPicks": 120,
+          "same": 97,
+          "withinFive": 117
         }
       }
     }

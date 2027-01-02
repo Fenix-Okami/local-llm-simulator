@@ -97,13 +97,22 @@ function registry() {
     assert(!r.onlyRange || r.range?.length===2,r.src);
     assert(!r.f || PACK[r.m][r.f],r.src);
     if (r.preview) assert(!r.f && !usableTiming(r) && PACK[r.m][r.preview].preview,r.src);
-    assert(!r.kvType || (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','F16'].includes(r.kvType)),r.src);
+    assert(!r.kvType || glimmerCache(r) || (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','F16'].includes(r.kvType)),r.src);
+    if (glimmerCache(r)) {
+      assert(r.h==='rtx4080s' && r.ver==='e09483ccbf' && r.fa && r.ctx>=32768 && r.serverMiB<=16376,r.src);
+      assert(r.hostBlocks>=0 && !!r.hostBlocks===!!r.offload,r.src);
+    }
     assert(!r.denseMask || (r.e==='llama' && r.m==='flash'),r.src);
     if (r.companion!=null) {
       const c=companionsOf(r.e,r.m)[r.companion], p=PACK[r.m][r.f];
       assert(r.draft && c[4]>0 && /^[0-9a-f]{40}$/.test(c[2]),r.src);
       if (r.e==='llama' && r.m==='gem31' && r.f==='qat') {
         assert(c[1]==='unsloth/gemma-4-31B-it-GGUF' && c[0]==='MTP' && c[4]===514687104);
+      } else if (r.m==='muse30' && (glimmerCache(r) || r.study==='oracomputing')) {
+        assert(c[0].startsWith('DFlash2 · ') && c[3].endsWith('.gguf'),r.src);
+        if (r.study==='oracomputing') assert(c[4]===1883980192 && r.draftSteps===4,r.src);
+      } else if (r.src==='linsonQwen4') {
+        assert(c[0]==='DFlash2 · BF16' && c[4]===801484128 && r.draftSteps<=7);
       } else if (r.e!=='strata') {
         assert(c[1]===p.repo.split('@')[0] && c[2]===REVISIONS[p.repo],r.src);
       }
@@ -202,6 +211,27 @@ function regression() {
   deny('rtx3090','qwen27','vllm','nvm');
   deny('rtx4090','qwen4','basalt','bgnv');
   deny('rtx5090','qwen4','ada','bgnv');
+  for (const h of GPU_FAMILIES.ada) {
+    assert(enginesOf('gpu',h).includes('ada') && !enginesOf('gpu',h).includes('basalt'),h);
+    assert(EVIDENCE.some(r=>r.h===h && usableTiming(r)),h);
+  }
+  const muse4080=plan('gpu','rtx4080s','muse30','uiq2xs','llama',64,4096,true,true);
+  assert(muse4080.draft && muse4080.tps===91.29197 && muse4080.plain.tps===45.80634);
+  assert.equal(muse4080.companion[4],337532576);
+  assert.equal(muse4080.report.rows[0].ctx,32768);
+  const longMuse=plan('gpu','rtx4080s','muse30','q3k','llama',64,131072,true);
+  assert(longMuse.place==='fit' && longMuse.layout.mixed && longMuse.layout.derivedMiB===598);
+  assert.equal(longMuse.kvMode,'Q4_1 + F16');
+  assert.equal(longMuse.companion[4],337532576);
+  assert(!plan('gpu','rtx4080','muse30','q3k','llama',64,131072,true).layout);
+  assert(!plan('gpu','rtx4080s','muse30','q3k','llama',64,4096,true).layout);
+  assert.equal(EVIDENCE.filter(glimmerCache).length,159);
+  const ora=plan('gpu','rtx5060','muse30','ora25v1','llama',64,4096,true,true);
+  assert(ora.tps===49.7 && ora.plain.tps===36.5 && ora.draftBytes===1883980192);
+  assert(!plan('gpu','rtx5060','muse30','ora25v2','llama',64,4096,true,true).report);
+  assert.equal(plan('gpu','rtx4070s','muse30','st250','ada',32).tps,43.8);
+  assert.equal(plan('gpu','rtx4070ti','flash','gsiq3s','strata',64,4096,true).tps,50.2);
+  assert.equal(plan('gpu','rtx4080','flash','iq3xxs','strata',64,4096,true).tps,69.9);
   assert.equal(BLACKWELL.length,new Set(BLACKWELL).size);
   assert.deepEqual(GEFORCE50.map(h=>HW[h].mem),[8,8,8,16,12,16,16,32,32]);
   for (const h of BLACKWELL.filter(h=>h!=='spark')) {
@@ -760,7 +790,7 @@ function main(){
   artifact('audit/validation.js','// Generated with node tools/audit.cjs --write. Label, cases, median and p90 absolute percentage errors.\nconst VALIDATION = '+
     JSON.stringify(metrics,null,2)+';\nconst MEMORY_CHECK = '+JSON.stringify(memory)+';\nconst SIMPLE_VALIDATION = '+
     JSON.stringify(checks.metrics,null,2)+';\nconst CONTRIBUTOR_CHECK = '+JSON.stringify(checks.community)+
-    ';\nconst PROJECTION_CHECK = '+JSON.stringify(checks.projection)+';\n');
+    ';\nconst PROJECTION_CHECK = '+JSON.stringify(checks.projection)+';\nconst TRANSFER_CHECK = '+JSON.stringify(checks.transfer)+';\n');
   if(full) matrix(devices);
 }
 const programs = [registry,regression,blindTarget,exactDepthTest,memoryTest,validate,choicesTest,slider,matrix,main].map(fn=>fn.toString()).join('\n');

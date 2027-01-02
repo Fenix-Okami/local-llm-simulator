@@ -4,6 +4,8 @@ Hardware uses a common 30° isometric view. Engines, model providers and control
 
 ## Hardware
 
+- [GeForce RTX 4070 SUPER](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/) and [RTX 4080 SUPER](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/) have a dark finish and a flow-through fan. The original 4080 has a light metal surround. The 4070 Ti drawing uses a triple-fan Ventus cooler. Memory rates use the bus widths and transfer speeds in MSI’s [4070 SUPER](https://www.msi.com/Graphics-Card/GeForce-RTX-4070-SUPER-12G-VENTUS-2X-OC/Specification), [4070 Ti](https://www.msi.com/Graphics-Card/GeForce-RTX-4070-Ti-VENTUS-3X-12G-OC/Specification), [4080](https://www.msi.com/Graphics-Card/GeForce-RTX-4080-16GB-VENTUS-3X-OC/Specification) and [4080 SUPER](https://www.msi.com/Graphics-Card/GeForce-RTX-4080-SUPER-16G-VENTUS-3X-OC/Specification) specifications.
+
 - [RTX 5090 D 32 GB](https://www.msi.cn/Graphics-Card/GeForce-RTX-5090-D-32G-SUPRIM-SOC/Specification) uses the graphite and silver SUPRIM triple-fan cooler. The 512-bit interface at 28 Gbps gives 1,792 GB/s.
 - The [RTX PRO 2000](https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-2000/) has a compact black housing with a recessed intake. The [RTX PRO 6000 Server Edition](https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/) shows the gold-toned fins of its passive cooler.
 - [RTX PRO laptop GPUs](https://www.nvidia.com/en-us/products/workstations/professional-laptops/compare/) share an illustrative graphite workstation with gold trim. The display shows the GPU and dedicated memory. Chassis design and power limits vary by laptop.
