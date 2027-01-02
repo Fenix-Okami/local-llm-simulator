@@ -98,6 +98,8 @@ def files_of(pack, listing):
     first = pack["file"]
     count = pack.get("count", 1)
     if first:
+        if count > 1 and first.endswith("-01.basalt"):
+            return [first.removesuffix("01.basalt")+f"{i:02}.basalt" for i in range(1, count+1)]
         if count > 1:
             require(f"-00001-of-{count:05}.gguf" in first, "first shard name")
         return [first.replace("-00001-of-", f"-{i:05}-of-") for i in range(1, count+1)]

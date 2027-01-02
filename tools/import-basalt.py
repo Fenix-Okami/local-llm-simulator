@@ -14,13 +14,30 @@ import tarfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-REV = "5beaed87aca6330bf55f2500f52bad2a49e53fe9"
+REV = "c749b1a7325c7ff77ede4847ae7479bc8905ccd6"
 RUNS = "docs/community/runs/"
 CARDS = {
+    ("RTX 5050", 8): "rtx5050",
+    ("RTX 5060", 8): "rtx5060-8gb",
+    ("RTX 5060 Ti", 8): "rtx5060ti-8gb",
     ("RTX 5060 Ti", 16): "rtx5060",
+    ("RTX 5070", 12): "rtx5070-12gb",
     ("RTX 5070 Ti", 16): "rtx5070",
     ("RTX 5080", 16): "rtx5080",
     ("RTX 5090", 32): "rtx5090",
+    ("RTX 5050 Laptop GPU", 8): "laptop5050",
+    ("RTX 5060 Laptop GPU", 8): "laptop5060",
+    ("RTX 5070 Laptop GPU", 8): "laptop5070",
+    ("RTX 5070 Laptop GPU", 12): "laptop5070-12gb",
+    ("RTX 5070 Ti Laptop GPU", 12): "laptop5070ti",
+    ("RTX 5080 Laptop GPU", 16): "laptop5080",
+    ("RTX 5090 Laptop GPU", 24): "laptop5090",
+    ("RTX PRO 4000 Blackwell SFF Edition", 24): "pro4000sff",
+    ("RTX PRO 4000 Blackwell", 24): "pro4000",
+    ("RTX PRO 4500 Blackwell", 32): "pro4500",
+    ("RTX PRO 5000 Blackwell", 48): "pro5000",
+    ("RTX PRO 5000 72GB Blackwell", 72): "pro5000-72gb",
+    ("RTX PRO 6000 Blackwell Max-Q Workstation Edition", 96): "pro6000mq",
     ("RTX PRO 6000 Blackwell Workstation Edition", 96): "pro6000",
     ("GB10", 122): "spark",
     ("GB10", 120): "spark",
@@ -32,6 +49,7 @@ MODELS = {
     "Gemma-4-12B": ("gem12", {"FP8": "bf8"}),
     "Gemma-4-26B-A4B": ("gem26", {"NVFP4": "bnvfp4f8"}),
     "Gemma-4-31B": ("gem31", {"NVFP4": "bnvfp4f8"}),
+    "GLM-5.3-Flash": ("glm", {"Q4_K_XL": "convq4xl"}),
     "Inkling-2-Mini": ("ink", {"NVFP4": "bnvfp4mx8"}),
     "Mistral-5-Nano": ("nano", {"MXFP4": "bmx"}),
     "Muse-Glimmer-1.5-30B": ("muse30", {"NVFP4": "bgnv"}),
@@ -63,6 +81,22 @@ PACKS = {
     "5fccd1b8433c": ("st275", 3981), "9565b30a071c": ("st300", 4264),
     "ba3d2d89e682": ("st300", 3989), "ca467bf9451f": ("st300", 2926),
     "f3972f1490b8": ("st400", 4880), "890f5e60dede": ("st325", 4209),
+    "77a490d7998b": ("st250", 4807), "8eb229d3ed13": ("st300", 2687),
+    "c9b514dc202a": ("st275", 2237), "f5dd990c999f": ("st275", 4013),
+    "04d08a72d8bc": ("bnvfp4dq6k", None), "45b8879f13f0": ("bnvfp4dq6k", None),
+    "2e806e368a76": ("bnvfp4dq8", 3335), "ec8a3264373e": ("bnvfp4dq8", 4788),
+    "43d66601fbfe": ("bnvfp4dq6k", 2598), "69861822ede6": ("bnvfp4dq6k", 2598),
+    "9be456871e4c": ("bnvfp4dq6k", 2463), "e071296980d7": ("bnvfp4dq6k", 1752),
+    "e100d3943fa6": ("bnvfp4dq6k", None),  # explicit DQ6_K in the record
+    # Submission text distinguishes the 1214 checkpoint from 1017.
+    "0676d63ffcfb": ("st325", 4210), "f137559f7f46": ("bmx", 2717),
+    "330de1a7c446": ("buiq1m", 2971), "d20b59b4adb4": ("buiq1m", 2971),
+    "1e9bbd030873": ("biq2e8", 2917),
+    "1a09bd24ec19": ("bnvfp4dq8", 4238), "4c79a41350d6": ("st275", 5451),
+    "0346afc12da9": ("st400", 5591), "866a5c1ff277": ("st300", 5591),
+    "3098aa2681db": ("st250", 4935), "357ac636350e": ("st250", 4935),
+    "075b0924c3b3": ("st300", 5776), "ae86ffbcb555": ("st300", 5269),
+    "f53dd225ce42": ("st300", 5913),
 }
 # These rows have a supported architecture and nominal precision but the
 # author identifies another checkpoint or recipe in the accompanying PR.
@@ -74,17 +108,22 @@ EXCLUDE = {
     "cf64d65f3a97": 2630, "cf714e25317b": 3703, "d9b5968260f6": 4318,
     "df6c655f44b7": 679, "e3593ee55d08": 2210, "e59074a816d6": 2132,
     "e9d9f84496d1": 4038,
+    "0a67370cd52a": 3564, "5fe37d99a7ed": 3684, "69c2b061375e": 3185,
+    "82d7169a9ccc": 2909, "97a4fd525d73": 1846, "dd96a0a9a8be": 3639,
+    "dd65e0d96129": 2736,
+    "20903085a319": 5113, "427a38e2d94b": 5773, "e6c6a5adfcea": 5037,
+    "d0061816b232": 5863,  # modified STQ drafter
 }
 DIFFERENT = re.compile(r"swift|unbound|abliter|heretic|uncensor|distill|fine[- ]?tune|lora\b|"
                        r"pi-agent|gsq-rco|huihui|alternate pack|RadixArk|GX10", re.I)
 
 
-def read(source):
+def read(source, revision=REV):
     if source:
         for f in (source / RUNS).glob("*/*.json"):
             yield f.parent.name, f.stem, json.loads(f.read_bytes())
         return
-    url = f"https://codeload.github.com/jesdga95/basalt/tar.gz/{REV}"
+    url = f"https://codeload.github.com/jesdga95/basalt/tar.gz/{revision}"
     with urllib.request.urlopen(url, timeout=90) as res:
         archive = io.BytesIO(res.read())
     with tarfile.open(fileobj=archive, mode="r:gz") as tar:
@@ -94,7 +133,7 @@ def read(source):
                 yield path.parent.name, path.stem, json.load(tar.extractfile(entry))
 
 
-def extract(rows):
+def extract(rows, *, historical=False):
     counts = collections.Counter()
     collected = []
     for slug, key, r in sorted(rows):
@@ -125,16 +164,23 @@ def extract(rows):
         # Each fixture is a separate decode, not a 16K or 64K chat.
         # Only the conversation fixture contributes to the main number.
         assert r["decode_conv_tps"] > 0 and r["decode_prose_tps"] > 0
-        assert r["draft_len_conv"] > 0 and r["draft_len_prose"] > 0
         assert re.fullmatch("[0-9a-f]{7,40}", r["commit"])
-        assert 0 <= r["accept_conv_pct"] <= 100
+        if model == "glm":
+            # GLM's default is --spec 0. An unreported acceptance rate
+            # cannot be interpreted as zero percent on a drafted run.
+            assert "--spec" not in r["engine_args"] and "accept_conv_pct" not in r
+        else:
+            assert r["draft_len_conv"] > 0 and r["draft_len_prose"] > 0
+            assert 0 <= r["accept_conv_pct"] <= 100
         counts["used"] += 1
         collected.append([slug, key, h, model, f, r["quant"], r["submitter"], r["date"],
                           r.get("engine_version", ""), r["commit"], r["os"], r["ram_gib"],
                           card["power_w"], r["kv"], r["decode_conv_tps"], r["decode_prose_tps"],
-                          r["accept_conv_pct"], r.get("ssd_experts", 0), pr])
-    assert sum(counts.values()) == 807 and len({r[1] for r in collected}) == len(collected)
-    assert set(PACKS).issubset({r[1] for r in collected})
+                          r.get("accept_conv_pct"), r.get("ssd_experts", 0), pr])
+    assert sum(counts.values()) == (807 if historical else 951)
+    assert len({r[1] for r in collected}) == len(collected)
+    if not historical:
+        assert set(PACKS).issubset({r[1] for r in collected})
     print(dict(counts))
     return collected
 

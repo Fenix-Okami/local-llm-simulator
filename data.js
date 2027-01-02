@@ -123,16 +123,45 @@ const SRC = {
   buy:   ['Adrian Collier, local AI buying list, Dec 2026', 'https://adriancollier.com/articles/what-should-you-buy-to-run-local-ai-at-home-in-december-2026-every-gpu-and-every-box-from-240-to-22-299']
 };
 
+// VRAM variants, laptop GPUs and lower-power workstation editions have
+// separate device IDs. System RAM and clock speeds are not device IDs.
+const GPU_FAMILIES = {
+  overview:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],
+  desktop:['rtx5050','rtx5060-8gb','rtx5060ti-8gb','rtx5060','rtx5070-12gb','rtx5070','rtx5080','rtx5090'],
+  laptop:['laptop5050','laptop5060','laptop5070','laptop5070-12gb','laptop5070ti','laptop5080','laptop5090'],
+  pro:['pro4000sff','pro4000','pro4500','pro5000','pro5000-72gb','pro6000mq','pro6000']
+};
+const geforceSpec = 'https://www.nvidia.com/en-us/geforce/graphics-cards/compare/';
+const laptopSpec = 'https://www.nvidia.com/en-us/geforce/laptops/50-series/';
+const proSpec = sku => 'https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-'+sku+'/';
 // mem: total GiB, use: GiB available before model buffers, bw: memory bandwidth GB/s
+const rtx = (n,mem,bw,spec=geforceSpec,p='') => ({n:'RTX '+n,v:'NVIDIA',mem,use:mem,bw,spec,p});
 const HW = {
   rtx3060:{n:'RTX 3060',      v:'NVIDIA',mem:12, use:12, bw:360, p:'$357 used'},
-  rtx5060:{n:'RTX 5060 Ti',   v:'NVIDIA',mem:16, use:16, bw:448, p:'$799 new'},
-  rtx5070:{n:'RTX 5070 Ti',   v:'NVIDIA',mem:16, use:16, bw:896, p:'$1,325 used'},
-  rtx5080:{n:'RTX 5080',      v:'NVIDIA',mem:16, use:16, bw:960, p:'about $2,200'},
+  rtx5050:rtx('5050',8,320),
+  'rtx5060-8gb':rtx('5060',8,448),
+  'rtx5060ti-8gb':rtx('5060 Ti 8 GB',8,448),
+  rtx5060:rtx('5060 Ti',16,448,geforceSpec,'$799 new'),
+  'rtx5070-12gb':rtx('5070',12,672),
+  rtx5070:rtx('5070 Ti',16,896,geforceSpec,'$1,325 used'),
+  rtx5080:rtx('5080',16,960,geforceSpec,'about $2,200'),
   rtx3090:{n:'RTX 3090',      v:'NVIDIA',mem:24, use:24, bw:936, p:'$1,700 used'},
   rtx4090:{n:'RTX 4090',      v:'NVIDIA',mem:24, use:24, bw:1008,p:'$3,182 used'},
-  rtx5090:{n:'RTX 5090',      v:'NVIDIA',mem:32, use:32, bw:1792,p:'$6,546 used',ssd:14},
-  pro6000:{n:'RTX PRO 6000',  v:'NVIDIA',mem:96, use:96, bw:1792,p:'$16,290'},
+  rtx5090:{...rtx('5090',32,1792,geforceSpec,'$6,546 used'),ssd:14},
+  laptop5050:rtx('5050 Laptop',8,384,laptopSpec),
+  laptop5060:rtx('5060 Laptop',8,384,laptopSpec),
+  laptop5070:rtx('5070 Laptop 8 GB',8,384,laptopSpec),
+  'laptop5070-12gb':rtx('5070 Laptop 12 GB',12,384,laptopSpec),
+  laptop5070ti:rtx('5070 Ti Laptop',12,672,laptopSpec),
+  laptop5080:rtx('5080 Laptop',16,896,laptopSpec),
+  laptop5090:rtx('5090 Laptop',24,896,laptopSpec),
+  pro4000sff:rtx('PRO 4000 SFF',24,432,proSpec('4000-sff')),
+  pro4000:rtx('PRO 4000',24,672,proSpec('4000')),
+  pro4500:rtx('PRO 4500',32,896,proSpec('4500')),
+  pro5000:rtx('PRO 5000 48 GB',48,1344,proSpec('5000')),
+  'pro5000-72gb':rtx('PRO 5000 72 GB',72,1344,proSpec('5000')),
+  pro6000mq:rtx('PRO 6000 Max-Q',96,1792,proSpec('6000-max-q')),
+  pro6000:rtx('PRO 6000',96,1792,proSpec('6000'),'$16,290'),
   rx7900: {n:'RX 7900 XTX',   v:'AMD',   mem:24, use:24, bw:960, p:'$1,275 used'},
   r9700:  {n:'Radeon R9700',  v:'AMD',   mem:32, use:32, bw:640, p:'from $1,900'},
   b70:    {n:'Arc Pro B70',   v:'Intel', mem:32, use:32, bw:608, p:''},
@@ -246,7 +275,7 @@ const TYPES = {
   cpu: {n:'RAM and CPU only',d:'No graphics card',dev:['ddr4','ddr5','xeon','epyc'],eng:['llama','ik','ollama','colibri','mag','infer'],g:['Fits fully in RAM','Spills onto the SSD','Will not fit'],ram:64,rams:[16,32,64,96,128],home:['ddr5','llama','q36']},
   box: {n:'AI mini PCs',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ik','ollama','vllm','strata','basalt','maya','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
   mac: {n:'Mac',d:'Apple silicon',dev:['m4pro','m5pro','m4max','m5max','m3u','m5u'],eng:['mlx','omlx','llama','ollama','pulsar','strata','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['m5max','omlx','qwen4']},
-  gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],eng:['llama','ik','ollama','vllm','exl','strata','basalt','ada','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}
+  gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:[...new Set(Object.values(GPU_FAMILIES).flat())],eng:['llama','ik','ollama','vllm','exl','strata','basalt','ada','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}
 };
 const PICK = ['gem12','oss20','gem26','ink','qwen27','muse30','gem31','q36','qwen4','nano','oss120','flash','mflash','glm','ds41','glm54','kimi'];
 const name = h => (HW[h] || DEV[h]).n;
@@ -262,7 +291,7 @@ const ABOUT = {
   xeon:'Two older server CPUs. Slow next to a graphics card, but with room for big mixtures.',
   epyc:'Twelve memory channels make it faster than both AI mini PCs here, with three times the memory.',
   rtx3060:'The cheapest card here. It holds small models fully, and bigger mixtures run with help from system RAM.',
-  rtx5060:'A new chip that reads NVFP4 natively, with the slowest memory of the RTX 50 cards here.',
+  rtx5060:'The 16 GB 5060 Ti reads NVFP4 directly. Its 8 GB counterpart has a separate profile.',
   rtx5070:'The same 16 GB as the 5060 Ti, with memory that is twice as fast.',
   rtx5080:'Only a little faster than the 5070 Ti for this job, with the same 16 GB.',
   rtx3090:'Old, but 24 GB of fast memory keeps it popular. It cannot use FP8 or NVFP4.',

@@ -12,7 +12,7 @@ const link = k => external(SRC[k][1], SRC[k][0]);
 const repoBase = 'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/';
 const auditLink = external(repoBase+'AUDIT.md','Methods and validation');
 const hot = self.claude?.hot;
-const S = {t:'gpu', h:'rtx4090', m:'qwen27', e:'llama', ram:64, depth:4096,
+const S = {t:'gpu', h:'rtx4090', family:'overview', m:'qwen27', e:'llama', ram:64, depth:4096,
   goal:'balanced', simple:true, allowDraft:false, bits:4, autoBits:true, view:'chart', tab:'quant', b:'all', pin:null, force:null,
   os:/Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux',
   motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
@@ -405,8 +405,8 @@ function sourceSummary(p) {
 function memory(p) {
   $('memBar').parentElement.hidden = !p.need;
   if (!p.need) return;
-  const fast = Math.min(p.fast,p.need), host = Math.min(p.need-fast,p.second);
-  const amounts = [fast,host,Math.max(0,p.need-fast-host),Math.max(0,p.fast-p.need)];
+  const fast = Math.min(p.fast,p.need-(p.kvResident?p.kvHost:0)), host = Math.min(p.need-fast,p.second);
+  const amounts = [fast,host,Math.max(0,p.need-fast-host),Math.max(0,p.fast-fast)];
   const labels = [S.t==='gpu'?'Card':S.t==='cpu'||S.t==='ssd'?'RAM':'Shared','RAM',p.place==='no'?'Short':'SSD','Free'];
   const colors = ['--c','--a','--r','--d'];
   $('memBar').innerHTML = amounts.map(x=>`<i style="flex-basis:${100*x/Math.max(p.fast,p.need)}%"${x<.001?' hidden':''}></i>`).join('');
@@ -465,8 +465,10 @@ function result() {
   const head = (art,kind,title,facts) => `${art}<div><small>${kind}</small><b>${esc(title)}</b><small>${facts.filter(Boolean).join(' · ')}</small></div>`;
   const capacityText = S.simple && (H && p.place==='fit' || H?.uni) ? '' :
     S.t==='gpu' || !H ? p.ram+' GB RAM'+(S.simple?' reference':'') : '';
-  $('hH').innerHTML = head(Art.svg(S.h),'Hardware',n,[H ? H.mem+' GB' : '',capacityText,(H || DEV[S.h]).bw+' GB/s']);
+  $('hH').innerHTML = head(Art.svg(S.h),'Hardware',n,[H ? H.mem+' GB' : '',capacityText,
+    (H || DEV[S.h]).bw+' GB/s',H?.spec && external(H.spec,'Specs')]);
   $('tH').textContent = p.need ? `${gib(p.need)} budget for ${gib(p.weights)} of weights, ${gib(p.kv)} of ${p.kvMode?p.kvMode+' ':''}cache and ${gib(p.reserve)} of runtime space.${p.kvHost?' The cache includes '+gib(p.kvHost)+' in host memory.':''}${p.table?' Another '+gib(p.table)+' of lookup data loads on demand.':''}` : ABOUT[S.h];
+  if (!p.need && !ABOUT[S.h] && H) $('tH').textContent=H.n+' with '+H.mem+' GB of dedicated graphics memory.';
   if (S.simple && p.need) {
     $('tH').textContent=`Estimated at 4K · ${gib(p.need)} including weights, cache and runtime.`+
       (p.table?' Another '+gib(p.table)+' loads on demand.':'')+
@@ -477,6 +479,8 @@ function result() {
   }
   if (p.staged) $('tH').textContent+=' Text only. Vision uses '+gib(p.staged)+' of host memory.'+
     (p.draft?'':' The bundled drafter stays unloaded.');
+  if (p.hostEmbedding) $('tH').textContent+=' The token embedding needs another '+gib(p.hostEmbedding)+
+    ' of pinned system RAM.'+(p.kvResident?' Each generated token reads '+gib(p.kvHost)+' of cache over PCIe.':'');
   memory(p);
   $('hE').innerHTML = head(Art.svg(S.e),'Engine',E.n,[external(releaseURL(S.e),versionOf(S.e)),q && supportLevel(S.e,S.m,p.f)]);
   $('tE').innerHTML = (p.f ? `${gbs(p.size)} · ${fileLinks(p)} · ${openTab('setup','Setup')}` : openTab('support','Check compatibility'))+
@@ -858,10 +862,10 @@ function projectionDetails(p) {
   const y=p.prediction;
   if (!y?.peers) return '';
   const rows=y.peers.map(x=>`<tr><td><a href="${esc(setupLink(x,{tab:'src'},''))}">${esc(name(x.h))}</a></td><td>${x.n}</td>
-      <td>${exact(x.tps)}</td><td>${HW[x.h].bw}</td><td>${reportedRate(x.tps*HW[p.h].bw/HW[x.h].bw)}</td></tr>`).join('');
+      <td>${exact(x.tps)}</td><td>${HW[x.h].mem}</td><td>${HW[x.h].bw}</td><td>${reportedRate(x.tps*draftScale(p,x))}</td></tr>`).join('');
   return `<h3>Estimated chat speed with drafting</h3>
-    <p class="lead">We scaled each card’s measured chat median by the memory bandwidth ratio, using ${HW[p.h].bw} GB/s for the ${name(p.h)}. The median projection is ${reportedRate(y.tps)} tok/s. The separate estimate without drafting is ${esc(fmt(y.base))} tok/s. Choose a card to open its original runs.</p>
-    <div class="wrap"><table class="tb"><thead><tr><th>Reference GPU</th><th>Contributors</th><th>Chat tok/s</th><th>GB/s</th><th>Projection tok/s</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <p class="lead">We scaled each card’s measured chat median for the ${name(p.h)} (${HW[p.h].mem} GB, ${HW[p.h].bw} GB/s). ${p.place==='fit'?'The weights fit, so we used relative memory bandwidth.':'The weights spill into system memory, so the projection accounts for both GPU bandwidth and VRAM capacity.'} The median projection is ${reportedRate(y.tps)} tok/s. Without drafting we estimate ${esc(fmt(y.base))} tok/s. Choose a card to open its original runs.</p>
+    <div class="wrap"><table class="tb"><thead><tr><th>Reference GPU</th><th>Contributors</th><th>Chat tok/s</th><th>VRAM GB</th><th>GB/s</th><th>Projection tok/s</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function reports() {
   const same = byDeviceModel.get(S.h+'/'+S.m)||[];
@@ -971,7 +975,7 @@ function steps() {
   const docs = external(docsURL(e),'compatibility guide');
   const pack = PACK[m][f], list = [];
   const parts=pack ? weightParts(pack) : [];
-  const files=parts.length>1 ? `<details class="parts"><summary>All ${parts.length} GGUF shards</summary>
+  const files=parts.length>1 ? `<details class="parts"><summary>All ${parts.length} ${pack.file.endsWith('.basalt')?'Basalt parts':'GGUF shards'}</summary>
     ${parts.map(file=>external(fileURL({...pack,file}),file.split('/').pop())).join('')}</details>` : '';
   if (place==='no') return {lead:cur.reason+' '+openTab('support','Check alternatives'),
     list:files ? [['Weight files for reference',fileLinks(cur,true),null,files]] : []};
@@ -1002,7 +1006,7 @@ function steps() {
   const id = REVISIONS[pack.repo];
   const draft = e==='pulsar' ? ' Its installer also fetches '+external(draftURL(m),PULSAR_DRAFT[m][0])+' ('+gbs(cur.draftBytes/1e9)+').' : '';
   const info = [fileLinks(cur,true)+'.',branch && !/^[0-9a-f]{40}$/.test(branch) ? 'Branch '+esc(branch)+'.' : '',
-    pack.count>1 ? 'Keep all '+pack.count+' weight shards together.' : '',
+    pack.count>1 ? (pack.file.endsWith('.basalt') ? 'Keep both Basalt files in one directory. Open part 1 and Basalt will load part 2 automatically.' : 'Keep all '+pack.count+' weight shards together.') : '',
     pack.target==='ds41f-mxfp4' ? 'Allow about 935 GiB while the DwarfStar script merges the nine shards into one GGUF.' : '',
     pack.mix ? esc(pack.mix)+'.' : '',
     pack.manual===e ? 'The engine lists this family, but the built-in installer omits this branch. Use only with a matching local loader.' : '',
@@ -1049,6 +1053,14 @@ function steps() {
     blob?'Use Ollama to fetch the GGUF and locate it in the local store. Confirm that the printed path ends with sha256-'+pack.blob+' and is readable. Keep the same shell open to run llama.cpp directly.' :
     e==='ollama'?'Tags may change. Check the registry before downloading.':'Match the file and precision in the project installer.';
   list.push(['Get '+label,info+' '+tool,download,files]);
+  const glmPack=pack.convert===true && m==='glm' && ['basalt','ada'].includes(e);
+  const convertedPath=`"${root}/glm-5.3-flash.basalt"`;
+  if (glmPack) {
+    const doc=external(docsURL(e,'docs/models/glm-5-3-flash.md'),'GLM conversion guide');
+    list.push(['Convert the GGUF shards',
+      `Run the download, conversion and server commands from the ${versionOf(e)} source checkout. The converter finds all parts beside the first one. Keep space for both the GGUFs and the converted file. Verify the pack with the ${doc}.`,
+      `${win?'python':'python3'} tools/convert/convert.py --gguf ${path} --out ${convertedPath}`]);
+  }
   if (pack.convert==='colibri') {
     const source=m==='qwen27'?'qwen36':m==='ink'?'inkling':'qwen38';
     const doc=external(docsURL(e,'docs/'+source+'.md'),'conversion guide');
@@ -1082,6 +1094,7 @@ function steps() {
   const cacheRows = cacheReport?.rows || [];
   const kvArgs=cur.layout ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() : '';
   const kvHint = kvArgs ? 'The command uses the tested K and V types with flash attention.' :
+    cur.hostEmbedding ? 'The INT8 cache uses 33 KiB per position. '+(cur.kvResident?'The first '+cur.kvResident.toLocaleString('en-US')+' positions stay on the GPU. The rest use host RAM.':'The cache stays on the GPU.') :
     cur.kvMode==='INT8' ? 'Choose --kv int8.'+(cur.kvHost?' Use --kv-streaming on --kv-resident 32768 on a native installation. WSL keeps the cache in VRAM.':'') :
     cacheReport?.kvType ? 'The benchmark used '+esc(cacheReport.kvType)+' KV. Check the K and V settings in the report before comparing speeds.' : '';
   const cacheSizes = cacheRows.map(r=>r.expertMiB).filter(Boolean);
@@ -1093,8 +1106,12 @@ function steps() {
   const ds4Slots=cacheRows[0]?.slots;
   const ds4Stream=place==='ssd' ? ' --ssd-streaming'+(ds4Slots?' --ssd-streaming-cache-experts '+ds4Slots:'') : '';
   const nativeKV=cur.report?.rows[0].kv;
-  const basaltKV=['int8','fp8','fp16'].includes(nativeKV) && cur.report.rows.every(r=>r.kv===nativeKV) ? ' --kv '+nativeKV : '';
-  const museArgs=cur.staged?' --vision dynamic --spec '+(cur.draft?'16':'0'):'';
+  const basaltKV=cur.hostEmbedding ? ' --kv int8'+(cur.kvResident?' --kv-resident '+cur.kvResident:'') :
+    ['int8','fp8','fp16'].includes(nativeKV) && cur.report.rows.every(r=>r.kv===nativeKV) ? ' --kv '+nativeKV : '';
+  const embeddedArgs=(cur.staged?' --vision dynamic':'')+
+    (cur.embeddedDraft?' --spec '+(cur.draft?'16':'0'):'');
+  const basaltStart=glmPack ? `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${convertedPath} --max-context ${depth} --spec 0` :
+    `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${embeddedArgs}`;
   const start = {
     llama:`llama serve -m ${path}${table} -c ${depth} -np 1${S.t==='cpu'||S.t==='ssd'?' --device none':''}${kvArgs}${draftArgs}${cur.tuned || (place==='ssd' && S.t!=='ssd')?' --moe-cache-fit':''}`,
     ik:`llama-server -m ${path} -c ${depth}`,
@@ -1103,8 +1120,7 @@ function steps() {
     mlx:`mlx_lm.server --model ${path} --port 8080`,
     pulsar:'./pulsar serve --model '+pulseID+(f==='m4text'?' --language-only':''),
     strata:qwenDFlash && cur.companion?.[0]==='DFlash2'?'strata launch --drafting dflash2':'strata launch',
-    basalt:pack.convert?'':`${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${museArgs}`,
-    ada:pack.convert?'':`${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${museArgs}`,
+    basalt:basaltStart, ada:basaltStart,
     maya:win?'START-MAYA.bat launch':'./maya.sh launch',
     colibri:'colibri launch',
     infer:`inferssd serve -m ${path}${table}`,
@@ -1130,7 +1146,8 @@ function steps() {
     cur.staged?'This text budget uses '+external(docsURL(e,'docs/models/museglimmer.md'),'dynamic vision staging')+' and leaves the bundled 1.74 GiB drafter off.':
     'For base timings, disable drafting if the runtime enables it by default.';
   list.push(['Start the model',[tips[e],`Set a ${depth.toLocaleString('en-US')}-token window. ${note}`,cacheHint,kvHint,
-    place==='ram'?'Check how many layers or experts land in host RAM.':place==='ssd'?'Cold reads can be much slower than warm runs.':''].filter(Boolean).join(' '),pack.patch || pack.manual===e || pack.convert || (m==='q36' && ['ada','basalt'].includes(e))?'':start]);
+    cur.hostEmbedding?'Allow 2.4 GiB of pinned RAM for the '+external(docsURL(e,'docs/models/qwen38-27b.md'),'token embedding')+'.':
+    place==='ram'?'Check how many layers or experts land in host RAM.':place==='ssd'?'Cold reads can be much slower than warm runs.':''].filter(Boolean).join(' '),pack.patch || pack.manual===e || (pack.convert && !glmPack) || (m==='q36' && ['ada','basalt'].includes(e))?'':start]);
   const trial=cacheTrial();
   if (trial) list.push(['Optional expert cache trial',trial+' Stop the previous server first. Check the cache size in the startup log and compare the same prompts after warmup.',start+' --moe-cache-fit']);
   const port = {llama:8080,ik:8080,ollama:11434,vllm:8000,mlx:8080}[e];
@@ -1275,7 +1292,14 @@ function render() {
   recompute();
   const T=TYPES[S.t];
   fill('t1',Object.keys(TYPES),S.t,k=>btn(k,false,Art.svg(k),two(TYPES[k].n,TYPES[k].d)));
-  fill('t2',T.dev,S.h,k=>btn(k,false,Art.svg(k),two(name(k).replace(/^Mac /,''),DEV[k]?DEV[k].mem:HW[k].mem+' GB')));
+  const gpu=S.t==='gpu';
+  // A shared link or report may select a device outside the visible family.
+  if (gpu && !GPU_FAMILIES[S.family]?.includes(S.h))
+    S.family=Object.keys(GPU_FAMILIES).find(key=>GPU_FAMILIES[key].includes(S.h));
+  $('gpuFamily').hidden=!gpu;
+  $('gpuFamily').value=S.family;
+  fill('t2',gpu?GPU_FAMILIES[S.family]:T.dev,S.h,k=>btn(k,false,Art.svg(k),
+    two(name(k).replace(/^Mac /,'').replace(/ \d+ GB$/,''),DEV[k]?DEV[k].mem:HW[k].mem+' GB')));
   const ram=T.rams && !DEV[S.h]?.ram;
   $('mode').setAttribute('aria-expanded',String(!S.simple));
   $('advanced').hidden=S.simple;
@@ -1316,11 +1340,21 @@ function render() {
   trace(true);
 }
 click('t1',k=>k!==S.t && setType(k));
-click('t2',k=>{
+function setDevice(k) {
   const options=ramOptions(S.t,k);
   const ram=options.includes(S.ram)?S.ram:options.includes(TYPES[S.t].ram)?TYPES[S.t].ram:options[0];
   settle({h:k,ram,...(k==='spark'?{os:'linux'}:{})});
-});
+}
+click('t2',setDevice);
+$('gpuFamily').onchange=()=>{
+  S.family=$('gpuFamily').value;
+  const cards=GPU_FAMILIES[S.family];
+  if (cards.includes(S.h)) return render();
+  const modelNumber=h=>name(h).match(/\d{4}(?: Ti)?/)?.[0];
+  const similar=cards.filter(h=>modelNumber(h)===modelNumber(S.h));
+  const defaults={overview:'rtx4090',desktop:'rtx5070-12gb',laptop:'laptop5090',pro:'pro6000'};
+  setDevice(similar.find(h=>HW[h].mem===HW[S.h].mem) || similar[0] || defaults[S.family]);
+};
 click('ram',k=>settle({ram:+k}));
 $('mode').onclick=()=>{ S.simple=!S.simple; render(); };
 click('depth',k=>{ S.depth=+k; render(); });

@@ -17,7 +17,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ISSUE = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/issues/(\d+)(?:#issuecomment-(\d+))?")
 ARCHIVE = re.compile(r"https://github\.com/(Niko1221/Strata|JustVugg/colibri)/blob/(v[\d.]+)/(docs/(?:bench-results/[\w./-]+|qwen(?:36|38)\.md))(?:#[\w-]+)?")
-PINNED = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/blob/([0-9a-f]{40})/([\w./-]+\.(?:md|csv|json|txt|log))")
+PINNED = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/blob/([0-9a-f]{40})/([\w./-]+\.(?:md|csv|jsonl?|txt|log))")
 RANGE = re.compile(r"L(\d+)(?:-L(\d+))?")
 FIELDS = ("Generation tok/s", "Range low", "Range high", "Prefill tok/s", "Prose tok/s")
 

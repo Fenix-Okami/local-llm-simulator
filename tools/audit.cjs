@@ -69,7 +69,10 @@ function registry() {
     if (p.file && p.count>1) {
       const parts=weightParts(p);
       assert(parts[0]===p.file && parts.length===p.count && new Set(parts).size===p.count);
-      assert(parts.every(file=>file.endsWith('-of-'+String(p.count).padStart(5,'0')+'.gguf')));
+      if (p.file.endsWith('.basalt')) {
+        assert.equal(p.count,2);
+        assert.equal(parts[1],p.file.replace(/-01\.basalt$/,'-02.basalt'));
+      } else assert(parts.every(file=>file.endsWith('-of-'+String(p.count).padStart(5,'0')+'.gguf')));
     }
     if (p.paired) assert(p.extra && weightParts(p).length===1);
     if (p.kl!=null) assert(p.kl>=0 && QUALITY_SOURCES[p.study||p.m] &&
@@ -126,7 +129,7 @@ function registry() {
   for (const r of FIELD_NOTES) {
     assert(PACK[r.m][r.f].engines.includes(r.e) && SRC[r.src]);
     if (!r.other) assert(r.h && formatsOf(r.e,r.m,r.h).includes(r.f) && DEPTHS[r.min] &&
-      ramOptions(keyOf(r.h),r.h).includes(r.ram));
+      (r.ram==null || ramOptions(keyOf(r.h),r.h).includes(r.ram)));
     else assert(!r.caution);
     notes.push([ENG[r.e].n,MODELS[r.m].n,r.m+'/'+r.f,r.other||name(r.h),r.ram,r.min,
       !!r.caution,r.note,SRC[r.src][1],r.setup && SRC[r.setup][1]]);
@@ -180,6 +183,30 @@ function regression() {
   deny('rtx3090','qwen27','vllm','nvm');
   deny('rtx4090','qwen4','basalt','bgnv');
   deny('rtx5090','qwen4','ada','bgnv');
+  assert.equal(BLACKWELL.length,new Set(BLACKWELL).size);
+  assert.deepEqual(GEFORCE50.map(h=>HW[h].mem),[8,8,8,16,12,16,16,32]);
+  for (const h of BLACKWELL.filter(h=>h!=='spark')) {
+    assert(HW[h].spec.startsWith('https://www.nvidia.com/') && HW[h].bw>0,h);
+    assert(enginesOf('gpu',h).includes('basalt') && !enginesOf('gpu',h).includes('ada'),h);
+    assert(EVIDENCE.some(r=>r.community && r.h===h),h+' has no matching community submission');
+  }
+  const quasar=(h,depth,draft)=>plan('gpu',h,'qwen27','bquasarnvfp4','basalt',64,depth,draft);
+  const laptop=quasar('laptop5090',4096,false), laptopDraft=quasar('laptop5090',4096,true);
+  assert.equal(laptop.tps,37.8);
+  assert.equal(laptopDraft.tps,110.55);
+  assert(laptop.hostEmbedding===2.4 && laptop.weights===14 && laptopDraft.weights===16);
+  assert.equal(laptop.size,laptopDraft.size);
+  assert(laptopDraft.kv===33*1024*4096/GiB && laptopDraft.place==='fit');
+  assert.equal(quasar('rtx5080',4096,false).place,'no');
+  assert.equal(quasar('laptop5090',131072,true).tps,86.6);
+  const streamed=quasar('laptop5090',262144,false), streamedDraft=quasar('laptop5090',262144,true);
+  assert(streamed.tps===4.7 && streamed.kvResident===196608 && streamed.kvHost===2.0625);
+  assert(streamedDraft.tps===5.1 && streamedDraft.kvResident===131072 && streamedDraft.kvHost===4.125);
+  assert(traffic(streamed).host>0 && streamed.place==='ram' && streamedDraft.place==='ram');
+  const glmSingle=plan('gpu','rtx5080','glm','convuiq1s','basalt',64,4096,true,true);
+  assert(glmSingle.tps===15.22 && !glmSingle.draft && glmSingle.manual);
+  const glmConverted=plan('gpu','rtx5090','glm','convq4xl','basalt',64,4096,true,true);
+  assert(glmConverted.tps===23.3 && glmConverted.report.prose===25.7 && !glmConverted.draft);
   assert.equal(plan('gpu','rtx4090','ds41','st225','ada',64).place,'ssd');
   assert.equal(plan('gpu','rtx4090','flash','bq8','ada',64).place,'ssd');
   const glimmer=plan('gpu','rtx5060','muse30','st350','basalt',64,4096,true,true);
@@ -339,8 +366,8 @@ function regression() {
 // In particular, hide both the measured speed and any test-specific tuning.
 // The GB10 stress test overrides the free memory and context of its allocation.
 function blindTarget(x) {
-  const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional,staged,embeddedDraft}=x;
-  return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional,staged,embeddedDraft};
+  const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,kvStride,kvResident,kvHost,conditional,staged,embeddedDraft,hostEmbedding,draftBytes}=x;
+  return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,kvStride,kvResident,kvHost,conditional,staged,embeddedDraft,hostEmbedding,draftBytes};
 }
 function exactDepthTest() {
   // Check that every otherwise eligible source row is reachable through the
@@ -370,7 +397,7 @@ function exactDepthTest() {
       if (r.community) {
         assert(r.hostGiB && !r.ram && plans.every(x=>x.place!=='fit'),r.src);
         const simple=plan(t,r.h,r.m,r.f,r.e,preferred,4096,true,true);
-        assert(allReportRows(simple.assisted).includes(r),r.src);
+        assert(allReportRows(r.draft?simple.assisted:simple.plain).includes(r),r.src);
         continue;
       }
       // Some tests forced experts onto the CPU when the weights fit on the

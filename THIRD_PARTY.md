@@ -1,6 +1,6 @@
 # Third-party notices
 
-[Basalt community benchmarks](https://github.com/jesdga95/basalt/tree/5beaed87aca6330bf55f2500f52bad2a49e53fe9/docs/community/runs) are reproduced in part, filtered and reformatted in `basalt-runs.js` and the audit exports. The individual authors and their original submissions are cited in the simulator and in [reports.csv](audit/reports.csv).
+[Basalt community benchmarks](https://github.com/jesdga95/basalt/tree/c749b1a7325c7ff77ede4847ae7479bc8905ccd6/docs/community/runs) are reproduced in part, filtered and reformatted in `basalt-runs.js` and the audit exports. The individual authors and their original submissions are cited in the simulator and in [reports.csv](audit/reports.csv).
 
 MIT License
 

@@ -16,7 +16,8 @@ function simpleMatrix(devices) {
     assert(!run.peak && !run.laptop && (!run.limitGiB || run.limitGiB>=HW[run.h]?.use) && run.work!=='structured',run.src);
     eligible.add(tupleKey(run));
     if (!run.community) continue;
-    assert(BLACKWELL.includes(run.h) && run.e==='basalt' && run.draft && run.prose>0 && run.hostGiB>0,run.src);
+    assert(BLACKWELL.includes(run.h) && run.e==='basalt' && run.prose>0 && run.hostGiB>0,run.src);
+    assert.equal(run.draft,run.m!=='glm',run.src);
     assert(SRC[run.src][1].includes('/'+BASALT_COMMIT+'/docs/community/runs/') && !original.has(run.id));
     original.set(run.id,run);
   }
@@ -94,7 +95,7 @@ function simpleMatrix(devices) {
             assert.equal(p.tps,medianOfStudies,key);
             assert.equal(p.report.n,byStudy.size,key);
             if (p.report.rows.some(r=>r.community)) {
-              assert(p.report.rows.every(r=>r.community) && p.draft,key);
+              assert(p.report.rows.every(r=>r.community && r.draft===p.draft),key);
               assert.equal(p.report.prose,median([...byStudy.values()].map(rs=>median(rs.map(r=>r.prose)))),key);
             }
           } else {
@@ -269,7 +270,7 @@ function checkDraftProjection(plans) {
     'Low','High','Absolute % error','Reference devices','Reference medians','Reports CSV rows','Reference reports CSV rows']];
   const errors=[];
   for (const p of plans) {
-    if (!p.report.rows.every(r=>r.community)) continue;
+    if (!p.report.rows.every(r=>r.community && r.draft)) continue;
     const t={...allocation(p.t,p.h,p.m,p.f,p.e,referenceRam(p.t,p.h),4096,p.embeddedDraft),simple:true};
     const y=draftProjection(t,{});
     if (!y) continue;

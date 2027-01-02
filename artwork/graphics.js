@@ -31,7 +31,7 @@
   const inscription = (x, y, name, size, color = '#e8e8e5') =>
     `<text x="${x}" y="${y}" fill="${color}" font-family="Arial,sans-serif" font-size="${size}" font-weight="bold" letter-spacing=".4">${name}</text>`;
 
-  function card(key, {label, trim, depth, front, fans, blades, partner, pro}) {
+  function card(key, {label, trim, depth, front, fans, blades, partner, pro, scale=1}) {
     const defs = paints + (fans.length ? rotor(blades, partner) : '');
     const rail = `
       <rect width="198" height="${depth}" fill="#444952" stroke="#a3a9b2" stroke-width="1.4"/>
@@ -57,7 +57,8 @@
       ${fans.map(x => fan(...x)).join('')}
       ${label ? inscription(fans[0][0] < 80 ? 123 : 15, 43, label, 9) : ''}
     `;
-    Iso.add(key, Iso.block(198, depth, 80, rail, panel, end), defs);
+    const board=Iso.block(198, depth, 80, rail, panel, end);
+    Iso.add(key, scale===1 ? board : Iso.place(120*(1-scale),108*(1-scale),scale,board), defs);
   }
 
   // Split flow-through cooler with a machined crossing in the centre.
@@ -71,6 +72,8 @@
     </g>`;
   const platinum = '#d5d6d4';
   const graphite = '#616a77';
+  card('rtx5070-12gb', {depth:17, trim:platinum, scale:.94,
+    front:split(true), blades:9, fans:[[43,.986],[155,.986]]});
   card('rtx3090', {depth:28, trim:'#a49f96',
     front:split(false, true), fans:[[43, 1]], blades:9, label:'RTX 3090'});
   card('rtx4090', {depth:31, trim:'#c9bda9',
@@ -88,6 +91,40 @@
   card('pro6000', {depth:22, trim:'#525358', front:split(true) +
     '<path d="M3 5H59M139 75H195" fill="none" stroke="#c9b594" stroke-width="1.6"/>',
     pro:true, blades:11, fans:[[43, .96], [155, .96]]});
+  // The lower-power workstation boards use a centrifugal blower. Its
+  // closely spaced vanes and perforated inlet differ from an axial fan.
+  function blower(key, model, depth, trim, scale, edition='') {
+    const rim=key==='pro4000'?'#999995':'#b39c75';
+    const front=`<rect x="3" y="3" width="192" height="74" rx="2" fill="#141414"/>
+      <path d="M4 6H175L109 74H4Z" fill="${trim}"/>
+      <path d="M6 8H127L72 74H6Z" fill="url(#cooler)"/>
+      <path d="M12 14H100L58 64H12Z" fill="#141413"/>
+      <path d="M3 3H138L76 77H3" fill="none" stroke="${rim}" stroke-width="2.7"/>
+      <path d="M74 74L132 5H6M85 74L144 5H190" stroke="#91918f" fill="none" stroke-width=".9"/>
+      <path d="M91 76L151 4H193L130 76Z" fill="#2b2b2b"/>
+      <path d="M3 75H72M157 76H194V6" stroke="#60605f" fill="none" stroke-width="1.5"/>
+      ${inscription(14,28,'NVIDIA',7,rim)}${inscription(14,41,'RTX PRO',11)}
+      ${inscription(14,55,model,13,rim)}${inscription(14,62,edition,5.1)}
+      <g transform="translate(155 40)">
+        <circle r="34" fill="#141414" stroke="${rim}" stroke-width="2.2"/>
+        <circle r="31.5" fill="#060606" stroke="#70706f"/>
+        <g class="fan">
+          ${repeat(32,i=>`<path transform="rotate(${i*11.25})" d="M1-16Q10-20 10-29L7-30Q8-21-3-17Z" fill="#6d6d6d" stroke="#282826" stroke-width=".6"/>`)}
+        </g>
+        <circle r="17.2" fill="#151514" stroke="#4e4d4d"/>
+        <circle r="14.8" fill="${trim}" stroke="#141414"/>
+        <path d="M-13-6A14.3 14.3 0 0 1 9-11L-2-4Z" fill="#fff" opacity=".13"/>
+        ${use('screw')}
+      </g>
+      ${[[8,9],[8,70],[191,9],[191,70]].map(([x,y])=>use('screw',`translate(${x} ${y})`)).join('')}`;
+    card(key,{depth,trim,front,fans:[],pro:true,scale});
+  }
+  blower('pro4000sff','4000',35,'#4f4f4e',.83,'SFF');
+  blower('pro4000','4000',12,'#4a4a4a',.94);
+  blower('pro4500','4500',22,'#525150',1);
+  blower('pro5000','5000',22,'#50504f',1,'48 GB');
+  blower('pro5000-72gb','5000',22,'#50504f',1,'72 GB');
+  blower('pro6000mq','6000',22,'#4e4d4d',1,'MAX-Q');
   // Partner boards, with a faceted shroud around each open fan.
   const face = `<path d="M3 9L11 3H187L195 10V69L186 77H12L3 70Z" fill="url(#fins)"/>
     <path d="M3 10L23 2H175L196 10L186 42L194 72L162 77H25L5 69L14 34Z" fill="#262931"/>
@@ -96,7 +133,19 @@
     <path fill="#a6adb7" d="M8 22L30 3H67L99 26L132 3H169L192 20L158 11L99 56L44 10ZM13 66L44 72L98 43L163 75H119L99 61L75 76H21Z"/>
     <path d="M61 3L98 34L135 3M63 77L98 54L133 77" stroke="#c7c9ce" fill="none" stroke-width="1.6"/>
     ${use('screw', 'translate(99 44)')}`, blades:9, fans:[[50,.935],[148,.935]]});
-  card('rtx5060', {depth:23, trim:platinum, partner:true, front:face + `
+  card('rtx5050', {depth:21, trim:'#494d51', partner:true, scale:.9, front:face + `
+    <path fill="#2d2e30" d="M6 13L33 4H165L192 13L184 66L167 76H31L11 65Z"/>
+    <path fill="#676f77" d="M5 9L92 5L106 19H157L112 25L86 11ZM193 71L106 75L92 61H41L86 55L112 69Z"/>
+    <path stroke="#5b646c" d="M94 31L105 42M94 38L105 49M94 45L105 56" stroke-width="3"/>
+    <path d="M6 25V55M192 25V55" stroke="#131315" stroke-width="5"/>`,
+    blades:9, fans:[[50,.972],[148,.972]]});
+  card('rtx5060-8gb', {depth:20, trim:'#898d95', partner:true, scale:.94, front:face + `
+    <path d="M8 16L21 3H130L114 16H88L76 8H27ZM190 64L177 77H68L84 64H110L122 72H171Z" fill="#a2a6ae"/>
+    <path d="M85 31L105 51M88 24L112 48M94 20L114 40" stroke="#898d95" stroke-width="4"/>
+    <path fill="#121314" d="M118 2H179L187 8H132ZM80 78H19L11 72H66Z"/>`,
+    blades:9, fans:[[47,1],[151,1]]});
+  for (const key of ['rtx5060ti-8gb','rtx5060'])
+    card(key, {depth:23, trim:platinum, partner:true, front:face + `
     <path fill="#a6adb7" d="M22 3H137L112 26H91L82 15H17ZM62 77L88 54H106L118 65H181L176 77Z"/>
     <path d="M88 49L111 29M88 42L111 22M88 56L111 36" stroke="#aab2b8" stroke-width="2"/>
     <path d="M16 2H70M128 78H182" stroke="#16191f" stroke-width="3"/>`, blades:11, fans:[[47,1.01],[151,1.01]]});

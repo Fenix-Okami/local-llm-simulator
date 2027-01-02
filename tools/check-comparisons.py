@@ -23,7 +23,10 @@ def records(path):
 
 def check_projection(r, rows, measured):
     """Recalculate the desktop projection from each peer's reported median."""
-    bandwidth = {"RTX 5060 Ti": 448, "RTX 5070 Ti": 896, "RTX 5080": 960, "RTX 5090": 1792}
+    specs = {"RTX 5050": (320, 8), "RTX 5060": (448, 8), "RTX 5060 Ti 8 GB": (448, 8),
+             "RTX 5060 Ti": (448, 16), "RTX 5070": (672, 12), "RTX 5070 Ti": (896, 16),
+             "RTX 5080": (960, 16), "RTX 5090": (1792, 32)}
+    bw, capacity = specs[r["Device"]]
     peers = r["Projection devices"].split(" / ")
     assert len(set(peers)) == len(peers) >= 2 and r["Device"] not in peers
     assert r["Placement"] in ("ram", "fit") and r["Engine"] == "Basalt"
@@ -35,7 +38,11 @@ def check_projection(r, rows, measured):
         refs = other["Reports CSV rows"].split()
         assert all(rows[int(i)]["Community commit"] and rows[int(i)]["Workload"] == "conversation" for i in refs)
         used.extend(refs)
-        rates.append(float(other["Decode tok/s"]) * bandwidth[r["Device"]] / bandwidth[device])
+        peer_bw, peer_capacity = specs[device]
+        ratio = bw / peer_bw
+        if r["Placement"] == "ram":
+            ratio = (ratio * capacity / peer_capacity) ** (2 / 3)
+        rates.append(float(other["Decode tok/s"]) * ratio)
     assert used == r["Projection reports CSV rows"].split()
     assert abs(median(rates) - float(r["Decode tok/s"])) < .00002
 

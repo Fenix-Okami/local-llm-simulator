@@ -45,7 +45,15 @@
   <div id="picker">
     <svg id="trace" aria-hidden="true"></svg>
     <section class="tier" aria-labelledby="l1"><h2 id="l1">Hardware</h2><div id="t1" class="row big"></div></section>
-    <section class="tier" aria-labelledby="l2"><h2 id="l2">Device</h2><div><div id="t2" class="row dev"></div>
+    <section class="tier" aria-labelledby="l2"><div class="deviceHeading">
+      <h2 id="l2">Device</h2>
+      <select id="gpuFamily" aria-label="GPU family" aria-controls="t2">
+        <option value="overview">Overview</option>
+        <option value="desktop">RTX 50</option>
+        <option value="laptop">Laptops</option>
+        <option value="pro">RTX PRO</option>
+      </select>
+    </div><div><div id="t2" class="row dev"></div>
       <div class="options">
         <div class="knob"><span id="goalL">Optimize for</span><div id="goal" class="seg" role="group" aria-labelledby="goalL"></div></div>
         <button type="button" class="mini" id="mode" aria-controls="advanced" aria-expanded="false">Advanced</button>

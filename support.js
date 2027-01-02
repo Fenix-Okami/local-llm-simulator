@@ -51,13 +51,15 @@ const ENG = {
     n:'Basalt', repo:'jesdga95/basalt', ref:'v0.12.0', date:'2026-12-28',
     commit:'09a63c28966a905ba28752d74fd99a7ce970c961',
     docs:['README.md','docs/models/index.md','docs/arm64.md','docs/models/museglimmer.md',
-      'docs/models/qwen38-flash-next.md','docs/models/mistral5.md','docs/models/deepseek41.md'], t:'Blackwell and Spark',
+      'docs/models/qwen38-flash-next.md','docs/models/mistral5.md','docs/models/deepseek41.md',
+      'docs/models/qwen38-27b.md','docs/models/glm-5-3-flash.md'], t:'Blackwell and Spark',
     note:'Requires Blackwell SM 120 or 121. Use a .basalt pack, including any embedded draft weights. GLM requires conversion. Qwen3.6 is a deprecated opt-in.'
   },
   ada: {
     n:'Basalt-Ada', repo:'KurrynDev13/Basalt-Ada', ref:'v0.12.0-ada.4', date:'2027-01-02',
     docs:['README.md','docs/models/index.md','docs/models/museglimmer.md','docs/models/qwen4-35b-a3b.md',
-      'docs/models/qwen38-flash-next.md','docs/models/mistral5.md','docs/models/deepseek41.md'], t:'Ada graphics cards',
+      'docs/models/qwen38-flash-next.md','docs/models/mistral5.md','docs/models/deepseek41.md',
+      'docs/models/qwen38-27b.md','docs/models/glm-5-3-flash.md'], t:'Ada graphics cards',
     note:'This fork targets Ada SM 89. It has its own kernels for Basalt packs. Speeds from the Blackwell build are kept separate.'
   },
   maya: {
@@ -118,9 +120,11 @@ function reportFile(r) {
   return pack ? fileURL(pack) : '';
 }
 // Paired lookup tables use pack.extra, even if the first filename contains
-// "-00001-of-00002". Only expand explicitly counted multipart GGUF files.
+// "-00001-of-00002". Only expand explicitly counted multipart weights.
 function weightParts(pack) {
   if (!pack.file) return [];
+  if (pack.count>1 && pack.file.endsWith('-01.basalt'))
+    return Array.from({length:pack.count},(_,i)=>pack.file.slice(0,-9)+String(i+1).padStart(2,'0')+'.basalt');
   return Array.from({length:pack.count||1},(_,i)=>
     pack.file.replace('-00001-of-','-'+String(i+1).padStart(5,'0')+'-of-'));
 }
@@ -128,8 +132,8 @@ const companionsOf = (e,m) => COMPANIONS[e+'/'+m] || [];
 const companionURL = ([,repo,revision,file]) => 'https://huggingface.co/'+repo+'/blob/'+revision+'/'+file.split('/').map(encodeURIComponent).join('/');
 const sizeOf = (m,f) => PACK[m]?.[f]?.bytes / 1e9;
 const keyOf = h => Object.keys(TYPES).find(t => TYPES[t].dev.includes(h));
-const GEFORCE50 = ['rtx5060','rtx5070','rtx5080','rtx5090'];
-const BLACKWELL = [...GEFORCE50,'pro6000','spark'];
+const GEFORCE50 = GPU_FAMILIES.desktop;
+const BLACKWELL = [...GEFORCE50,...GPU_FAMILIES.laptop,...GPU_FAMILIES.pro,'spark'];
 const ADA_PLUS = ['rtx4090',...BLACKWELL];
 const platformReason = (t,h,e) => {
   if (!TYPES[t]?.dev.includes(h) || !TYPES[t].eng.includes(e)) return 'No reviewed backend for this hardware class.';

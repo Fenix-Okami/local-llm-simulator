@@ -93,21 +93,32 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // discrete GPUs the vision tower is staged on the host and the embedded
   // DFlash 2 model is loaded only when speculation is enabled. The same
   // single file must be downloaded either way. Leave unified RAM intact.
-  const staged = gpu && ['basalt','ada'].includes(e) && m==='muse30' ? 1.61 : 0;
-  const embeddedDraft = staged ? Math.round(1.74*GiB) : 0;
+  const discreteBasalt = gpu && ['basalt','ada'].includes(e);
+  const staged = discreteBasalt && m==='muse30' ? 1.61 : 0;
+  // docs/models/qwen38-27b.md specifies post-conversion weights. The
+  // embedding is pinned in host memory. The dense stack stays on one GPU.
+  const quasar = discreteBasalt && m==='qwen27' && f==='bquasarnvfp4';
+  const hostEmbedding = quasar ? 2.4 : 0;
+  const embeddedDraft = quasar ? 2*GiB : staged ? Math.round(1.74*GiB) : 0;
   // Some Colibri builds convert a source checkpoint or repack the dense
   // matrices at load. The download retains the original shard sizes.
-  const weights = ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft)/GiB-table-staged;
+  const weights = quasar ? 14+draftBytes/GiB : ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft)/GiB-table-staged;
   const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
-  const reserve = engineReserve + weights*({vllm:.055,omlx:.05,mlx:.04,exl:.03}[e] || .018);
+  const reserve = quasar ? 2 : engineReserve + weights*({vllm:.055,omlx:.05,mlx:.04,exl:.03}[e] || .018);
   const freeHost = hostBudget(r);
   const fast = host ? freeHost : HW[h].use;
   // The native Strata Flash-Next profile documents 13.7 KB per token with
   // INT8 KV. A streamed cache keeps the full backing store plus a GPU window.
-  const int8 = e==='strata' && m==='flash' && gpu && HW[h].v==='NVIDIA';
-  const fullKV = int8 ? depth*13700/GiB : layout ? layout.kvMiB/1024 : kvCache(m,depth);
-  const kvHost = int8 && depth>=65536 && weights+fullKV+reserve>fast && fullKV<=freeHost ? fullKV : 0;
-  const deviceKV = kvHost ? 32768*13700/GiB : fullKV;
+  const strataINT8 = e==='strata' && m==='flash' && gpu && HW[h].v==='NVIDIA';
+  const kvStride = quasar ? 33*1024 : strataINT8 ? 13700 : 0;
+  const fullKV = kvStride ? depth*kvStride/GiB : layout ? layout.kvMiB/1024 : kvCache(m,depth);
+  // Basalt --kv-resident stores only the overflow in host memory. Use
+  // 64K blocks and retain room for the layer copy used at prefill.
+  const kvResident = quasar && weights+fullKV+reserve>fast ?
+    Math.max(0,Math.floor((fast-weights-reserve)*GiB/(65536*kvStride))*65536) : 0;
+  const strataStream = strataINT8 && depth>=65536 && weights+fullKV+reserve>fast && fullKV<=freeHost;
+  const kvHost = kvResident ? (depth-kvResident)*kvStride/GiB : strataStream ? fullKV : 0;
+  const deviceKV = kvResident ? kvResident*kvStride/GiB : strataStream ? 32768*kvStride/GiB : fullKV;
   const kv = deviceKV+kvHost;
   const need = weights+kv+reserve;
   // Both Basalt guides require every Qwen3.6 expert on a single card.
@@ -116,16 +127,20 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // host memory even though this checkpoint is dense.
   const split = gpu && !residentOnly && splitEngines.includes(e) &&
     (model.moe || (e==='strata' && m==='muse30') || ['llama','ik','ollama','infer','mag','colibri'].includes(e));
-  const second = split ? freeHost : 0;
+  const second = kvResident ? freeHost-hostEmbedding : split ? freeHost : 0;
   const available = fast + second;
   const a = {t,h,m,f,e,ram:r,depth,need,kv,reserve,weights,table,fast,second,available,
-    kvHost,kvMode:int8?'INT8':layout?.kvType,layout,
+    kvHost,kvResident,kvStride,kvMode:kvStride?'INT8':layout?.kvType,layout,hostEmbedding,
     size:(bytes+draftBytes+(p.bundled||0)+(p.aux?.bytes||0)-(companionBytes ? (p.draftSize||embeddedDraft) : 0))/1e9,
     draftBytes,staged,embeddedDraft,conditional:isConditional(e,p)};
   // Integer alignment and the exact split chosen by the runtime can affect borderline fits.
   if (depth>contextLimit(m)) return {...a,...no('context',model.n+' supports up to '+
     contextLimit(m).toLocaleString('en-US')+' tokens. Choose a shorter context.')};
   if (need<=fast) return {...a,place:'fit'};
+  if (quasar) {
+    if (kvResident && kvHost<=second) return {...a,place:'ram'};
+    return {...a,...no('vram','The Qwen3.8 27B dense stack and runtime need more GPU memory. Only embeddings and cache can use host RAM.')};
+  }
   const gpuFloor = Math.min(weights,({ds41:5.8,glm:5,flash:4.5,nano:4,ink:3.5})[m] || Math.min(5,.14*weights));
   const pinned = ['basalt','ada','strata','maya','exl','ds4'].includes(e);
   if (gpu && pinned && gpuFloor+deviceKV+engineReserve>fast)
@@ -200,12 +215,13 @@ function traffic(p) {
   const model = MODELS[m], pack = PACK[m][f], moe = !!model.moe;
   const cpu = t==='cpu' || t==='ssd', gpu = t==='gpu';
   const bw = t==='ssd' ? DEV.ddr5.bw : (HW[h]||DEV[h]).bw;
-  const main = (pack.runtimeBytes||pack.bytes) - (pack.table || 0) - (p.embeddedDraft || 0) - (p.staged || 0)*GiB;
+  const main = p.hostEmbedding ? weights*GiB - (p.draftBytes||0) :
+    (pack.runtimeBytes||pack.bytes) - (pack.table || 0) - (p.embeddedDraft || 0) - (p.staged || 0)*GiB;
   let active = main/1e9 * (moe ? model.act/model.tot : .96);
   // Quantized MoEs often retain more precise embeddings and shared projections.
   // Account for those fixed costs, especially in extreme low-bit expert packs.
   if (moe) active = Math.max(active, model.act*.40) + Math.min(.75, .10*model.act);
-  const shortCache = p.kvMode==='INT8' ? Math.min(p.depth,8192)*13700/GiB : kvCache(m,Math.min(p.depth,8192));
+  const shortCache = p.kvStride ? Math.min(p.depth,8192)*p.kvStride/GiB : kvCache(m,Math.min(p.depth,8192));
   // Indexed attention can read a subset at long depth. Earlier qwen4exp
   // llama.cpp kernels built a dense mask over the whole sequence. Only for
   // those legacy GPU runs, bound head reuse between one and 24/2 passes using
@@ -227,6 +243,13 @@ function traffic(p) {
   const spill = clamp((need-fast)/weights,0,1);
   const hostRate = DEV.ddr5.bw*desktopEfficiency*unpack;
   const io = driveRate(t,h) * .48;
+  if (p.kvResident) {
+    // Every streamed position crosses PCIe for every output token.
+    const hostKV = p.kvHost*GiB/1e9;
+    const host = hostKV/(GPU_FAMILIES.laptop.includes(h) ? 12 : 24);
+    const seconds = (active+cache-hostKV)/rate+launch+host;
+    return {rate:1/seconds,active,cache,bw,seconds,storage:0,host};
+  }
   const cached = moe && (p.tuned || (e==='llama' && place==='ssd' && !cpu) ||
     ['strata','maya','basalt','ada','mag','colibri','infer'].includes(e));
   if (cached && !cpu && place!=='fit') {
@@ -260,7 +283,7 @@ const caseKey = r => [r.e,r.m,r.f].join('/');
 const fieldCases = grouped(FIELD_NOTES,caseKey);
 function fieldNotes(p) {
   return (fieldCases.get(caseKey(p))||[]).filter(r=>r.other ||
-    (p.h===r.h && p.ram===r.ram && p.depth>=r.min));
+    (p.h===r.h && (r.ram==null || p.ram===r.ram) && p.depth>=r.min));
 }
 const studyOf = r => r.study || r.src;
 // A Mac can have a different GPU memory limit or an offload configuration
@@ -416,12 +439,20 @@ for (const rows of byTuple.values()) {
   if (!draftPeers.has(key)) draftPeers.set(key,[]);
   draftPeers.get(key).push({...a,...summarizeReports(runs)});
 }
+// A resident run reads weights from GPU memory. A split run is also
+// sensitive to how many experts stay resident. Hold pack and placement
+// fixed, so the ratio of resident fractions reduces to the VRAM ratio.
+// The sublinear exponent is empirical. See the separate snapshot test.
+function draftScale(p,a) {
+  const bandwidth=HW[p.h].bw/HW[a.h].bw;
+  return p.place==='fit' ? bandwidth : (bandwidth*p.fast/a.fast)**(2/3);
+}
 function draftProjection(p,baseline) {
   if (!p.simple || p.t!=='gpu' || p.conditional || !GEFORCE50.includes(p.h) ||
       !['fit','ram'].includes(p.place)) return null;
   const peers=draftPeers.get(caseKey(p))?.filter(a=>a.h!==p.h && a.place===p.place);
   if (!peers || peers.length<2) return null;
-  const scaled=peers.map(a=>a.tps*HW[p.h].bw/HW[a.h].bw);
+  const scaled=peers.map(a=>a.tps*draftScale(p,a));
   const tps=median(scaled);
   const spread=p.place==='fit'?1.65:3.5;
   return {peers,tps,lo:Math.min(tps/spread,...scaled),hi:Math.max(tps*spread,...scaled),base:baseline.tps};
