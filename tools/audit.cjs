@@ -97,7 +97,21 @@ function registry() {
     assert(!r.onlyRange || r.range?.length===2,r.src);
     assert(!r.f || PACK[r.m][r.f],r.src);
     if (r.preview) assert(!r.f && !usableTiming(r) && PACK[r.m][r.preview].preview,r.src);
-    assert(!r.kvType || glimmerCache(r) || (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','F16'].includes(r.kvType)),r.src);
+    assert(!r.kvType || glimmerCache(r) || r.localmaxxing && /^[A-Z0-9_]+$/.test(r.kvType) ||
+      (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','F16'].includes(r.kvType)),r.src);
+    if (r.localmaxxing) {
+      assert.equal(SRC[r.src][1],'https://www.localmaxxing.com/en/runs/'+r.id);
+      assert(r.ctx>=0 && r.outputTokens>=32 && (!r.window || r.ctx<=r.window),r.src);
+      assert(formatsOf(r.e,r.m,r.h).includes(r.f),r.src);
+      assert.equal(r.canonical,['coding','reasoning'].includes(r.work));
+      // Flag for review, not a hard speed limit. Cache reuse and omitted
+      // draft settings can explain an unexpectedly fast dense decoder.
+      if (!r.draft && !r.canonical && !MODELS[r.m].moe && !['oss20','oss120'].includes(r.m) &&
+          r.tps*PACK[r.m][r.f].bytes/1e9>1.25*HW[r.h].bw)
+        assert(!usableTiming(r),'Review claimed dense decode and draft settings '+r.src);
+      assert(!r.ppTokens || (r.ctx===0 && r.e==='llama'),r.src);
+      assert(!r.draft || r.method,r.src);
+    }
     if (glimmerCache(r)) {
       assert(r.h==='rtx4080s' && r.ver==='e09483ccbf' && r.fa && r.ctx>=32768 && r.serverMiB<=16376,r.src);
       assert(r.hostBlocks>=0 && !!r.hostBlocks===!!r.offload,r.src);
@@ -294,11 +308,19 @@ function regression() {
   assert(glmConverted.tps===23.3 && glmConverted.report.prose===25.7 && !glmConverted.draft);
   assert.equal(plan('gpu','rtx4090','ds41','st225','ada',64).place,'ssd');
   assert.equal(plan('gpu','rtx4090','flash','bq8','ada',64).place,'ssd');
-  const glimmer=plan('gpu','rtx5060','muse30','st350','basalt',64,4096,true,true);
+  const glimmer=plan('gpu','rtx5060','muse30','st350','basalt',64);
   assert(glimmer.place==='fit' && glimmer.staged===1.61 && !glimmer.draft && !glimmer.draftBytes);
   assert.equal(glimmer.size,PACK.muse30.st350.bytes/1e9);
   const loaded=allocation('gpu','rtx5060','muse30','st350','basalt',64,4096,glimmer.embeddedDraft);
   assert(Math.abs(loaded.weights-glimmer.weights-1.74)<1e-6 && loaded.size===glimmer.size);
+  const measuredGlimmer=plan('gpu','rtx5060','muse30','st350','basalt',64,4096,true,true);
+  assert(measuredGlimmer.tps===151.5 && measuredGlimmer.draft && measuredGlimmer.weights===loaded.weights);
+  const museRun=measuredGlimmer.report.rows[0];
+  assert(museRun.localmaxxing && museRun.ctx===418 && museRun.window===262144 && museRun.methodSteps===16);
+  const q4Chat=plan('gpu','rtx5060','qwen4','bgnv','basalt',64,4096,true,true);
+  assert(q4Chat.tps===192.6 && q4Chat.report.rows.every(communityPreset));
+  for (const [work,tps] of [['reasoning',256.6],['coding',257.1]])
+    assert(q4Chat.report.alternates.some(r=>r.localmaxxing && r.work===work && r.tps===tps));
   const glimmerD=plan('gpu','rtx5070','muse30','st300','basalt',64,4096,true,true);
   assert(glimmerD.draft && glimmerD.draftBytes===glimmerD.embeddedDraft);
   assert.equal(glimmerD.size,PACK.muse30.st300.bytes/1e9);
@@ -494,7 +516,7 @@ function blindTarget(x) {
   const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,kvStride,kvResident,kvHost,conditional,staged,projector,embeddedDraft,hostEmbedding,draftBytes}=x;
   return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,kvStride,kvResident,kvHost,conditional,staged,projector,embeddedDraft,hostEmbedding,draftBytes};
 }
-function exactDepthTest() {
+function exactDepthTest(without8k) {
   // Check that every otherwise eligible source row is reachable through the
   // actual controls, including alternatives to the preferred cache setting.
   const tests=[['Reports CSV row','Device','Reported RAM (GB)','Model','Engine','Tested version','Build ID',
@@ -540,9 +562,10 @@ function exactDepthTest() {
     // Hide the entire target band, even if the raw depth differs slightly
     // from the preset. Never invent a draft rate or range midpoint.
     const target=blindTarget(sample);
-    const baseline=r.draft || r.onlyRange ? null : estimateSpeed(target);
+    const estimate=depth===8192 ? without8k : estimateSpeed;
+    const baseline=r.draft || r.onlyRange ? null : estimate(target);
     const anchor=baseline && nearerRun(target,depth);
-    const y=anchor ? estimateSpeed(target,anchor) : baseline;
+    const y=anchor ? estimate(target,anchor) : baseline;
     const shortErr=baseline ? 100*Math.abs(baseline.tps/r.tps-1) : null;
     const err=y ? 100*Math.abs(y.tps/r.tps-1) : null;
     if (y) {
@@ -585,10 +608,10 @@ function memoryTest() {
   console.log('Peak VRAM',...summary);
   return summary;
 }
-function validate() {
+function validate(without8k) {
   const log = [['Split','Hardware','Host GB','Model','Engine','Format','Budget','Placement','Reports','Studies',
     'Observed tok/s','Physical prior','Prediction','Estimate low','Estimate high','Absolute % error','Source keys',
-    'Build ID','Tuned expert cache','Code only','Weight URL','llama.cpp KV type','Legacy dense mask','Memory cap GiB',
+    'Build ID','Tuned expert cache','Code only','Weight URL','KV type','Legacy dense mask','Memory cap GiB',
     'Projection from preset','Projection from tok/s','Projection sources']];
   const metrics=[];
   const rowsOf = (examples, getFit, cache=false) => examples.map(x=>{
@@ -706,8 +729,7 @@ function validate() {
     const tests=[];
     // Short includes tests at 8192, so explicitly refit without the 8K
     // window when testing that depth. Keep unknown depths in Short only.
-    const extrapolate=depth===8192 ?
-      makeEstimator(referenceSet(EVIDENCE.filter(r=>!atDepth(r,8192)))) : estimateSpeed;
+    const extrapolate=depth===8192 ? without8k : estimateSpeed;
     for (const rows of byTuple.values()) {
       const r=rows[0], t=keyOf(r.h);
       if (!r.e || !r.f) continue;
@@ -730,8 +752,7 @@ function validate() {
     }
     collect(DEPTHS[depth]+' from short runs',rowsOf(tests,()=>extrapolate));
   }
-  collect('Alternate KV at long context',rowsOf(otherKV,r=>r.depth===8192 ?
-    makeEstimator(referenceSet(EVIDENCE.filter(x=>!atDepth(x,8192)))) : estimateSpeed));
+  collect('Alternate KV at long context',rowsOf(otherKV,r=>r.depth===8192 ? without8k : estimateSpeed));
   collect('Same targets from short runs',rowsOf(nearby,()=>estimateSpeed));
   collect('Closest shorter preset',rowsOf(nearby,()=>projectSpeed));
   artifact('audit/validation.csv',csv(log));
@@ -783,8 +804,11 @@ function choicesTest() {
 function main(){
   const devices=registry();
   regression();
-  exactDepthTest();
-  const {metrics,memory}=validate();
+  // Short and the 8K band overlap. Refit once without the entire band,
+  // including the candidate's own near-8K observations, for both tests.
+  const without8k=makeEstimator(referenceSet(EVIDENCE.filter(r=>!atDepth(r,8192))));
+  exactDepthTest(without8k);
+  const {metrics,memory}=validate(without8k);
   choicesTest();
   const checks=simpleMatrix(devices);
   artifact('audit/validation.js','// Generated with node tools/audit.cjs --write. Label, cases, median and p90 absolute percentage errors.\nconst VALIDATION = '+

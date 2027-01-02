@@ -359,8 +359,20 @@ function tween(el,to,format) {
 
 // ---------- the result ----------
 const openTab = (k,title) => `<button type="button" class="inline" data-open="${k}">${title}</button>`;
-const contextNote = r=>promptTier(r) ? promptTier(r)+' prompt tier' :
+const contextNote = r=>r.ppTokens ? 'TG'+r.outputTokens+' · PP'+r.ppTokens :
+  r.localmaxxing ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
+  promptTier(r) ? promptTier(r)+' prompt tier' :
   r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'';
+function taskLabel(rows) {
+  if (rows.every(x=>x.work==='conversation')) return 'Chat';
+  if (rows.every(x=>x.work==='prose')) return 'Prose';
+  if (rows.every(x=>x.work==='reasoning')) return 'Reasoning';
+  if (rows.every(x=>x.work==='unspecified')) {
+    if (rows.every(x=>x.ppTokens)) return 'llama-bench';
+    return rows.every(x=>x.localmaxxing)?'Prompt unverified':'Workload unspecified';
+  }
+  return '';
+}
 function sourceSummary(p) {
   if (p.place==='no') return p.reason;
   if (p.caution) return 'Prefill failed in a published test. Manual review only. '+openTab('src','View report');
@@ -380,8 +392,7 @@ function sourceSummary(p) {
       (rows[0].temp===0?'Greedy':'Temperature '+rows[0].temp) : '';
     return [details,conditions,sampling,r.rows.every(x=>x.offload)?'CPU split':'',r.codeOnly?'Code only':'',
       r.rows.every(x=>x.hardwareNote && x.hardwareNote===r.rows[0].hardwareNote)?esc(r.rows[0].hardwareNote):'',
-      r.rows.every(x=>x.work==='unspecified')?'Workload unspecified':'',
-      r.rows.every(x=>x.work==='prose')?'Prose':'',
+      taskLabel(r.rows),
       r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
   }
   const pred = p.prediction;
@@ -692,7 +703,7 @@ function runReason(r) {
 }
 function runTable(rows) {
   if (!rows.length) return '';
-  return `<div class="wrap"><table class="tb runs"><thead><tr><th>Model and engine</th><th>Build</th><th>Decode<br>tok/s</th><th>Prefill<br>tok/s</th><th>Run conditions</th><th>Source</th></tr></thead><tbody>${rows.map(r=>{
+  return `<div class="wrap source-table"><table class="tb runs" aria-label="Benchmark runs"><thead><tr><th>Model and engine</th><th>Build</th><th>Decode<br>tok/s</th><th>Prefill<br>tok/s</th><th>Run conditions</th><th>Source</th></tr></thead><tbody>${rows.map(r=>{
     const used=cur.report?.rows.includes(r);
     const pack=PACK[r.m]?.[r.f];
     const helper=r.companion!=null && companionsOf(r.e,r.m)[r.companion];
@@ -703,14 +714,19 @@ function runTable(rows) {
       .map(([v,label])=>exact(v)+(label?`<small>${label}</small>`:'')).join('') || '—';
     const also = [[r.structured,'Structured'],[r.weighted,'Weighted mix']].filter(([v])=>v)
       .map(([v,label])=>label+' '+exact(v)+' tok/s').join(' · ');
-    const notes = [r.work==='coding'?'Code':r.work==='prose'?'Prose':'',r.test,contextNote(r),r.ram?r.ram+' GB RAM':'',
+    const task=r.localmaxxing && r.canonical ? r.work==='coding'?'Code v1':'Reasoning v1' :
+      r.work==='coding'?'Code':r.work==='prose'?'Prose':'';
+    const notes = [task,r.test,contextNote(r),r.window?r.window.toLocaleString('en-US')+' window':'',
+      r.ram?+r.ram.toFixed(1)+' GB RAM':'',r.peakGB?+r.peakGB.toFixed(2)+' GB peak VRAM':'',
+      r.localmaxxing && r.accept!=null?+r.accept.toFixed(2)+'% accepted':'',
       r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',
-      r.kvKiB?r.kvKiB+' KiB/token + '+r.stateMiB+' MiB fixed':'',r.draft?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
+      r.kvKiB?r.kvKiB+' KiB/token + '+r.stateMiB+' MiB fixed':'',r.draft && !r.method?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
     return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||(r.listing?'· Version unspecified':''))}${onRelease(r)?' · Release commit':''}</small></td>
       <td>${build}<small>${esc(runReason(r))}</small></td>
       <td>${value}${r.range?`<small>${r.range.map(exact).join('–')}</small>`:''}</td><td>${prompt}</td>
       <td>${esc(notes.join(' · ')||'Settings unreported')}${also?`<small>${esc(also)}</small>`:''}</td>
-      <td>${link(r.src)}${r.id?`<small>${esc(r.id)}</small>`:''}
+      <td>${link(r.src)}${r.localmaxxing?`<small>${esc(r.date)}${r.revision?' · '+esc(r.revision.slice(0,8)):''}</small>`:
+        r.id?`<small>${esc(r.id)}</small>`:''}
         ${r.reportOrigin?`<small>${external(r.reportOrigin,'Original post')}</small>`:''}
         ${packDetailsURL(r)?`<small>${external(packDetailsURL(r),'Pack details')}</small>`:''}</td></tr>`;
   }).join('')}</tbody></table></div>`;
@@ -763,8 +779,7 @@ const reportsIntro=$('reportsIntro').textContent;
 const reportsURL=()=>/^#reports(?:&|$)/.test(location.hash);
 function reportBrowserRow(p) {
   const r=p.report, rows=r.rows;
-  const tags=[p.draft?'Drafting':'',r.codeOnly?'Code only':r.extraction?'Extraction':
-    rows.every(x=>x.work==='conversation')?'Chat':rows.every(x=>x.work==='prose')?'Prose':'',
+  const tags=[p.draft?'Drafting':'',r.codeOnly?'Code only':r.extraction?'Extraction':taskLabel(rows),
     rows.every(x=>x.hardwareNote && x.hardwareNote===rows[0].hardwareNote)?esc(rows[0].hardwareNote):'',
     r.longOnly?'Long prompt':'',r.tuned?'Tuned cache':'',p.manual?'Manual':''].filter(Boolean);
   const value=p.kind==='range' ? exact(p.lo)+'–'+exact(p.hi) : exact(p.tps);
@@ -863,7 +878,7 @@ function otherDevices() {
   const rows=alternatives.sort((a,b)=>b.tps-a.tps).map(p=>{
     const url=setupLink(p,{tab:'src',goal:S.goal,view:S.view},'');
     const meta=[p.draft?'Drafting':'',p.report.codeOnly?'Code only':'',p.report.longOnly?'Long prompt':'',
-      p.report.rows.every(x=>x.work==='conversation')?'Chat':'',p.report.rows.every(x=>x.work==='prose')?'Prose':'',
+      taskLabel(p.report.rows),
       p.report.rows.every(x=>x.offload)?'CPU split':'',p.manual?'Manual':''].filter(Boolean);
     const value=p.kind==='range'?exact(p.lo)+'–'+exact(p.hi):exact(p.tps);
     return `<tr><td><a href="${esc(url)}">${esc(name(p.h))}</a><small>${meta.join(' · ')}</small></td>
@@ -883,7 +898,7 @@ function reportedList() {
     const current=cur.e===p.e && cur.f===p.f;
     const r=p.report;
     const tags=[p.draft?'Drafting':'',r.codeOnly?'Code only':'',r.tuned?'Tuned cache':'',
-      r.rows.every(x=>x.work==='prose')?'Prose':r.rows.every(x=>x.work==='conversation')?'Chat':'',
+      taskLabel(r.rows),
       r.rows.every(x=>x.offload)?'CPU split':'',r.extraction?'Long extraction':r.longOnly?'Long prompt':'',
       p.manual?'Manual':''].filter(Boolean);
     return `<tr class="${current?'me':''}"><td>${ENG[p.e].n}${badge(p)?'<em>Pick</em>':''}<small>${tags.join(' · ')}</small></td>
@@ -895,6 +910,32 @@ function reportedList() {
   return `<h3>Reported speeds · ${name(S.h)} · ${MODELS[S.m].n}</h3>
     <p class="lead">Choose a quant to see its sources below. Each row uses one engine and quantization. Prompts, settings and versions vary.</p>
     <div class="wrap"><table class="tb reported"><thead><tr><th>Engine</th><th>Quant</th><th class="wm">Generation</th><th>Tok/s</th><th>Prose tok/s</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+// Expose like-for-like prompt results alongside the default speed. Keep
+// different draft methods, KV formats and explicit thinking modes apart.
+function standardPrompts(rows) {
+  if (!S.simple) return '';
+  const runs=rows.filter(r=>r.localmaxxing && r.canonical && usableTiming(r));
+  if (!runs.length) return '';
+  const settings=r=>[r.method && r.method+(r.methodSteps?' × '+r.methodSteps:''),
+    r.kvType && r.kvType+' KV',r.test?.match(/Thinking (on|off)/)?.[0]].filter(Boolean).join(' · ');
+  const groups=grouped(runs,r=>tupleKey(r)+'/'+settings(r));
+  const result=(group,task)=>{
+    const sample=summarizeReports(group.filter(r=>r.work===task));
+    if (!sample) return '—';
+    if (sample.rows.length===1) return external(SRC[sample.rows[0].src][1],exact(sample.tps));
+    return `${exact(sample.tps)}<small>${sample.rows.length} runs · ${sample.n} ${sample.n===1?'contributor':'contributors'}</small>`;
+  };
+  const body=[...groups.values()].sort((a,b)=>Number(tupleKey(b[0])===tupleKey(cur))-Number(tupleKey(a[0])===tupleKey(cur)) ||
+    a[0].e.localeCompare(b[0].e) || F[a[0].f].n.localeCompare(F[b[0].f].n)).map(group=>{
+    const r=group[0];
+    return `<tr class="${tupleKey(r)===tupleKey(cur)?'me':''}"><td>${formatButton(r,F[r.f].n)}<small>${esc(ENG[r.e].n)}</small></td>
+      <td>${esc(settings(r)||'Base or unspecified')}</td><td>${result(group,'reasoning')}</td><td>${result(group,'coding')}</td></tr>`;
+  }).join('');
+  return `<h3>Standard prompts · tok/s</h3>
+    <p class="lead">${external('https://www.localmaxxing.com/en/leaderboard','LocalMaxxing')} uses one prompt per task. Each contributor counts once per column. The median is shown for repeated runs. These rates stay separate from chat results.</p>
+    <div class="wrap"><table class="tb prompts"><thead><tr><th>Quant and engine</th><th>Settings</th>
+      <th>Reasoning</th><th>Code</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function releaseDetails(p) {
   const r=releaseSample(p);
@@ -932,9 +973,10 @@ function reports() {
   };
   const ct = cur.prediction?.anchor;
   const trial=cacheTrial();
-  return `${reportedList()}${otherDevices()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
+  return `${reportedList()}${standardPrompts(same)}${otherDevices()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
     <p class="lead">${desc} ${context} File links point to the reviewed downloads. Individual versions can differ.</p>
     ${releaseDetails(cur)}${projectionDetails(cur)}
+    ${matches.some(r=>r.localmaxxing)?`<p class="lead">LocalMaxxing checks the prompt for Code v1 and Reasoning v1. Other submissions are labeled self-report. The window is the configured limit. Input and output counts describe the test. ${external(repoBase+'audit/localmaxxing.csv','Run data')}</p>`:''}
     ${matches.some(communityPreset)?`<p class="lead">${link('basaltCommunity')} · Chat and prose each request up to 1,200 tokens. Only chat counts toward the comparison. The weighted mix includes a longer structured task. Each contributor counts once. The preset identifies the quantization, without a file hash.</p>`:''}
     ${S.simple ? runTable(matches.filter(r=>cur.report?.rows.includes(r)).sort((a,b)=>Number(onRelease(b))-Number(onRelease(a))))+
       details('Other timings for this combination',matches.filter(r=>!cur.report?.rows.includes(r))) : runTable(matches)}
@@ -951,8 +993,8 @@ function reports() {
     <p class="lead">Across ${MEMORY_CHECK[0]} RTX 5090 readings the memory budget differed from measured peak VRAM by ${MEMORY_CHECK[1]}% at the median and ${MEMORY_CHECK[2]}% at the 90th percentile. ${external(repoBase+'audit/memory.csv','Memory checks')}</p>
     <p class="lead">${auditLink} · ${external(repoBase+'audit/'+(S.simple?'simple-':'')+'validation.csv','Prediction errors')} · ${external(repoBase+'audit/context.csv','Reported context lengths')} · ${external(repoBase+'audit/'+(S.simple?'simple-':'')+'recommendations.csv','Ranking checks')} · ${external(repoBase+'audit/legacy.csv','Original run review')}</p>
     <div class="exports"><a class="mini" href="audit/measured.csv" download>Reported combinations (CSV)</a><button class="mini" type="button" id="optionCSV">This comparison (CSV)</button><button class="mini" type="button" id="reportCSV">All source runs (CSV)</button></div>
-    <p class="lead foot">Includes data from ${link('speedset')}, ${link('basaltCommunity')}, ${external('https://localllmadvisor.com','Local LLM Advisor')} and other contributors. ${external(repoBase+'AUDIT.md#credits','Sources, changes and licenses')}</p>
-    <details><summary>${ic('src')}Source directory</summary><ul class="srcs">${Object.keys(SRC).filter(k=>!k.startsWith('basalt_')).map(k=>`<li>${link(k)}</li>`).join('')}</ul></details>`;
+    <p class="lead foot">Includes data from ${link('speedset')}, ${link('basaltCommunity')}, ${external('https://www.localmaxxing.com/en/leaderboard','LocalMaxxing')}, ${external('https://localllmadvisor.com','Local LLM Advisor')} and other contributors. ${external(repoBase+'AUDIT.md#credits','Sources, changes and licenses')}</p>
+    <details><summary>${ic('src')}Source directory</summary><ul class="srcs">${Object.keys(SRC).filter(k=>!/^(basalt|lmx)_/.test(k)).map(k=>`<li>${link(k)}</li>`).join('')}</ul></details>`;
 }
 function validationSummary() {
   if (typeof VALIDATION==='undefined') return '';

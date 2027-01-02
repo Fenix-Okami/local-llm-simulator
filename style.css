@@ -139,8 +139,16 @@ main{max-width:1480px;margin:0 auto;padding:6px max(16px,2.4vw) 64px}
 .tb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tb th{text-align:left;font-weight:500;font-size:14px;color:var(--d);padding:6px 10px 6px 0}.tb td{padding:8px 10px 8px 0;border-top:1px solid var(--k3);vertical-align:middle}
 .tb tr.me td{color:var(--y)}.wrap{overflow-x:auto}
 .reported{margin-bottom:24px}.reported .select-file{min-height:38px}.reported td:nth-last-child(-n+2){font-family:var(--m)}
-.peers{margin-bottom:24px}.peer-list{margin:0 0 24px}.peers td:nth-last-child(-n+2){font-family:var(--m)}.peers a{font-weight:600}
-@media(max-width:600px){.peers th,.peers td{font-size:13px;padding-right:6px}.peers td small{font-size:12px}}
+.peers,.prompts,.peer-list{margin:0 0 24px}
+:is(.peers,.prompts) td:nth-last-child(-n+2){font-family:var(--m)}
+:is(.peers,.prompts) a{font-weight:600}
+.prompts :is(th,td):nth-last-child(-n+2){text-align:right;white-space:nowrap}
+.prompts td small{white-space:normal}
+@media(max-width:600px){
+  :is(.peers,.prompts) :is(th,td){font-size:13px;padding-right:6px}
+  :is(.peers,.prompts) td small{font-size:12px}
+  .prompts .select-file{font-size:14px}
+}
 @media(max-width:600px){.reported td,.reported th{font-size:14px;overflow-wrap:anywhere}.reported .wm{display:none}.reported td:nth-last-child(-n+2){overflow-wrap:normal;font-size:13px}}
 details>summary::before{content:'+';color:var(--c);font:500 18px var(--m)}details[open]>summary::before{content:'−'}
 .meter{position:relative;height:12px;background:var(--k3);min-width:90px}.meter i{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c);border-radius:0 4px 4px 0}.move .meter i{animation:gr .6s var(--e) backwards}@keyframes gr{from{width:0}}
@@ -232,6 +240,21 @@ body:not(.move) *,body:not(.move) .b::before,body:not(.move) .b::after{transitio
 .checks td:last-child{color:var(--d)}
 .runs th:first-child{width:18%}.runs th:nth-child(2){width:17%}.runs th:nth-child(3),.runs th:nth-child(4){width:9%}.runs th:nth-child(5){width:28%}
 .tb td small{margin-top:3px}
+.source-table{container-type:inline-size}
+@container (max-width:869px){
+  .runs{display:block;min-width:0}
+  .runs thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .runs tbody{display:block}
+  .runs tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:16px 0;border-top:1px solid var(--ln)}
+  .runs td{display:block;border:0;padding:0;min-width:0}
+  .runs td:nth-child(3),.runs td:nth-child(4){font:600 18px/1.4 var(--m)}
+  .runs td:nth-child(3)::before,.runs td:nth-child(4)::before{
+    content:'Decode tok/s';display:block;font:500 13px/1.6 var(--h);color:var(--d)}
+  .runs td:nth-child(4)::before{content:'Prefill tok/s'}
+  .runs td:nth-child(n+5){grid-column:1/-1;line-height:1.55}
+  .runs td:last-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+  .runs td:last-child small{margin:0;max-width:100%}
+}
 .exports{display:flex;flex-wrap:wrap;gap:8px}
 .exports .mini{color:var(--c);background:var(--k2);border:1px solid var(--ln)}
 .exports .mini:hover{border-color:var(--y);color:var(--y)}

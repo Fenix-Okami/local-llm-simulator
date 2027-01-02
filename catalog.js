@@ -2,6 +2,24 @@
 // Format = [name, nominal bits or EXL3/STQ rate, container or pack family].
 // A key identifies a recipe within a model. Similar labels in other containers are separate.
 const FORMATS = {
+  "qatxl": ["QAT UD-Q4_K_XL",4,"GGUF"],
+  "smnv": ["MTP NVFP4 · sakamakismile",4,"Safetensors"],
+  "phawq": ["AWQ W4A16 · philbert440",4,"Safetensors"],
+  "rednv": ["NVFP4 · Red Hat",4,"Safetensors"],
+  "qtawq": ["AWQ · QuantTrio",4,"Safetensors"],
+  "pegptq": ["GPTQ W4A16 · pearsonkyle",4,"Safetensors"],
+  "peex4": ["EXL3 4.00 · H8",4,"EXL3"],
+  "rbex4": ["EXL3 4.00 · H6",4,"EXL3"],
+  "slq5ks": ["SLQ EAR98 Q5_K_S",5,"GGUF"],
+  "mtiq3xxs": ["UD-IQ3_XXS + MTP",3,"GGUF"],
+  "mtuiq4nl": ["UD-IQ4_NL + MTP",4,"GGUF"],
+  "mtiq4xs": ["UD-IQ4_XS + MTP",4,"GGUF"],
+  "mtuq4km": ["UD-Q4_K_M + MTP",4,"GGUF"],
+  "mtuq4ks": ["UD-Q4_K_S + MTP",4,"GGUF"],
+  "pin2k": ["UD-Q2_K_XL · 27af057",2,"GGUF"],
+  "pin4xl": ["UD-Q4_K_XL · 4ca7207",4,"GGUF"],
+  "pin4km": ["Q4_K_M · 4604b89",4,"GGUF"],
+  "pin6kxl": ["UD-Q6_K_XL · 4604b89",6,"GGUF"],
   "ag7950": ["GSQ-RCO 7.95 GB",2,"GGUF"],
   "adiq2v2": ["AD-IQ2_V2",2,"GGUF"],
   "adiq2xxxxs": ["AD-IQ2_XXXXS",2,"GGUF"],
@@ -488,6 +506,19 @@ const COMPANIONS = {
 
 // HF repositories, including named branches where the weights live off main.
 const REVISIONS = {
+  "unsloth/gemma-4-12b-it-qat-GGUF": "980b060c40a8539ac159e0501a3e0f66a6365af3",
+  "unsloth/gemma-4-26B-A4B-it-qat-GGUF": "7b92b5b28818151e8669af2e45e88d6086f490dd",
+  "unsloth/gemma-4-31B-it-qat-GGUF": "43cc1aeb31adf47ec06a854507ce552cd9862e6f",
+  "sakamakismile/Qwen3.8-27B-MTP-NVFP4": "a0b936f0bbcb362c38d39840602c8d7b2476a9fc",
+  "philbert440/Qwen3.8-27B-W4A16-AWQ": "7908d42a71077a5e4dc458f273682b12dfe384a0",
+  "RedHatAI/Qwen3.6-35B-A3B-NVFP4": "9b478f8aa61ef26aadb72a337403eacbc545649b",
+  "QuantTrio/Qwen3.6-35B-A3B-AWQ": "119886a1072372348f73ef0df2d801cdcc0f455b",
+  "pearsonkyle/Qwen3.8-27B-GPTQ-W4A16": "4e2c2d8f592d5641beefa6a75357f43cf3756392",
+  "peasantsmith/Inkling-2-Mini-exl3-4.0bpw": "ecafef0e6816b333a42ca5b95e8daa8dcbd212bf",
+  "r0b0tlab/Qwen3.8-27B-EXL3-4.00bpw": "3f1771b8c21f83cbb8e82169559ced9f38ca04e5",
+  "kaitchup/Qwen3.8-27B-SLQ-GGUF": "8528ce42479c946842d7b5868dfb592fb7d4a52b",
+  "unsloth/Qwen3.8-27B-GGUF@27af057ecb382ddfea5d12837360a8980560e3ed": "27af057ecb382ddfea5d12837360a8980560e3ed",
+  "unsloth/Qwen3.8-27B-GGUF@4604b899a826000505a834e623272db5b7fd62f6": "4604b899a826000505a834e623272db5b7fd62f6",
   "AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d": "be525b363f07782fd30093f0cae6fe6dae9cee9d",
   "oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF@58f7004c2a7fec4c466aa8ea4522209f01e1b626": "58f7004c2a7fec4c466aa8ea4522209f01e1b626",
   "oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF@a3a81973fb4231246bbf498d35529167044295cf": "a3a81973fb4231246bbf498d35529167044295cf",
@@ -858,6 +889,7 @@ const REVISIONS = {
 // "extra" is a companion file included in bytes. "bundled" is additional draft or vision payload.
 const BUILDS = {
   gem12: {
+    qatxl: ["llama",6716356800,"unsloth/gemma-4-12b-it-qat-GGUF","gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",{"mix":"Unsloth dynamic GGUF from Google’s quantization-aware checkpoint"}],
     bf8: ["basalt ada",14386134288,"jesdga/Gemma-4-Basalt","Gemma-4-12B-it-F8.basalt",{"study":"bgem12","kl":0.0126,"agree":97.34,"targets":208899}],
     e200bpwmcg: ["exl",5608464034,"turboderp/gemma-4-12B-it-exl3@2.00bpw","",{"legacy":true}],
     e250bpwmcg: ["exl",6289219234,"turboderp/gemma-4-12B-it-exl3@2.50bpw","",{"legacy":true}],
@@ -931,6 +963,7 @@ const BUILDS = {
     vmx: ["vllm",13761316904,"openai/gpt-oss-20b","",{"count":3}],
   },
   gem26: {
+    qatxl: ["llama",14249047104,"unsloth/gemma-4-26B-A4B-it-qat-GGUF","gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf",{"mix":"Unsloth dynamic GGUF from Google’s quantization-aware checkpoint"}],
     bnvfp4f8: ["basalt ada",18425226881,"jesdga/Gemma-4-Basalt","Gemma-4-26B-A4B-it-NVFP4-F8.basalt",{"study":"bgem26","kl":0.0293,"agree":96.25,"targets":216477,"routedBytes":12846428160}],
     e210: ["exl",10280692114,"turboderp/gemma-4-26B-A4B-it-exl3@2.10bpw","",{"count":2}],
     e254: ["exl",11734003772,"turboderp/gemma-4-26B-A4B-it-exl3@2.54bpw","",{"count":2}],
@@ -997,6 +1030,7 @@ const BUILDS = {
     vbf: ["vllm mlx",51612009916,"google/gemma-4-26B-A4B-it","",{"count":2}],
   },
   ink: {
+    peex4: ["exl",14576602146,"peasantsmith/Inkling-2-Mini-exl3-4.0bpw","",{"mix":"peasantsmith · 8-bit output head","count":2}],
     buiq2xxs: ["basalt",10565550993,"DACSBR/Inkling-2-Mini-UD-IQ2_XXS-Basalt","Inkling-2-Mini-UD-IQ2_XXS-dNVFP4.basalt",{"communityPack":true,"study":"bink","kl":0.08522,"agree":87.84,"targets":25500,"mix":"Text only · DSpark included · seven layers use NVFP4 down projections","routedBytes":7251310592}],
     ci4: ["colibri",19526019168,"thinkingmachines/Inkling-2-Mini","",{"convert":"colibri","runtimeBytes":18000000000,"bundled":635801416,"addons":["mtp.safetensors"],"mix":"Convert the NVFP4 and MXFP8 experts to INT4 groups of 64. Allow about 18 GB for the new container"}],
     atadiq1m: ["llama",7263669856,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-IQ1_M.gguf",{"kl":0.236,"agree":81.1}],
@@ -1060,6 +1094,15 @@ const BUILDS = {
     sq20: ["strata",19374768128,"strata-engine/Inkling-2-Mini-Strata","Inkling-2-Mini-SQv2-20.strata"],
   },
   qwen27: {
+    smnv: ["vllm",19709883808,"sakamakismile/Qwen3.8-27B-MTP-NVFP4","",{"mix":"Compressed Tensors with separate BF16 MTP weights","bundled":849400424,"addons":["model-mtp-bf16.safetensors"]}],
+    phawq: ["vllm",18698467264,"philbert440/Qwen3.8-27B-W4A16-AWQ","",{"mix":"Compressed Tensors with separate MTP weights","bundled":849400424,"addons":["model-mtp.safetensors"]}],
+    pegptq: ["vllm",18568388768,"pearsonkyle/Qwen3.8-27B-GPTQ-W4A16","",{"mix":"Compressed Tensors with separate BF16 MTP and visual weights","bundled":849400424,"addons":["model-mtp-bf16.safetensors"],"count":2}],
+    rbex4: ["exl",16509561298,"r0b0tlab/Qwen3.8-27B-EXL3-4.00bpw","",{"mix":"r0b0tlab · 6-bit output head","count":2}],
+    slq5ks: ["llama",18875775840,"kaitchup/Qwen3.8-27B-SLQ-GGUF","Qwen3.8-27B-SLQ-EAR98-Q5_K_S.gguf",{"mix":"kaitchup · SLQ EAR98"}],
+    pin2k: ["llama",9828981664,"unsloth/Qwen3.8-27B-GGUF@27af057ecb382ddfea5d12837360a8980560e3ed","Qwen3.8-27B-UD-Q2_K_XL.gguf",{"legacy":true,"mix":"Earlier Unsloth weights from the reported revision 27af057e"}],
+    pin4xl: ["llama",17559178144,"unsloth/Qwen3.8-27B-GGUF@4ca720788d1e01f1bff70c033e0d0028fd02e502","Qwen3.8-27B-UD-Q4_K_XL.gguf",{"legacy":true,"mix":"Earlier Unsloth weights from the reported revision 4ca72078"}],
+    pin4km: ["llama",17106773984,"unsloth/Qwen3.8-27B-GGUF@4604b899a826000505a834e623272db5b7fd62f6","Qwen3.8-27B-Q4_K_M.gguf",{"legacy":true,"mix":"Earlier Unsloth weights from the reported revision 4604b899"}],
+    pin6kxl: ["llama",25924152384,"unsloth/Qwen3.8-27B-GGUF@4604b899a826000505a834e623272db5b7fd62f6","Qwen3.8-27B-UD-Q6_K_XL.gguf",{"legacy":true,"mix":"Earlier Unsloth weights from the reported revision 4604b899"}],
     aug4xs: ["llama",14252845984,"unsloth/Qwen3.8-27B-GGUF@4ca720788d1e01f1bff70c033e0d0028fd02e502","Qwen3.8-27B-UD-IQ4_XS.gguf",{"legacy":true,"mix":"August 19, 2026 Unsloth revision · 13.26 GiB of tensors reported in the depth test"}],
     aug2xxs: ["llama",9010048064,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-IQ2_XXS.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
     aug2m: ["llama",10319907904,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-IQ2_M.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
@@ -1263,6 +1306,7 @@ const BUILDS = {
     vbf: ["vllm",59553432752,"meta-models/Muse-Glimmer-1.5-30B","",{"count":12}],
   },
   gem31: {
+    qatxl: ["llama",17287670048,"unsloth/gemma-4-31B-it-qat-GGUF","gemma-4-31B-it-qat-UD-Q4_K_XL.gguf",{"mix":"Unsloth dynamic GGUF from Google’s quantization-aware checkpoint"}],
     bfp8: ["basalt",35231855974,"goodbadwolf/Gemma-4-31B-it-FP8.Basalt","Gemma-4-31B-it-FP8.basalt",{"communityPack":true,"study":"bgem31card","kl":0.0053,"agree":98.44,"mix":"31B FP8 feed-forward layers · assistant included"}],
     bnvfp4f8: ["basalt ada",26128119876,"jesdga/Gemma-4-Basalt","Gemma-4-31B-it-NVFP4-F8.basalt",{"study":"bgem31","kl":0.0319,"agree":96.34,"targets":203794}],
     e200: ["exl",12367516887,"turboderp/gemma-4-31b-it-exl3@2.00bpw","",{"count":2,"legacy":true,"variant":"MCG"}],
@@ -1323,6 +1367,13 @@ const BUILDS = {
     vbf: ["vllm mlx",62546338248,"google/gemma-4-31B-it","",{"count":2}],
   },
   q36: {
+    rednv: ["vllm",23354233312,"RedHatAI/Qwen3.6-35B-A3B-NVFP4","",{"mix":"Compressed Tensors with separate MTP and visual weights","bundled":1689283656,"addons":["model_mtp.safetensors"],"count":2}],
+    qtawq: ["vllm",25461160912,"QuantTrio/Qwen3.6-35B-A3B-AWQ","",{"mix":"AWQ 4-bit","count":9}],
+    mtiq3xxs: ["llama",14069266720,"unsloth/Qwen3.6-35B-A3B-MTP-GGUF","Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf"],
+    mtuiq4nl: ["llama",18536192288,"unsloth/Qwen3.6-35B-A3B-MTP-GGUF","Qwen3.6-35B-A3B-UD-IQ4_NL.gguf"],
+    mtiq4xs: ["llama",18209036576,"unsloth/Qwen3.6-35B-A3B-MTP-GGUF","Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"],
+    mtuq4km: ["llama",22663387424,"unsloth/Qwen3.6-35B-A3B-MTP-GGUF","Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"],
+    mtuq4ks: ["llama",21388319008,"unsloth/Qwen3.6-35B-A3B-MTP-GGUF","Qwen3.6-35B-A3B-UD-Q4_K_S.gguf"],
     ci4: ["colibri",23018430392,"Kreuzzelg/qwen36-35b-a3b-colibri-i4-gs64","",{"count":41,"study":"coli36","kl":0.080,"mix":"Colibri recommends this INT4 expert pack. One scale per 64 weights"}],
     ci4row: ["colibri",21130957832,"Kreuzzelg/qwen36-35b-a3b-colibri-i4","",{"count":41,"study":"coli36","kl":0.109,"mix":"One scale per expert row. The smaller download had higher divergence than the g64 pack"}],
     bgnv: ["basalt ada",22642604981,"jesdga/Qwen3.6-35B-A3B-Basalt","Qwen3.6-35B-A3B-NVFP4.basalt",{"routedBytes":18120867840}],
@@ -1444,7 +1495,7 @@ const BUILDS = {
     q3k: ["llama infer mag colibri strata",30881001760,"unsloth/Qwen4-35B-A3B-GGUF","UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata","count":2}],
     uiq3s: ["llama infer ik mag colibri strata",29885378848,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata ik","count":2}],
     iq4xs: ["llama infer ik mag colibri strata",32036540704,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata ik","count":2}],
-    mayapiniq4xs: ["maya",32036540704,"unsloth/Qwen4-35B-A3B-GGUF@85a51187d937d87d799be9a10fa30732ee31432c","UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",{"table":11520258240,"lazy":"maya","count":2}],
+    mayapiniq4xs: ["maya llama",32036540704,"unsloth/Qwen4-35B-A3B-GGUF@85a51187d937d87d799be9a10fa30732ee31432c","UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",{"table":11520258240,"lazy":"maya llama","count":2,"legacy":true,"listed":"maya"}],
     q4m: ["llama infer ik mag",32897838496,"ggml-org/Qwen4-35B-A3B-GGUF","Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",{"count":3,"kl":0.059277,"table":11520258048,"lazy":"llama","embedded":true}],
     q4xl: ["llama infer mag colibri strata",36616810784,"unsloth/Qwen4-35B-A3B-GGUF","UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata","count":2}],
     uiq4nl: ["llama infer ik mag colibri strata",33102024992,"unsloth/Qwen4-35B-A3B-GGUF","UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",{"table":11520258240,"lazy":"llama infer mag colibri strata ik","count":2}],

@@ -8,7 +8,7 @@ const ENG = {
     t:'GGUF on CPU or GPU', note:'Keep every numbered shard together. The loader can split layers, map large tables on demand and cache experts. The disk-backed expert cache needs a GPU and unlocked memory mapping.'
   },
   ik: {
-    n:'ik_llama.cpp', repo:'ikawrakow/ik_llama.cpp', ref:'c86b31ac0f03ef60e25271faa10c04eb9c1afda1', date:'2027-01-02',
+    n:'ik_llama.cpp', repo:'ikawrakow/ik_llama.cpp', ref:'449155740b35d4bd55795f2133725f3a6637c6fc', date:'2027-01-02',
     docs:['README.md','src/llama-arch.cpp'], t:'CPU and CUDA kernels',
     note:'Use AVX2 or newer, ARM NEON or CUDA. The fork has its own IQ_K formats and warns against Unsloth _XL files. Its Metal and Vulkan paths are outside this audit.'
   },

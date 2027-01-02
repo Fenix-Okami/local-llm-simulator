@@ -1,0 +1,285 @@
+Run,Group,Hardware,Model,Engine,Build,Match,Method,Steps,Conditions,Version,ReportedModel,Revision,Quant,Posted,Workload,Input,Output,Window,RAM,KV,Prefill,Decode,Mean,Median,PeakVRAM,Accepted,Proposed,Rate
+cmvpm40c0027ong0140necn7k,43,halo,gem12,llama,q4m,name,,,,b11901,unsloth/gemma-4-12b-it-GGUF,main,Q4_K_M,2026-10-26,reasoning-v1,305,256,2048,96,,392.2,27.6,,,,,,
+cmrfmxubx00b5qd01jht4ic2i,10,halo,gem26,llama,q8,name,,,,4f37f51,google/gemma-4-26B-A4B-it,main,Q8_0,2026-07-11,unverified,538,256,794,128,,721.53,45.081,,,,,,
+cmx75lva90005l801i1i73bgy,18,halo,ink,llama,q8,name,,,,b12931,ggml-org/Inkling-2-Mini-GGUF,main,Q8_0,2026-12-03,reasoning-v1,294,256,16384,128,,379.52,28.17,,,,,,
+cmrfmz9y700b9qd01bkdgwe4k,10,halo,oss120,llama,mixf16,name,,,,4f37f51,openai/gpt-oss-120b,main,F16,2026-07-11,unverified,589,256,845,128,,342.745,38.828,,,,,,
+cmw18ryrz0an1oa01bw8k6c5u,43,halo,oss120,llama,mx,name,,,,b11901,ggml-org/gpt-oss-120b-GGUF,main,MXFP4,2026-11-03,reasoning-v1,335,256,2048,96,,425,51.7,,,,,,
+cmw18rzv60an8oa01cv0mbhlu,43,halo,oss20,llama,mx,name,,,,b11901,ggml-org/gpt-oss-20b-GGUF,main,MXFP4,2026-11-03,reasoning-v1,334,256,2048,96,,1193.1,72.3,,,,,,
+cmqy884tw008hpk01pkcigj4k,18,halo,q36,llama,mtq4xl,tag,,,,b9631,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_XL,2026-06-28,unverified,33031,256,262144,128,,193.44,23.43,,,,,,
+cmqy8u5bf008mpk016jcrln34,18,halo,q36,llama,mtq4xl,tag,,,,b9631,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_XL,2026-06-28,unverified,8522,128,262144,128,,471.12,47.41,,,,,,
+cmqy8vdw0008ppk01s57zsgw8,18,halo,q36,llama,mtq4xl,tag,,,,b9631,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_XL,2026-06-28,unverified,16707,128,262144,128,,320.85,35.36,,,,,,
+cmqy9pcmq008upk01ng67rhky,18,halo,q36,llama,mtq4xl,tag,,,,b9631,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_XL,2026-06-28,unverified,65811,64,262144,128,,107.72,14.1,,,,,,
+cmqybhu8100a0pk01k5158sej,18,halo,q36,llama,mtq4xl,tag,,,,toolbox-rocm-7.2.4,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_XL,2026-06-28,unverified,7755,128,8192,128,,825.88,69.23,,,,,,
+cmqzjqwky02p7oe01jpx9fes5,18,halo,q36,llama,mtq4xl,tag,,,,toolbox-rocm-7.2.4-post-gtt,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_XL,2026-06-29,unverified,7705,128,8192,128,,894.22,75.89,,,,,,
+cmqzjqy5v02paoe01pxmal5gs,18,halo,q36,llama,mtq4xl,tag,,,,toolbox-rocm-7.2.4-post-gtt,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_XL,2026-06-29,unverified,32340,64,32768,128,,683.62,69.64,,,,,,
+cmvpm4oa7028vng011l44ex55,43,halo,qwen27,llama,uq4km,name,,,,b11901,unsloth/Qwen3.8-27B-GGUF,main,UD-Q4_K_M,2026-10-26,reasoning-v1,349,256,2048,96,,261.7,12.9,,,,,,
+cmxfr698b0003tb01kf8vz5gp,18,halo,qwen4,llama,uq4km,sha,MTP,2,split,b13097,unsloth/Qwen4-35B-A3B-GGUF,252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c,UD-Q4_K_M,2026-12-09,code-v1,236,384,4096,128,,613.9816100366916,68.93353478839738,,,,232,301,0.770764119601329
+cmofnhpmi0006l50472qditti,4,m3u,gem26,mlx,m4,registry,,,,0.31.2,mlx-community/gemma-4-26b-a4b-it-4bit,main,4bit,2026-04-26,unverified,65,256,8192,512,,,96.71,,,,,,
+cmqw2nbhr036tqr01x5x4dln8,25,m4pro,gem26,mlx,lmmqat4,registry,,,,0.31.3,lmstudio-community/gemma-4-26B-A4B-it-QAT-MLX-4bit,main,MLX-4bit,2026-06-27,unverified,2048,128,2176,48,,782.941,65.346,,,15.74,,,
+cmqw1kxb7035xqr01hjd6ubdf,25,m4pro,q36,llama,q4xl,name,,,tg,build: 3fc4e1052 (9820),unsloth/Qwen3.6-35B-A3B-GGUF,main,Q4_K_XL,2026-06-27,unverified,512,128,640,48,,741.26,47.12,,,,,,
+cmx31xki2000qny0188kac7ak,47,m5max,ink,omlx,o4e,registry,DSpark,3,,0.8.4,mlx-community/Inkling-2-Mini-oQ4e-mtp,main,MLX-4bit,2026-11-30,reasoning-v1,294,256,32768,64,,1372.71,133.51,,,,175,237,0.738
+cmx31xmfu000tny01q0bazkdg,47,m5max,ink,omlx,o4e,registry,DSpark,3,,0.8.4,mlx-community/Inkling-2-Mini-oQ4e-mtp,main,MLX-4bit,2026-11-30,code-v1,241,256,32768,64,,1233.02,137.81,,,,178,228,0.781
+cmx32kgu80010ny01png4qv0f,47,m5max,ink,omlx,o4e,registry,DSpark,3,,0.8.4,mlx-community/Inkling-2-Mini-oQ4e-mtp,main,MLX-4bit,2026-11-30,reasoning-v1,296,256,32768,64,,1456.55,146.01,,,,178,228,0.781
+cmx32kiya0013ny01aqxf9l2s,47,m5max,ink,omlx,o4e,registry,DSpark,4,,0.8.4,mlx-community/Inkling-2-Mini-oQ4e-mtp,main,MLX-4bit,2026-11-30,code-v1,244,256,32768,64,,1272,156.91,,,,192,244,0.787
+cmx33d6n2001hny01lhgfue4b,47,m5max,ink,omlx,o4e,registry,DSpark,4,,0.8.4,mlx-community/Inkling-2-Mini-oQ4e-mtp,main,MLX-4bit,2026-11-30,code-v1,240,256,32768,64,,1214.36,158.36,,,,194,240,0.808
+cmqptcu9x00sgqo01ivq06sdp,20,m5max,q36,llama,mtq4xl,name,,,tg,b9430,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,Q4_K_XL,2026-06-22,unverified,512,128,2048,128,,3038.17,97.01,,,,,,
+cmqss3g2900x4qr01vxd4girk,21,m5pro,gem12,llama,qatxl,tag,,,unsure,,unsloth/gemma-4-12B-it-qat-GGUF,main,UD-Q4_K_XL,2026-06-25,unverified,37,256,2048,24,,148.3,67.2,,,,,,
+cmr1zzrgt01p4ld01oz8j601i,27,m5pro,gem26,llama,q4xl,name,,,,9850 (4f31eedb0),unsloth/gemma-4-26B-A4B-it-GGUF,main,UD-Q4_K_XL,2026-07-01,unverified,512,128,4224,24,,1147.49,54.97,,,,,,
+cmqss5ixa00x7qr019rg1geyr,21,m5pro,gem26,llama,qatxl,tag,,,,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,UD-Q4_K_XL,2026-06-25,unverified,37,256,2048,24,,252.5,121.6,,,,,,
+cmqssec6z00xiqr01mv2s8mpt,21,m5pro,gem31,llama,qatxl,tag,,,unsure,,unsloth/gemma-4-31B-it-qat-GGUF,main,UD-Q4_K_XL,2026-06-25,unverified,37,256,8192,24,q8_0,53.5,27.8,,,,,,
+cmqsr7uwo00whqr019zmicpv2,21,m5pro,q36,llama,mtq3k,tag,,,,,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q3_K_XL,2026-06-25,unverified,32,256,8192,24,q8_0,589.6,83.3,,,,,,
+cmqsrq51g00wmqr01jamdy181,21,m5pro,q36,llama,mtq3k,tag,,,,,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q3_K_XL,2026-06-25,unverified,32,256,65536,24,,593.4,77.5,,,,,,
+cmp2o3s0b008vrm0149jcs30c,8,m5pro,q36,mlx,m4,registry,,,,0.31.3,mlx-community/Qwen3.6-35B-A3B-4bit,main,4bit,2026-05-12,unverified,256,128,2048,64,,,103.875,,,19.94,,,
+cmp2r5142000rmu01sn6u7pwj,8,m5pro,q36,mlx,m8,registry,,,,0.31.3,mlx-community/Qwen3.6-35B-A3B-8bit,main,8bit,2026-05-12,unverified,256,128,2048,64,,,67.249,,,37.203,,,
+cmwh3ubp5025cmi01ftfoeso4,45,pro6000,flash,strata,gsiq3s,strata,Speculative,,,0.1.56,ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF,main,IQ3_S,2026-11-15,reasoning-v1,304,256,2048,64,,1578.9,413.4,,,,194,273,0.7106
+cmwh3v8ey025fmi01dyj94u4y,45,pro6000,flash,strata,gsiq3s,strata,DFlash2,6,,0.1.56,ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF,main,IQ3_S,2026-11-15,reasoning-v1,305,256,2048,64,,1524,414.6,,,,194,269,0.7212
+cmvy76afg08p3oa018wkplc90,39,pro6000,gem31,vllm,vbf,registry,,,,0.33.0rc1.dev320+g335dd77b0,google/gemma-4-31B-it,main,BF16,2026-11-01,code-v1,245,904,32768,256,auto,2768.7,24.35,,,,,,
+cmvy76aqe08p6oa01pkq0uw2m,39,pro6000,gem31,vllm,vbf,registry,,,,0.33.0rc1.dev320+g335dd77b0,google/gemma-4-31B-it,main,BF16,2026-11-01,reasoning-v1,306,949,32768,256,auto,2746.9,24.32,,,,,,
+cmvy76dfz08pcoa014ocogqir,39,pro6000,gem31,vllm,vbf,registry,Gemma assistant,6,,0.33.0rc1.dev320+g335dd77b0,google/gemma-4-31B-it,main,BF16,2026-11-01,code-v1,246,908,32768,256,auto,2519.2,100.14,,,,711,1188,0.5985
+cmvy76dt008pfoa01aa55f8rx,39,pro6000,gem31,vllm,vbf,registry,Gemma assistant,6,,0.33.0rc1.dev320+g335dd77b0,google/gemma-4-31B-it,main,BF16,2026-11-01,reasoning-v1,302,926,32768,256,auto,2574.6,79.49,,,,674,1524,0.4423
+cmowrr6x900a2o20124kbd1sh,13,pro6000,gem31,vllm,vbf,registry,MTP,4,,nightly,google/gemma-4-31B-it,main,BF16,2026-05-08,unverified,32256,128,32768,96,,2280.259365463183,71.77953924815816,,,86.1123046875,,,
+cmowt1xb700cuo201gn5qg0sm,13,pro6000,gem31,vllm,vbf,registry,MTP,4,,nightly,google/gemma-4-31B-it,main,BF16,2026-05-08,unverified,65024,126,65536,96,,1672.459881237691,48.03925854218936,,,87.7919921875,,,
+cmvy4rufl08jcoa0183xnhai7,39,pro6000,oss120,vllm,vmx,registry,,,,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,code-v1,275,1024,32768,256,auto,4973.2,203.34,,,,,,
+cmvy4rv2w08jfoa014f6ryi1e,39,pro6000,oss120,vllm,vmx,registry,,,,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,reasoning-v1,334,1024,32768,256,auto,6045.8,203.27,,,,,,
+cmvy4rx6d08jloa01maux9x8b,39,pro6000,oss120,vllm,vmx,registry,DFlash,5,,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,code-v1,273,1024,32768,256,auto,5103.5,285.81,,,,702,1610,0.436
+cmvy4rxvb08jooa01is5kev6k,39,pro6000,oss120,vllm,vmx,registry,DFlash,5,,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,reasoning-v1,332,1024,32768,256,auto,6313.4,282.04,,,,699,1635,0.4275
+cmvy24abx08c7oa01ywwnj3k6,39,pro6000,q36,vllm,nvm,registry,,,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,code-v1,241,1024,32768,256,auto,11102.5,269.9,,,,,,
+cmvy24amj08caoa01xobu49k7,39,pro6000,q36,vllm,nvm,registry,,,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,reasoning-v1,303,1024,32768,256,auto,12123.4,269.9,,,,,,
+cmvy27d5r08cgoa01wwwhhiul,39,pro6000,q36,vllm,nvm,registry,MTP,5,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,code-v1,241,1024,32768,256,auto,10459.6,639.38,,,,801,1130,0.7088
+cmvy27dl108cjoa01nhn0d9co,39,pro6000,q36,vllm,nvm,registry,MTP,5,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,reasoning-v1,305,1024,32768,256,auto,12410.1,515.85,,,,746,1395,0.5348
+cmvybe4d908xcoa01cfw6n22s,39,pro6000,qwen27,vllm,nvm,registry,,,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.8-27B-NVFP4,main,NVFP4,2026-11-01,code-v1,240,1024,32768,256,auto,7843,72.93,,,,,,
+cmvybe51e08xfoa01amtqjszz,39,pro6000,qwen27,vllm,nvm,registry,,,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.8-27B-NVFP4,main,NVFP4,2026-11-01,reasoning-v1,308,1024,32768,256,auto,8376.1,72.91,,,,,,
+cmvybe7gd08xloa012g7hsjsi,39,pro6000,qwen27,vllm,nvm,registry,MTP,6,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.8-27B-NVFP4,main,NVFP4,2026-11-01,code-v1,240,1024,32768,256,auto,5439.6,230.61,,,,818,1242,0.6586
+cmvybe7r808xooa01hjhozv6v,39,pro6000,qwen27,vllm,nvm,registry,MTP,6,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.8-27B-NVFP4,main,NVFP4,2026-11-01,reasoning-v1,306,1024,32768,256,auto,6333,186.59,,,,771,1530,0.5039
+cmu8zzi9j08kylq013cz449k9,37,pro6000,qwen27,vllm,vbf,registry,,,,v0.29.0,Qwen/Qwen3.8-27B,main,BF16,2026-09-19,reasoning-v1,331,256,262144,,,3689.437013805135,28.92401201314873,,,,,,
+cmx8kzyh700anmf01bv2tv964,41,pro6000,qwen4,llama,uq8kxl,name,MTP,2,,,unsloth/Qwen4-35B-A3B-GGUF,main,UD-Q8_K_XL,2026-12-04,code-v1,250,512,262144,,,2168.9,135.6,,,63.2,261,499,0.523
+cmx8l09sb00aqmf015b00hlge,41,pro6000,qwen4,llama,uq8kxl,name,MTP,2,,,unsloth/Qwen4-35B-A3B-GGUF,main,UD-Q8_K_XL,2026-12-04,reasoning-v1,314,512,262144,,,1856.2,152.5,,,63.2,291,438,0.6644
+cmx9hc04801gwmf01v070qb2m,41,pro6000,qwen4,llama,uq8kxl,name,MTP,2,,,unsloth/Qwen4-35B-A3B-GGUF,main,UD-Q8_K_XL,2026-12-04,code-v1,251,512,262144,,,2299.2,148.6,,,63.5,271,479,0.5658
+cmx9hcazl01gzmf01b666sk4k,41,pro6000,qwen4,llama,uq8kxl,name,MTP,2,,,unsloth/Qwen4-35B-A3B-GGUF,main,UD-Q8_K_XL,2026-12-04,reasoning-v1,319,512,262144,,,1525,164.8,,,63.4,293,435,0.6736
+cmxa0lv6v00zmr001bls3kvrn,41,pro6000,qwen4,llama,uq8kxl,name,MTP,2,,,unsloth/Qwen4-35B-A3B-GGUF,main,UD-Q8_K_XL,2026-12-05,code-v1,250,512,262144,,,2221.9,143.2,,,61.7,266,489,0.544
+cmxa0m9bl00zpr0018w8ul8oq,41,pro6000,qwen4,llama,uq8kxl,name,MTP,2,,,unsloth/Qwen4-35B-A3B-GGUF,main,UD-Q8_K_XL,2026-12-05,reasoning-v1,316,512,262144,,,1490.7,129.3,,,61.7,292,435,0.6713
+cmvyd8h1l08ycoa01xiiqm5rm,39,pro6000mq,oss120,vllm,vmx,registry,,,,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,code-v1,272,1024,32768,512,auto,4615.2,189.8,,,,,,
+cmvyd8hb008yfoa01c0kgz8d6,39,pro6000mq,oss120,vllm,vmx,registry,,,,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,reasoning-v1,338,1024,32768,512,auto,5662.2,189.73,,,,,,
+cmvyd8irj08yloa01nyoahhmc,39,pro6000mq,oss120,vllm,vmx,registry,DFlash,5,,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,code-v1,272,1024,32768,512,auto,4635.9,277.23,,,,714,1570,0.4548
+cmvyd8j4l08yooa01csox8th4,39,pro6000mq,oss120,vllm,vmx,registry,DFlash,5,,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,reasoning-v1,334,1024,32768,512,auto,5734.2,280.39,,,,715,1560,0.4583
+cmvyb1ww208wuoa01b3iskqd9,39,pro6000mq,q36,vllm,nvm,registry,,,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,code-v1,242,1024,32768,512,auto,10709.2,244.54,,,,,,
+cmvyb1x5e08wxoa01sbothfjz,39,pro6000mq,q36,vllm,nvm,registry,,,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,reasoning-v1,307,1024,32768,512,auto,11306.9,244.17,,,,,,
+cmvyb1ymr08x3oa01inwjhwxu,39,pro6000mq,q36,vllm,nvm,registry,MTP,5,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,code-v1,240,1024,32768,512,auto,9641,606.96,,,,785,1190,0.6597
+cmvyb1yw308x6oa01259zpj6x,39,pro6000mq,q36,vllm,nvm,registry,MTP,5,,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,reasoning-v1,306,1024,32768,512,auto,11614.6,500.18,,,,737,1445,0.51
+cmoz9mgf9001ppd01fsc7a4au,11,pro6000server,gem26,vllm,nv,registry,,,,0.20.1,nvidia/Gemma-4-26B-A4B-NVFP4,main,NVFP4,2026-05-10,unverified,80,600,65536,160,fp8,,128.3,,,87.5,,,
+cmsyvz9bk0dofms017di2u5ts,35,rtx3060,gem12,llama,q4m,name,,,,b10443,unsloth/gemma-4-12b-it-GGUF,main,Q4_K_M,2026-08-18,unverified,264,1107,32768,31,q4_0,892.67,36.96,,,7.59,,,
+cmqffnk1t008gmt01jrdzrpbz,19,rtx3060,gem12,llama,qatxl,name,MTP,2,,,unsloth/gemma-4-12B-it-qat-GGUF,main,Q4_K_XL,2026-06-15,unverified,523,512,65536,,,419.98,79.03,,,9.48,,,
+cmr3p0jrv06xipi01ecdv11ph,22,rtx3060,gem12,llama,qatxl,name,,,tg,b9550 / f0156d140 (gemma4 build),google/gemma-4-12B-it,main,Q4_K_XL,2026-07-02,unverified,512,128,4096,,f16,1223.14,37.69,,,8.69,,,
+cmr3ynprv0007nv0192k93bri,22,rtx3060,gem12,llama,qatxl,name,MTP,3,,b9775 / be4a6a63e,google/gemma-4-12B-it,main,Q4_K_XL,2026-07-02,unverified,8,256,4096,,q4_0,114.92,89.65,,,9.34,,,
+cmr4sxzso001dq901fn98ci9l,22,rtx3060,gem12,llama,qatxl,name,MTP,3,,b9550 / f0156d140 (gemma4 build),google/gemma-4-12B-it,main,Q4_K_XL,2026-07-03,unverified,452,256,4096,,q4_0,1001,74.5,,,9.35,,,
+cmr4thupl001pq901bi7ehws3,22,rtx3060,gem12,llama,qatxl,name,MTP,3,,b9550 / f0156d140 (gemma4 build),google/gemma-4-12B-it,main,Q4_K_XL,2026-07-03,unverified,669,256,131072,,q4_0,922.6,78.9,,,10.28,,,
+cmr4tzdk8001uq9012yedtym1,22,rtx3060,gem12,llama,qatxl,name,MTP,3,,b9550 / f0156d140 (gemma4 build),google/gemma-4-12B-it,main,Q4_K_XL,2026-07-03,unverified,20552,2048,131072,,q4_0,973.7,58,,,10.35,,,
+cmr4uu3vj0020q901di65ws9h,22,rtx3060,gem12,llama,qatxl,name,MTP,3,,b9775 / be4a6a63e,google/gemma-4-12B-it,main,Q4_K_XL,2026-07-03,unverified,20552,2048,131072,,q4_0,975.9,68.7,,,10.34,,,
+cmpu0yenp00lxmq01lr2ocxxv,17,rtx3060,q36,llama,mtiq4xs,tag,,,tg,fda8528aa (9362),unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-IQ4_XS,2026-05-31,unverified,8192,128,8320,,q4_0,251.77,33.44,,,,,,
+cmqrlgiln01l3qo01uw7ha0i2,23,rtx3060,q36,llama,mtq2k,name,,,tg+split,,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,Q2_K_XL,2026-06-24,unverified,512,128,2048,,,559.573435,36.519869,,,,,,
+cmqrmu5w901loqo010ulzuvb7,23,rtx3060,q36,llama,mtq2k,name,,,tg+split,,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,Q2_K_XL,2026-06-24,unverified,2048,128,2048,,,588.981688,39.192274,,,,,,
+cmqrlmeid01l6qo01n9hocnod,23,rtx3060,q36,llama,mtuq4km,name,,,tg+split,,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,Q4_K_M,2026-06-24,unverified,512,128,2048,,,170.145519,15.78757,,,,,,
+cmvr2ikjo007hs601e3twok03,12,rtx3090,flash,strata,gsiq3s,strata,Speculative,,,0.1.49.2,Qwen/Qwen3.8-Flash-Next,main,IQ3_S,2026-10-27,reasoning-v1,347,256,2048,,,327.7,118.4,,,,175,217,0.8065
+cmy3tc0to00f6p201d64oz4g6,49,rtx3090,flash,strata,gsiq3s,strata,DFlash2,6,,,ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF,main,IQ3_S,2026-12-26,code-v1,201,512,131072,61.88540649414062,,366.5207877461707,80.67692986464554,,,,383,466,
+cmy3tc2er00f9p201f62fu6mb,49,rtx3090,flash,strata,gsiq3s,strata,DFlash2,6,,,ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF,main,IQ3_S,2026-12-26,reasoning-v1,266,512,131072,61.88540649414062,,458.2256675279931,75.59092318367708,,,,377,468,
+cmvtsz5w20fdrs601dmpv5fj6,28,rtx3090,gem12,vllm,w4qat,registry,,,,0.32.0,google/gemma-4-12B-it-qat-w4a16-ct,main,W4A16,2026-10-29,reasoning-v1,294,512,262144,32,int4_per_token_head,6403.1,71.4,,,21.6,,,
+cmvtsz8yo0fdus601kt5hq61e,28,rtx3090,gem12,vllm,w4qat,registry,,,,0.32.0,google/gemma-4-12B-it-qat-w4a16-ct,main,W4A16,2026-10-29,code-v1,234,512,262144,32,int4_per_token_head,5550.8,71.8,,,21.6,,,
+cmvudlhtf0htgs601y5njyq7c,28,rtx3090,gem12,vllm,w4qat,registry,,,,0.32.0,google/gemma-4-12B-it-qat-w4a16-ct,main,W4A16,2026-10-30,reasoning-v1,294,512,262144,32,auto,13797.8,85.9,,,22.5,,,
+cmvudlkrl0htjs601uxu0ft1t,28,rtx3090,gem12,vllm,w4qat,registry,,,,0.32.0,google/gemma-4-12B-it-qat-w4a16-ct,main,W4A16,2026-10-30,code-v1,234,512,262144,32,auto,4520.9,86,,,22.5,,,
+cmvup5e1a0k4as601c2wj7f5j,28,rtx3090,gem12,vllm,w4qat,registry,,,,0.32.0,google/gemma-4-12B-it-qat-w4a16-ct,main,W4A16,2026-10-30,reasoning-v1,296,512,262144,32,auto,14087.1,83.5,,,21.2,,,
+cmvup5gyr0k4ds601rueb5j6g,28,rtx3090,gem12,vllm,w4qat,registry,,,,0.32.0,google/gemma-4-12B-it-qat-w4a16-ct,main,W4A16,2026-10-30,code-v1,236,512,262144,32,auto,11068.7,83.7,,,21.2,,,
+cmvv5f7r80ol5s601d6p5vbtm,28,rtx3090,gem12,vllm,w4qat,registry,,,,0.32.0,google/gemma-4-12B-it-qat-w4a16-ct,main,W4A16,2026-10-30,reasoning-v1,296,512,262144,32,int4_per_token_head,12290.5,69.3,,,21.6,,,
+cmvv5fatu0ol8s601ap0xy504,28,rtx3090,gem12,vllm,w4qat,registry,,,,0.32.0,google/gemma-4-12B-it-qat-w4a16-ct,main,W4A16,2026-10-30,code-v1,236,512,262144,32,int4_per_token_head,10089.3,69.7,,,21.6,,,
+cmrsjaykd06k1lg01wbrmf1pb,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,512,128,512,128,,4107.1,152.8,,,,,,
+cmrsjaz0t06k4lg01wnpgmmm6,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,2048,128,2048,128,,3924.31,147.72,,,,,,
+cmrsjazaq06k7lg01aag1aix0,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,4096,128,4096,128,,3887.76,146.1,,,,,,
+cmrsjazka06kalg01tvscmnr8,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,8192,128,8192,128,,3728.6,143.27,,,,,,
+cmrsjazvf06kdlg01g4ngm285,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,16384,128,16384,128,,3461.22,138.31,,,,,,
+cmrsjb05406kglg01nzkjkmr0,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,32768,128,32768,128,,3051.32,129.81,,,,,,
+cmrsjb0fm06kjlg01fdwgtjud,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,65536,128,65536,128,,2485.82,116.48,,,,,,
+cmrsjb0pa06kmlg01jgrf32xh,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,98304,128,98304,128,,2080.83,106.12,,,,,,
+cmrsjb14e06kplg01rdc9n79o,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-20,unverified,131072,128,131072,128,,1798.08,96.89,,,,,,
+cmrvhllu209iklg01hspz47vl,28,rtx3090,gem26,llama,qatxl,name,,,tg,,unsloth/gemma-4-26B-A4B-it-qat-GGUF,main,Q4_K_XL,2026-07-22,unverified,1024,128,1024,128,,4016.43,152.8,,,,,,
+cmy3tccg400glp201l21hi6lp,49,rtx3090,nano,strata,scnano,installer,,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,compact,2026-12-26,code-v1,183,512,131072,61.88540649414062,,590.7036797934151,97.42731009286041,,,,,,
+cmy3tccwh00gop201thj1txu7,49,rtx3090,nano,strata,scnano,installer,,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,compact,2026-12-26,reasoning-v1,246,512,131072,61.88540649414062,,832.2056833558863,98.17833173537872,,,,,,
+cmy3tcd8900grp201c4dvpimp,49,rtx3090,nano,strata,scnano,installer,,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,compact,2026-12-26,code-v1,193,512,131072,61.88540649414062,,652.2473808719162,97.39209830514922,,,,,,
+cmy3tcdtm00gup2016naaljed,49,rtx3090,nano,strata,scnano,installer,,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,compact,2026-12-26,reasoning-v1,256,512,131072,61.88540649414062,,932.2651128914785,97.74536568603119,,,,,,
+cmy3r67au00cbp201zjhf712m,49,rtx3090,nano,strata,scnano,installer,DMTP5,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,compact,2026-12-26,code-v1,183,512,131072,61.88540649414062,,508.1921688419883,114.1354020374953,,,,209,423,
+cmy3r67kr00cep201w3dmcqy5,49,rtx3090,nano,strata,scnano,installer,DMTP5,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,compact,2026-12-26,reasoning-v1,246,512,131072,61.88540649414062,,703.2590051457976,123.7223014281226,,,,230,425,
+cmy3r6auw00d0p2012h586jsj,49,rtx3090,nano,strata,scnano,installer,DMTP5,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,compact,2026-12-26,code-v1,193,512,131072,61.88540649414062,,557.1593533487298,114.3648506779245,,,,196,451,
+cmy3r6b4800d3p201wbiws227,49,rtx3090,nano,strata,scnano,installer,DMTP5,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,compact,2026-12-26,reasoning-v1,256,512,131072,61.88540649414062,,756.5011820330969,118.0076981584346,,,,203,429,
+cmy3r5xly00c4p201iln9r5qx,49,rtx3090,nano,strata,sunano,installer,,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,ultra,2026-12-26,code-v1,183,512,131072,61.88540649414062,,332.364693062114,91.76285038354003,,,,,,
+cmy3r66yq00c7p2015klu1bjf,49,rtx3090,nano,strata,sunano,installer,,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,ultra,2026-12-26,reasoning-v1,246,512,131072,61.88540649414062,,430.7476799159517,91.98210660582433,,,,,,
+cmy3r6gul00dqp201iwn94kcp,49,rtx3090,nano,strata,sunano,installer,,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,ultra,2026-12-26,code-v1,193,512,131072,61.88540649414062,,339.8485648881846,91.62163129451345,,,,,,
+cmy3r6h3u00dtp201uvmvkgjx,49,rtx3090,nano,strata,sunano,installer,,,,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,ultra,2026-12-26,reasoning-v1,256,512,131072,61.88540649414062,,446.3040446304045,90.63871972808384,,,,,,
+cmy3tce9t00gxp2017p2ygg50,49,rtx3090,nano,strata,sunano,installer,DMTP5,,zero,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,ultra,2026-12-26,code-v1,193,512,131072,61.88540649414062,,310.3392828429008,93.07398654790038,,,,0,0,
+cmy3tdfvm00h0p201x7esona9,49,rtx3090,nano,strata,sunano,installer,DMTP5,,zero,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,ultra,2026-12-26,reasoning-v1,256,512,131072,61.88540649414062,,392.3371647509579,87.47202432815676,,,,0,0,
+cmy3tdhpr00hgp201vdrjbruw,49,rtx3090,nano,strata,sunano,installer,DMTP5,,zero,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,ultra,2026-12-26,code-v1,183,512,131072,61.88540649414062,,298.4344422700587,87.84421377712962,,,,0,0,
+cmy3tdicu00hjp201e9zxj0lj,49,rtx3090,nano,strata,sunano,installer,DMTP5,,zero,,strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata,main,ultra,2026-12-26,reasoning-v1,246,512,131072,61.88540649414062,,378.1706379707917,86.79142934635205,,,,0,0,
+cmrsuig3y06yslg017ibt565n,28,rtx3090,oss20,llama,q4m,name,,,tg,,unsloth/gpt-oss-20b-GGUF,main,Q4_K_M,2026-07-20,unverified,1024,128,1024,128,,4940.78,180.4,,,,,,
+cmvtl539g0dhws60194jdsh9l,28,rtx3090,oss20,vllm,vmx,registry,,,,0.32.0,openai/gpt-oss-20b,main,MXFP4,2026-10-29,reasoning-v1,326,512,131072,32,auto,9431.3,173.4,,,21.7,,,
+cmvtl568w0dhzs601sepsuzh7,28,rtx3090,oss20,vllm,vmx,registry,,,,0.32.0,openai/gpt-oss-20b,main,MXFP4,2026-10-29,code-v1,266,512,131072,32,auto,8441.4,172.9,,,21.7,,,
+cmvu9dab50hbhs601khxe7j9m,28,rtx3090,oss20,vllm,vmx,registry,,,,0.32.0,openai/gpt-oss-20b,main,MXFP4,2026-10-30,reasoning-v1,326,512,131072,32,auto,9200.8,178,,,22.4,,,
+cmvu9dd7f0hbks6014go6jvy5,28,rtx3090,oss20,vllm,vmx,registry,,,,0.32.0,openai/gpt-oss-20b,main,MXFP4,2026-10-30,code-v1,266,512,131072,32,auto,6816.5,177.8,,,22.4,,,
+cmvube9s90hl6s6011yzqdi3h,28,rtx3090,oss20,vllm,vmx,registry,,,,0.32.0,openai/gpt-oss-20b,main,MXFP4,2026-10-30,reasoning-v1,326,512,131072,32,int4_per_token_head,5129.7,151.6,,,22.5,,,
+cmvubed2h0hl9s601wwfuy0kf,28,rtx3090,oss20,vllm,vmx,registry,,,,0.32.0,openai/gpt-oss-20b,main,MXFP4,2026-10-30,code-v1,266,512,131072,32,int4_per_token_head,4195,151.5,,,22.5,,,
+cmvuck73x0hn9s601uz4jnta3,28,rtx3090,oss20,vllm,vmx,registry,,,,0.32.0,openai/gpt-oss-20b,main,MXFP4,2026-10-30,reasoning-v1,326,512,131072,32,int4_per_token_head,8134,145.9,,,21.8,,,
+cmvucka2m0hncs60161w2j7r9,28,rtx3090,oss20,vllm,vmx,registry,,,,0.32.0,openai/gpt-oss-20b,main,MXFP4,2026-10-30,code-v1,266,512,131072,32,int4_per_token_head,7141.4,145.1,,,21.8,,,
+cmy3tc2xd00fcp201xhof3qty,49,rtx3090,qwen27,llama,pin4km,sha,DFlash2,4,,,unsloth/Qwen3.8-27B-GGUF,4604b899a826000505a834e623272db5b7fd62f6,Q4_K_M,2026-12-26,code-v1,201,512,131072,61.88540649414062,,786.2188739468188,115.7600120517273,,,,383,508,
+cmy3tc3ir00ffp201h7y9wboa,49,rtx3090,qwen27,llama,pin4km,sha,DFlash2,4,,,unsloth/Qwen3.8-27B-GGUF,4604b899a826000505a834e623272db5b7fd62f6,Q4_K_M,2026-12-26,reasoning-v1,266,512,131072,61.88540649414062,,810.2024592385925,123.1180526241733,,,,391,477,
+cmy3tc5na00fwp2010w4m1e1g,49,rtx3090,qwen27,llama,pin4km,sha,DFlash2,4,,v1.2.0,unsloth/Qwen3.8-27B-GGUF,4604b899a826000505a834e623272db5b7fd62f6,Q4_K_M,2026-12-26,code-v1,201,512,131072,,q4_0,822.4155285144966,124.9225040434799,,,,383,508,
+cmy3tc5z900fzp201kzvmlbpe,49,rtx3090,qwen27,llama,pin4km,sha,DFlash2,4,,v1.2.0,unsloth/Qwen3.8-27B-GGUF,4604b899a826000505a834e623272db5b7fd62f6,Q4_K_M,2026-12-26,reasoning-v1,266,512,131072,,q4_0,862.7400103788273,132.9052276489689,,,,391,477,
+cmtmo4lbj000jlt018flrbc49,25,rtx3090,qwen27,llama,pin4xl,sha,,,,"0.3.0-dev (build 1, commit d7bd3bf)",unsloth/Qwen3.8-27B-GGUF,4ca720788d1e01f1bff70c033e0d0028fd02e502,Q4_K_XL,2026-09-04,reasoning-v1,347,320,24576,,q8_0,583.5,41.3,,,16.801,,,
+cmtmo9qv2000mlt01mrrhog30,25,rtx3090,qwen27,llama,pin4xl,sha,MTP,3,,"0.3.0-dev (build 1, commit d7bd3bf)",unsloth/Qwen3.8-27B-GGUF,4ca720788d1e01f1bff70c033e0d0028fd02e502,Q4_K_XL,2026-09-04,reasoning-v1,349,320,24576,,q8_0,541.5,80.4,,,17.828,229,270,0.848148
+cmtmo9rw6000plt01tb8ph8c7,25,rtx3090,qwen27,llama,pin4xl,sha,DSpark,3,,"0.3.0-dev (build 1, commit d7bd3bf)",unsloth/Qwen3.8-27B-GGUF,4ca720788d1e01f1bff70c033e0d0028fd02e502,Q4_K_XL,2026-09-04,reasoning-v1,347,320,24576,,q8_0,509.5,82.7,,,20.369,229,268,0.854478
+cmtmo9t0z000slt010zo5z0fh,25,rtx3090,qwen27,llama,pin4xl,sha,DFlash,2,,"0.3.0-dev (build 1, commit d7bd3bf)",unsloth/Qwen3.8-27B-GGUF,4ca720788d1e01f1bff70c033e0d0028fd02e502,Q4_K_XL,2026-09-04,reasoning-v1,345,320,24576,,q8_0,533.1,64.8,,,19.918,185,268,0.690299
+cmtmo9u6p000vlt01sjmhhfm9,25,rtx3090,qwen27,llama,pin4xl,sha,DFlash2,3,,"0.3.0-dev (build 1, commit d7bd3bf)",unsloth/Qwen3.8-27B-GGUF,4ca720788d1e01f1bff70c033e0d0028fd02e502,Q4_K_XL,2026-09-04,reasoning-v1,346,320,24576,,q8_0,517.1,81.9,,,18.914,232,261,0.888889
+cmw1bhxmf0armoa01maztidns,28,rtx3090,qwen27,llama,slq5ks,sha,,,,b12030,kaitchup/Qwen3.8-27B-SLQ-GGUF,8528ce42479c946842d7b5868dfb592fb7d4a52b,Q5_K_S,2026-11-03,reasoning-v1,296,512,262144,32,q4_0,795.4,40,,,23,,,
+cmw1bk8mq0arpoa01cannwi12,28,rtx3090,qwen27,llama,slq5ks,sha,,,,b12030,kaitchup/Qwen3.8-27B-SLQ-GGUF,8528ce42479c946842d7b5868dfb592fb7d4a52b,Q5_K_S,2026-11-03,code-v1,231,512,262144,32,q4_0,716.6,40,,,23,,,
+cmw1ci2wg0assoa01d6on3vl4,28,rtx3090,qwen27,llama,slq5ks,sha,,,,b12030,kaitchup/Qwen3.8-27B-SLQ-GGUF,8528ce42479c946842d7b5868dfb592fb7d4a52b,Q5_K_S,2026-11-03,reasoning-v1,2048,512,262144,32,q4_0,1300.5,39.7,,,23,,,
+cmw1ci5un0asvoa01q0botnwg,28,rtx3090,qwen27,llama,slq5ks,sha,,,,b12030,kaitchup/Qwen3.8-27B-SLQ-GGUF,8528ce42479c946842d7b5868dfb592fb7d4a52b,Q5_K_S,2026-11-03,reasoning-v1,4096,512,262144,32,q4_0,1429.2,39.1,,,23,,,
+cmw1ci8pb0asyoa01ka0v78bv,28,rtx3090,qwen27,llama,slq5ks,sha,,,,b12030,kaitchup/Qwen3.8-27B-SLQ-GGUF,8528ce42479c946842d7b5868dfb592fb7d4a52b,Q5_K_S,2026-11-03,reasoning-v1,8192,512,262144,32,q4_0,1480.9,38.2,,,23,,,
+cmw1cibo40at1oa014lpb6qly,28,rtx3090,qwen27,llama,slq5ks,sha,,,,b12030,kaitchup/Qwen3.8-27B-SLQ-GGUF,8528ce42479c946842d7b5868dfb592fb7d4a52b,Q5_K_S,2026-11-03,reasoning-v1,16382,512,262144,32,q4_0,1479.3,36.6,,,23,,,
+cmw1cm48m0atioa01hyf0j3k2,28,rtx3090,qwen27,llama,slq5ks,sha,,,,b12030,kaitchup/Qwen3.8-27B-SLQ-GGUF,8528ce42479c946842d7b5868dfb592fb7d4a52b,Q5_K_S,2026-11-03,reasoning-v1,32763,512,262144,32,q4_0,1386.9,33.8,,,23,,,
+cmw1dd3q60atxoa01vn30h179,28,rtx3090,qwen27,llama,slq5ks,sha,,,,b12030,kaitchup/Qwen3.8-27B-SLQ-GGUF,8528ce42479c946842d7b5868dfb592fb7d4a52b,Q5_K_S,2026-11-04,reasoning-v1,261095,512,262144,32,q4_0,703.9,16,,,23,,,
+cmsub4apg05dzms01jire4ixc,32,rtx3090,qwen27,llama,uq6kxl,tag,,,unsure,,unsloth/Qwen3.8-27B-GGUF,main,Q6_K_XL,2026-08-15,unverified,74,256,2048,64,,359.9,51.5,,,,,,
+cmvtnflwe0e8ys601jss1gq6h,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-29,reasoning-v1,298,512,32768,32,auto,1708,47.3,,,20.5,,,
+cmvtnfoud0e91s601dufujhyy,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-29,code-v1,233,512,32768,32,auto,1658.7,47.4,,,20.5,,,
+cmvu23gat0gpqs601maoi5oi7,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-29,reasoning-v1,298,512,139264,32,int4_per_token_head,1594.7,45.8,,,20.6,,,
+cmvu23jfm0gpts6014ad20svw,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-29,code-v1,233,512,139264,32,int4_per_token_head,1567.4,45.9,,,20.6,,,
+cmvu9h7cs0hbqs6017yhvimid,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-30,reasoning-v1,296,512,32768,32,auto,1938.1,48.6,,,22.2,,,
+cmvu9hacd0hbts6010jkivf5j,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-30,code-v1,231,512,32768,32,auto,1851.7,48.5,,,22.2,,,
+cmvuaisc20hh0s601hp00bcv7,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-30,reasoning-v1,296,512,139264,32,int4_per_token_head,1888.7,47.3,,,22.2,,,
+cmvuaivej0hh3s601gcv3kiku,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-30,code-v1,231,512,139264,32,int4_per_token_head,1776.4,47.2,,,22.2,,,
+cmvwfrq0s032loa01vuvqklso,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-31,reasoning-v1,296,512,65536,32,fp8,1763,48.4,,,20.9,,,
+cmvwfrt8y032ooa01bl33md24,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-31,code-v1,231,512,65536,32,fp8,1805.4,48.4,,,20.9,,,
+cmvx8q3eu074aoa017dbr1k5q,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-11-01,reasoning-v1,298,512,65536,32,fp8,1725.6,47.5,,,20.9,,,
+cmvx8q6le074doa01byfa2bnm,28,rtx3090,qwen27,vllm,rh4,registry,,,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-11-01,code-v1,233,512,65536,32,fp8,1652.6,47.6,,,20.9,,,
+cmvfv0y3s01wyrf01rcbh6yg6,28,rtx3090,qwen27,vllm,rh4,registry,MTP,4,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,W4A16,2026-10-19,reasoning-v1,297,512,8192,32,bfloat16,1255.9,105.4,,,20,384,508,0.756
+cmvfv10wi01x1rf014oe6mwo9,28,rtx3090,qwen27,vllm,rh4,registry,MTP,4,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,W4A16,2026-10-19,code-v1,232,512,8192,32,bfloat16,1195.9,100.8,,,20,380,532,0.714
+cmvtwdjoz0g2ts601t6tn70vi,28,rtx3090,qwen27,vllm,rh4,registry,MTP,2,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-29,reasoning-v1,296,512,49152,32,int4_per_token_head,1802.4,88.1,,,20.5,330,366,0.902
+cmvtwdn450g2ws6017yd691v5,28,rtx3090,qwen27,vllm,rh4,registry,MTP,2,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-29,code-v1,231,512,49152,32,int4_per_token_head,1682,87.9,,,20.5,327,368,0.889
+cmvv9p3ca0pizs601cqdh3cft,28,rtx3090,qwen27,vllm,rh4,registry,MTP,2,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-30,reasoning-v1,298,512,49152,32,int4_per_token_head,1612.5,85.5,,,20.5,329,368,0.894
+cmvv9p65l0pj2s60191n65u5h,28,rtx3090,qwen27,vllm,rh4,registry,MTP,2,,0.32.0,RedHatAI/Qwen3.8-27B-INT4,main,INT4 W4A16 g128,2026-10-30,code-v1,233,512,49152,32,int4_per_token_head,1571.6,83.9,,,20.5,324,376,0.862
+cmy3r5mj500bmp2011r89mp9u,49,rtx3090,qwen4,strata,sb,installer,Speculative,2,,,strata-engine/Qwen4-35B-A3B-Strata,main,balanced-original,2026-12-26,code-v1,212,512,131072,61.88540649414062,,1509.97150997151,182.7722842965766,,,,255,290,
+cmy3r5u6y00bpp201i453dj8c,49,rtx3090,qwen4,strata,sb,installer,Speculative,2,,,strata-engine/Qwen4-35B-A3B-Strata,main,balanced-original,2026-12-26,reasoning-v1,277,512,131072,61.88540649414062,,1670.687575392039,172.4893036418152,,,,242,311,
+cmy3r6fdv00dep201o0e849hm,49,rtx3090,qwen4,strata,sc,installer,Speculative,2,,,strata-engine/Qwen4-35B-A3B-Strata,main,compact-original,2026-12-26,code-v1,212,512,131072,61.88540649414062,,2080.471050049068,189.6366532093781,,,,237,278,
+cmy3r6g1w00dhp201fhbi1tsm,49,rtx3090,qwen4,strata,sc,installer,Speculative,2,,,strata-engine/Qwen4-35B-A3B-Strata,main,compact-original,2026-12-26,reasoning-v1,277,512,131072,61.88540649414062,,1918.282548476454,192.2571439300064,,,,240,279,
+cmy3r684700cip201x3irbhwl,49,rtx3090,qwen4,strata,sc3,installer,Speculative,2,,,strata-engine/Qwen4-35B-A3B-Strata,main,compact-v3,2026-12-26,code-v1,212,512,131072,61.88540649414062,,2236.286919831224,199.3769470404984,,,,256,300,
+cmy3r68kx00clp201b1ldx6g7,49,rtx3090,qwen4,strata,sc3,installer,Speculative,2,,,strata-engine/Qwen4-35B-A3B-Strata,main,compact-v3,2026-12-26,reasoning-v1,277,512,131072,61.88540649414062,,2103.264996203493,189.5103083243883,,,,242,311,
+cmxm817ht0014o101l0jgbq1e,48,rtx4080s,qwen27,llama,iq4xs,tag,,,,b13235,unsloth/Qwen3.8-27B-GGUF,main,UD-IQ4_XS,2026-12-13,code-v1,279,512,65536,64,,1033.6,44.4,,,,,,
+cmxm81fjp0017o101bv3jo1ho,48,rtx4080s,qwen27,llama,iq4xs,tag,,,,b13235,unsloth/Qwen3.8-27B-GGUF,main,UD-IQ4_XS,2026-12-13,reasoning-v1,346,512,65536,64,,998.3,44.4,,,,,,
+cmxm815ec000yo101tv9y501f,48,rtx4080s,qwen27,llama,iq4xs,tag,MTP,6,,b13235,unsloth/Qwen3.8-27B-GGUF,main,UD-IQ4_XS,2026-12-13,code-v1,268,512,16384,64,,906,103.8,,,,387,740,0.523
+cmxm816fu0011o1015bqhccz2,48,rtx4080s,qwen27,llama,iq4xs,tag,MTP,6,,b13235,unsloth/Qwen3.8-27B-GGUF,main,UD-IQ4_XS,2026-12-13,reasoning-v1,336,512,16384,64,,871.2,106.3,,,,394,695,0.5669
+cmxm80y7k000ro101vlhqikeb,48,rtx4080s,qwen27,llama,q3k,tag,MTP,6,,b13235,unsloth/Qwen3.8-27B-GGUF,main,UD-Q3_K_XL,2026-12-13,code-v1,238,512,65536,64,,1019.8,103.6,,,,386,744,0.5188
+cmxm812im000uo101gmfknooo,48,rtx4080s,qwen27,llama,q3k,tag,MTP,6,,b13235,unsloth/Qwen3.8-27B-GGUF,main,UD-Q3_K_XL,2026-12-13,reasoning-v1,304,512,65536,64,,927.8,108.6,,,,392,705,0.556
+cmw1537g00agyoa01o5nvsbr1,44,rtx4090,flash,strata,gsiq2xs,strata,MTP,4,,0.1.44.1,Qwen/Qwen3.8-Flash-Next,main,IQ2_XS,2026-11-03,code-v1,266,512,229376,64,k8v4,586.4,181.7,,,21.82,309,383,0.807
+cmp7b4hc6000ho40128gv04c7,15,rtx4090,q36,llama,mtuq4km,tag,MTP,1,,b9020-12-g5d5f1b46e,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,Q4_K_M,2026-05-15,unverified,24,512,32768,64,q4_0,215.24,213.87,,,,,,
+cmofe5y0g0003l704etimxv7c,3,rtx4090,q36,llama,uq4km,tag,,,,build_info: b8925-0adede866,unsloth/Qwen3.6-35B-A3B-GGUF,main,Q4_K_M,2026-04-26,unverified,512,512,64000,,,,165.06,,,,,,
+cmqxp3rll0023pk01514mjpbd,7,rtx5060,gem12,llama,q4xl,name,,,tg,,unsloth/gemma-4-12b-it-GGUF,main,Q4_K_XL,2026-06-28,unverified,512,128,2048,125,,2257.67,51.34,,,,,,
+cmqxp2pjo0020pk012y61px5c,7,rtx5060,gem26,llama,q3k,name,,,tg,,unsloth/gemma-4-26B-A4B-it-GGUF,main,Q3_K_XL,2026-06-28,unverified,512,128,2048,125,,3469.94,101.15,,,,,,
+cmqxoymb7001wpk01vmfwatf6,7,rtx5060,gem26,llama,uq3km,name,,,tg,,unsloth/gemma-4-26B-A4B-it-GGUF,main,Q3_K_M,2026-06-28,unverified,512,128,2048,125,,3460.79,105.72,,,,,,
+cmxp3bs97003cmw01atzsia2s,40,rtx5060,ink,basalt,bnvfp4mx8,basalt,DSpark,,split,0.7.3,thinkingmachines/Inkling-2-Mini,main,NVFP4,2026-12-15,reasoning-v1,295,1024,65536,256,fp8,573.8,131.9,,,14.79,639,1124,0.5685
+cmxp3bt37003fmw01r8261i44,40,rtx5060,ink,basalt,bnvfp4mx8,basalt,DSpark,,split,0.7.3,thinkingmachines/Inkling-2-Mini,main,NVFP4,2026-12-15,code-v1,241,1024,65536,256,fp8,477.6,160,,,14.79,717,1093,0.656
+cmxurfscf0002pc01axkymo9v,40,rtx5060,ink,basalt,bnvfp4mx8,basalt,DSpark,,,0.9.0,thinkingmachines/Inkling-2-Mini,main,NVFP4,2026-12-19,reasoning-v1,293,1024,65536,256,fp8,615.3,154.4,,,15.13,697,1173,0.5942
+cmxurftg20005pc01g7hs4dx1,40,rtx5060,ink,basalt,bnvfp4mx8,basalt,DSpark,,,0.9.0,thinkingmachines/Inkling-2-Mini,main,NVFP4,2026-12-19,reasoning-v1,295,1024,262144,256,fp8,543.2,149.1,,,15.13,690,1167,0.5913
+cmy47lii800j7p201vs5t4r9s,40,rtx5060,muse30,basalt,st300,basaltfile,DFlash2,16,median7,0.11.0+ (55b688b),meta-models/Muse-Glimmer-1.5-30B,main,STQ,2026-12-26,reasoning-v1,417,1024,131072,256,int8,924.9,156.9,,,13.4,864,2601,0.3322
+cmy47lj7j00jap201ul340t1p,40,rtx5060,muse30,basalt,st300,basaltfile,DFlash2,16,median7,0.11.0+ (55b688b),meta-models/Muse-Glimmer-1.5-30B,main,STQ,2026-12-26,code-v1,359,1024,131072,256,int8,878.3,131.7,,,12.2,828,3027,0.2735
+cmy47ljwg00jdp201ykpho3e2,40,rtx5060,muse30,basalt,st350,basaltfile,DFlash2,16,median7+spill7,0.11.0+ (55b688b),meta-models/Muse-Glimmer-1.5-30B,main,STQ,2026-12-26,reasoning-v1,418,1024,262144,256,int8,918.3,151.5,,,14.33,871,2485,0.3505
+cmxuxj5hb003kpc01sdbs2a2x,40,rtx5060,nano,basalt,bmx,basalt,MTP,4,split,0.10.0,mistralai/NemoChonk-Nano-95B-A7B-Preview,main,MXFP4,2026-12-19,reasoning-v1,287,1024,262144,256,int8,155.7,96.2,,,13.02,490,807,0.6072
+cmxuxj8cl003npc010v0nnvx5,40,rtx5060,nano,basalt,bmx,basalt,MTP,4,split,0.10.0,mistralai/NemoChonk-Nano-95B-A7B-Preview,main,MXFP4,2026-12-19,code-v1,222,1024,262144,256,int8,169.9,92.7,,,13.02,411,694,0.5922
+cmsezjk1f00oipp01b6jwneqd,31,rtx5060,q36,llama,mtiq3xxs,tag,MTP + n-gram,2,,c7896fcf923a,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,IQ3_XXS,2026-08-04,unverified,512,512,150000,128,auto,85,122.33,,,,,,
+cmsezo3n500onpp016cypwrf5,31,rtx5060,q36,llama,mtiq3xxs,tag,MTP + n-gram,2,,c7896fcf923a,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,IQ3_XXS,2026-08-04,unverified,37000,512,150000,128,auto,1828.36,115.88,,,,,,
+cmy47lkhh00jhp201alav85eq,40,rtx5060,qwen4,basalt,bgnv,basalt,DFlash2,8,split+median7,0.11.0+ (55b688b),Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-26,reasoning-v1,317,1024,262144,256,int8,1425.7,256.6,,,14.9,701,1000,0.701
+cmy47ll7600jkp201x4urgcn5,40,rtx5060,qwen4,basalt,bgnv,basalt,DFlash2,8,split+median7,0.11.0+ (55b688b),Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-26,code-v1,251,1024,262144,256,int8,1155.2,257.1,,,14.9,688,1031,0.6673
+cmwssopr6000aqg014zes8bsb,46,rtx5070-12gb,flash,strata,gsstd3xxs,strata,MTP,,,0.1.55,ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF,main,IQ3_XXS,2026-11-23,reasoning-v1,345,256,2048,64,,426.7,135,,,,180,209,0.8612
+cmr713hr000jhmn01402hfujj,16,rtx5070-12gb,gem12,llama,uq5kxl,name,,,tg,,unsloth/gemma-4-12b-it-GGUF,main,UD-Q5_K_XL,2026-07-05,unverified,512,128,2048,,,3050.42,62.76,,,,,,
+cmr717ajg00jlmn01j7xg0gn2,16,rtx5070-12gb,gem12,llama,uq6kxl,name,,,tg,,unsloth/gemma-4-12b-it-GGUF,main,UD-Q6_K_XL,2026-07-05,unverified,512,128,2048,,,2768.78,51.26,,,,,,
+cmxcbo0zu00nbqm01wxj0k75s,16,rtx5070-12gb,ink,llama,gsq2kxl,sha,,,,b13024-2ed8d0971,ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF,f0da1097633dd7c2f5733e4077cff861be122245,GSQ-RCO Q2_K_XL,2026-12-06,code-v1,227,1024,16384,,,777.6422708524603,107.7780114314226,,,9.2656,,,
+cmsv3niar084ams01jt5rwoma,16,rtx5070-12gb,qwen27,llama,atadiq2xs,sha,,,tg,b10449+0d9ceae1e,AtomicChat/Qwen3.8-27B-GGUF,af01c5b35315c5bfa207eb57b62ff35d6ede8f85,AD-IQ2-XS,2026-08-16,unverified,512,128,2048,,,1034.329175,46.1389442,,,,,,
+cmsv63prk085dms01ir66ibr7,16,rtx5070-12gb,qwen27,llama,atadiq2xs,sha,,,tg,b10449+0d9ceae1e,AtomicChat/Qwen3.8-27B-GGUF,af01c5b35315c5bfa207eb57b62ff35d6ede8f85,AD-IQ2-XS,2026-08-16,unverified,512,128,2048,30.45026779174805,fp16,1029.090494,45.844727,,,10.083984375,,,
+cmsv3ouaw084gms01aybcag2v,16,rtx5070-12gb,qwen27,llama,aug2xxs,sha,,,tg,b10449+0d9ceae1e,unsloth/Qwen3.8-27B-GGUF,fdd03b8bbd279c1694563650e79d85a2373d9934,UD-IQ2_XXS,2026-08-16,unverified,512,128,2048,,,993.4436873999999,46.3024696,,,,,,
+cmsv68xl3085ims01w8aeacig,16,rtx5070-12gb,qwen27,llama,aug2xxs,sha,,,tg,b10449+0d9ceae1e,unsloth/Qwen3.8-27B-GGUF,fdd03b8bbd279c1694563650e79d85a2373d9934,UD-IQ2_XXS,2026-08-16,unverified,512,128,2048,30.45026779174805,fp16,997.4961168,46.3218078,,,10.107421875,,,
+cmt3jngze0njfmv0133xpneeu,16,rtx5070-12gb,qwen27,llama,pin2k,sha,,,,b10449,unsloth/Qwen3.8-27B-GGUF,27af057ecb382ddfea5d12837360a8980560e3ed,UD-Q2_K_XL,2026-08-21,unverified,512,1024,16384,31,q8_0,879.743668,45.81943,,,9.571,,,
+cmtku7vqj040mp701px3bds4i,16,rtx5070-12gb,qwen27,llama,pin2k,sha,,,,b10449,unsloth/Qwen3.8-27B-GGUF,27af057ecb382ddfea5d12837360a8980560e3ed,UD-Q2_K_XL,2026-09-03,unverified,512,1024,32768,31,q8_0,912.33227,48.267673,,,9.016,,,
+cmt3jp2cn0njpmv01t5u8m6wd,16,rtx5070-12gb,qwen27,llama,pin2k,sha,MTP,1,,b10449,unsloth/Qwen3.8-27B-GGUF,27af057ecb382ddfea5d12837360a8980560e3ed,UD-Q2_K_XL,2026-08-21,unverified,512,512,8192,31,q4_0,727.3375,70.7666,,,10.224,,,
+cmqdzcto500r0mp019jylhjqk,2,rtx5090,gem12,llama,uq8kxl,name,,,,b741 (1fd6dfe),google/gemma-4-12B-it,main,UD-Q8_K_XL,2026-06-14,unverified,82,512,8192,64,q8_0,965,87.2,,,13.7,,,
+cmtplgojv02tcn701uyzagsof,42,rtx5090,gem26,llama,q4xl,name,MTP,5,,"0.4.0-dev (build 10818, commit 4d9176092)",unsloth/gemma-4-26B-A4B-it-GGUF,main,Unsloth-Dynamic-Q4_K_XL,2026-09-06,reasoning-v1,307,1024,32768,,,1185.1,407,,,18.1,769,1264,0.6084
+cmqxolrvl001spk01fjsgg723,7,rtx5090,gem26,llama,uq3km,name,,,tg,,unsloth/gemma-4-26B-A4B-it-GGUF,main,Q3_K_M,2026-06-28,unverified,512,128,2048,125,,12653.88,255.67,,,,,,
+cmrxkxy8300gdo4012vlmwpy4,29,rtx5090,gem26,ollama,olqatq40,tag,,,,0.32.1,google/gemma-4-26B-A4B-it-qat-q4_0-gguf,main,Q4_0,2026-07-23,unverified,37,256,131072,64,,3210.7,230.5,,,,,,
+cmrxkx6fw00f4o401c4smcknx,29,rtx5090,gem26,vllm,awq,registry,,,,,cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit,main,INT4,2026-07-23,unverified,34,256,2048,64,,1258.2,363.6,,,,,,
+cmrxkxle500fso401f21zxl1v,29,rtx5090,gem26,vllm,awq,registry,,,,,cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit,main,INT4,2026-07-23,unverified,34,256,2048,64,,1178.3,378.1,,,,,,
+cmrxl2mnw00gvo4017nr7y4tm,29,rtx5090,gem26,vllm,awq,registry,,,,,cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit,main,INT4,2026-07-23,unverified,34,256,2048,64,,1431.2,369,,,,,,
+cmqdzjwwf00rvmp01wh65kqgx,2,rtx5090,gem31,llama,uq6kxl,name,,,,b741 (1fd6dfe),google/gemma-4-31B-it,main,UD-Q6_K_XL,2026-06-14,unverified,82,512,8192,64,q8_0,520.1,46.5,,,27.3,,,
+cmqxpgrdz002epk0198amy3h9,7,rtx5090,gem31,llama,uq6kxl,name,,,tg,,unsloth/gemma-4-31B-it-GGUF,main,Q6_K_XL,2026-06-28,unverified,512,128,2048,125,,3308.41,51.68,,,,,,
+cmxjepoqv008zqs01dp0vvshk,40,rtx5090,ink,basalt,bnvfp4mx8,basalt,DFlash2,,oc,0.7.3,thinkingmachines/Inkling-2-Mini,main,NVFP4,2026-12-11,code-v1,240,1024,524288,128,,4469,636.7,,,,417,514,0.8113
+cmxu3rz54000ro9015huj93wa,40,rtx5090,ink,exl,peex4,command,DFlash2,7,oc,1.7.2,thinkingmachines/Inkling-2-Mini,main,EXL3,2026-12-19,reasoning-v1,297,1024,131072,128,,1367.1,226.9,,,,786,1673,0.4698
+cmxu3s6g4000uo90148yj5awu,40,rtx5090,ink,exl,peex4,command,DFlash2,7,oc,1.7.2,thinkingmachines/Inkling-2-Mini,main,EXL3,2026-12-19,code-v1,244,1024,131072,128,,1872.8,230.4,,,,785,1673,0.4692
+cmyb1godj0006qv01vgm3vaqc,14,rtx5090,nano,basalt,bmx,basalt,MTP,,,0.12.0,mistralai/NemoChonk-Nano-95B-A7B-Preview,main,MXFP4,2026-12-31,reasoning-v1,262,512,65536,48,int8,8889.4,560.72,560.72,560.3,,283,476,0.59
+cmsic8sas01w1pp01ggbm90vr,33,rtx5090,q36,llama,mtiq4xs,tag,MTP,2,,10156,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,Unsloth-Dynamic-IQ4_XS,2026-08-07,unverified,55,512,65536,64,q4_0,54.4,222.9,,,28.57,,,
+cmsibq7us01vfpp012ji34541,33,rtx5090,q36,llama,mtuq4ks,tag,MTP,2,,10156,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,91f8c9c5f,Q4_K_S,2026-08-07,unverified,512,512,65536,64,,54.4,222.9,,,28.57,,,
+cmqxpk20v002hpk01bl65vhyg,7,rtx5090,q36,llama,mtuq5km,name,,,tg,,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,Q5_K_M,2026-06-28,unverified,512,128,2048,125,,9029.64,265.43,,,,,,
+cmsr2sdro00z2mr01qfavvmdn,35,rtx5090,q36,llama,uq4km,tag,,,,10085 (b4aa7dd47),unsloth/Qwen3.6-35B-A3B-GGUF,main,Unsloth-Dynamic-Q4_K_M,2026-08-13,unverified,6305,11585,32768,,fp16,3644.308544168754,261.5463761300689,,,22.97265625,,,
+cmtphr3zz02p6n70190w33em2,42,rtx5090,q36,llama,uq4km,name,,,,"0.4.0-dev (build 10818, commit 4d9176092)",unsloth/Qwen3.6-35B-A3B-GGUF,main,Unsloth-Dynamic-Q4_K_M,2026-09-06,reasoning-v1,304,1024,32768,31,,3134.7,258.1,,,21.6,,,
+cmtphpop602p3n701z5cai7k7,42,rtx5090,q36,llama,uq4km,name,DFlash,6,,"0.4.0-dev (build 10818, commit 4d9176092)",unsloth/Qwen3.6-35B-A3B-GGUF,main,Unsloth-Dynamic-Q4_K_M,2026-09-06,reasoning-v1,304,1024,32768,31,,2399.5,390.7,,,23.5,793,1370,0.5788
+cmsr47tif010bmr01gws8z6p7,35,rtx5090,q36,llama,uq5km,tag,,,,10085 (b4aa7dd47),unsloth/Qwen3.6-35B-A3B-GGUF,main,UD-Q5_K_M,2026-08-13,unverified,6305,15543,65536,,fp16,3368.621396433096,248.0773233056918,,,27.654296875,,,
+cmsr47trt010emr01ftxma955,35,rtx5090,q36,llama,uq5km,tag,,,,10085 (b4aa7dd47),unsloth/Qwen3.6-35B-A3B-GGUF,main,UD-Q5_K_M,2026-08-13,unverified,84455,256,131072,,fp16,6028.127454692685,195.9006263463385,,,28.96484375,,,
+cmsr47u0b010hmr01djnem4fl,35,rtx5090,q36,llama,uq5km,tag,,,,10085 (b4aa7dd47),unsloth/Qwen3.6-35B-A3B-GGUF,main,UD-Q5_K_M,2026-08-13,unverified,64121,704,65536,,fp16,5782.39696997024,63.48633781224637,,,28.09375,,,
+cmsr47u97010kmr0117m8swmt,35,rtx5090,q36,llama,uq5km,tag,,,,10085 (b4aa7dd47),unsloth/Qwen3.6-35B-A3B-GGUF,main,UD-Q5_K_M,2026-08-13,unverified,128251,1408,131072,,fp16,5924.928393236625,65.04665989097292,,,30.1015625,,,
+cmrnmj40300bflg01f90esdy9,29,rtx5090,q36,vllm,gptq,registry,,,,,palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4,main,GPTQ,2026-07-16,unverified,32,256,2048,64,,,291.6,,,,,,
+cmrp297uz04c3lg01et4d707l,29,rtx5090,q36,vllm,gptq,registry,,,,,palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4,main,GPTQ,2026-07-17,unverified,32,256,2048,64,,,290.9,,,,,,
+cmrp5wffl04uplg01hm2o918i,29,rtx5090,q36,vllm,gptq,registry,,,,v0.25.1,palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4,main,GPTQ,2026-07-17,unverified,32,256,2048,64,,,298.4,,,,,,
+cmrp5wfwo04uslg01fgpuk7ec,29,rtx5090,q36,vllm,gptq,registry,,,,v0.25.1,palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4,main,GPTQ,2026-07-17,unverified,32,256,2048,64,,,297.8,,,,,,
+cmrxkwc0v00e5o4010btshydb,29,rtx5090,q36,vllm,gptq,registry,,,,,palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4,main,gptq4,2026-07-23,unverified,32,256,2048,64,,,300,,,,,,
+cmrxkx87u00f7o401macudqvb,29,rtx5090,q36,vllm,gptq,registry,,,,,palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4,main,gptq4,2026-07-23,unverified,32,256,2048,64,,,304.7,,,,,,
+cmrxkxby900fdo401fvjv6nkn,29,rtx5090,q36,vllm,gptq,registry,,,,,palmfuture/Qwen3.6-35B-A3B-GPTQ-Int4,main,gptq4,2026-07-23,unverified,32,256,2048,64,,,302.6,,,,,,
+cmp13n7pv00ynlo01d83arulq,14,rtx5090,q36,vllm,rednv,registry,qwen3_next_mtp,5,,0.20.2rc1.dev189+gfb1ac806c,RedHatAI/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-05-11,unverified,48,2048,262144,96,fp8,392.96,183.33,,,31.26,,,
+cmsy69kh50crlms01r1fveril,5,rtx5090,qwen27,llama,atadq6k,sha,MTP + n-gram,3,,"10437, commit 16d222fc5",AtomicChat/Qwen3.8-27B-GGUF,a76565f9430ab69145ea4e51c53f394ab5ffafac,Q6_K,2026-08-18,unverified,417,512,131000,256,,2109.3,98.72,,,29.35,,,
+cmsy5pk6w0cqtms01rbwkcn5t,5,rtx5090,qwen27,llama,pin6kxl,sha,MTP + n-gram,3,,"10437, commit 16d222fc5",unsloth/Qwen3.8-27B-GGUF,4604b899a826000505a834e623272db5b7fd62f6,Q6_K_XL,2026-08-18,unverified,417,512,131000,256,q8_0,2032.1,93.55,,,30.53,,,
+cmsy6c9100crwms01kd5t40d5,5,rtx5090,qwen27,llama,q40,sha,MTP + n-gram,3,,"10437, commit 16d222fc5",unsloth/Qwen3.8-27B-GGUF,f1bfb127c64f7072bdd2cad55f258b9c8b2910fe,Q4_0,2026-08-18,unverified,417,512,262144,256,q8_0,2354.2,108.97,,,31.08,,,
+cmsxftgtn0b99ms01ubcci7my,36,rtx5090,qwen27,llama,q4xl,name,,,tg,,unsloth/Qwen3.8-27B-GGUF,main,UD-Q4_K_XL,2026-08-17,unverified,512,128,2048,,,3097.23,62.81,,,,,,
+cmsxj0do90bpxms01ybg62kz6,36,rtx5090,qwen27,llama,q4xl,name,,,,,unsloth/Qwen3.8-27B-GGUF,main,UD-Q4_K_XL,2026-08-17,unverified,34,256,2048,,f16,481.4,72.7,,,,,,
+cmsxgjffi0b9xms01v5ovrcfn,36,rtx5090,qwen27,llama,q4xl,name,MTP,2,,,unsloth/Qwen3.8-27B-GGUF,main,UD-Q4_K_XL,2026-08-17,unverified,74,256,2048,,f16,853.8,105.2,,,,,,
+cmsxhdgxx0barms01gddy7vdz,36,rtx5090,qwen27,llama,q4xl,name,MTP,3,,,unsloth/Qwen3.8-27B-GGUF,main,UD-Q4_K_XL,2026-08-17,unverified,74,256,2048,,f16,1100.4,115.8,,,,,,
+cmsxisgsj0bpoms010nap91fj,36,rtx5090,qwen27,llama,q4xl,name,MTP,3,,,unsloth/Qwen3.8-27B-GGUF,main,UD-Q4_K_XL,2026-08-17,unverified,74,256,2048,,f16,1080.3,116.4,,,,,,
+cmtpji5an02rkn70130cx0tvp,42,rtx5090,qwen27,llama,uq4km,name,DFlash2,7,,"0.4.0-dev (build 10818, commit 4d9176092)",unsloth/Qwen3.8-27B-GGUF,main,Unsloth-Dynamic-Q4_K_M,2026-09-06,reasoning-v1,345,1024,32768,31,,938,205.3,,,20.9,790,1624,0.4865
+cmtliiq8f00jvoe016k5htzyo,24,rtx5090,qwen27,llama,uq6k,name,MTP,3,,b10478-adcf720f3,unsloth/Qwen3.8-27B-GGUF,main,UD-Q6_K,2026-09-03,unverified,250407,512,262144,60,turbo4,1041.65,79.25,,,30.356,,,
+cmsyv1m170d9ems012r10xc85,29,rtx5090,qwen27,vllm,pegptq,registry,,,,v0.27.1,pearsonkyle/Qwen3.8-27B-GPTQ-W4A16,main,W4A16,2026-08-18,unverified,74,256,2048,,,,116.5,,,,,,
+cmt4ektr900edpu01ozgyp05z,29,rtx5090,qwen27,vllm,pegptq,registry,DFlash2,7,,nightly e9d1398d9,pearsonkyle/Qwen3.8-27B-GPTQ-W4A16,main,W4A16,2026-08-22,unverified,74,256,2048,,,,137.9,,,,,,
+cmsxddoxs0b6kms01go03hdzd,29,rtx5090,qwen27,vllm,phawq,registry,,,,v0.25.1,philbert440/Qwen3.8-27B-W4A16-AWQ,main,W4A16,2026-08-17,unverified,74,256,2048,,,,109.7,,,,,,
+cmsxdsvxq0b70ms01hv0nz6mv,29,rtx5090,qwen27,vllm,phawq,registry,,,,v0.27.1,philbert440/Qwen3.8-27B-W4A16-AWQ,main,W4A16,2026-08-17,unverified,74,256,2048,,,,102.3,,,,,,
+cmsxem7ke0b7mms0109k789xu,29,rtx5090,qwen27,vllm,phawq,registry,,,,v0.27.1,philbert440/Qwen3.8-27B-W4A16-AWQ,main,W4A16,2026-08-17,unverified,74,256,2048,,,,85.5,,,,,,
+cmsxfxbdb0b9cms01gazsvhlt,29,rtx5090,qwen27,vllm,phawq,registry,,,,v0.27.1,philbert440/Qwen3.8-27B-W4A16-AWQ,main,W4A16,2026-08-17,unverified,74,256,2048,,,,103.6,,,,,,
+cmsxh7tus0badms01u93sou0e,29,rtx5090,qwen27,vllm,phawq,registry,,,,v0.27.1,philbert440/Qwen3.8-27B-W4A16-AWQ,main,W4A16,2026-08-17,unverified,74,256,2048,,,,94.6,,,,,,
+cmsxhsbwo0bazms01nkujyy99,29,rtx5090,qwen27,vllm,phawq,registry,,,,v0.27.1,philbert440/Qwen3.8-27B-W4A16-AWQ,main,W4A16,2026-08-17,unverified,74,256,2048,,,,108,,,,,,
+cmsxbcbzq0b5dms01e3tluj76,29,rtx5090,qwen27,vllm,smnv,registry,,,,v0.25.1,sakamakismile/Qwen3.8-27B-MTP-NVFP4,main,NVFP4,2026-08-17,unverified,74,256,2048,,,,111.2,,,,,,
+cmsxf450z0b86ms01sm4mb0bw,29,rtx5090,qwen27,vllm,smnv,registry,,,,v0.27.1,sakamakismile/Qwen3.8-27B-MTP-NVFP4,main,NVFP4,2026-08-17,unverified,74,256,2048,,,,76.4,,,,,,
+cmsyosbpj0d4xms019ypy422c,1,rtx5090,qwen27,vllm,smnv,registry,MTP,,,,sakamakismile/Qwen3.8-27B-MTP-NVFP4,main,NVFP4,2026-08-18,unverified,500,1024,172800,64,,3362.45,136.14,,,,,,
+cmsyosc7s0d50ms01wcnht735,1,rtx5090,qwen27,vllm,smnv,registry,MTP,,,,sakamakismile/Qwen3.8-27B-MTP-NVFP4,main,NVFP4,2026-08-18,unverified,2048,1024,172800,64,,6728.79,125.76,,,,,,
+cmsyosci90d53ms01dw4iqr6v,1,rtx5090,qwen27,vllm,smnv,registry,MTP,,,,sakamakismile/Qwen3.8-27B-MTP-NVFP4,main,NVFP4,2026-08-18,unverified,8192,1024,172800,64,,10126.51,116.97,,,,,,
+cmsyosd6x0d56ms01m3shdepd,1,rtx5090,qwen27,vllm,smnv,registry,MTP,,,,sakamakismile/Qwen3.8-27B-MTP-NVFP4,main,NVFP4,2026-08-18,unverified,16384,1024,172800,64,,9115.85,122.11,,,,,,
+cmsyosdhh0d59ms01yl0ggx2r,1,rtx5090,qwen27,vllm,smnv,registry,MTP,,,,sakamakismile/Qwen3.8-27B-MTP-NVFP4,main,NVFP4,2026-08-18,unverified,32768,1024,172800,64,,7466.16,117.69,,,,,,
+cmsxlczhu0buems01lt6p5ihy,29,rtx5090,qwen27,vllm,unsnv,registry,,,,v0.27.1,unsloth/Qwen3.8-27B-NVFP4,main,NVFP4,2026-08-17,unverified,74,256,2048,,,,87.1,,,,,,
+cmsxzbo3t0cnbms016n4fdk9x,9,rtx5090,qwen27,vllm,unsnv,registry,,,,0.27.1,unsloth/Qwen3.8-27B-NVFP4,16b6615af3548b88e2d8e382457bc705b00479cf,NVFP4,2026-08-18,unverified,1037,1024,153664,32,fp8,9144.876,71.114,,,29.416,,,
+cmsxzsed90cnnms01ki1pixja,9,rtx5090,qwen27,vllm,unsnv,registry,MTP,2,,0.27.1,unsloth/Qwen3.8-27B-NVFP4,16b6615af3548b88e2d8e382457bc705b00479cf,NVFP4,2026-08-18,unverified,1037,1024,126400,32,fp8,6621.956,77.256,,,30.109,,,
+cmsy1mtxm0cnyms01ywlzxvqa,9,rtx5090,qwen27,vllm,unsnv,registry,MTP,3,,0.27.1,unsloth/Qwen3.8-27B-NVFP4,16b6615af3548b88e2d8e382457bc705b00479cf,NVFP4,2026-08-18,unverified,1037,1024,115200,32,fp8,6594.458,91.956,,,30.03,,,
+cmsyojwwz0d3pms013w070u2g,34,rtx5090,qwen27,vllm,unsnv,registry,qwen3_5_mtp,3,,0.25.1,unsloth/Qwen3.8-27B-NVFP4,main,NVFP4,2026-08-18,unverified,492,512,2048,64,fp8,4030,107.9,,,30,,,
+cmxjdox8c006jqs01tvwsa36c,40,rtx5090,qwen4,basalt,bgnv,basalt,DFlash2,,oc+thinkingOn,0.7.3,Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-11,reasoning-v1,317,1024,1048576,128,,2564.1,871.2,,,,356,475,0.7495
+cmxjdoykh006mqs01f4rulua6,40,rtx5090,qwen4,basalt,bgnv,basalt,DFlash2,,oc+thinkingOn,0.7.3,Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-11,code-v1,251,1024,1048576,128,,3490.7,797.9,,,,403,516,0.781
+cmxjzxdgh000jpe01j7cc4j7g,14,rtx5090,qwen4,basalt,bgnv,basalt,MTP,,thinkingOn,0.7.3,Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-12,reasoning-v1,317,1024,1341,48,nvfp4,4317.6,855.8,,,22.182,368,484,0.76
+cmxjzxjcm000mpe01btl9o6e0,14,rtx5090,qwen4,basalt,bgnv,basalt,MTP,,thinkingOff,0.7.3,Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-12,reasoning-v1,316,1024,1340,48,nvfp4,4309.2,613.2,,,21.443,620,907,0.684
+cmxk05tvt000ppe01py0ze8hi,14,rtx5090,qwen4,basalt,bgnv,basalt,MTP,,thinkingOn,0.7.3,Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-12,code-v1,252,1024,1276,48,nvfp4,3710.7,484.6,,,25.223,406,472,0.86
+cmxk05wgc000spe01zqe5askw,14,rtx5090,qwen4,basalt,bgnv,basalt,MTP,,thinkingOff,0.7.3,Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-12,code-v1,252,1024,1276,48,nvfp4,3369.5,937.1,,,22.207,785,1033,0.76
+cms0k7i40006ls201s7w1wb0r,30,spark,oss20,vllm,vmx,registry,,,,,openai/gpt-oss-20b,main,MXFP4,2026-07-25,unverified,535,128,32768,128,,7215.52,49.19,,,,,,
+cms0k8wqx006qs201crhgfnau,30,spark,q36,vllm,fp8,command,,,,,Qwen/Qwen3.6-35B-A3B,main,FP8,2026-07-25,unverified,556,128,131072,128,fp8,2750.91,56.21,,,,,,
+cms0kabn2006vs201yclkjia3,30,spark,q36,vllm,fp8,command,,,,,Qwen/Qwen3.6-35B-A3B,main,FP8,2026-07-25,unverified,556,128,262144,128,fp8,2694.37,54.76,,,,,,
+cms0m33v9008ts201c6ckwfwz,30,spark,q36,vllm,fp8,command,,,,,Qwen/Qwen3.6-35B-A3B,main,FP8,2026-07-25,unverified,556,128,131072,128,fp8,2690.24,55.65,,,,,,
+cms2jf8ep00nbs201idwo2afd,30,spark,q36,vllm,fp8,registry,,,,,Qwen/Qwen3.6-35B-A3B-FP8,main,FP8,2026-07-27,unverified,32,256,128000,121,,,55.1,,,,,,
+cms2jgr1z00nes2012qqm6lzq,30,spark,q36,vllm,fp8,registry,,,,,Qwen/Qwen3.6-35B-A3B-FP8,main,FP8,2026-07-27,unverified,32,256,128000,121,,,53,,,,,,
+cmr9zity800xaqr01dvoatdz9,26,spark,q36,vllm,nvm,registry,,,,,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-07-07,unverified,32,256,2048,128,,,106,,,,,,
+cms8cyyvu00ffpf016ak0bsf0,30,spark,q36,vllm,nvm,registry,MTP,3,,0.23.1rc1.dev272+gb7abab517.d20260717,nvidia/Qwen3.6-35B-A3B-NVFP4,491c2f1ea524c639598bf8fa787a93fed5a6fbce,NVFP4,2026-07-31,unverified,361,512,262144,128,fp8,,124.0694284818857,,,,,,
+cms0kbqo30072s201ootgmpyz,30,spark,q36,vllm,qtawq,registry,,,,,QuantTrio/Qwen3.6-35B-A3B-AWQ,main,AWQ,2026-07-25,unverified,556,128,131072,128,fp8,3246.16,39.68,,,,,,
+cms2ji9jh00nhs201vuwaesab,30,spark,q36,vllm,qtawq,registry,,,,,QuantTrio/Qwen3.6-35B-A3B-AWQ,main,AWQ,2026-07-27,unverified,32,256,128000,121,,,39.1,,,,,,
+cmoy016sy0005mk01uyyjz4kb,6,spark,q36,vllm,rednv,registry,DFlash,15,,0.20.1rc1.dev96,RedHatAI/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-05-09,unverified,22,218,262144,128,auto,,39.7,,,,,,
+cmt5s1z0103m7pu01km9fczpa,38,spark,qwen27,vllm,unsnv,registry,,,,,unsloth/Qwen3.8-27B-NVFP4,main,NVFP4,2026-08-23,unverified,74,256,2048,128,,373.7,10.1,,,,,,
+cmt5s4kay03mapu01mlhrdcqe,38,spark,qwen27,vllm,unsnv,registry,,,unsure,,unsloth/Qwen3.8-27B-NVFP4,main,NVFP4,2026-08-23,unverified,74,256,2048,128,,135.1,71.5,,,,,,

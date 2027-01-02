@@ -316,8 +316,6 @@ for (const r of EVIDENCE) {
     r.reason=r.combo?'Exceeds the default shared memory budget':'Outside the reference Mac configuration';
   }
 }
-const byTuple = grouped(EVIDENCE,tupleKey);
-const byDeviceModel = grouped(EVIDENCE,r=>r.h+'/'+r.m);
 function atDepth(r, depth) {
   if (depth===4096) return !r.long && (r.ctx==null || r.ctx<=8192);
   if (r.ctx==null || Math.abs(r.ctx-depth)>.13*depth) return false;
@@ -340,6 +338,23 @@ function matchesReport(p,r) {
   if (p.t!=='gpu' && r.ram && r.ram!==p.ram) return false;
   return true;
 }
+// Community tools sometimes record usable memory (e.g. 61.9 GB) or a
+// different size of the same Mac. Never round these to a RAM preset.
+// In the default comparison they still describe the same three choices.
+for (const r of EVIDENCE) {
+  if (!r.localmaxxing || r.reason) continue;
+  const t=keyOf(r.h);
+  const depths=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d));
+  const sizes=ramOptions(t,r.h);
+  const budgets=depths.flatMap(depth=>sizes.map(ram=>allocation(t,r.h,r.m,r.f,r.e,ram,depth)));
+  if (budgets.some(p=>matchesReport(p,r))) continue;
+  r.combo=true;
+  r.reason=!depths.length?'No matching context preset':
+    r.offload && budgets.every(p=>p.place==='fit')?'Forced CPU split':
+    !r.ram?'Host RAM unreported for this split':'Outside the advanced memory presets';
+}
+const byTuple = grouped(EVIDENCE,tupleKey);
+const byDeviceModel = grouped(EVIDENCE,r=>r.h+'/'+r.m);
 // Within one study collapse repeats first. A reported interval is preserved in
 // the table; its midpoint only represents it in summaries, never as an observation.
 function summarizeReports(rows) {
@@ -384,10 +399,15 @@ function separateSettings(rows) {
   // Compare with the standard protocol whenever both arms are available.
   const standard=rows.filter(r=>!r.otherProtocol);
   const primary=standard.length ? standard : rows;
-  const general = kvSettings(primary.filter(r=>r.work!=='coding'));
+  // An identified reasoning prompt is comparable across contributors.
+  // Keep ad hoc prompts out of its median when both sources exist.
+  const reasoning = primary.filter(r=>r.localmaxxing && r.work==='reasoning');
+  const other = primary.filter(r=>r.work!=='coding' && !reasoning.includes(r));
+  const general = kvSettings(reasoning.length ? reasoning : other);
   const code = kvSettings(primary.filter(r=>r.work==='coding'));
   const result=general && code ? {...general,code} : general || code;
-  if (primary.length<rows.length) result.alternates=rows.filter(r=>r.otherProtocol);
+  if (primary.length<rows.length || reasoning.length && other.length)
+    result.alternates=rows.filter(r=>!primary.includes(r) || reasoning.length && other.includes(r));
   return result;
 }
 // A llama.cpp test can state the actual allocation, or a cache stride plus
@@ -444,6 +464,7 @@ function typicalReport(rows) {
   }
   prefer(communityPreset);
   prefer(r=>r.work==='conversation');
+  prefer(r=>r.localmaxxing && r.work==='reasoning');
   const result=separateSettings(group);
   result.alternates=rows.filter(r=>!group.includes(r));
   return result;
@@ -954,16 +975,20 @@ function reportRows() {
       'Community commit','Verified release commit','Reported tier','Temperature','Release notes line',
       'Reported model name','GPU cores','Benchmark date','Original report URL','KV KiB per token','Fixed state MiB',
       'Structured tok/s','Prefill 16K tok/s','Prefill 64K tok/s','Weighted decode tok/s','Benchmark preset','CPU expert layers',
-      'Peak server MiB','CPU decoder blocks','Draft type','Draft maximum','All layers on GPU'],
+      'Peak server MiB','CPU decoder blocks','Draft type','Draft maximum','All layers on GPU',
+      'Output tokens','Reported window','Separate prefill tokens','Reported peak VRAM GB',
+      'LocalMaxxing prompt','Reported model revision','Reported KV type'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
       reportFile(r),studyOf(r),'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/AUDIT.md#credits',
-      r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
+      r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.e==='llama'?r.kvType:'',!!r.hostTable,!!r.denseMask,
       r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload,usableTiming(r),r.prose,r.reportedQuant,r.hostGiB,r.accept,
       packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine,r.reportedModel,r.cores,r.date,r.reportOrigin,
       r.kvKiB,r.stateMiB,r.structured,r.pp16,r.pp64,r.weighted,r.community?'community-1':r.preset,r.cpuMoe,
-      r.serverMiB,r.hostBlocks,r.draftSpec,r.draftSteps,r.fullGPU])
+      r.serverMiB,r.hostBlocks,r.draftSpec||r.method,r.draftSteps||r.methodSteps,r.fullGPU,
+      r.outputTokens,r.window,r.ppTokens,r.peakGB,
+      r.localmaxxing ? (r.canonical ? (r.work==='coding'?'code-v1':'reasoning-v1') : 'unverified') : '', r.revision,r.kvType])
   ];
 }
 
