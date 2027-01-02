@@ -5,10 +5,11 @@ function simpleMatrix(devices) {
     'Balanced engine','Balanced quant','Basis','Speed engine','Speed quant','Quality engine','Quality quant','Open balanced pick']];
   const seen=new Set(), reached=new Set(), covered=new Set(), eligible=new Set();
   const stats={devices:devices.length, models:PICK.length, all:0,unlisted:0,listed:0,blocked:0,
-    runnable:0,estimate:0,report:0,summary:0,range:0,drafting:0,reported:0,onlyManual:0,
+    runnable:0,estimate:0,report:0,summary:0,range:0,drafting:0,projectedDrafts:0,reported:0,onlyManual:0,
     pairsWithReports:0,pairsWithUsableReports:0,pairsWithPick:0,balancedReported:0,speedReported:0,qualityReported:0};
   const perDevice={}, perEngine={};
-  const desk50=['rtx5060','rtx5070','rtx5080','rtx5090'];
+  const measuredPlans=[];
+  const desk50=GEFORCE50;
   const original=new Map();
   for (const run of EVIDENCE.filter(usableTiming)) {
     assert(PACK[run.m]?.[run.f] && formatsOf(run.e,run.m,run.h).includes(run.f),run.src);
@@ -84,6 +85,7 @@ function simpleMatrix(devices) {
             engine.reported++;
             device.reported++;
             covered.add(key);
+            measuredPlans.push(p);
             if (p.manual) stats.onlyManual++;
             assert(p.report.rows.every(r=>reports.includes(r) && !!r.draft===p.draft),key);
             const point=p.report.rows.filter(r=>!r.onlyRange);
@@ -95,7 +97,14 @@ function simpleMatrix(devices) {
               assert(p.report.rows.every(r=>r.community) && p.draft,key);
               assert.equal(p.report.prose,median([...byStudy.values()].map(rs=>median(rs.map(r=>r.prose)))),key);
             }
-          } else assert(p.kind==='estimate' && !p.draft && !reports.length,key);
+          } else {
+            assert(p.kind==='estimate' && !reports.length,key);
+            if (p.draft) {
+              assert(p.prediction.peers?.length>=2 && p.prediction.base>0,key);
+              assert(p.prediction.peers.every(x=>x.h!==p.h && caseKey(x)===caseKey(p) && x.place===p.place),key);
+              stats.projectedDrafts++;
+            }
+          }
         }
         const row=[...combinationRow(p),...winners.map(x=>!!x && tupleKey(x)===key)];
         assert.equal(row.length,header.length);
@@ -120,9 +129,177 @@ function simpleMatrix(devices) {
     simpleOnly:EVIDENCE.filter(r=>r.combo).length,community:original.size,
     communityContributors:new Set([...original.values()].map(studyOf)).size,
     communityCombinations:new Set([...original.values()].map(tupleKey)).size,
+    releaseRuns:[...original.values()].filter(onRelease).length,
+    releaseCombinations:new Set([...original.values()].filter(onRelease).map(tupleKey)).size,
     rtx50Basalt:desk50.reduce((s,h)=>s+perDevice[name(h)].basaltPicks,0)};
   console.log('Default view',stats,'Sources',counts);
-  artifact('audit/simple.json',JSON.stringify({stats,counts,perDevice,perEngine},null,2)+'\n');
+  const checks=simpleChecks(measuredPlans);
+  artifact('audit/simple.json',JSON.stringify({stats,counts,perDevice,perEngine,checks},null,2)+'\n');
   artifact('audit/measured.csv',csv(measured));
   artifact('audit/picks.csv',csv(picks));
+  return checks;
+}
+
+// Withhold the complete hardware + engine + quant for the chosen checkpoint.
+// Rebuild a 4K allocation from scratch. The measured split, host memory,
+// cache tuning, exact depth and any assisted rate must stay hidden.
+const percent=x=>+x.toFixed(1);
+const absoluteError=(prediction,observed)=>100*Math.abs(prediction/observed-1);
+const reportNumbers=rows=>rows.map(r=>sourceRow.get(r)).join(' ');
+const simplePair=p=>p.h+'/'+p.m;
+function simpleChecks(plans) {
+  const header=['Device','Model','Engine','Quant','Build ID','Primary result','Code only','Long only',
+    'Forced split','Tuned cache','Reference placement','Reported tok/s','Uncalibrated tok/s','Estimate tok/s',
+    'Low','High','Absolute % error','Inside range','Reports CSV rows','Reason if skipped','Open setup'];
+  const table=[header], trials=[];
+  let skipped=0;
+  for (const p of plans) {
+    const observed=p.plain;
+    if (!observed || observed.rangeOnly) continue;
+    const {t,h,m,e,f}=p;
+    const allocationOnly=allocation(t,h,m,f,e,referenceRam(t,h),4096);
+    const rows=observed.rows.filter(r=>!r.onlyRange);
+    assert(rows.length && rows.every(r=>usableTiming(r) && !r.draft && tupleKey(r)===tupleKey(p)));
+    const forced=rows.every(r=>r.offload);
+    const long=rows.every(r=>!atDepth(r,4096));
+    const data=[name(h),MODELS[m].n,ENG[e].n,F[f].n,m+'/'+f,!p.draft,observed.codeOnly,long,forced,
+      observed.tuned,allocationOnly.place,rounded(observed.tps)];
+    if (allocationOnly.place==='no') {
+      skipped++;
+      data.push('','','','','','');
+    } else {
+      const samples=references.filter(r=>r.key!==tupleKey(p));
+      const y=makeEstimator(samples)(blindTarget(allocationOnly));
+      assert(!y.anchor && y.tps>0 && samples.every(s=>tupleKey(s)!==tupleKey(p)));
+      const error=absoluteError(y.tps,observed.tps);
+      const hit=y.lo<=observed.tps && observed.tps<=y.hi;
+      data.push(...[y.baseline,y.tps,y.lo,y.hi,error].map(rounded),hit);
+      const predicted={...allocationOnly,simple:true,quality:p.quality,kind:'estimate',...y};
+      trials.push({p,predicted,error,hit,long,forced,raw:absoluteError(y.baseline,observed.tps)});
+    }
+    data.push(reportNumbers(rows),allocationOnly.reason,setupLink(p,{tab:'src'}));
+    assert.equal(data.length,header.length);
+    table.push(data);
+  }
+  artifact('audit/simple-validation.csv',csv(table));
+  const metrics=[];
+  for (const [label,keep] of [
+    ['All base timings',()=>true],['Resident',r=>r.predicted.place==='fit'],
+    ['GPU with RAM',r=>r.predicted.place==='ram'],['Disk streaming',r=>r.predicted.place==='ssd'],
+    ['Desktop RTX 50',r=>r.p.h.startsWith('rtx5')],['Primary base timings',r=>!r.p.draft],
+    ['Short or unspecified, ordinary placement',r=>!r.long && !r.forced]
+  ]) {
+    const tests=trials.filter(keep);
+    if (!tests.length) continue;
+    const errors=tests.map(r=>r.error);
+    metrics.push([label,tests.length,percent(median(errors)),percent(quantile(errors,.9))]);
+  }
+  const raw=percent(median(trials.map(r=>r.raw))), inside=trials.filter(r=>r.hit).length;
+  console.log('Simple estimates',metrics,{raw,inside,skipped});
+  return {metrics,raw,inside,skipped,community:checkContributors(),projection:checkDraftProjection(plans),
+    ranking:checkSimpleRanks(plans,trials)};
+}
+
+// Skip a target if it would need a different reference budget to run.
+// No target card appears among the peer cards. Test against each device
+// median, not one vote per submission or contributor.
+function checkDraftProjection(plans) {
+  const table=[['Device','Model','Engine','Build ID','Placement','Observed chat tok/s','Estimate tok/s',
+    'Low','High','Absolute % error','Reference devices','Reference medians','Reports CSV rows','Reference reports CSV rows']];
+  const errors=[];
+  for (const p of plans) {
+    if (!p.report.rows.every(r=>r.community)) continue;
+    const t={...allocation(p.t,p.h,p.m,p.f,p.e,referenceRam(p.t,p.h),4096,p.embeddedDraft),simple:true};
+    const y=draftProjection(t,{});
+    if (!y) continue;
+    assert(y.peers.every(x=>x.h!==t.h && x.place===t.place && caseKey(x)===caseKey(t)));
+    assert(y.peers.length===new Set(y.peers.map(x=>x.h)).size && y.peers.length>=2);
+    const error=absoluteError(y.tps,p.tps);
+    errors.push(error);
+    table.push([name(p.h),MODELS[p.m].n,ENG[p.e].n,p.m+'/'+p.f,t.place,
+      ...[p.tps,y.tps,y.lo,y.hi,error].map(rounded),y.peers.map(x=>name(x.h)).join(' / '),
+      y.peers.map(x=>rounded(x.tps)).join(' / '),reportNumbers(p.report.rows),reportNumbers(y.peers.flatMap(x=>x.rows))]);
+  }
+  const metrics=['Desktop RTX 50 drafting',errors.length,percent(median(errors)),percent(quantile(errors,.9))];
+  console.log('Cross-card projection',metrics);
+  artifact('audit/draft-projections.csv',csv(table));
+  return metrics;
+}
+
+// The Basalt community fixtures use drafting and are excluded from the base
+// estimator. Compare each contributor's median with the other contributors
+// for that combination. Treat a person's repeated submissions as one unit.
+function checkContributors() {
+  const table=[['Device','Model','Quant','Build ID','Contributor group','Other contributors',
+    'Chat tok/s','Other chat median','Chat absolute % error','Prose tok/s','Other prose median',
+    'Prose absolute % error','Withheld reports CSV rows','Other reports CSV rows']];
+  const results=[];
+  for (const [key,rows] of grouped(EVIDENCE.filter(r=>r.community && usableTiming(r)),tupleKey)) {
+    const authors=[...grouped(rows,studyOf).values()];
+    if (authors.length<3) continue;
+    const {h,m,f}=rows[0];
+    for (const runs of authors) {
+      const held=studyOf(runs[0]), other=rows.filter(r=>studyOf(r)!==held);
+      assert(other.length+runs.length===rows.length);
+      const x=summarizeReports(runs), y=summarizeReports(other);
+      assert(x.n===1 && y.n===authors.length-1 && x.prose>0 && y.prose>0);
+      const chat=absoluteError(y.tps,x.tps), prose=absoluteError(y.prose,x.prose);
+      results.push({key,chat,prose});
+      table.push([name(h),MODELS[m].n,F[f].n,m+'/'+f,held,y.n,
+        ...[x.tps,y.tps,chat,x.prose,y.prose,prose].map(rounded),reportNumbers(runs),reportNumbers(other)]);
+    }
+  }
+  artifact('audit/contributors.csv',csv(table));
+  const summary={combinations:new Set(results.map(r=>r.key)).size,tests:results.length};
+  for (const field of ['chat','prose']) {
+    const errors=results.map(r=>r[field]);
+    summary[field]=[percent(median(errors)),percent(quantile(errors,.9))];
+  }
+  console.log('Contributor holdouts',summary);
+  return summary;
+}
+
+function checkSimpleRanks(plans,trials) {
+  const table=[['Device','Model','Test','Hidden combination','Eligible options','Goal','Chosen engine',
+    'Chosen quant','Used prediction','Displayed tok/s','Observed tok/s','Winner with reports','Winner quant',
+    'Winner observed tok/s','Same choice','Utility loss %','Chosen reports CSV rows','Winning reports CSV rows']];
+  const groups={};
+  function test(label,actual,candidates,hidden='') {
+    if (actual.length<2) return;
+    assert.equal(candidates.length,actual.length);
+    for (const goal of Object.keys(GOALS)) {
+      const order=(a,b)=>comparePlans(a,b,goal);
+      const pick=[...candidates].sort(order)[0], winner=[...actual].sort(order)[0];
+      const result=actual.find(p=>tupleKey(p)===tupleKey(pick));
+      const loss=100*(1-Math.exp(rankPlan(result,goal)-rankPlan(winner,goal)));
+      assert(Number.isFinite(loss) && loss>=0 && loss<=100);
+      const same=result===winner, predicted=pick.kind==='estimate';
+      const count=(groups[label] ||= {})[goal] ||= {tests:0,estimatedPicks:0,same:0,withinFive:0};
+      count.tests++;
+      if (predicted) count.estimatedPicks++;
+      if (same) count.same++;
+      if (loss<=5) count.withinFive++;
+      table.push([name(pick.h),MODELS[pick.m].n,label,hidden,actual.length,goal,ENG[pick.e].n,F[pick.f].n,
+        predicted,rounded(pick.tps),rounded(result.tps),ENG[winner.e].n,F[winner.f].n,rounded(winner.tps),
+        same,rounded(loss),reportNumbers(result.report.rows),reportNumbers(winner.report.rows)]);
+    }
+  }
+  const observed=grouped(plans.filter(p=>!p.manual && !p.report.rangeOnly),simplePair);
+  for (const [pair,runs] of grouped(trials.filter(r=>!r.p.manual && !r.p.draft),r=>simplePair(r.p))) {
+    // Hide only one primary base observation at a time. The other choices
+    // retain their real speeds, including measurements with drafting.
+    const actual=observed.get(pair);
+    for (const {p,predicted} of runs) {
+      assert(actual.includes(p));
+      test('One hidden',actual,actual.map(x=>x===p?predicted:x),tupleKey(p));
+    }
+    if (runs.length<2) continue;
+    // Hide all timings for the device/model pair, restrict both rankings
+    // to base point results, then reveal the published speeds and rerank.
+    const fit=makeEstimator(references.filter(x=>simplePair(x)!==pair));
+    test('Pair hidden',runs.map(r=>r.p),runs.map(({predicted:p})=>({...p,...fit(blindTarget(p))})));
+  }
+  console.log('Default ranking tests',groups);
+  artifact('audit/simple-recommendations.csv',csv(table));
+  return groups;
 }

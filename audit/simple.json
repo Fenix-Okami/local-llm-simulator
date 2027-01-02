@@ -5,29 +5,32 @@
     "all": 302976,
     "unlisted": 268218,
     "listed": 34758,
-    "blocked": 2390,
-    "runnable": 32368,
-    "estimate": 31914,
-    "report": 189,
-    "summary": 250,
-    "range": 15,
-    "drafting": 204,
-    "reported": 454,
+    "blocked": 2378,
+    "runnable": 32380,
+    "estimate": 31881,
+    "report": 209,
+    "summary": 277,
+    "range": 13,
+    "drafting": 241,
+    "projectedDrafts": 6,
+    "reported": 499,
     "onlyManual": 6,
-    "pairsWithReports": 164,
-    "pairsWithUsableReports": 163,
+    "pairsWithReports": 166,
+    "pairsWithUsableReports": 165,
     "pairsWithPick": 386,
-    "balancedReported": 154,
-    "speedReported": 148,
-    "qualityReported": 112
+    "balancedReported": 158,
+    "speedReported": 149,
+    "qualityReported": 115
   },
   "counts": {
-    "all": 2127,
-    "eligible": 1812,
-    "simpleOnly": 155,
+    "all": 2491,
+    "eligible": 2129,
+    "simpleOnly": 363,
     "community": 336,
     "communityContributors": 194,
     "communityCombinations": 74,
+    "releaseRuns": 26,
+    "releaseCombinations": 16,
     "rtx50Basalt": 28
   },
   "perDevice": {
@@ -96,7 +99,7 @@
     },
     "DGX Spark": {
       "runnable": 1259,
-      "reported": 43,
+      "reported": 45,
       "balanced": 17,
       "measuredPicks": 14,
       "basaltPicks": 4
@@ -145,49 +148,49 @@
     },
     "RTX 3060": {
       "runnable": 1511,
-      "reported": 27,
+      "reported": 29,
       "balanced": 17,
       "measuredPicks": 9,
       "basaltPicks": 0
     },
     "RTX 5060 Ti": {
-      "runnable": 1577,
-      "reported": 28,
+      "runnable": 1578,
+      "reported": 32,
       "balanced": 17,
-      "measuredPicks": 8,
+      "measuredPicks": 9,
       "basaltPicks": 6
     },
     "RTX 5070 Ti": {
-      "runnable": 1577,
-      "reported": 28,
+      "runnable": 1578,
+      "reported": 39,
       "balanced": 17,
       "measuredPicks": 10,
       "basaltPicks": 7
     },
     "RTX 5080": {
-      "runnable": 1577,
-      "reported": 25,
+      "runnable": 1578,
+      "reported": 36,
       "balanced": 17,
       "measuredPicks": 10,
       "basaltPicks": 6
     },
     "RTX 3090": {
       "runnable": 1582,
-      "reported": 30,
+      "reported": 38,
+      "balanced": 17,
+      "measuredPicks": 12,
+      "basaltPicks": 0
+    },
+    "RTX 4090": {
+      "runnable": 1629,
+      "reported": 34,
       "balanced": 17,
       "measuredPicks": 11,
       "basaltPicks": 0
     },
-    "RTX 4090": {
-      "runnable": 1620,
-      "reported": 29,
-      "balanced": 17,
-      "measuredPicks": 9,
-      "basaltPicks": 0
-    },
     "RTX 5090": {
       "runnable": 1659,
-      "reported": 80,
+      "reported": 82,
       "balanced": 17,
       "measuredPicks": 14,
       "basaltPicks": 9
@@ -203,8 +206,8 @@
   "perEngine": {
     "llama.cpp": {
       "runnable": 8825,
-      "reported": 226,
-      "balanced": 191
+      "reported": 227,
+      "balanced": 190
     },
     "InferSSD": {
       "runnable": 6563,
@@ -214,7 +217,7 @@
     "Magnitude": {
       "runnable": 6824,
       "reported": 27,
-      "balanced": 57
+      "balanced": 55
     },
     "Colibri": {
       "runnable": 3866,
@@ -233,8 +236,8 @@
     },
     "Strata": {
       "runnable": 1089,
-      "reported": 19,
-      "balanced": 9
+      "reported": 59,
+      "balanced": 12
     },
     "Project Maya": {
       "runnable": 135,
@@ -252,8 +255,8 @@
       "balanced": 5
     },
     "Basalt": {
-      "runnable": 199,
-      "reported": 74,
+      "runnable": 202,
+      "reported": 77,
       "balanced": 39
     },
     "MLX-LM": {
@@ -277,9 +280,118 @@
       "balanced": 1
     },
     "Basalt-Ada": {
-      "runnable": 25,
-      "reported": 1,
+      "runnable": 34,
+      "reported": 2,
       "balanced": 1
+    }
+  },
+  "checks": {
+    "metrics": [
+      [
+        "All base timings",
+        323,
+        10.7,
+        53.1
+      ],
+      [
+        "Resident",
+        263,
+        8.1,
+        33.8
+      ],
+      [
+        "GPU with RAM",
+        51,
+        37.2,
+        159.3
+      ],
+      [
+        "Disk streaming",
+        9,
+        42.8,
+        85.4
+      ],
+      [
+        "Desktop RTX 50",
+        110,
+        8.8,
+        71.1
+      ],
+      [
+        "Primary base timings",
+        259,
+        9.8,
+        45
+      ],
+      [
+        "Short or unspecified, ordinary placement",
+        288,
+        9.7,
+        42.3
+      ]
+    ],
+    "raw": 14.5,
+    "inside": 307,
+    "skipped": 1,
+    "community": {
+      "combinations": 29,
+      "tests": 268,
+      "chat": [
+        11.6,
+        32.2
+      ],
+      "prose": [
+        9.9,
+        28.6
+      ]
+    },
+    "projection": [
+      "Desktop RTX 50 drafting",
+      31,
+      12.6,
+      40.7
+    ],
+    "ranking": {
+      "One hidden": {
+        "balanced": {
+          "tests": 234,
+          "estimatedPicks": 2,
+          "same": 188,
+          "withinFive": 217
+        },
+        "speed": {
+          "tests": 234,
+          "estimatedPicks": 11,
+          "same": 200,
+          "withinFive": 219
+        },
+        "quality": {
+          "tests": 234,
+          "estimatedPicks": 20,
+          "same": 199,
+          "withinFive": 230
+        }
+      },
+      "Pair hidden": {
+        "balanced": {
+          "tests": 66,
+          "estimatedPicks": 66,
+          "same": 46,
+          "withinFive": 59
+        },
+        "speed": {
+          "tests": 66,
+          "estimatedPicks": 66,
+          "same": 43,
+          "withinFive": 53
+        },
+        "quality": {
+          "tests": 66,
+          "estimatedPicks": 66,
+          "same": 57,
+          "withinFive": 65
+        }
+      }
     }
   }
 }

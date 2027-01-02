@@ -78,6 +78,10 @@ def check_repo(repo, revision, builds, cache):
             files.append(extra)
         actual = sum(listing[item] for item in files)
         require(actual == pack["bytes"], f"{label} {actual} != {pack['bytes']} bytes")
+        if pack.get("preview"):
+            variant = pack["preview"]
+            require(variant["file"] not in files and listing[variant["file"]] == variant["bytes"],
+                    label + " development pack")
         if pack.get("bundled"):
             extra = sum(listing[file] for file in pack["addons"])
             require(extra == pack["bundled"], label + " draft")

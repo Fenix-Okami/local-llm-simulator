@@ -44,17 +44,20 @@ const ENG = {
   },
   strata: {
     n:'Strata', repo:'Niko1221/Strata', ref:'v0.2.49', date:'2027-01-01',
-    docs:['docs/MODELS.md','docs/DETAILS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json'], t:'Mixtures in GPU and RAM',
+    docs:['docs/MODELS.md','docs/DETAILS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json','terminal/data/qwen4-builds.json'], t:'Mixtures in GPU and RAM',
     note:'Choose a native pack or a listed GGUF in setup. GSQ-RCO builds can need a separate lookup table. Qwen3.6 uses the MTP build on NVIDIA or AMD.'
   },
   basalt: {
     n:'Basalt', repo:'jesdga95/basalt', ref:'v0.12.0', date:'2026-12-28',
-    docs:['README.md','docs/models/index.md','docs/arm64.md'], t:'Blackwell and Spark',
+    commit:'09a63c28966a905ba28752d74fd99a7ce970c961',
+    docs:['README.md','docs/models/index.md','docs/arm64.md','docs/models/museglimmer.md',
+      'docs/models/qwen38-flash-next.md','docs/models/mistral5.md','docs/models/deepseek41.md'], t:'Blackwell and Spark',
     note:'Requires Blackwell SM 120 or 121. Use a .basalt pack, including any embedded draft weights. GLM requires conversion. Qwen3.6 is a deprecated opt-in.'
   },
   ada: {
-    n:'Basalt-Ada', repo:'KurrynDev13/Basalt-Ada', ref:'v0.12.0-ada.3', date:'2026-12-31',
-    docs:['README.md','docs/models/index.md'], t:'Ada graphics cards',
+    n:'Basalt-Ada', repo:'KurrynDev13/Basalt-Ada', ref:'v0.12.0-ada.4', date:'2027-01-02',
+    docs:['README.md','docs/models/index.md','docs/models/museglimmer.md','docs/models/qwen4-35b-a3b.md',
+      'docs/models/qwen38-flash-next.md','docs/models/mistral5.md','docs/models/deepseek41.md'], t:'Ada graphics cards',
     note:'This fork targets Ada SM 89. It has its own kernels for Basalt packs. Speeds from the Blackwell build are kept separate.'
   },
   maya: {
@@ -106,6 +109,14 @@ function fileURL(pack, companion = false) {
   const base = 'https://huggingface.co/'+repo+'/';
   return base+(path ? 'blob/' : 'tree/')+REVISIONS[pack.repo]+(path ? '/'+path.split('/').map(encodeURIComponent).join('/') : '');
 }
+// The STQ DFlash 2 loader landed after v0.12.0. Keep these downloads
+// independent of the standard STQ weights and the released engine matrix.
+const previewURL = pack => fileURL({...pack,file:pack.preview.file});
+function reportFile(r) {
+  const pack = PACK[r.m]?.[r.f];
+  if (r.preview) return previewURL(PACK[r.m][r.preview]);
+  return pack ? fileURL(pack) : '';
+}
 // Paired lookup tables use pack.extra, even if the first filename contains
 // "-00001-of-00002". Only expand explicitly counted multipart GGUF files.
 function weightParts(pack) {
@@ -117,7 +128,8 @@ const companionsOf = (e,m) => COMPANIONS[e+'/'+m] || [];
 const companionURL = ([,repo,revision,file]) => 'https://huggingface.co/'+repo+'/blob/'+revision+'/'+file.split('/').map(encodeURIComponent).join('/');
 const sizeOf = (m,f) => PACK[m]?.[f]?.bytes / 1e9;
 const keyOf = h => Object.keys(TYPES).find(t => TYPES[t].dev.includes(h));
-const BLACKWELL = ['rtx5060','rtx5070','rtx5080','rtx5090','pro6000','spark'];
+const GEFORCE50 = ['rtx5060','rtx5070','rtx5080','rtx5090'];
+const BLACKWELL = [...GEFORCE50,'pro6000','spark'];
 const ADA_PLUS = ['rtx4090',...BLACKWELL];
 const platformReason = (t,h,e) => {
   if (!TYPES[t]?.dev.includes(h) || !TYPES[t].eng.includes(e)) return 'No reviewed backend for this hardware class.';

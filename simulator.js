@@ -65,7 +65,7 @@ function canStream(t,m,e) {
   if (!MODELS[m].moe) return false;
   if (e==='ds4') return ['glm','ds41','mflash','nano'].includes(m) || (t==='mac' && m==='qwen4');
   if (e==='maya') return ['ds41','glm','nano'].includes(m);
-  if (e==='basalt') return ['flash','nano','ds41'].includes(m);
+  if (e==='basalt' || e==='ada') return ['flash','nano','ds41'].includes(m);
   return ['colibri','infer','mag','strata'].includes(e);
 }
 function allocation(t,h,m,f,e,ram,depth=4096,companionBytes=0,layout=null) {
@@ -89,7 +89,13 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   const bytes = p.bytes;
   const table = onDemand ? (p.table || 0)/GiB : 0;
   const draftBytes = e==='pulsar' ? PULSAR_DRAFT[m][2] : companionBytes;
-  const weights = (bytes+draftBytes)/GiB-table;
+  // Basalt v0.12.0 and Ada.4 docs/models/museglimmer.md. During text generation on
+  // discrete GPUs the vision tower is staged on the host and the embedded
+  // DFlash 2 model is loaded only when speculation is enabled. The same
+  // single file must be downloaded either way. Leave unified RAM intact.
+  const staged = gpu && ['basalt','ada'].includes(e) && m==='muse30' ? 1.61 : 0;
+  const embeddedDraft = staged ? Math.round(1.74*GiB) : 0;
+  const weights = (bytes+draftBytes-embeddedDraft)/GiB-table-staged;
   const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
   const reserve = engineReserve + weights*({vllm:.055,omlx:.05,mlx:.04,exl:.03}[e] || .018);
   const freeHost = hostBudget(r);
@@ -109,8 +115,8 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   const available = fast + second;
   const a = {t,h,m,f,e,ram:r,depth,need,kv,reserve,weights,table,fast,second,available,
     kvHost,kvMode:int8?'INT8':layout?.kvType,layout,
-    size:(bytes+draftBytes+(p.bundled||0)-(p.draftSize && companionBytes ? p.draftSize : 0))/1e9,
-    draftBytes, conditional:isConditional(e,p)};
+    size:(bytes+draftBytes+(p.bundled||0)-(companionBytes ? (p.draftSize||embeddedDraft) : 0))/1e9,
+    draftBytes,staged,embeddedDraft,conditional:isConditional(e,p)};
   // Integer alignment and the exact split chosen by the runtime can affect borderline fits.
   if (depth>contextLimit(m)) return {...a,...no('context',model.n+' supports up to '+
     contextLimit(m).toLocaleString('en-US')+' tokens. Choose a shorter context.')};
@@ -157,7 +163,7 @@ function traffic(p) {
   const model = MODELS[m], pack = PACK[m][f], moe = !!model.moe;
   const cpu = t==='cpu' || t==='ssd', gpu = t==='gpu';
   const bw = t==='ssd' ? DEV.ddr5.bw : (HW[h]||DEV[h]).bw;
-  const main = pack.bytes - (pack.table || 0);
+  const main = pack.bytes - (pack.table || 0) - (p.embeddedDraft || 0) - (p.staged || 0)*GiB;
   let active = main/1e9 * (moe ? model.act/model.tot : .96);
   // Quantized MoEs often retain more precise embeddings and shared projections.
   // Account for those fixed costs, especially in extreme low-bit expert packs.
@@ -222,7 +228,7 @@ const studyOf = r => r.study || r.src;
 const byTuple = grouped(EVIDENCE,tupleKey);
 const byDeviceModel = grouped(EVIDENCE,r=>r.h+'/'+r.m);
 function atDepth(r, depth) {
-  if (depth===4096) return r.ctx==null || r.ctx<=8192;
+  if (depth===4096) return !r.long && (r.ctx==null || r.ctx<=8192);
   return r.ctx!=null && Math.abs(r.ctx-depth)<=.13*depth;
 }
 // A model sets the scope. In the default view the only lookup keys inside
@@ -250,6 +256,8 @@ function summarizeReports(rows) {
     prose:prose.length ? median([...grouped(prose,studyOf).values()].map(rs=>median(rs.map(r=>r.prose)))) : null,
     kvType:rows[0].kvType, denseMask:rows.every(r=>r.denseMask),
     codeOnly:rows.every(r=>r.work==='coding'),
+    longOnly:rows.every(r=>!atDepth(r,4096)),
+    extraction:rows.every(r=>r.work==='extraction'),
     lo:Math.min(...rows.map(r=>r.range?.[0] ?? r.tps)),
     hi:Math.max(...rows.map(r=>r.range?.[1] ?? r.tps)),
     rangeOnly:rows.every(r=>r.onlyRange)};
@@ -309,14 +317,14 @@ function typicalReport(rows) {
     if (subset.length) group=subset;
   }
   prefer(r=>!r.onlyRange);
-  prefer(r=>r.work!=='coding');
+  prefer(r=>r.work!=='coding' && r.work!=='extraction');
   prefer(r=>atDepth(r,4096));
   prefer(r=>!r.offload);
   prefer(r=>!r.ssdExperts);
   // If there are only longer runs, keep the shortest reported depth
   // together. Its actual depth is shown alongside the number.
-  if (!group.some(r=>atDepth(r,4096))) {
-    const nearest=Math.min(...group.map(r=>r.ctx));
+  if (!group.some(r=>atDepth(r,4096)) && group.some(r=>r.ctx!=null)) {
+    const nearest=Math.min(...group.map(r=>r.ctx??Infinity));
     prefer(r=>r.ctx===nearest);
   }
   prefer(r=>r.community);
@@ -328,6 +336,38 @@ function typicalReport(rows) {
 function reported(p, assisted=false) {
   const rows=(byTuple.get(tupleKey(p))||[]).filter(r=>!!r.draft===assisted && matchesReport(p,r));
   return p.simple ? typicalReport(rows) : separateSettings(rows);
+}
+// A reported version can also refer to later development commits. Build
+// this secondary breakdown using the actual Git revision in each record.
+const onRelease=r=>!!r.commit && r.commit.length>=7 && !!ENG[r.e].commit?.startsWith(r.commit);
+const releaseSample=p=>p.report && summarizeReports(p.report.rows.filter(onRelease));
+
+// A separate predictor for the single-GPU Basalt community chat fixture.
+// Hold the checkpoint, engine, pack, placement and benchmark protocol fixed.
+// Never extrapolate a draft speed across generations, to integrated or
+// workstation devices, or from one card. Each peer device has one vote.
+const draftPeers=new Map();
+for (const rows of byTuple.values()) {
+  const runs=rows.filter(r=>r.community && usableTiming(r) && r.draft && !r.ssdExperts &&
+    GEFORCE50.includes(r.h) && r.work==='conversation' && atDepth(r,4096));
+  if (!runs.length) continue;
+  const {h,m,f,e}=runs[0];
+  const plain=comparisonAllocation('gpu',h,m,f,e);
+  const a=plain.embeddedDraft ? comparisonAllocation('gpu',h,m,f,e,plain.embeddedDraft) : plain;
+  if (a.conditional || !['fit','ram'].includes(a.place)) continue;
+  const key=caseKey(a);
+  if (!draftPeers.has(key)) draftPeers.set(key,[]);
+  draftPeers.get(key).push({...a,...summarizeReports(runs)});
+}
+function draftProjection(p,baseline) {
+  if (!p.simple || p.t!=='gpu' || p.conditional || !GEFORCE50.includes(p.h) ||
+      !['fit','ram'].includes(p.place)) return null;
+  const peers=draftPeers.get(caseKey(p))?.filter(a=>a.h!==p.h && a.place===p.place);
+  if (!peers || peers.length<2) return null;
+  const scaled=peers.map(a=>a.tps*HW[p.h].bw/HW[a.h].bw);
+  const tps=median(scaled);
+  const spread=p.place==='fit'?1.65:3.5;
+  return {peers,tps,lo:Math.min(tps/spread,...scaled),hi:Math.max(tps*spread,...scaled),base:baseline.tps};
 }
 // Each calibration unit is a device/model/engine/format (plus RAM for splits).
 // Repeated benchmark uploads, depth sweeps and different prompts cannot create
@@ -549,7 +589,7 @@ function rankPlan(p,goal='balanced') {
   // Compare a risk-adjusted speed. A sparse estimate is discounted farther
   // than an observed result, and extreme peaks have diminishing returns.
   const cautious = p.kind==='estimate' ? p.tps*Math.pow(p.lo/p.tps,.38)
-    : (p.kind==='range' ? p.lo : p.tps) * (p.report.codeOnly ? .8 : 1);
+    : (p.kind==='range' ? p.lo : p.tps) * (p.report.codeOnly || p.report.extraction ? .8 : 1);
   const pace = cautious/(cautious+18);
   // Keep some sensitivity to relative speed even above interactive rates.
   // A saturation curve alone treats 200 and 400 tok/s as almost identical.
@@ -559,7 +599,7 @@ function rankPlan(p,goal='balanced') {
   const tight = p.place==='ssd' ? 0 : .04*clamp(1-headroom/Math.max(1,.06*p.need),0,1);
   const placement = p.place==='ssd' ? .12 : p.place==='ram' ? .025 : 0;
   const observed = p.kind==='estimate' ? 0 : p.kind==='range' ? .009 :
-    (p.report.codeOnly ? .012 : .032) + (p.report.n>1 ? .006 : 0);
+    (p.report.codeOnly || p.report.extraction ? .012 : .032) + (p.report.n>1 ? .006 : 0);
   const confidence = p.quality.compared ? .006 : 0;
   // In the simple comparison, require a meaningful advantage before taking
   // a prediction over a measured alternative. Keep the penalty small when
@@ -593,6 +633,19 @@ function comparisonAllocation(t,h,m,f,e,extra=0) {
   }
   return Object.assign(p,{simple:true});
 }
+function preferAssisted({plain,assisted,simple}) {
+  if (!plain) return true;
+  // Avoid concluding that speculation helped by comparing a long extraction
+  // or a code benchmark to ordinary chat. Keep both sets of timings visible.
+  if (simple) {
+    const priority=r=>2*Number(r.extraction || r.codeOnly)+Number(r.longOnly);
+    if (priority(assisted)!==priority(plain)) return priority(assisted)<priority(plain);
+    if (plain.rangeOnly && !assisted.rangeOnly) return true;
+  }
+  return assisted.codeOnly===plain.codeOnly &&
+    (!assisted.kvType || !plain.kvType || assisted.kvType===plain.kvType) &&
+    (assisted.rangeOnly ? assisted.lo : assisted.tps)>plain.tps;
+}
 function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false,simple=false) {
   const layout = depth>8192 && e==='llama' ? measuredLayouts.get([h,m,e,f,depth].join('/')) : null;
   const allocate = bytes=>simple ? comparisonAllocation(t,h,m,f,e,bytes) : allocation(t,h,m,f,e,ram,depth,bytes,layout);
@@ -608,17 +661,12 @@ function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false,simple=false) {
   p.assisted = reported(p,true);
   // Pulsar's released path uses a matched drafter. Without a timing its
   // projection gets no speculative multiplier and is left out of auto picks.
-  const improves = p.assisted && (!p.plain || (p.assisted.codeOnly===p.plain.codeOnly &&
-    (!p.assisted.kvType || !p.plain.kvType || p.assisted.kvType===p.plain.kvType) &&
-    (p.assisted.rangeOnly ? p.assisted.lo : p.assisted.tps)>p.plain.tps));
-  const betterEvidence = simple && p.plain && p.assisted && !p.assisted.rangeOnly &&
-    (p.plain.rangeOnly || (p.plain.codeOnly && !p.assisted.codeOnly));
-  p.draft = !!p.assisted && (e==='pulsar' || ((simple || allowDraft) && (improves || betterEvidence)));
+  p.draft = !!p.assisted && (e==='pulsar' || ((simple || allowDraft) && preferAssisted(p)));
   if (p.draft && e!=='pulsar') {
     const index = p.assisted.rows[0].companion;
     const companion = index!=null && p.assisted.rows.every(r=>r.companion===index) ?
       companionsOf(e,m)[index] : null;
-    const extra = companion?.[4] || PACK[m][f].draftSize;
+    const extra = companion?.[4] || PACK[m][f].draftSize || p.embeddedDraft;
     if (extra) {
       const withDraft = allocate(extra);
       if (p.assisted.rows.every(r=>matchesReport(withDraft,r))) {
@@ -636,7 +684,12 @@ function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false,simple=false) {
     p.hi = a.hi;
   } else {
     p.kind = 'estimate';
-    p.prediction = projectSpeed(p);
+    const baseline=projectSpeed(p);
+    const withDraft=simple && p.embeddedDraft ? allocate(p.embeddedDraft) : p;
+    const assisted=simple && !p.assisted && draftProjection(withDraft,baseline);
+    if (assisted && withDraft!==p) Object.assign(p,withDraft);
+    p.prediction = assisted || baseline;
+    p.draft=!!assisted;
     p.tuned = !!p.prediction.anchor?.tuned;
     p.tps = p.prediction.tps;
     p.lo = p.prediction.lo;
@@ -740,14 +793,15 @@ function reportRows() {
   return [
     ['Device','RAM (GB)','Model','Engine','Tested build','Quantization','Generation tok/s','Range low','Range high','Prefill tok/s','Context','Drafting','Conditions','Advanced exclusion reason','Source','Source URL','Trial','Reviewed file','Study group','Attribution','Build ID','Workload','Expert cache MiB','Draft file','Source key','llama.cpp KV type','Exact host RAM required for lookup table','Legacy dense mask',
       'Peak VRAM MiB','Reported KV MiB','Resident KV tokens','DwarfStar cache slots','Forced split',
-      'Eligible for simple comparison','Prose tok/s','Quant as reported','Visible host GiB','Draft acceptance %','Pack source'],
+      'Eligible for simple comparison','Prose tok/s','Quant as reported','Visible host GiB','Draft acceptance %','Pack source',
+      'Community commit','Verified release commit'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
-      PACK[r.m]?.[r.f] && fileURL(PACK[r.m][r.f]),studyOf(r),'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/AUDIT.md#credits',
+      reportFile(r),studyOf(r),'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/AUDIT.md#credits',
       r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
       r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload,usableTiming(r),r.prose,r.reportedQuant,r.hostGiB,r.accept,
-      packDetailsURL(r)])
+      packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:''])
   ];
 }
 
@@ -756,13 +810,20 @@ function reportRows() {
 // playback only, so it stays out of the decode column.
 const combinationHeader=['Device','Model','Engine','Quantization','Build ID','Placement','Reason',
   'Speed basis','Decode tok/s','Low','High','Prose tok/s','Drafting','Primary runs','Study groups',
-  'Manual only','Download GB','Working GiB','Weight URL','Speed sources','Reports CSV rows','Open setup'];
+  'Manual only','Download GB','Working GiB','Weight URL','Speed sources','Reports CSV rows',
+  'Release chat tok/s','Release prose tok/s','Release reports CSV rows','Projection devices',
+  'Projection reports CSV rows','Base estimate tok/s','Open setup'];
 const sourceRow = new Map(EVIDENCE.map((r,i)=>[r,i+2]));
 function combinationRow(p) {
   const rows=p.report?.rows||[], no=p.place==='no';
+  const release=releaseSample(p), peers=p.prediction?.peers||[];
   return [name(p.h),MODELS[p.m].n,ENG[p.e].n,F[p.f].n,p.m+'/'+p.f,p.place,p.reason,
     p.kind,!no && p.kind!=='range'?+p.tps.toFixed(5):'',no?'':+p.lo.toFixed(5),no?'':+p.hi.toFixed(5),
     p.report?.prose==null?'':+p.report.prose.toFixed(5),no?'':p.draft,rows.length,p.report?.n||0,
     !!p.manual,+p.size.toFixed(3),+p.need.toFixed(3),fileURL(PACK[p.m][p.f]),
-    [...new Set(rows.map(r=>SRC[r.src][1]))].join(' '),rows.map(r=>sourceRow.get(r)).join(' '),setupLink(p,{tab:'src'})];
+    [...new Set(rows.map(r=>SRC[r.src][1]))].join(' '),rows.map(r=>sourceRow.get(r)).join(' '),
+    release?.tps==null?'':+release.tps.toFixed(5),release?.prose==null?'':+release.prose.toFixed(5),
+    release?.rows.map(r=>sourceRow.get(r)).join(' '),peers.map(p=>name(p.h)).join(' / '),
+    peers.flatMap(x=>x.rows.map(r=>sourceRow.get(r))).join(' '),peers.length?+p.prediction.base.toFixed(5):'',
+    setupLink(p,{tab:'src'})];
 }

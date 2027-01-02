@@ -4,9 +4,9 @@ Reviewed **2 January 2027** for single-machine, single-user text generation. The
 
 ## What was checked
 
-The **default comparison** uses one hardware profile, engine and quantization per checkpoint. There are 789 builds across 17 models. Crossing them with 24 devices and 16 engines gives 302,976 possible paths. Platform and loader checks reject 268,218. Of the 34,758 listed combinations, 2,390 exceed the reference budget. Of the 32,368 with speeds, 189 have a single point, 250 have a median, 15 have a reported interval and 31,914 have an estimate. RAM sizes, clock rates and prompt lengths do not create additional combinations.
+The **default comparison** groups reports by hardware, engine and quantization within a checkpoint. The catalog contains 789 builds across 17 models. Crossing them with 24 devices and 16 engines gives 302,976 paths. Platform and loader checks reject 268,218. Of 34,758 listed combinations, 2,378 exceed the reference budget. Among the 32,380 with speeds, 209 have a single reported value, 277 have a median, 13 have an interval only and 31,881 have an estimate. RAM sizes, clock rates and prompt lengths do not create extra combinations.
 
-[Recorded combinations](audit/measured.csv) cover 164 of 408 device and model pairs. In 163 pairs there is at least one automatic candidate with measurements. Balanced selects a measured option for 154. The [pick list](audit/picks.csv) and [coverage by device and engine](audit/simple.json) include the gaps. The recommendations have no brand preference.
+The [499 combinations with reports](audit/measured.csv) cover 166 of 408 device and model pairs. In 165 pairs at least one measured option can be selected automatically. Balanced chooses a reported option in 158 of those pairs. The [pick list](audit/picks.csv) and [coverage by device and engine](audit/simple.json) include the gaps. Basalt wins 28 of the 68 Balanced comparisons across the four desktop GeForce RTX 50 profiles. No engine has a ranking bonus.
 
 **Advanced** adds 84 device and memory settings and 12 context budgets. The exhaustive test evaluates **789 × 16 × 84 × 12 = 12,724,992 combinations**. That includes 1,532,808 with a matching loader before memory and context checks, and 11,192,184 blocked by engine, hardware or format rules. The ranking tests cover three goals, with and without measured drafting, in Auto and at every slider position.
 
@@ -14,13 +14,15 @@ These are compatibility and prediction checks. Only the source reports describe 
 
 | Evidence | What to look for |
 |---|---|
-| [Engine and model matrix](audit/support.csv) | 272 pairs. 180 have a reviewed path to at least one file. 80 have eligible generation reports in the default view and 79 have candidates before the Advanced budget check. 1,865 engine and build combinations pass the loader check on at least one device. |
+| [Engine and model matrix](audit/support.csv) | 272 pairs. 180 have a reviewed path to at least one file. 83 have eligible generation reports in the default view and 83 have candidates before the Advanced budget check. 1,865 engine and build combinations pass the loader check on at least one device. |
 | [Weights](audit/builds.csv) and [companions](audit/companions.csv) | Exact build ID, linked revision, sizes, files, separate tables, draft models, vision weights and available quality tests |
 | [Multipart GGUF files](audit/shards.csv) | All 534 parts of 121 builds. Separate lookup tables have their own links in the weight list. |
-| [Reports](audit/reports.csv) | 2,127 observations, including 315 kept as background only. The weight link identifies the reviewed counterpart. A reporter rarely supplies a file hash. |
+| [Reports](audit/reports.csv) | 2,491 observations, including 362 kept as background only. The weight link identifies the reviewed counterpart. A reporter rarely supplies a file hash. |
 | [Field notes](audit/field.csv) | Failed prompts, retests without new decode rates and separate observations on other hardware |
 | [Original records](audit/legacy.csv) | Disposition of all 270 entries from the earlier simulator |
-| [Rate validation](audit/validation.csv) | Predictions, physical baseline, observations, errors and source keys. Join the keys to the reports. |
+| [Default speed tests](audit/simple-validation.csv) and [choice tests](audit/simple-recommendations.csv) | Predicted and observed base speeds, misses and ranking changes with measurements hidden |
+| [Contributor variation](audit/contributors.csv) and [drafting tests](audit/draft-projections.csv) | Basalt per-person checks and estimates with an entire card held out |
+| [Advanced rate validation](audit/validation.csv) | Predictions, physical baseline, observations, errors and source keys. Join the keys to the reports. |
 | [Actual prompt depths](audit/context.csv) | Every eligible Advanced run above 8,192 tokens, its source row, matching preset and unassisted prediction when applicable |
 | [Peak VRAM](audit/memory.csv) | Per-run memory budgets and observed allocations on the RTX 5090 |
 | [Chart data](audit/epoch.csv) | Rounded parameter counts, Epoch names, scores, intervals, sources and license |
@@ -54,7 +56,7 @@ In Auto the chart uses a four-bit guide and can select any build. The slider cho
 | Pulsar | [v1.6.3](https://github.com/loopai-hq/pulsar/releases/tag/v1.6.3) | M3 or newer, macOS 26.4+. The release archive's `install/families.py` and `suggested-models.tsv` determine the target and mandatory draft. |
 | Strata | [v0.2.49](https://github.com/Niko1221/Strata/blob/v0.2.49/docs/MODELS.md) | Native packs, listed GGUF variants and companion tables. The Qwen3.6 path requires MTP weights on NVIDIA or AMD. See the [cache and backend notes](https://github.com/Niko1221/Strata/blob/v0.2.49/docs/DETAILS.md). |
 | Basalt | [v0.12.0](https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/index.md) | Blackwell SM 120 or 121. Check the specific `.basalt` pack. GLM conversion and deprecated Qwen3.6 paths are manual. |
-| Basalt-Ada | [v0.12.0-ada.3](https://github.com/KurrynDev13/Basalt-Ada/tree/v0.12.0-ada.3) | Ada SM 89 fork. Its timings are kept separate. |
+| Basalt-Ada | [v0.12.0-ada.4](https://github.com/KurrynDev13/Basalt-Ada/tree/v0.12.0-ada.4) | Ada SM 89 fork. Its timings are kept separate. |
 | Project Maya | [v2.0.3](https://github.com/mw00/MayaEngine/blob/v2.0.3/maya_app/install/_hf_catalog.py) | Core 2 tiers, FITQ and exact installer pins. The Linux package is x86-64. An incomplete DeepSeek Maya-S pin is flagged for manual use. Maya 1.x results stay separate. |
 | Magnitude | [CLI 0.3.60](https://github.com/magnitudedev/magnitude/blob/@magnitudedev/cli@0.3.60/inference/catalog/models.json) | Check the GGUF family and the engine's own catalog, including alternate recipes. |
 | DwarfStar | [18495dcc](https://github.com/antirez/ds4/tree/18495dccf94a1f15c5e3442437dcfc01f1649859) | Custom layouts, single-CUDA restrictions and separate legacy files. [TQ2 and IQ2 builds](https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/gguf-tools/ds41-fit/README.md) and [Mistral 5 runs](https://github.com/antirez/ds4/blob/18495dccf94a1f15c5e3442437dcfc01f1649859/docs/MISTRAL5.md). |
@@ -65,15 +67,15 @@ The public file audit checks metadata, shard continuity, companion sizes and tag
 
 ## Reading the timings
 
-The [observations](evidence.js) come from 642 distinct links grouped into 302 studies or contributors. A study can include many permutations from the same project or test bench. The [CSV](audit/reports.csv) preserves the reported version where known, hardware, recipe, source URL, workload, conditions, trial ID when available, context and separate prompt throughput. Older timings remain attributed to the tested versions. In particular, Project Maya 1.x results cannot establish Core 2 speeds. InferSSD results for a different checkpoint or process memory cap stay out of the general calibration.
+The [observations](evidence.js) come from 702 distinct links grouped into 350 studies or contributors. A study can include many permutations from the same project or test bench. The [CSV](audit/reports.csv) preserves the reported version where known, hardware, recipe, source URL, workload, conditions, trial ID when available, context and separate prompt throughput. Older timings remain attributed to the tested versions. In particular, Project Maya 1.x results cannot establish Core 2 speeds. InferSSD results for a different checkpoint or process memory cap stay out of the general calibration.
 
-- **Default comparison** uses 1,025 base or unspecified runs and 787 assisted runs. The other 315 remain available for inspection. Peaks, structured rates, unverified checkpoints, materially different hardware and ambiguous quantizations cannot supply speeds. A total of 155 records marked `combo` passed a second review for matching without the Advanced filters. Some reports omit drafting state, so “base or unspecified” should not be read as proof of a disabled drafter.
+- **Default comparison** uses 1,105 base or unspecified runs and 1,024 assisted runs. The other 362 remain available for inspection. Peaks, structured rates, unverified checkpoints, materially different hardware and ambiguous quantizations cannot supply speeds. A total of 363 records marked `combo` passed a second review for matching without the Advanced filters. Some reports omit drafting state, so “base or unspecified” should not be read as proof of a disabled drafter.
 - **Generation** is single-stream output in tokens per second. Prefill measures input processing. Concurrent throughput is a different workload. The simulator never substitutes prefill for decode or sums concurrent streams.
 - **Default matching** uses the same model, device, engine and quant ID throughout. Prefer actual points over ranges, general generation over code, short or unspecified prompts over long prompts, and ordinary placement over forced CPU or disk configurations. When all prompts are long, group the shortest reported length separately. Preserve all other qualifying runs as alternatives. The 4,096-token memory illustration starts at 64 GB system RAM for a discrete GPU or desktop CPU, 16 GB for the desktop SSD profiles and the listed capacity for fixed systems. When a documented split needs more space, show the first adequate host budget. This is a fit estimate. Individual runs can have different capacities and clocks.
 - **Advanced matching** adds context and host constraints. A GPU-resident timing can apply at multiple host RAM settings. Splits, disk and lookups explicitly tied to host memory require matching host capacity. Forced CPU splits stay out of resident timings. Visible memory reported by a benchmark does not establish installed RAM.
 - **Advanced → Short** budgets 4,096 tokens and groups timings at up to 8,192 tokens or an unspecified depth. The 8K, 12K, 16K, 20K, 32K, 48K, 64K, 96K, 128K, 192K and 256K settings require a reported depth within 13% of the target, using 1,024 tokens per K. The 8K band overlaps Short. The source notes distinguish actual prompts from configured context limits where known. A checkpoint’s maximum context still applies.
 - **Repetitions** get a median within each study, then a median across studies. A range-only statement retains both endpoints. Midpoints are used internally if no point measurements exist. Range-only rows never train the estimator. The span beside a summary includes all accepted observations in that group.
-- **Workloads and tuning** are kept separate. General generation takes precedence over code. First use a cache format with point data, preferring FP16, unspecified, Q8 then Q4. A measured tuned expert cache can be chosen with its settings shown. The default includes observed assisted results automatically. Advanced has a separate opt-in. Prefer the faster of comparable base and assisted results. In the default view, a direct general-generation measurement can also replace a code-only result or range. Pulsar always needs a drafter. No speed multiplier is assumed for an unmeasured drafter.
+- **Workloads and tuning** are kept separate. General generation takes precedence over code and long extraction. Short chat and prose are shown separately when a study reports both. Among comparable short results, the Basalt community fixture takes priority, then conversation timings. First use a cache format with point data, preferring FP16, unspecified, Q8 then Q4. A measured tuned expert cache can be chosen with its settings shown. The default includes observed assisted results automatically. Advanced has a separate opt-in. Prefer the faster of comparable base and assisted results. In the default view, a direct general-generation measurement can also replace a code-only result or range. Pulsar always needs a drafter. Only the narrow desktop Basalt comparison below can project assisted generation. All other estimates use the base model.
 - The [Kolta runs](https://huggingface.co/datasets/kolta/llm-speed-on-rented-gpus/tree/a6bea4d71ad3baecf7e8217d763ff6ea802d3f81) for gpt-oss 20B MXFP4 on one RTX 4090 with llama.cpp include both slower assisted prose and faster assisted code. A single maximum would give a misleading chat speed.
 - [Khadim Hussain’s RTX 5090 tests](https://huggingface.co/datasets/khadim-hussain/llama-bench-consumer-gpus) of Qwen3.8 27B UD-Q4_K_M on llama.cpp b13016 reported **37.18 tok/s with Q8_0 KV** and **14.95 with Q4_0 KV** at 262,144 tokens. The KV allocations were 8,712.5 and 4,612.5 MiB. The site keeps both rates separate. The selected Q8_0 setup includes `-fa on -ctk q8_0 -ctv q8_0`.
 
@@ -94,7 +96,16 @@ We prioritize the [community preset](https://github.com/jesdga95/basalt/blob/5be
 
 On the 5090 the v0.12.0 release also reports **714 conversation / 547 prose** at 400 W in two cold runs. This separate first-party test remains visible under other timings. Community results span several versions. The medians summarize that sample and do not predict a particular machine.
 
+**Release check.** A reported version label can also appear on development builds. We separately matched the recorded Git revision to [v0.12.0](https://github.com/jesdga95/basalt/commit/09a63c28966a905ba28752d74fd99a7ce970c961). There were 26 matching community runs across 16 combinations. For Qwen4 NVFP4 the release-only RTX 5080 result is 424.3 chat and 337.9 prose tok/s from one contributor. The main median retains all 31 contributors. In Speed reports, select the device in the comparison table to open its original sources.
+
+**Variation across people.** In each group with at least three contributors, remove one contributor at a time and compare their median to the median of the others. In [268 comparisons across 29 combinations](audit/contributors.csv), chat had a median absolute percentage difference of 11.6% and a 90th percentile of 32.2%. For prose they were 9.9% and 28.6%. This tests how representative a measured median was for one other person.
+
+**Estimates with drafting.** For a missing Basalt conversation result, require the same model, quant, protocol and memory placement on at least two other GeForce RTX 50 desktop profiles. Scale each card’s chat median by target bandwidth divided by that card’s bandwidth and take the median across cards. Exclude manual, disk, workstation and integrated setups. Six estimates meet the rule. The displayed range spans the scaled values and at least a factor of 1.65 for resident builds or 3.5 for RAM splits. The [31 tests hiding the target card](audit/draft-projections.csv) had a median error of 12.6% and a 90th percentile of 40.7%. The base speed and peer links remain visible. These estimates stay out of the measured list.
+
 ### Release-specific field reports
+
+- [Strata release archive](https://github.com/Niko1221/Strata/tree/v0.2.49/docs/bench-results) and individual issues. [One RTX 3060](https://github.com/Niko1221/Strata/issues/8964) reported 104.3 tok/s over nine short Qwen4 GSQ IQ3_XXS replies. Agent turns, prompt processing, simultaneous requests and modified builds are distinguished. [Two RTX 5090 tests](https://github.com/Niko1221/Strata/issues/12080) on the same system gave 162.8 and 96.4 short decode tok/s with different engine versions and reserve settings. These observations cannot isolate a version effect.
+- The [Basalt Muse Glimmer guide](https://github.com/jesdga95/basalt/blob/v0.12.0/docs/models/museglimmer.md#stq-packs) specifies how to load the released single-file packs. The four alternative [STQ drafter files](https://huggingface.co/florian862-art/Muse-Glimmer-1.5-30B-STQ-Basalt/tree/22c14a8dfce4b619308b1623782a3b3e0906342d) require [newer loader code](https://github.com/jesdga95/basalt/pull/5181). [Their 5060 Ti results](https://github.com/jesdga95/basalt/issues/5843) remain background only. The [Ada fork](https://github.com/KurrynDev13/Basalt-Ada/releases/tag/v0.12.0-ada.4) has its own Qwen4 verify-window defaults and optional Muse n-gram drafting.
 
 - [Mistral 5 Nano, RTX 4090 and 128 GB of RAM](https://github.com/mw00/MayaEngine/issues/2277). The [v2.0.0 retrieval test](https://github.com/mw00/MayaEngine/issues/2278#issuecomment-8278900029) on Maya-L MXFP4 at 127,603 tokens reported **about 1.8 tok/s** after extending the timeout. The [v2.0.2 retest](https://github.com/mw00/MayaEngine/issues/2278#issuecomment-8290168713) passed on defaults. It documents prefill and total times without a new decode rate. The estimator missed the older test badly at 36.38 tok/s. The historical result and warning are shown with their versions.
 - [DeepSeek V4.1 Flash Maya-XS on the same machine](https://github.com/mw00/MayaEngine/issues/2495#issuecomment-8290504184). On Windows with Maya v2.0.3, an 88 GB expert budget and a 262,144-token context ceiling, short inference worked. A 127,603-token prompt timed out and a 249,603-token prompt hit a VRAM check during prefill. No decode rate exists for either failure. The simulator leaves this setup available for manual inspection and excludes it from automatic picks for this GPU and RAM at 128K and above. This is a precaution at 192K, which was between the two tests. Different settings and operating systems can behave differently.
@@ -104,7 +115,7 @@ On the 5090 the v0.12.0 release also reports **714 conversation / 547 prose** at
 
 [simulator.js](simulator.js) implements these steps. The coefficients are modeling assumptions. The linked files, reports and model configs supply the inputs.
 
-1. **Place the weights.** Disk size uses decimal GB. Working memory uses GiB and includes the weight files, applicable draft, attention cache, engine reserve and a size-dependent allocation margin. On-demand table bytes are deducted only for reviewed engines and backends. Some table splits are approximate. A table on disk still contributes to download size. The OS allowance for ordinary host RAM is 13%, bounded between 4 and 16 GiB. Shared-memory machines use device-specific budgets. A discrete GPU has an independent host budget only when its loader supports splitting.
+1. **Place the weights.** Disk size uses decimal GB. Working memory uses GiB and includes the weight files, applicable draft, attention cache, engine reserve and a size-dependent allocation margin. On-demand table bytes are deducted only for reviewed engines and backends. Some table splits are approximate. A table on disk still contributes to download size. For discrete Basalt and Basalt-Ada text generation on Muse Glimmer, stage the 1.61 GiB vision tower on the host and load the 1.74 GiB DFlash 2 drafter only with speculation. Both remain in the download. The OS allowance for ordinary host RAM is 13%, bounded between 4 and 16 GiB. Shared-memory machines use device-specific budgets. A discrete GPU has an independent host budget only when its loader supports splitting.
 2. **Estimate cache.** Use layer and head counts in the linked checkpoint configs. A standard FP16 layer stores two vectors of two bytes per KV element per retained token. Local layers use their attention window. Indexed, recurrent, compressed and latent attention use model-specific approximations. For ten matching llama.cpp setups we have a specific measured KV allocation, flash attention setting, format and depth. The UI uses that layout only on the matching build and device. Blind tests use the default budget. Strata’s native NVIDIA Flash-Next profile assumes INT8 KV at 13.7 kB per token, with a full host store and 32,768-token GPU window for streamed cache from 64K. The WSL path can differ. Actual precision, layer sharing, batch size, graph capture and allocator behavior affect a borderline fit.
 3. **Reject impossible placements.** The order is resident, host split, then disk where supported. Check minimum device layers and non-streamable memory before admitting offload. On an SSD profile, a model that fits in RAM runs from RAM after load. Buying a faster SSD will not generally improve that steady-state rate.
 4. **Estimate seconds per token.** Divide active weight and cache traffic by effective bandwidth. Dense weights use most of the file. Mixture-of-experts models use the active fraction of the computational weights with an allowance for higher precision shared work. Embedding lookups access a few rows. Include low-bit unpacking, kernel launch, host transfer, storage and synchronization costs. Offloaded expert traffic depends on an assumed hot set. Unspecified PC host memory and disk use the DDR5 and Gen4 profiles. This is a steady-state model, excluding cold starts and prefill.
@@ -119,25 +130,43 @@ For indexed attention, the model generally charges 20% of additional cache reads
 
 ### Validation
 
-For each short target, remove **all RAM settings** of its device/model/engine/build from calibration. Refit and predict the held-out rate. Error is `100 × |prediction − observed| / observed`. The physical model alone had a median absolute percentage error of **12.7%** across 275 comparisons. With calibration, the median was **7.9%** and the 90th percentile was **35.1%**.
+#### Default comparison
+
+[Hide all observations for one combination](audit/simple-validation.csv), rebuild the calibration, and predict its base or unspecified result with the 4K reference budget. The test hides host capacity, forced splits, tuning, actual depth and drafting. The base comparison is included even when the displayed option uses a faster assisted timing. Range-only reports cannot serve as point targets. The DDR5 desktop Flash-Next test needs more than the default host budget and is listed as skipped.
+
+| Default test | Comparisons | Median error | 90th percentile |
+|---|---:|---:|---:|
+| All base timings | 323 | 10.7% | 53.1% |
+| Resident | 263 | 8.1% | 33.8% |
+| GPU with RAM | 51 | 37.2% | 159.3% |
+| Disk streaming | 9 | 42.8% | 85.4% |
+| Desktop RTX 50 | 110 | 8.8% | 71.1% |
+| Primary base timings | 259 | 9.8% | 45.0% |
+| Short or unspecified, ordinary placement | 288 | 9.7% | 42.3% |
+
+Error is `100 × |prediction − observed| / observed`. The uncalibrated median was 14.5%. The sensitivity bounds included 307 of 323 observations. The largest misses include long retrieval and forced CPU offload. Hiding those settings simplifies lookup but loses information, particularly on a split. Use Advanced for a more specific check.
+
+#### Advanced comparison
+
+For each short target, remove **all RAM settings** of its device/model/engine/build from calibration. Refit and predict the held-out rate. The physical model alone had a median absolute percentage error of **13.0%** across 280 comparisons. With calibration, the median was **8.4%** and the 90th percentile was **35.4%**.
 
 | Test | Comparisons | Median error | 90th percentile |
 |---|---:|---:|---:|
-| Build combination | 275 | 7.9% | 35.1% |
-| Resident | 241 | 7.5% | 30.3% |
-| GPU with RAM | 28 | 23.9% | 98.2% |
+| Build combination | 280 | 8.4% | 35.4% |
+| Resident | 243 | 7.6% | 30.3% |
+| GPU with RAM | 31 | 26.3% | 71.7% |
 | Disk streaming | 6 | 17.3% | 39.1% |
 | Tuned runs with settings hidden | 7 | 60.5% | 69.7% |
 | Expert cache trial | 7 | 23.1% | 47.0% |
-| Entire device | 275 | 10.0% | 39.3% |
-| Entire model | 275 | 12.6% | 39.0% |
-| Entire engine | 275 | 12.7% | 40.7% |
-| All contributing studies | 275 | 10.3% | 35.9% |
-| Later collection | 82 | 7.3% | 28.3% |
-| Field follow-up | 7 | 31.9% | 69.7% |
-| CPU and archived builds | 8 | 22.0% | 30.5% |
-| Desktop to laptop | 2 | 10.9% | 17.1% |
-| GB10 free GiB stress test | 3 | 28.0% | 47.1% |
+| Entire device | 280 | 10.4% | 39.4% |
+| Entire model | 280 | 12.9% | 39.6% |
+| Entire engine | 280 | 13.6% | 39.3% |
+| All contributing studies | 280 | 10.8% | 36.3% |
+| Later collection | 82 | 7.3% | 28.2% |
+| Field follow-up | 7 | 31.3% | 69.7% |
+| CPU and archived builds | 8 | 22.0% | 30.4% |
+| Desktop to laptop | 2 | 10.7% | 17.0% |
+| GB10 free GiB stress test | 3 | 28.1% | 47.1% |
 | InferSSD workstation | 3 | 32.2% | 128.2% |
 | DwarfStar SSD update | 3 | 10.3% | 36.8% |
 
@@ -155,8 +184,8 @@ The short-only tests may use a short result on the same build. They exclude all 
 | Projection | Comparisons | Median error | 90th percentile |
 |---|---:|---:|---:|
 | 8K from short runs | 32 | 2.4% | 7.8% |
-| 12K from short runs | 4 | 3.7% | 9.0% |
-| 16K from short runs | 74 | 1.4% | 7.2% |
+| 12K from short runs | 5 | 2.4% | 8.4% |
+| 16K from short runs | 76 | 1.4% | 7.7% |
 | 20K from short runs | 3 | 16.8% | 18.7% |
 | 32K from short runs | 28 | 3.0% | 11.2% |
 | 64K from short runs | 16 | 3.7% | 12.4% |
@@ -168,9 +197,9 @@ The short-only tests may use a short result on the same build. They exclude all 
 | Same targets from short runs | 40 | 3.4% | 11.0% |
 | Closest shorter preset | 40 | 1.5% | 5.8% |
 
-[The exact length check](audit/context.csv) uses each reported length above 8,192 tokens for the 310 eligible observations, including 77 outside the five main buttons. It withholds the whole target band and all longer prompts. Among 189 unassisted point comparisons, using the closer preset when available reduced median error from **3.1% to 2.4%**. The 90th percentile remained **32.0%**. The 121 assisted runs retain their actual speeds without a simulated drafting factor.
+[The exact length check](audit/context.csv) uses each reported length above 8,192 tokens for the 342 eligible observations, including 80 outside the five main buttons. It withholds the whole target band and all longer prompts. Among 195 unassisted point comparisons, using the closer preset when available reduced median error from **3.0% to 2.4%**. The 90th percentile was **42.8%** with either method. The 147 assisted runs retain their actual speeds without a simulated drafting factor.
 
-This row-level calculation includes repeats. Local LLM Advisor contributes 84 of the 189 point comparisons. The test uses the default cache and hides test-specific tuning. At 128K it projected 60.67 tok/s for Qwen3.8 27B IQ3_XXS on an RTX 5090. A Q4_0 cache gave 26.89. The measured results take precedence in the simulator.
+This row-level calculation includes repeats. Local LLM Advisor contributes 83 of the 195 point comparisons. The test uses the default cache and hides test-specific tuning. At 128K it projected 60.67 tok/s for Qwen3.8 27B IQ3_XXS on an RTX 5090. A Q4_0 cache gave 26.89. The measured results take precedence in the simulator.
 
 [The memory check](audit/memory.csv) withholds actual cache and peak VRAM readings. It uses the reported cache type and a minimum 4K budget. A block of 32 values requires 18 bytes in Q4_0, 34 in Q8_0 and 64 in FP16. The 59 peak VRAM comparisons had a median error of **5.3%** and a 90th percentile of **6.5%**. All are from one RTX 5090 study. Other backends and shared memory machines may behave differently.
 
@@ -178,7 +207,7 @@ This row-level calculation includes repeats. Local LLM Advisor contributes 84 of
 
 All three goals rank available runtime and file combinations **for the selected model**. They skip manual and infeasible paths. They do not change the checkpoint to improve a score.
 
-- Discount an estimate toward its lower bound using `rate × (low / rate)^0.38`. Use the lower end for a range and discount code-only results for a general conversation. Turn the result into `pace = rate / (rate + 18)`. The first few usable tokens per second matter more than moving from 200 to 210.
+- Discount an estimate toward its lower bound using `rate × (low / rate)^0.38`. Use the lower end for a range and discount code-only and extraction results for a general conversation. Turn the result into `pace = rate / (rate + 18)`. The first few usable tokens per second matter more than moving from 200 to 210.
 - Start with a saturating precision preference. Cap the gain for native four-bit checkpoints at four bits. When the study provides a comparable four-bit reference, adjust 40% of the preference using KL divergence. Halving the divergence relative to the study’s median four-bit build can add up to one precision step. Larger divergences reduce the preference.
 - In Advanced the speed term is `log(pace)`. In the default comparison mix in `log(rate / 18)` with a share of 18% for Balanced, 70% for Speed and zero for Quality. That preserves some distinction between already fast builds. For example, 400 tok/s halves the waiting time for long replies relative to 200 tok/s.
 - The score is `w × speed term + (1 − w) × log(0.15 + 0.85 × fidelity)` with small allowances for repeated measurements, tested quality, memory headroom and placement. The speed weight is 0.52 for Balanced, 0.87 for Speed and 0.18 for Quality. In the default comparison, subtract 0.14, 0.10 or 0.025 respectively for an estimate. This gives a published measurement the advantage when the options are close. Break ties by download size, engine order and build ID. These constants are preferences.
@@ -189,7 +218,9 @@ Six DwarfStar builds have equal-size IQ2 and TQ2 comparisons within the same che
 
 See [builds.csv](audit/builds.csv) for measurements, links and units. Atomic Chat used its Qwen4 neutral evaluation during recipe selection. The DeepSeek reference is native MXFP4. Maya compares against Maya-L. Comparisons stay within each study, checkpoint, corpus and reference. Checkpoint benchmark scores cannot guarantee the performance of a specific quantization.
 
-[Ranking validation](audit/recommendations.csv) removes every timing for the device and model together, predicts the measured options, and compares each pick to the same rule using their actual speeds. The 61 groups compare the same placement and workload class. Balanced chose the same option in **41 of 61** and came within **5% of the best value of this preference function in 59 of 61**. This measures the effect of speed errors on selection. It cannot establish generated answer quality or prove an untested option is best.
+[Default recommendation checks](audit/simple-recommendations.csv) use measured alternatives to assess how much the prediction changes a decision. Hide one primary base result and keep all other point results, including drafting. Balanced selected the same option in **188 of 234** tests and stayed within 5% of the best value of the preference function in **217**. When hiding every rate for a device and model, comparing only base point results, it picked the same option in **46 of 66** groups and came within 5% in **59**. Manual paths and intervals are excluded. The tests overlap and measure consistency with these preferences.
+
+[Advanced ranking validation](audit/recommendations.csv) removes every timing for the device and model together, predicts the measured options, and compares each pick to the same rule using their actual speeds. The 61 groups compare the same placement and workload class. Balanced chose the same option in **41 of 61** and came within **5% of the best value of this preference function in 59 of 61**. This measures the effect of speed errors on selection. It cannot establish generated answer quality or prove an untested option is best.
 
 ## Reproduce the review
 
@@ -210,7 +241,7 @@ SIMULATOR_EXPORT=../comparisons node tools/audit.cjs
 python3 tools/check-comparisons.py ../comparisons
 ```
 
-The second command independently reads the exported CSVs and catalogs. It checks every expected slot for missing or duplicated results, validates rate bounds and weight URLs, follows source keys and reconciles recommendations against the totals.
+The second command reconstructs the reported medians from the referenced observations, verifies the release subsets and recomputes the desktop projections. It independently reads the exported CSVs and catalogs. It checks every expected slot for missing or duplicated results, validates rate bounds and weight URLs, follows source keys and reconciles recommendations against the totals.
 
 - **simple.csv** has one row per default combination. The [measured subset](audit/measured.csv) includes source URLs, one-based source row numbers and links to the same setup in the browser. The [default totals](audit/simple.json) count each device, model, engine and quant once.
 - **combinations.csv** contains 638,670 rows for the five main context buttons. **extra-context.csv** contains 894,138 rows for the seven additional choices. Both include matching loaders with memory or context failures. Filter by model, device, RAM, context and a goal column equal to `yes`. Rates are numeric unless a source gives only an interval. Files that require a drafter can say `assisted only`. Primary and companion downloads, assisted rates, placements, cache settings and source links have separate columns.
@@ -222,9 +253,13 @@ The optional network checks need Python 3, Node.js, curl and an authenticated Gi
 
 ```sh
 python3 tools/check-versions.py
+python3 tools/import-basalt.py
+python3 tools/check-field-reports.py
 python3 tools/check-files.py
 python3 tools/check-epoch.py
 ```
+
+The [field report check](tools/check-field-reports.py) reads public issue bodies, individual comments and the Strata benchmark archive using GitHub CLI. It checks the presence of 1,147 numeric values across 442 observations from 75 links, including reported intervals and prefill rates. A matching number alone cannot establish which device or workload it describes. Review the source and run conditions as well. The [Basalt importer](tools/import-basalt.py) separately recreates the community rows from the pinned upstream snapshot.
 
 When a check flags a newer version, review loader and platform changes before editing [support.js](support.js). A new version string alone cannot establish support. When adding a build, record the exact snapshot, byte count, shards, companion requirements and applicable engine keys in [catalog.js](catalog.js). Add attribution and identifying conditions when adding a row to [evidence.js](evidence.js). Give ambiguous observations a `reason` so they remain visible without becoming calibration targets.
 

@@ -87,6 +87,7 @@ function registry() {
     assert(!r.range || r.range[0]<=r.tps && r.tps<=r.range[1],r.src);
     assert(!r.onlyRange || r.range?.length===2,r.src);
     assert(!r.f || PACK[r.m][r.f],r.src);
+    if (r.preview) assert(!r.f && !usableTiming(r) && PACK[r.m][r.preview].preview,r.src);
     assert(!r.kvType || (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','F16'].includes(r.kvType)),r.src);
     assert(!r.denseMask || (r.e==='llama' && r.m==='flash'),r.src);
     if (r.companion!=null) {
@@ -155,6 +156,17 @@ function regression() {
   const deny = (h,m,e,f)=>assert.equal(plan(keyOf(h),h,m,f,e,256).place,'no',h+'/'+m+'/'+e+'/'+f);
   deny('rtx3090','qwen27','vllm','nvm');
   deny('rtx4090','qwen4','basalt','bgnv');
+  deny('rtx5090','qwen4','ada','bgnv');
+  assert.equal(plan('gpu','rtx4090','ds41','st225','ada',64).place,'ssd');
+  assert.equal(plan('gpu','rtx4090','flash','bq8','ada',64).place,'ssd');
+  const glimmer=plan('gpu','rtx5060','muse30','st350','basalt',64,4096,true,true);
+  assert(glimmer.place==='fit' && glimmer.staged===1.61 && !glimmer.draft && !glimmer.draftBytes);
+  assert.equal(glimmer.size,PACK.muse30.st350.bytes/1e9);
+  const loaded=allocation('gpu','rtx5060','muse30','st350','basalt',64,4096,glimmer.embeddedDraft);
+  assert(Math.abs(loaded.weights-glimmer.weights-1.74)<1e-6 && loaded.size===glimmer.size);
+  const glimmerD=plan('gpu','rtx5070','muse30','st300','basalt',64,4096,true,true);
+  assert(glimmerD.draft && glimmerD.draftBytes===glimmerD.embeddedDraft);
+  assert.equal(glimmerD.size,PACK.muse30.st300.bytes/1e9);
   deny('spark','glm','maya','mayasv2iq2xxs');
   deny('m5max','qwen4','mlx','m4text');
   deny('m4max','q36','strata','mtq4xl');
@@ -508,8 +520,7 @@ function validate() {
   collect('Same targets from short runs',rowsOf(nearby,()=>estimateSpeed));
   collect('Closest shorter preset',rowsOf(nearby,()=>projectSpeed));
   artifact('audit/validation.csv',csv(log));
-  artifact('audit/validation.js','// Generated with node tools/audit.cjs --write. Label, cases, median and p90 absolute percentage errors.\nconst VALIDATION = '+
-    JSON.stringify(metrics,null,2)+';\nconst MEMORY_CHECK = '+JSON.stringify(memoryTest())+';\n');
+  return {metrics,memory:memoryTest()};
 }
 
 // Evaluate the choice separately from the rate prediction. In each test the
@@ -558,9 +569,13 @@ function main(){
   const devices=registry();
   regression();
   exactDepthTest();
-  validate();
+  const {metrics,memory}=validate();
   choicesTest();
-  simpleMatrix(devices);
+  const checks=simpleMatrix(devices);
+  artifact('audit/validation.js','// Generated with node tools/audit.cjs --write. Label, cases, median and p90 absolute percentage errors.\nconst VALIDATION = '+
+    JSON.stringify(metrics,null,2)+';\nconst MEMORY_CHECK = '+JSON.stringify(memory)+';\nconst SIMPLE_VALIDATION = '+
+    JSON.stringify(checks.metrics,null,2)+';\nconst CONTRIBUTOR_CHECK = '+JSON.stringify(checks.community)+
+    ';\nconst PROJECTION_CHECK = '+JSON.stringify(checks.projection)+';\n');
   if(full) matrix(devices);
 }
 const programs = [registry,regression,blindTarget,exactDepthTest,memoryTest,validate,choicesTest,slider,matrix,main].map(fn=>fn.toString()).join('\n');

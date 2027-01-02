@@ -131,6 +131,8 @@ main{max-width:1480px;margin:0 auto;padding:6px max(16px,2.4vw) 64px}
 .tb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tb th{text-align:left;font-weight:500;font-size:14px;color:var(--d);padding:6px 10px 6px 0}.tb td{padding:8px 10px 8px 0;border-top:1px solid var(--k3);vertical-align:middle}
 .tb tr.me td{color:var(--y)}.wrap{overflow-x:auto}
 .reported{margin-bottom:24px}.reported .select-file{min-height:38px}.reported td:nth-last-child(-n+2){font-family:var(--m)}
+.peers{margin-bottom:24px}.peer-list{margin:0 0 24px}.peers td:nth-last-child(-n+2){font-family:var(--m)}.peers a{font-weight:600}
+@media(max-width:600px){.peers th,.peers td{font-size:13px;padding-right:6px}.peers td small{font-size:12px}}
 @media(max-width:600px){.reported td,.reported th{font-size:14px;overflow-wrap:anywhere}.reported .wm{display:none}.reported td:nth-last-child(-n+2){overflow-wrap:normal;font-size:13px}}
 details>summary::before{content:'+';color:var(--c);font:500 18px var(--m)}details[open]>summary::before{content:'−'}
 .meter{position:relative;height:12px;background:var(--k3);min-width:90px}.meter i{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c);border-radius:0 4px 4px 0}.move .meter i{animation:gr .6s var(--e) backwards}@keyframes gr{from{width:0}}
@@ -200,6 +202,7 @@ body:not(.move) *,body:not(.move) .b::before,body:not(.move) .b::after{transitio
 .eng .b .w small{font-size:12px;line-height:1.25;margin:2px 0}
 .eng .v,#grid .v{flex-wrap:wrap}
 #num.range{font-size:45px}
+#num.precise{font-size:min(68px,18vw)}
 #classes{margin-bottom:10px;position:relative;z-index:1;background:var(--k)}
 #bit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr));gap:6px}
 #bit .b{width:100%;padding:9px 11px}

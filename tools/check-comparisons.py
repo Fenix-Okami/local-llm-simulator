@@ -21,6 +21,25 @@ def records(path):
             yield row
 
 
+def check_projection(r, rows, measured):
+    """Recalculate the desktop projection from each peer's reported median."""
+    bandwidth = {"RTX 5060 Ti": 448, "RTX 5070 Ti": 896, "RTX 5080": 960, "RTX 5090": 1792}
+    peers = r["Projection devices"].split(" / ")
+    assert len(set(peers)) == len(peers) >= 2 and r["Device"] not in peers
+    assert r["Placement"] in ("ram", "fit") and r["Engine"] == "Basalt"
+    assert float(r["Base estimate tok/s"]) > 0
+    used, rates = [], []
+    for device in peers:
+        other = measured[device, r["Engine"], r["Build ID"]]
+        assert other["Placement"] == r["Placement"] and other["Drafting"] == "true"
+        refs = other["Reports CSV rows"].split()
+        assert all(rows[int(i)]["Community commit"] and rows[int(i)]["Workload"] == "conversation" for i in refs)
+        used.extend(refs)
+        rates.append(float(other["Decode tok/s"]) * bandwidth[r["Device"]] / bandwidth[device])
+    assert used == r["Projection reports CSV rows"].split()
+    assert abs(median(rates) - float(r["Decode tok/s"])) < .00002
+
+
 def check_simple(directory, builds, keys, excluded):
     """Independently reproduce the simple speeds, including per-author medians."""
     stats = json.loads((AUDIT / "simple.json").read_text())["stats"]
@@ -28,6 +47,8 @@ def check_simple(directory, builds, keys, excluded):
     slots = {device: flags.copy() for device, flags in excluded.items()}
     measured = iter(records(AUDIT / "measured.csv"))
     winners = {k: set() for k in ("Balanced", "Speed", "Quality")}
+    projected = 0
+    observed_devices = {(x["Device"], x["Engine"], x["Build ID"]): x for x in records(AUDIT / "measured.csv")}
     counts = Counter()
 
     def aggregate(source, col):
@@ -65,7 +86,12 @@ def check_simple(directory, builds, keys, excluded):
         else:
             assert not r["Decode tok/s"]
         if basis == "estimate":
-            assert not r["Speed sources"] and not r["Reports CSV rows"] and r["Drafting"] == "false"
+            assert not r["Speed sources"] and not r["Reports CSV rows"]
+            if r["Drafting"] == "true":
+                projected += 1
+                check_projection(r, rows, observed_devices)
+            else:
+                assert not r["Projection reports CSV rows"] and not r["Projection devices"]
             continue
         assert next(measured) == r, (device, engine, build)
         counts["reported"] += 1
@@ -85,7 +111,16 @@ def check_simple(directory, builds, keys, excluded):
         prose = [x for x in refs if x["Prose tok/s"]]
         if prose:
             assert abs(aggregate(prose, "Prose tok/s") - float(r["Prose tok/s"])) < .00001
+        release = [x for x in refs if x["Verified release commit"]]
+        if release:
+            assert all(x["Verified release commit"].startswith(x["Community commit"]) for x in release)
+            assert [rows[int(i)] for i in r["Release reports CSV rows"].split()] == release
+            for speed, out in (("Generation tok/s", "Release chat tok/s"), ("Prose tok/s", "Release prose tok/s")):
+                assert abs(aggregate(release, speed) - float(r[out])) < .00001
+        else:
+            assert not r["Release reports CSV rows"] and not r["Release chat tok/s"] and not r["Release prose tok/s"]
     assert next(measured, None) is None
+    assert projected == stats["projectedDrafts"]
     assert n == stats["listed"] and all(0 not in flags for flags in slots.values())
     assert all(counts[key] == stats[key] for key in counts), counts
     assert all(len(pairs) == stats["pairsWithPick"] for pairs in winners.values())

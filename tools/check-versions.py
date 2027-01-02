@@ -32,6 +32,10 @@ def check(engine):
         date = (data["commit"]["committer"]["date"] if moving else data["published_at"])[:10]
         if latest != ref or date != engine["date"]:
             return False, f"{name} — review {latest} ({date}), currently {ref} ({engine['date']})"
+        if "commit" in engine:
+            resolved = github(base+"commits/"+quote(ref, safe=""))["sha"]
+            if resolved != engine["commit"]:
+                return False, f"{name} — {ref} resolved to {resolved}. Check release-specific measurements."
         if engine.get("stable"):
             releases = github(base+"releases?per_page=30")
             stable = next(r["tag_name"] for r in releases if not r["draft"] and not r["prerelease"]

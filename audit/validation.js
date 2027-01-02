@@ -2,21 +2,21 @@
 const VALIDATION = [
   [
     "Build combination",
-    275,
-    7.9,
-    35.1
+    280,
+    8.4,
+    35.4
   ],
   [
     "Resident",
-    241,
-    7.5,
+    243,
+    7.6,
     30.3
   ],
   [
     "GPU with RAM",
-    28,
-    23.9,
-    98.2
+    31,
+    26.3,
+    71.7
   ],
   [
     "Disk streaming",
@@ -38,56 +38,56 @@ const VALIDATION = [
   ],
   [
     "Entire device",
-    275,
-    10,
-    39.3
+    280,
+    10.4,
+    39.4
   ],
   [
     "Entire model",
-    275,
-    12.6,
-    39
+    280,
+    12.9,
+    39.6
   ],
   [
     "Entire engine",
-    275,
-    12.7,
-    40.7
+    280,
+    13.6,
+    39.3
   ],
   [
     "All contributing studies",
-    275,
-    10.3,
-    35.9
+    280,
+    10.8,
+    36.3
   ],
   [
     "Later collection",
     82,
     7.3,
-    28.3
+    28.2
   ],
   [
     "Field follow-up",
     7,
-    31.9,
+    31.3,
     69.7
   ],
   [
     "CPU and archived builds",
     8,
     22,
-    30.5
+    30.4
   ],
   [
     "Desktop to laptop",
     2,
-    10.9,
-    17.1
+    10.7,
+    17
   ],
   [
     "GB10 free GiB stress test",
     3,
-    28,
+    28.1,
     47.1
   ],
   [
@@ -110,15 +110,15 @@ const VALIDATION = [
   ],
   [
     "12K from short runs",
-    4,
-    3.7,
-    9
+    5,
+    2.4,
+    8.4
   ],
   [
     "16K from short runs",
-    74,
+    76,
     1.4,
-    7.2
+    7.7
   ],
   [
     "20K from short runs",
@@ -182,3 +182,49 @@ const VALIDATION = [
   ]
 ];
 const MEMORY_CHECK = [59,5.3,6.5];
+const SIMPLE_VALIDATION = [
+  [
+    "All base timings",
+    323,
+    10.7,
+    53.1
+  ],
+  [
+    "Resident",
+    263,
+    8.1,
+    33.8
+  ],
+  [
+    "GPU with RAM",
+    51,
+    37.2,
+    159.3
+  ],
+  [
+    "Disk streaming",
+    9,
+    42.8,
+    85.4
+  ],
+  [
+    "Desktop RTX 50",
+    110,
+    8.8,
+    71.1
+  ],
+  [
+    "Primary base timings",
+    259,
+    9.8,
+    45
+  ],
+  [
+    "Short or unspecified, ordinary placement",
+    288,
+    9.7,
+    42.3
+  ]
+];
+const CONTRIBUTOR_CHECK = {"combinations":29,"tests":268,"chat":[11.6,32.2],"prose":[9.9,28.6]};
+const PROJECTION_CHECK = ["Desktop RTX 50 drafting",31,12.6,40.7];

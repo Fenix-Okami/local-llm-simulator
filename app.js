@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const fmt = n => n>=100 ? Math.round(n).toString() : n>=1 ? (+n.toFixed(1)).toString()
   : n>=.01 ? (+n.toFixed(2)).toString() : n>0 ? '<0.01' : '0';
 const exact = x => (+x.toFixed(4)).toString();
+const reportedRate = x => x>=.01 ? (+x.toFixed(2)).toString() : fmt(x);
 const gbs = n => n>=1000 ? (n/1000).toFixed(2)+' TB' : +(n.toFixed(1))+' GB';
 const gib = n => (+n.toFixed(1))+' GiB';
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -24,7 +25,7 @@ const short = p => p.place==='no' ? blocked(p) :
   `${esc(rateText(p))} <small>tok/s${p.draft?' D':''}</small>`;
 const interval = p => esc(fmt(p.lo))+'–'+esc(fmt(p.hi));
 const speedLabel = p => p.caution?'If prefill succeeds · estimated':
-  ({report:p.report?.rows.some(x=>x.approx)?'Approx. reported':'Reported',summary:'Reported median',range:'Reported range',estimate:'Estimated'})[p.kind];
+  ({report:p.report?.rows.some(x=>x.approx)?'Approx. reported':'Reported',summary:p.report?.rows.some(x=>x.approx)?'Approx. median':'Reported median',range:'Reported range',estimate:'Estimated'})[p.kind];
 const badge = p => p && p.e===best?.e && p.f===best?.f;
 const buildName = p => ENG[p.e].n+' · '+F[p.f].n;
 const draftURL = m => 'https://huggingface.co/'+PULSAR_DRAFT[m][0]+'/tree/'+PULSAR_DRAFT[m][1];
@@ -100,11 +101,15 @@ function setType(t) {
 function setEngine(e) {
   settle({pin:e===S.pin ? null : e});
 }
-function selectFile(f) {
+function selectFile(f,inspect=false) {
   if (!comparison.choices[S.e].list.some(p=>p.f===f)) return;
   S.force = f;
-  S.autoBits=false;
-  S.bits=Q[F[f].c];
+  // Inspecting a speed report must not change the set of builds ranked
+  // by the chart or turn the inspected file into the new recommendation.
+  if (!inspect) {
+    S.autoBits=false;
+    S.bits=Q[F[f].c];
+  }
   render();
 }
 
@@ -254,6 +259,7 @@ function quant() {
   const width=cur.f && nominalBits(cur);
   $('bitsT').textContent=S.autoBits ? 'Auto compares all builds. Move the slider to choose a bit width.' :
     !width ? 'No matching build in this engine.' :
+    S.force && width!==S.bits ? `Inspecting a ${width}-bit build. The chart still compares at ${S.bits} bits.` :
     width===S.bits ? 'Compares the closest available bit class for each model.' :
     `Closest class for ${MODELS[S.m].n} in ${ENG[S.e].n} is ${width}-bit.`;
 }
@@ -337,8 +343,18 @@ function tick(dt) {
   $('phase').textContent = sim.n >= GOAL ? `500 tokens in ${dur(GOAL / sim.tps)}` : `${sim.n} of 500 tokens, ${sim.t.toFixed(1)} s`;
 }
 const dur = s => s >= 5400 ? (s / 3600).toFixed(1) + ' hours' : s >= 90 ? (s / 60).toFixed(1) + ' minutes' : s.toFixed(1) + ' seconds';
-function tween(el, to) { cancelAnimationFrame(el._r); const from = el._v || 0, t0 = performance.now(); el._v = to; if (!S.motion) { el.textContent = fmt(to); return; }
-  const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / 500)), k = 1 - (1 - p) ** 3; el.textContent = fmt(from + (to - from) * k); if (p < 1) el._r = requestAnimationFrame(f); }; f(t0); }
+function tween(el,to,format) {
+  cancelAnimationFrame(el._r);
+  const from=el._v || 0, t0=performance.now();
+  el._v=to;
+  if (!S.motion || from===to) { el.textContent=format(to); return; }
+  const frame=t=>{
+    const p=clamp((t-t0)/500,0,1);
+    el.textContent=p===1 ? format(to) : fmt(from+(to-from)*(1-(1-p)**3));
+    if (p<1) el._r=requestAnimationFrame(frame);
+  };
+  frame(t0);
+}
 
 // ---------- the result ----------
 const openTab = (k,title) => `<button type="button" class="inline" data-open="${k}">${title}</button>`;
@@ -349,26 +365,32 @@ function sourceSummary(p) {
     const r = p.report, rows = r.rows.filter(x=>!x.onlyRange), n = rows.length;
     if (r.rows.every(x=>x.community)) {
       return [`${r.n} Basalt ${r.n===1?'contributor':'contributors'}`,'Conversation',
-        n>1 ? interval(p)+' tok/s' : '',r.prose ? 'Prose '+fmt(r.prose)+' tok/s':'',
+        n>1 ? interval(p)+' tok/s' : '',r.prose ? 'Prose '+esc(reportedRate(r.prose))+' tok/s':'',
         openTab('src','View reports')].filter(Boolean).join(' · ');
     }
     const details = p.kind==='summary' ? `${n} results from ${r.n} ${r.n===1?'study':'studies'} · ${interval(p)} tok/s` :
       p.kind==='range' ? 'Playback uses the midpoint.' :
       [rows[0].ver,rows[0].ctx!=null ? rows[0].ctx.toLocaleString('en-US')+' context' : 'Depth unreported'].filter(Boolean).join(' · ');
-    const conditions=p.simple && r.rows.every(x=>x.ctx>8192) && rows.length!==1 ?
-      r.rows[0].ctx.toLocaleString('en-US')+' context':'';
+    const conditions=r.extraction?'Long extraction workload':
+      p.simple && r.longOnly && rows.length!==1 ? r.rows[0].ctx?.toLocaleString('en-US')+' context':'';
     return [details,conditions,r.rows.every(x=>x.offload)?'CPU split':'',r.codeOnly?'Code only':'',r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
   }
   const pred = p.prediction;
+  if (pred.peers) {
+    return `No direct report. Projected from ${pred.peers.length} other RTX 50 cards using this pack with drafting. Rough range ${interval(p)} tok/s. ${openTab('src','See the calculation')}`;
+  }
   const label = pred.anchor ? 'Scaled from this build at '+(pred.anchor.depth===4096?'short context':DEPTHS[pred.anchor.depth]) :
     p.place==='ssd' ? 'Disk streaming is highly variable' :
     p.place==='ram' ? 'Host CPU and split matter' :
     pred.level<3 || p.t==='cpu' ? 'Limited comparable data' : 'Calibrated from related runs';
-  const row = VALIDATION.find(v=>v[0]===({fit:'Resident',ram:'GPU with RAM',ssd:'Disk streaming'})[p.place]);
+  const row = (p.simple ? SIMPLE_VALIDATION : VALIDATION)
+    .find(v=>v[0]===({fit:'Resident',ram:'GPU with RAM',ssd:'Disk streaming'})[p.place]);
   const caveat = p.place==='ssd' ? 'Only '+row[1]+' disk tests.' :
-    p.place==='ram' ? 'Median split error '+row[2]+'%.' : '';
+    p.place==='ram' ? 'Median split error '+row[2]+'%.' :
+    p.simple ? 'Median error '+row[2]+'% across resident tests.' : '';
   const measured=reportedChoices().length;
-  const action=measured?'Compare '+measured+' reported '+(measured===1?'build':'builds'):'Evidence';
+  const action=measured?'Compare '+measured+' reported '+(measured===1?'build':'builds'):
+    S.simple && reportsForModel(p.m).some(x=>x.h!==p.h)?'Reports on other hardware':'Evidence';
   return `${label}. Rough range ${interval(p)} tok/s. ${caveat} ${openTab('src',action)}`;
 }
 function memory(p) {
@@ -389,7 +411,8 @@ function recommendation(p) {
   }
   if (!best) return p.manual ? 'This setup requires manual review.' : 'No automatic pick for this device and model.';
   const kind = best.kind==='estimate'?'estimated':best.kind==='range'?'reported range':'reported';
-  const why = best.place==='fit' ? 'fits in fast memory' : best.place==='ram' ? 'uses some system RAM' : 'needs disk streaming';
+  const why = best.report?.rows.every(r=>r.offload) ? 'was tested with CPU offload' :
+    best.place==='fit' ? 'fits in fast memory' : best.place==='ram' ? 'uses some system RAM' : 'needs disk streaming';
   const alternatives = Object.values(comparison.choices).flatMap(c=>c.list)
     .filter(x=>x.place!=='no' && !x.manual && !badge(x) && (S.autoBits || nominalBits(x)===comparison.target));
   const faster = alternatives.filter(x=>x.tps>best.tps*1.1 && x.quality.q+.035<best.quality.q)
@@ -402,9 +425,10 @@ function recommendation(p) {
     best.quality.compared ? 'Uses a same-model quality test.' :
       best.quality.cap===4 ? 'The original weights already use 4-bit values.' : 'Quality is inferred from precision.';
   const comparisonText = measured ? ` ${formatButton(measured,buildName(measured))} has a reported ${esc(rateText(measured))} tok/s${measured.draft?' with drafting':''}.` :
-    other ? ` ${esc(buildName(other))} ${other.report?'reported':'is estimated at'} ${esc(rateText(other))} tok/s with ${other===faster?'lower':'higher'} expected fidelity.` : '';
+    other ? ` ${formatButton(other,buildName(other))} ${other.report?'reported':'is estimated at'} ${esc(rateText(other))} tok/s with ${other===faster?'lower':'higher'} expected fidelity.` : '';
   const flag = best.draft?' with drafting':'';
-  return `<p>${ic('rec')}<span>${GOALS[S.goal].name} pick · ${esc(buildName(best))} ${why} at ${esc(rateText(best))} tok/s ${kind}${flag}. ${reason}${comparisonText}</span></p>`+
+  const scope=S.autoBits?'':' at '+comparison.target+' bits';
+  return `<p>${ic('rec')}<span>${GOALS[S.goal].name} pick${scope} · ${esc(buildName(best))} ${why} at ${esc(rateText(best))} tok/s ${kind}${flag}. ${reason}${comparisonText}</span></p>`+
     (badge(p) && !S.pin && !S.force ? '' : `<button type="button" class="b" id="use">Use ${GOALS[S.goal].name.toLowerCase()} pick</button>`);
 }
 function result() {
@@ -415,7 +439,9 @@ function result() {
   $('unit').hidden = !ok;
   $('unit').textContent = ok ? speedLabel(p)+' tok/s'+(p.draft?' · drafting':'') : '';
   $('num').classList.toggle('range',p.kind==='range');
-  if (ok && p.kind!=='range') tween($('num'),p.tps);
+  const format=p.simple && p.report ? reportedRate : fmt;
+  $('num').classList.toggle('precise',ok && p.kind!=='range' && format(p.tps).length>5);
+  if (ok && p.kind!=='range') tween($('num'),p.tps,format);
   else {
     cancelAnimationFrame($('num')._r);
     $('num')._v = 0;
@@ -430,9 +456,12 @@ function result() {
   if (S.simple && p.need) {
     $('tH').textContent=`Estimated at 4K · ${gib(p.need)} including weights, cache and runtime.`+
       (p.table?' Another '+gib(p.table)+' loads on demand.':'')+
+      (p.place==='fit' && p.report?.rows.every(r=>r.offload)?' The timed run used CPU offload even though the 4K budget fits on this card.':'')+
       (ok && p.place==='ram'?' Allow at least '+gib(p.need-p.fast)+' of free system RAM.':'')+
       (ok && p.place==='ssd'?' Disk performance can change this rate substantially.':'');
   }
+  if (p.staged) $('tH').textContent+=' Text only. Vision uses '+gib(p.staged)+' of host memory.'+
+    (p.draft?'':' The bundled drafter stays unloaded.');
   memory(p);
   $('hE').innerHTML = head(Art.svg(S.e),'Engine',E.n,[external(releaseURL(S.e),versionOf(S.e)),q && supportLevel(S.e,S.m,p.f)]);
   $('tE').innerHTML = (p.f ? `${gbs(p.size)} · ${fileLinks(p)} · ${openTab('setup','Setup')}` : openTab('support','Check compatibility'))+
@@ -441,7 +470,7 @@ function result() {
   const otherRate = r => (r.rangeOnly ? interval(r) : esc(fmt(r.tps)))+' tok/s'+
     (r.kvType?' with '+esc(r.kvType)+' KV':'')+(r.codeOnly?' on code':'');
   if (p.assisted && !p.draft) notes.push(`Drafting runs reported ${otherRate(p.assisted)}.`);
-  if (p.draft && p.plain) notes.push(`Base runs reported ${otherRate(p.plain)}.`);
+  if (p.draft && p.plain) notes.push(`Runs with drafting off or unspecified reported ${otherRate(p.plain)}.`);
   if (p.draft) notes.push('Drafting depends on prompt type and verification settings.');
   if (p.draft && !p.draftBytes && !['basalt','ada'].includes(p.e)) notes.push('Allow extra memory for any separate draft weights.');
   if (p.simple && p.e==='basalt' && p.f && !p.conditional) notes.push('Basalt targets Blackwell.'+(p.draft?' The pack includes the drafter.':''));
@@ -452,7 +481,8 @@ function result() {
   if (p.e==='pulsar' && ok && !p.draft) notes.push('Pulsar uses a drafter. Its speedup is unknown, so only the base rate is modeled.');
   if (p.caution) notes.push(esc(p.caution.note)+' '+link(p.caution.src));
   else if (p.conditional) notes.push('Read the setup notes before using this build.');
-  if (p.report?.rows.some(r=>r.approx)) notes.push('Historical retrieval test. The later retest gives no new decode speed.');
+  if (p.report?.rows.some(r=>r.src==='mayaNeedle')) notes.push('Historical retrieval test. The later retest gives no new decode speed.');
+  else if (p.report?.rows.some(r=>r.approx)) notes.push('The source gives approximate rates.');
   $('note').innerHTML = notes.join(' ');
   $('rec').innerHTML = recommendation(p);
   $('hM').innerHTML = head(modelArt(S.m),'Model',M.n,[M.arch,M.ctx+' context',M.lic]);
@@ -472,7 +502,7 @@ $('again').onclick = () => { playing=!playing; label(); };
 label();
 $('rec').onclick = event => {
   const choice=event.target.closest('.select-file');
-  if (choice) { S.pin=S.e=choice.dataset.engine; selectFile(choice.dataset.format); }
+  if (choice) { S.pin=S.e=choice.dataset.engine; selectFile(choice.dataset.format,true); }
   if (event.target.closest('#use')) settle({pin:null});
   if (event.target.closest('#removeWidth')) settle({pin:null,autoBits:true}); };
 
@@ -606,12 +636,12 @@ function runTable(rows) {
     const used=cur.report?.rows.includes(r);
     const pack=PACK[r.m]?.[r.f];
     const helper=r.companion!=null && companionsOf(r.e,r.m)[r.companion];
-    const build=(pack ? external(fileURL(pack),F[r.f].n) : esc(r.quant||'Unspecified'))+
+    const build=(pack || r.preview ? external(reportFile(r),pack?F[r.f].n:r.quant) : esc(r.quant||'Unspecified'))+
       (helper?' + '+external(companionURL(helper),helper[0]):'');
-    const value = r.onlyRange ? '' : exact(r.tps)+(r.prose?`<small>Chat</small>${exact(r.prose)}<small>Prose</small>`:'');
+    const value = r.onlyRange ? '' : (r.approx?'≈':'')+exact(r.tps)+(r.prose?`<small>Chat</small>${exact(r.prose)}<small>Prose</small>`:'');
     const notes = [r.test,r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'',r.ram?r.ram+' GB RAM':'',
       r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',r.draft?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
-    return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||'')}</small></td>
+    return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||'')}${onRelease(r)?' · Release commit':''}</small></td>
       <td>${build}<small>${esc(runReason(r))}</small></td>
       <td>${value}${r.range?`<small>${r.range.map(exact).join('–')}</small>`:''}</td><td>${r.pp ? exact(r.pp) : '—'}</td>
       <td>${esc(notes.join(' · ')||'Settings unreported')}</td><td>${link(r.src)}${r.id?`<small>${esc(r.id)}</small>`:''}${r.pr?external(packDetailsURL(r),'Pack details'):''}</td></tr>`;
@@ -624,6 +654,52 @@ function reportedChoices() {
   return Object.values(comparison.choices).flatMap(c=>c.list).filter(p=>p.report)
     .sort((a,b)=>b.tps-a.tps || a.size-b.size);
 }
+// Materialize only measured builds. Cache by checkpoint so toggling a card
+// doesn't recompute the complete device × engine × quantization matrix.
+const modelReports = new Map();
+function reportsForModel(m) {
+  if (!modelReports.has(m)) {
+    const results=[];
+    for (const rows of byTuple.values()) {
+      if (rows[0].m!==m || !rows.some(usableTiming)) continue;
+      const {h,e,f}=rows[0], t=keyOf(h);
+      const p=plan(t,h,m,f,e,referenceRam(t,h),4096,true,true);
+      if (p.report) results.push(p);
+    }
+    modelReports.set(m,results);
+  }
+  return modelReports.get(m);
+}
+function otherDevices() {
+  if (!S.simple) return '';
+  const outside=reportsForModel(S.m).filter(x=>x.h!==S.h);
+  const matches=outside.filter(x=>x.e===S.e && x.f===cur.f);
+  const local=reportedChoices().length;
+  if (!outside.length || (!matches.length && local)) return '';
+  // With zero local timings, offer a route to a measured option on a
+  // different device. Never use that number for the current setup.
+  const alternatives=matches.length?matches:[...grouped(outside,p=>p.h).values()].map(group=>
+    group.filter(x=>!x.manual).sort((a,b)=>comparePlans(a,b,S.goal))[0]).filter(Boolean);
+  if (!alternatives.length) return '';
+  const header=matches.length ? esc(buildName(cur))+' on other devices' : 'Other devices running '+esc(MODELS[S.m].n);
+  const intro=matches.length?'Same checkpoint, engine and quant. Settings and engine versions vary.':
+    'No report for this model on the selected device. Each row shows the highest-ranked reported build for that device.';
+  const rows=alternatives.sort((a,b)=>b.tps-a.tps).map(p=>{
+    const url=setupLink(p,{tab:'src',goal:S.goal,view:S.view},'');
+    const meta=[p.draft?'Drafting':'',p.report.codeOnly?'Code only':'',p.report.longOnly?'Long prompt':'',
+      p.report.rows.every(x=>x.work==='conversation')?'Chat':'',p.report.rows.every(x=>x.work==='prose')?'Prose':'',
+      p.report.rows.every(x=>x.offload)?'CPU split':'',p.manual?'Manual':''].filter(Boolean);
+    const value=p.kind==='range'?exact(p.lo)+'–'+exact(p.hi):exact(p.tps);
+    return `<tr><td><a href="${esc(url)}">${esc(name(p.h))}</a><small>${meta.join(' · ')}</small></td>
+      <td>${esc(buildName(p))}<small>${speedLabel(p)}</small></td>
+      <td>${value}<small>${p.report.n} ${p.report.n===1?'study':'studies'}</small></td>
+      <td>${p.report.prose?exact(p.report.prose):'—'}</td></tr>`;
+  }).join('');
+  const table=`<p class="lead">${intro} Select a device to inspect its sources.</p>
+    <div class="wrap"><table class="tb peers"><thead><tr><th>Device</th><th>Engine and quant</th><th>Tok/s</th><th>Prose tok/s</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return local ? `<details class="peer-list"><summary>${header} (${alternatives.length})</summary>${table}</details>` :
+    `<h3>${header}</h3>${table}`;
+}
 function reportedList() {
   const choices=reportedChoices();
   if (!choices.length) return '';
@@ -631,17 +707,33 @@ function reportedList() {
     const current=cur.e===p.e && cur.f===p.f;
     const r=p.report;
     const tags=[p.draft?'Drafting':'',r.codeOnly?'Code only':'',r.tuned?'Tuned cache':'',
-      r.rows.every(x=>x.offload)?'CPU split':'',r.rows.every(x=>x.ctx>8192)?'Long prompt':'',
+      r.rows.every(x=>x.work==='prose')?'Prose':r.rows.every(x=>x.work==='conversation')?'Chat':'',
+      r.rows.every(x=>x.offload)?'CPU split':'',r.extraction?'Long extraction':r.longOnly?'Long prompt':'',
       p.manual?'Manual':''].filter(Boolean);
     return `<tr class="${current?'me':''}"><td>${ENG[p.e].n}${badge(p)?'<em>Pick</em>':''}<small>${tags.join(' · ')}</small></td>
       <td>${formatButton(p,F[p.f].n)}<small>${gbs(p.size)}</small></td>
       <td class="wm"><div class="meter"><i style="--w:${p.tps*100/choices[0].tps}%"></i></div></td>
-      <td>${esc(p.kind==='range'?rateText(p):exact(p.tps))}<small>${p.kind==='summary'?'Median · ':''}${r.rows.length} ${r.rows.length===1?'run':'runs'}</small></td>
+      <td>${r.rows.some(x=>x.approx)?'≈':''}${esc(p.kind==='range'?rateText(p):exact(p.tps))}<small>${p.kind==='summary'?'Median · ':''}${r.rows.length} ${r.rows.length===1?'run':'runs'}</small></td>
       <td>${r.prose?exact(r.prose):'—'}</td></tr>`;
   }).join('');
   return `<h3>Reported speeds · ${name(S.h)} · ${MODELS[S.m].n}</h3>
     <p class="lead">Choose a quant to see its sources below. Each row uses one engine and quantization. Prompts, settings and versions vary.</p>
     <div class="wrap"><table class="tb reported"><thead><tr><th>Engine</th><th>Quant</th><th class="wm">Generation</th><th>Tok/s</th><th>Prose tok/s</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function releaseDetails(p) {
+  const r=releaseSample(p);
+  if (!r) return '';
+  const commit=ENG[p.e].commit, label=versionOf(p.e)+' · '+commit.slice(0,10);
+  return `<p class="lead">Community runs on ${external(releaseURL(p.e,commit),label)} · ${r.n} ${r.n===1?'contributor':'contributors'} · ${exact(r.tps)} chat and ${exact(r.prose)} prose tok/s. The main comparison includes other builds when available.</p>`;
+}
+function projectionDetails(p) {
+  const y=p.prediction;
+  if (!y?.peers) return '';
+  const rows=y.peers.map(x=>`<tr><td><a href="${esc(setupLink(x,{tab:'src'},''))}">${esc(name(x.h))}</a></td><td>${x.n}</td>
+      <td>${exact(x.tps)}</td><td>${HW[x.h].bw}</td><td>${reportedRate(x.tps*HW[p.h].bw/HW[x.h].bw)}</td></tr>`).join('');
+  return `<h3>Estimated chat speed with drafting</h3>
+    <p class="lead">We scaled each card’s measured chat median by the memory bandwidth ratio, using ${HW[p.h].bw} GB/s for the ${name(p.h)}. The median projection is ${reportedRate(y.tps)} tok/s. The separate estimate without drafting is ${esc(fmt(y.base))} tok/s. Choose a card to open its original runs.</p>
+    <div class="wrap"><table class="tb"><thead><tr><th>Reference GPU</th><th>Contributors</th><th>Chat tok/s</th><th>GB/s</th><th>Projection tok/s</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function reports() {
   const same = byDeviceModel.get(S.h+'/'+S.m)||[];
@@ -652,13 +744,20 @@ function reports() {
     'No matching published speed in this review. Runs on other builds or with incomplete settings are listed separately when available.';
   const context = S.simple ? 'RAM and context can vary. Short or unspecified prompts come first.' :
     S.depth===4096 ? 'Short includes depths through 8K and unspecified depths.' : 'Long runs are matched within 13% of the selected depth.';
-  const details = (label,rows) => rows.length ? `<details><summary>${label} (${rows.length})</summary>${runTable(rows)}</details>` : '';
+  // Some devices have hundreds of trial rows. Build the ancillary tables
+  // only after the reader opens them. Keep primary timings in the document.
+  const details = (label,rows) => {
+    if (!rows.length) return '';
+    const key=extraRuns.push(rows)-1;
+    return `<details data-runs="${key}"><summary>${label} (${rows.length})</summary></details>`;
+  };
   const ct = cur.prediction?.anchor;
   const trial=cacheTrial();
-  return `${reportedList()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
+  return `${reportedList()}${otherDevices()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
     <p class="lead">${desc} ${context} File links point to the reviewed downloads. Individual versions can differ.</p>
+    ${releaseDetails(cur)}${projectionDetails(cur)}
     ${matches.some(r=>r.community)?`<p class="lead">${link('basaltCommunity')} · Chat and prose each request up to 1,200 tokens. We use chat speed and show prose separately. Each contributor counts once. The preset identifies the quantization, without a file hash.</p>`:''}
-    ${S.simple ? runTable(matches.filter(r=>cur.report?.rows.includes(r)))+
+    ${S.simple ? runTable(matches.filter(r=>cur.report?.rows.includes(r)).sort((a,b)=>Number(onRelease(b))-Number(onRelease(a))))+
       details('Other timings for this combination',matches.filter(r=>!cur.report?.rows.includes(r))) : runTable(matches)}
     ${fieldNotes(cur).map(n=>`<p class="lead">${fieldNoteText(n)}</p>`).join('')}
     ${ct ? `<p class="lead">The projection starts from ${exact(ct.tps)} tok/s for this build at ${ct.depth===4096?'short context':DEPTHS[ct.depth]}. ${[...new Set(ct.rows.map(r=>r.src))].map(link).join(' · ')}</p>` : ''}
@@ -669,14 +768,22 @@ function reports() {
     <p class="lead">The model estimates one conversation from active weights, cache traffic, bandwidth and placement. Related short runs adjust the result. Ranges are sensitivity guides. CPU offload assumes dual-channel DDR5. Disk streaming uses 48% of a ${driveRate(S.t,S.h)} GB/s drive rating${S.h==='m5max'?' ('+link('m5disk')+')':''}. Cache misses and drive size can change this substantially.</p>
     ${validationSummary()}
     <p class="lead">Across ${MEMORY_CHECK[0]} RTX 5090 readings the memory budget differed from measured peak VRAM by ${MEMORY_CHECK[1]}% at the median and ${MEMORY_CHECK[2]}% at the 90th percentile. ${external(repoBase+'audit/memory.csv','Memory checks')}</p>
-    <p class="lead">${auditLink} · ${external(repoBase+'audit/validation.csv','Prediction errors')} · ${external(repoBase+'audit/context.csv','Reported context lengths')} · ${external(repoBase+'audit/recommendations.csv','Ranking checks')} · ${external(repoBase+'audit/legacy.csv','Original run review')}</p>
+    <p class="lead">${auditLink} · ${external(repoBase+'audit/'+(S.simple?'simple-':'')+'validation.csv','Prediction errors')} · ${external(repoBase+'audit/context.csv','Reported context lengths')} · ${external(repoBase+'audit/'+(S.simple?'simple-':'')+'recommendations.csv','Ranking checks')} · ${external(repoBase+'audit/legacy.csv','Original run review')}</p>
     <div class="exports"><a class="mini" href="audit/measured.csv" download>Reported combinations (CSV)</a><button class="mini" type="button" id="optionCSV">This comparison (CSV)</button><button class="mini" type="button" id="reportCSV">All source runs (CSV)</button></div>
     <p class="lead foot">Includes data from ${link('speedset')}, ${link('basaltCommunity')}, ${external('https://localllmadvisor.com','Local LLM Advisor')} and other contributors. ${external(repoBase+'AUDIT.md#credits','Sources, changes and licenses')}</p>
     <details><summary>${ic('src')}Source directory</summary><ul class="srcs">${Object.keys(SRC).filter(k=>!k.startsWith('basalt_')).map(k=>`<li>${link(k)}</li>`).join('')}</ul></details>`;
 }
 function validationSummary() {
   if (typeof VALIDATION==='undefined') return '';
-  return `<div class="wrap"><table class="tb"><thead><tr><th>Held-out case</th><th>Tests</th><th>Median error</th><th>90th percentile</th></tr></thead><tbody>${VALIDATION.map(([label,n,mid,high])=>`<tr><td>${label}</td><td>${n}</td><td>${mid}%</td><td>${high}%</td></tr>`).join('')}</tbody></table></div><p class="lead foot">Errors are absolute percentages of reported decode speed. These retrospective checks overlap. The main tests hide tuning settings. The separate cache trial assumes expert caching is on. Disk data covers very few runs and does not validate the individual SSD options.</p>`;
+  const table=rows=>`<div class="wrap"><table class="tb"><thead><tr><th>Held-out case</th><th>Tests</th><th>Median error</th><th>90th percentile</th></tr></thead><tbody>${rows.map(([label,n,mid,high])=>`<tr><td>${label}</td><td>${n}</td><td>${mid}%</td><td>${high}%</td></tr>`).join('')}</tbody></table></div>`;
+  const advanced=table(VALIDATION)+`<p class="lead foot">Errors are absolute percentages of reported decode speed. These retrospective checks overlap. The main tests hide tuning settings. The separate cache trial assumes expert caching is on. Disk data covers very few runs and does not validate the individual SSD options.</p>`;
+  if (!S.simple) return advanced;
+  const c=CONTRIBUTOR_CHECK;
+  return `<p class="lead">For each test we hid all timings for one combination, then predicted its base speed at 4K. Errors are absolute percentages of reported speed. These overlapping tests include runs with unspecified drafting, RAM and prompt lengths. Offload can produce large errors.</p>
+    ${table(SIMPLE_VALIDATION)}
+    <p class="lead">For missing Basalt chat timings we can project drafting speed from at least two desktop RTX 50 cards with the same pack and memory placement. Hiding the target card gave ${PROJECTION_CHECK[1]} comparisons with ${PROJECTION_CHECK[2]}% median error and ${PROJECTION_CHECK[3]}% at the 90th percentile. ${external(repoBase+'audit/draft-projections.csv','Projection checks')}</p>
+    <p class="lead">We checked Basalt’s drafting results separately. In ${c.tests} comparisons across ${c.combinations} combinations, we compared each person’s speed with the median from the others. The median difference was ${c.chat[0]}% for chat and ${c.prose[0]}% for prose. ${external(repoBase+'audit/contributors.csv','Contributor checks')}</p>
+    <details><summary>Advanced settings and context tests</summary>${advanced}</details>`;
 }
 function cacheTrial() {
   const scenario=cacheScenario(cur);
@@ -796,6 +903,12 @@ function steps() {
     blob?'Use Ollama to fetch the GGUF and locate it in the local store. Confirm that the printed path ends with sha256-'+pack.blob+' and is readable. Keep the same shell open to run llama.cpp directly.' :
     e==='ollama'?'Tags may change. Check the registry before downloading.':'Match the file and precision in the project installer.';
   list.push(['Get '+label,info+' '+tool,download,files]);
+  if (pack.preview && e==='basalt') {
+    list.push(['Alternative for source builds',
+      'Use the standard file above with '+versionOf(e)+'. The separate '+external(previewURL(pack),'STQ DFlash 2 pack')+
+      ' ('+gbs(pack.preview.bytes/1e9)+') requires a build containing '+
+      external('https://github.com/jesdga95/basalt/pull/5181','Basalt PR #5181')+'. Its results are excluded from the comparison.']);
+  }
   if (pack.paired && !chooser) {
     const sibling = pack.file.replace('00001-of-00002','00002-of-00002');
     list.push(['Pair the lookup table','For a numbered-shard loader, place the selected table beside shard one with the second shard name. A hard link avoids duplicating the file on the same volume.',
@@ -823,6 +936,7 @@ function steps() {
   const ds4Stream=place==='ssd' ? ' --ssd-streaming'+(ds4Slots?' --ssd-streaming-cache-experts '+ds4Slots:'') : '';
   const nativeKV=cur.report?.rows[0].kv;
   const basaltKV=['int8','fp8','fp16'].includes(nativeKV) && cur.report.rows.every(r=>r.kv===nativeKV) ? ' --kv '+nativeKV : '';
+  const museArgs=cur.staged?' --vision dynamic --spec '+(cur.draft?'16':'0'):'';
   const start = {
     llama:`llama serve -m ${path}${table} -c ${depth} -np 1${S.t==='cpu'||S.t==='ssd'?' --device none':''}${kvArgs}${draftArgs}${cur.tuned || (place==='ssd' && S.t!=='ssd')?' --moe-cache-fit':''}`,
     ik:`llama-server -m ${path} -c ${depth}`,
@@ -831,8 +945,8 @@ function steps() {
     mlx:`mlx_lm.server --model ${path} --port 8080`,
     pulsar:'./pulsar serve --model '+pulseID+(f==='m4text'?' --language-only':''),
     strata:'strata launch',
-    basalt:pack.convert?'':`${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}`,
-    ada:pack.convert?'':`${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}`,
+    basalt:pack.convert?'':`${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${museArgs}`,
+    ada:pack.convert?'':`${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${museArgs}`,
     maya:win?'START-MAYA.bat launch':'./maya.sh launch',
     colibri:'colibri launch',
     infer:`inferssd serve -m ${path}${table}`,
@@ -849,9 +963,13 @@ function steps() {
     colibri:'Select the same model and format in the launcher. Place streamed weights on the fastest drive available.',
     basalt:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':
       cur.report?.rows.every(r=>r.community)?'This starts the server. The community benchmark runs its own workload and chooses a separate window.':'',
-    ada:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':''
+    ada:m==='q36'?'This is a deprecated opt-in path. Check the model guide for the release flag.':
+      m==='qwen4'?'The '+external(docsURL(e,'docs/models/qwen4-35b-a3b.md'),'Qwen4 guide')+' describes when solo verification can use a 32-row window.':
+      m==='muse30'?'The '+external(docsURL(e,'docs/models/museglimmer.md'),'Muse Glimmer guide')+' also covers optional n-gram drafting.':''
   };
-  const note = cur.draft || e==='pulsar' ? 'Match the draft settings and prompt in the speed report.' :
+  const note = cur.prediction?.peers ? 'The estimate assumes drafting as in the Basalt community chat benchmark. See Speed reports for the reference cards.' :
+    cur.draft || e==='pulsar' ? 'Match the draft settings and prompt in the speed report.' :
+    cur.staged?'This text budget uses '+external(docsURL(e,'docs/models/museglimmer.md'),'dynamic vision staging')+' and leaves the bundled 1.74 GiB drafter off.':
     'For base timings, disable drafting if the runtime enables it by default.';
   list.push(['Start the model',[tips[e],`Set a ${depth.toLocaleString('en-US')}-token window. ${note}`,cacheHint,kvHint,
     place==='ram'?'Check how many layers or experts land in host RAM.':place==='ssd'?'Cold reads can be much slower than warm runs.':''].filter(Boolean).join(' '),pack.patch || pack.manual===e || pack.convert || (m==='q36' && ['ada','basalt'].includes(e))?'':start]);
@@ -909,9 +1027,19 @@ function exportOptions() {
   }
   csv([S.h,S.m,S.depth,'builds'].join('-')+'.csv',rows);
 }
+let extraRuns=[];
 function pane(fresh) {
   const el=$('pane');
+  extraRuns=[];
   el.innerHTML = V[S.tab]();
+  for (const detail of el.querySelectorAll('[data-runs]')) {
+    const rows=extraRuns[detail.dataset.runs];
+    detail.ontoggle=()=>{
+      if (!detail.open) return;
+      detail.insertAdjacentHTML('beforeend',runTable(rows));
+      detail.ontoggle=null;
+    };
+  }
   if (fresh && S.motion) el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260});
   for (const b of $('tabs').children) {
     b.setAttribute('aria-selected',String(b.dataset.k===S.tab));
@@ -930,6 +1058,13 @@ document.addEventListener('click',event=>{
   if (b) goToTab(b.dataset.open);
 });
 $('pane').onclick = event => {
+  const setup=event.target.closest('a[href^="#device="]');
+  // Reopening the last shared URL after changing a manual selection
+  // does not emit a hashchange event.
+  if (setup && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    if (setup.hash===location.hash && restoreSetup()) render();
+    return;
+  }
   const b=event.target.closest('button');
   if (!b) return;
   if (b.id==='reportCSV') exportReports();
@@ -945,7 +1080,7 @@ $('pane').onclick = event => {
     S.tab='quant'; settle({pin:b.dataset.engine});
     $('more').scrollIntoView({block:'start'}); $('tab-quant').focus({preventScroll:true});
   } else if (b.classList.contains('select-file')) {
-    S.pin=b.dataset.engine; S.e=S.pin; selectFile(b.dataset.format);
+    S.pin=b.dataset.engine; S.e=S.pin; selectFile(b.dataset.format,S.tab==='src');
     $('pane').querySelector('.select-file[aria-pressed=true]')?.focus({preventScroll:true});
   } else if (b.classList.contains('copy')) {
     const pre=b.parentElement.querySelector('pre');
@@ -969,7 +1104,7 @@ function renderFormats() {
   $('classes').hidden = classes.length<2;
   fill('classes',classes,active,k=>btn(k,false,Art.svg(k),Q[k]+' bit'));
   const visible = list.filter(p=>F[p.f].c===active);
-  const subtitle = p=>[gbs(p.size),p.place==='no'?blocked(p):p===top?'Top pick':p.manual?'Manual':F[p.f].family].join(' · ');
+  const subtitle = p=>[gbs(p.size),p.place==='no'?blocked(p):p.manual?'Manual':p.report?'Reported':p===top?'Top pick':F[p.f].family].join(' · ');
   fill('bit',visible.map(p=>p.f),cur.f,k=>{
     const p = visible.find(p=>p.f===k);
     return btn(k,false,'',two(esc(F[k].n),esc(subtitle(p))),p===top?'star':'');
