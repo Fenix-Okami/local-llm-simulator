@@ -15,7 +15,7 @@ import tarfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-REV = "cee3f40f022c6307ca85bf8042929d4d95397026"
+REV = "ae70d12d094c9e045f9f4a892104a0dde7613d65"
 RUNS = "docs/community/runs/"
 CARDS = {
     ("RTX 5050", 8): "rtx5050",

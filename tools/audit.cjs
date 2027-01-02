@@ -149,6 +149,11 @@ function registry() {
         if (r.study==='oracomputing') assert(c[4]===1883980192 && r.draftSteps===4,r.src);
       } else if (r.src==='linsonQwen4') {
         assert(c[0]==='DFlash2 · BF16' && c[4]===801484128 && r.draftSteps<=7);
+      } else if (r.e==='vllm') {
+        assert.equal(c[1],{gem31:'google/gemma-4-31B-it-assistant',gem26:'google/gemma-4-26B-A4B-it-assistant',
+          oss120:'z-lab/gpt-oss-120b-DFlash',q36:'z-lab/Qwen3.6-35B-A3B-DFlash'}[r.m],r.src);
+        assert.equal(c[3],'model.safetensors');
+        assert(r.methodSteps>0 && (c[1].startsWith('z-lab/')?r.method==='DFlash':['Gemma assistant','MTP'].includes(r.method)));
       } else if (r.atomicTrial) {
         assert((r.m==='ds41' && p.atomicVariant && c[0]==='DSpark · R2' && c[4]===8506279680) ||
           (r.m==='qwen4' && c[1].startsWith('RadixArk/') && c[4]===790326352) ||
@@ -407,6 +412,8 @@ function regression() {
     for (const h of ['rtx5090','halo']) assert(formatsOf('strata','flash',h).includes(f));
   }
   assert.equal(weightParts(PACK.flash.oldiq4xs).length,3);
+  assert.equal(weightParts(PACK.flash.sep3xl).length,3);
+  assert.equal(weightParts(PACK.flash.q3k).length,4);
   assert.equal(weightParts(PACK.flash.iq4xs).length,4);
   assert.notEqual(fileURL(PACK.flash.oldq4xl),fileURL(PACK.flash.q4xl));
   assert(!formatsOf('strata','flash','m5max').includes('oldiq4xs'));
@@ -418,6 +425,46 @@ function regression() {
     assert(weightParts(PACK.flash[f]).length>1);
   }
   const simpleRate=(h,m,f,e)=>plan(keyOf(h),h,m,f,e,64,4096,true,true);
+  // A prompt can be validated even when the runtime is a private fork.
+  const privateRuns=EVIDENCE.filter(r=>r.privateFork);
+  assert.equal(privateRuns.length,2);
+  assert(privateRuns.every(r=>r.canonical && !usableTiming(r) && r.f==='brad'));
+  assert.equal(simpleRate('rtx5090','qwen4','brad','basalt').tps,488);
+  assert.equal(simpleRate('rtx5080','oss20','mx','llama').tps,204.85);
+  const lab=EVIDENCE.filter(r=>r.pureTensor);
+  assert.equal(lab.length,36);
+  for (const samples of grouped(lab,tupleKey).values()) {
+    for (const work of ['coding','reasoning','extended']) {
+      const pair=samples.filter(r=>r.work===work && usableTiming(r));
+      assert.equal(pair.length,2);
+      assert(pair.some(r=>r.draft) && pair.some(r=>!r.draft));
+      assert(pair.every(r=>r.canonical===(work!=='extended')));
+    }
+  }
+  const assistant=simpleRate('pro6000','gem31','vbf','vllm');
+  assert.equal(assistant.companion[4],939042560);
+  assert.equal(assistant.tps,79.49);
+  assert.equal(simpleRate('pro6000mq','oss120','vmx','vllm').companion[4],1569547192);
+  assert.equal(simpleRate('spark','gem26','nv','vllm').companion[4],839427840);
+  assert.equal(simpleRate('spark','q36','rednv','vllm').companion[4],771819674);
+  assert.equal(simpleRate('m5max','qwen27','q8','llama').tps,29.9);
+  const experimental=EVIDENCE.filter(r=>r.auto3Trial);
+  assert.equal(experimental.length,72);
+  for (const [h,old,newer] of [['laptop4070',59.72,91],['rtx3090',137.64,190.66],
+    ['rtx4060ti',106.21,122.04],['rtx4070',113.23,134.6]]) {
+    for (const [early,expected] of [[true,old],[false,newer]]) {
+      const arm=experimental.filter(r=>r.h===h && r.earlier===early);
+      assert.equal(arm.length,9);
+      for(const task of ['code','events','manual']) assert.equal(arm.filter(r=>r.task===task).length,3);
+      assert(arm.every(r=>usableTiming(r)===(h==='laptop4070') && r.ctx===8192 && r.outputTokens===129));
+      assert.equal(+(1152000/arm.reduce((s,r)=>s+r.decodeMs,0)).toFixed(2),expected);
+    }
+  }
+  assert.equal(EVIDENCE.filter(r=>r.qwenTrial && usableTiming(r)).length,2);
+  assert.equal(QWEN4_TESTS.a10.rows.length,29);
+  assert.equal(QWEN4_TESTS.a10.rows.filter(x=>x.panel).length,2);
+  assert(QWEN4_TESTS.a10.rows.every(r=>r.files.length && r.files.every(p=>p.startsWith('https://huggingface.co/'))));
+  assert.deepEqual(QWEN4_TESTS.metal.rows.map(r=>r.published),[55.6,98.4,125.2,129]);
   const paired=simpleRate('rtx5080','flash','stnvidia','strata');
   assert.equal(paired.tps,60.1);
   assert(allReportRows(paired.report).some(r=>r.tps===72.9 && r.otherProtocol));

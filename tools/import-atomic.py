@@ -289,20 +289,30 @@ def auto3():
           sums['sha256']['draft']==RADIX,'GSQ-RCO file set')
     check('RTX 4060 Ti 16 GB' in source(PLE+'README.md'),'16 GB 4060 Ti')
     check('RTX 4070 Laptop 8 GB' in source(AUTO+'README.md'),'mobile Ada')
-    original=[r for r in data(AUTO+'runs.csv') if r['host']=='legion']
+    original=data(AUTO+'runs.csv')
     split=data(PLE+'runs.csv')
-    check(len(original)==18 and len(split)==54,'trial counts')
+    check(len(original)==72 and len(split)==54,'trial counts')
+    check(checks['linux_GGUF']=='2298949351f0f3ee9b2d8b4006fcc7618aa0fe9284c77f957106ba83faa31de6',
+          'Linux file with the earlier MTP refresh')
     for r in original + split:
-        win=r['file'].startswith(AUTO)
+        single=r['file'].startswith(AUTO)
+        win=single and r['host']=='legion'
         kw = {}
-        if win:
+        if single:
             check(int(r['generated'])==129, r)
-            near(128000/float(r['decode_ms']),r['decode_tps'],.006)
-            h='laptop4070'
+            near(128000/float(r['decode_ms']),r['decode_tps'],.0002)
+            h={'legion':'laptop4070','4060':'rtx4060ti','4070':'rtx4070','3090':'rtx3090'}[r['host']]
             newer=r['version']!='r7'
-            kw.update(ram=64,revision=ORIGINAL,ver=r['version'],earlier=not newer,
+            kw.update(ver=r['version'],earlier=not newer,auto3Trial=True,
+                      decodeMs=float(r['decode_ms']),promptMs=float(r['prefill_ms']),
+                      task=r['input'],window=8448,
                       commit=checks['auto3_commit' if newer else 'production_commit'])
-            description='Windows · '+('Auto 3' if newer else 'release r7')
+            description=('Windows' if win else 'Linux')+' · '+('Auto 3' if newer else 'release r7')
+            if win:
+                kw.update(ram=64,revision=ORIGINAL)
+            else:
+                kw.update(quant='AD-IQ2_XS · 22989493',
+                          reason='The tested MTP head differs from the linked single-file download.')
         else:
             h={'3090':'rtx3090','4060':'rtx4060ti','4070':'rtx4070'}[r['gpu']]
             check((r['budget_gib'], r['io']) in {('16','direct'),('32','mmap')},r)
@@ -313,7 +323,7 @@ def auto3():
             kw.update(companion=0)
         task={'events':'event log','manual':'technical manual','code':'Python'}[r['input']]
         rep=r.get('rep',r.get('repeat'))
-        emit([r], 'Auto 3', h=h,e='atomic',f='ac2' if win else 'gsstd3xxs',method=method,**kw,
+        emit([r], 'Auto 3', h=h,e='atomic',f='ac2' if win else None if single else 'gsstd3xxs',method=method,**kw,
              work='coding' if r['input']=='code' else 'technical',ctx=8192,outputTokens=129,
              tps=float(r['decode_tps']),pp=brief(r['prefill_tps']),
              test=f'{description} · {task} · {rep}/3 · {r["kv"]} KV')

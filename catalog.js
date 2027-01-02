@@ -68,6 +68,7 @@ const FORMATS = {
   "dec4xl": ["UD-Q4_K_XL · Dec 2026",4,"GGUF"],
   "aug6k": ["Q6_K · Aug 2026",6,"GGUF"],
   "sep2xl": ["UD-Q2_K_XL · Sep 2026",2,"GGUF"],
+  "sep3xl": ["UD-Q3_K_XL · Sep 2026",3,"GGUF"],
   "unsnv": ["Unsloth NVFP4 · MTP",4,"Safetensors"],
   "bfp8": ["FP8",8,"Basalt"],
   "buiq2xxs": ["UD-IQ2_XXS · NVFP4 down",2,"Basalt"],
@@ -485,6 +486,18 @@ const PULSAR_DRAFT = {
 
 // Optional companions by engine/model. Role, repository, revision, path, bytes.
 const COMPANIONS = {
+  "vllm/q36": [
+    ["DFlash","z-lab/Qwen3.6-35B-A3B-DFlash","f181eece646affea2c38b2765f1aaa01a9734ccd","model.safetensors",771819674]
+  ],
+  "vllm/gem26": [
+    ["Gemma assistant","google/gemma-4-26B-A4B-it-assistant","6e5aaaf4c42b98394530b8fda2e95cadd65c151c","model.safetensors",839427840]
+  ],
+  "vllm/gem31": [
+    ["Gemma assistant","google/gemma-4-31B-it-assistant","627c5ec1458b9086b841a91e0512fd31fd2fbbf1","model.safetensors",939042560]
+  ],
+  "vllm/oss120": [
+    ["DFlash","z-lab/gpt-oss-120b-DFlash","1278df34f0a7bd2c8588a27f49048aaa05c7db00","model.safetensors",1569547192]
+  ],
   "atomic/ds41": [
     ["DSpark · R2","AtomicChat/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF","9186e7a54f02a25b8853b21ce8af438806eaf36f","DeepSeek-V4.1-Flash-1214-DSpark.gguf",8506279680]
   ],
@@ -1708,6 +1721,7 @@ const BUILDS = {
   },
   flash: {
     sep2xl: ["llama",78869128864,"unsloth/Qwen3.8-Flash-Next-GGUF@38bb39ee97821de2c9009abb7e93950eec396e66","UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00003.gguf",{"legacy":true,"count":3,"mix":"September 2026 Unsloth release · measured with partial expert offload","table":28800138240,"lazy":"llama","embedded":true,"routedBytes":46084915200}],
+    sep3xl: ["llama",89986353824,"unsloth/Qwen3.8-Flash-Next-GGUF@38bb39ee97821de2c9009abb7e93950eec396e66","UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00003.gguf",{"legacy":true,"count":3,"mix":"September 2026 Unsloth release · lookup table in the second of three files","table":28800138240,"lazy":"llama","embedded":true,"routedBytes":55823564800}],
     bgs3s: ["basalt",87643882716,"geoffsym/ISTA-DASLab_Qwen3.8-Flash-Next-GSQ-RCO-basalt","ISTA-DASLab_Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S.basalt",{"communityPack":true,"mix":"ISTA-DASLab GSQ-RCO weights","table":28800138240,"lazy":"basalt","routedBytes":50292326400}],
     bq4xl8: ["basalt",140905397388,"void-mckenzie/Qwen3.8-Flash-Next-Q4KXL-Q8PLE-Basalt","Qwen3.8-FN-Q4KXL-Q8PLE.basalt",{"communityPack":true,"mix":"Q8_0 n-gram table","table":54400261120,"lazy":"basalt","routedBytes":77017907200}],
     oldq4xl: ["llama strata",111334654784,"unsloth/Qwen3.8-Flash-Next-GGUF@824f539b2710e5a9e47af4952cf6578cf5ee8932","UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",{"table":28800138240,"count":4,"lazy":"llama strata","legacy":true,"embedded":true,"mix":"Strata’s pinned download · 4 GGUF files · the llama.cpp profile is historical","listed":"strata","strata":["unsloth","UD-Q4_K_XL"],"routedBytes":77017907200,"study":"stflash","targets":4995,"kl":0.056,"agree":93.09}],

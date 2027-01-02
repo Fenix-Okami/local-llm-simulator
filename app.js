@@ -363,13 +363,15 @@ function tween(el,to,format) {
 // ---------- the result ----------
 const openTab = (k,title) => `<button type="button" class="inline" data-open="${k}">${title}</button>`;
 const contextNote = r=>r.ppTokens ? 'TG'+r.outputTokens+' · PP'+r.ppTokens+(r.ctx?' · '+r.ctx.toLocaleString('en-US')+' context':'') :
-  (r.localmaxxing || ((r.dataset || r.atomicTrial) && r.outputTokens && r.ctx!=null)) ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
+  (r.localmaxxing || ((r.dataset || r.atomicTrial || r.qwenTrial) && r.outputTokens && r.ctx!=null)) ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
   promptTier(r) ? promptTier(r)+' prompt tier' :
   r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'';
 function taskLabel(rows) {
   if (rows.every(x=>x.work==='conversation')) return 'Chat';
   if (rows.every(x=>x.work==='prose')) return 'Prose';
   if (rows.every(x=>x.work==='reasoning')) return 'Reasoning';
+  if (rows.every(x=>x.work==='extended')) return 'Custom prompt';
+  if (rows.every(x=>x.partialLog)) return 'Self-report · incomplete log';
   if (rows.every(x=>x.work==='unspecified')) {
     if (rows.every(x=>x.ppTokens)) return 'llama-bench';
     return rows.every(x=>x.localmaxxing)?'Prompt unverified':'Workload unspecified';
@@ -537,7 +539,8 @@ function result() {
     const amounts=[...new Set(p.report.rows.map(r=>r.ram).filter(Number.isFinite))].sort((a,b)=>a-b);
     notes.push('Tested with '+amounts.join(' / ')+' GB '+(H?.uni?'shared memory':'system RAM')+'.');
   }
-  if (p.report?.rows.some(r=>r.earlier)) notes.push('This pack was timed on Maya 1.x. Core 2 performance may differ.');
+  if (p.e==='maya' && p.report?.rows.some(r=>r.earlier)) notes.push('This pack was timed on Maya 1.x. Core 2 performance may differ.');
+  if (p.report?.rows.some(r=>r.partialLog)) notes.push('The contributor supplied a speed without a complete engine timing log.');
   if (p.report?.rows.some(r=>r.control)) notes.push('A Basalt prototype ran the stock model with fixed expert placement. Only the ordinary cache controls count. The setup below uses the released server.');
   if (p.report?.rows.some(r=>r.constrained)) notes.push('The benchmark limited memory to 8 GiB.');
   $('note').innerHTML = notes.join(' ');
@@ -1020,7 +1023,7 @@ function reportedList() {
 // different draft methods, KV formats and explicit thinking modes apart.
 function standardPrompts(rows) {
   if (!S.simple) return '';
-  const runs=rows.filter(r=>r.localmaxxing && r.canonical && usableTiming(r));
+  const runs=rows.filter(r=>r.localmaxxing && r.canonical && usableTiming(r) && !r.pureTensor);
   if (!runs.length) return '';
   const settings=r=>[r.method && r.method+(r.methodSteps?' × '+r.methodSteps:''),
     r.kvType && r.kvType+' KV',r.test?.match(/Thinking (on|off)/)?.[0]].filter(Boolean).join(' · ');
@@ -1092,10 +1095,77 @@ function museComparison(rows) {
     <label class="test-depth">Workload <select id="museTask"><option value="-1">Medians</option>${options.join('')}</select></label>
     <div class="wrap" id="museTable" aria-live="polite">${museTable(samples)}</div>`;
 }
+function auto3Comparison(runs) {
+  const current=runs.filter(r=>!r.earlier), original=runs.filter(r=>r.earlier);
+  const timing=(group,task)=>{
+    const sample=group.filter(r=>!task || r.task===task);
+    // The first token belongs to prompt processing. Pool timed intervals so
+    // that a slow request gets its full weight in the reported rate.
+    const ms=sample.reduce((s,r)=>s+r.decodeMs,0);
+    const tokens=sample.reduce((s,r)=>s+r.outputTokens-1,0);
+    const time=(ms+sample.reduce((s,r)=>s+r.promptMs,0))/sample.length;
+    return {rate:(tokens*1000/ms).toFixed(2),seconds:(time/1000).toFixed(3)};
+  };
+  const rows=[['','All prompts'],['code','Python'],['events','Event log'],['manual','Manual']]
+    .map(([task,label])=>`<tr><td>${label}</td><td>${timing(original,task).rate}</td><td>${timing(current,task).rate}</td></tr>`);
+  const note=runs[0].f ? 'Both builds used the original Windows test file.' :
+    'The Linux test file has a different MTP head (SHA-256 starts with 22989493). These runs are excluded from picks.';
+  return `<h3>Atomic Engine · Auto 3</h3>
+    <p class="lead">${external(SRC[runs[0].src][1],'AD-IQ2_XS tests')} used three 8,192-token prompts, each repeated three times per build.
+    Decode covers 128 token intervals per request. Auto 3 changed the worker, draft options and expert placement together. ${note}</p>
+    <div class="wrap">${pairTable('Atomic Engine · Auto 3 · tok/s',['Prompt','r7 tok/s','Auto 3 tok/s'],rows)}</div>
+    <p class="lead">Including prompt processing, the mean request took ${timing(original).seconds} s on r7 and
+    ${timing(current).seconds} s on Auto 3. Both exclude startup. ${trialLedger}</p>`;
+}
+function qwenMetalComparison(rows) {
+  const {hardware,metal}=QWEN4_TESTS;
+  const target=rows.find(r=>r.src==='q4MetalServer');
+  const values=metal.rows.map(r=>{
+    const label=r.file ? external(r.file,r.name) : r.name==='none'?'Off':'BF16';
+    return `<tr><td>${label}</td><td>${r.published.toFixed(1)}</td><td>${r.intervals.toFixed(1)}</td></tr>`;
+  });
+  return `<h3>M4 Max · AD-IQ2_XS</h3>
+    <p class="lead">On a 48 GiB Mac, ${formatButton(target,'llama.cpp')} measured
+      ${external(SRC.q4MetalServer[1],hardware.server.toFixed(2)+' tok/s')} across three server requests
+      and ${external(SRC.q4MetalBench[1],hardware.bench.toFixed(2)+' tok/s')} in the separate TG128 benchmark.
+      Both tests used the ${external(hardware.file,'original target file')}.</p>
+    <h3>DFlash2 · Metal fork</h3>
+    <p class="lead">The ${external(metal.fork,'experimental fork')} ran code, prose and math twice per setting.
+      The ${external(metal.doc,'published rate')} counts all 96 output tokens. The server times 95 intervals after the first token.
+      Both measures pool generation time across six requests, in tok/s. These fork results stay outside the ranking.</p>
+    <div class="wrap">${pairTable('DFlash2 · M4 Max · tok/s',['Draft','Published','Server'],values)}</div>
+    <p class="lead">Each draft accepted 390 of 526 proposed tokens. The three drafts produced identical outputs.
+      Turning drafting off changed the prose answer at token 67. ${external(metal.tests,'Timings and token IDs')}</p>`;
+}
+function qwenOtherTests() {
+  if (S.m!=='qwen4' || !S.simple) return '';
+  const {hardware,a10,upstream}=QWEN4_TESTS;
+  const items=a10.rows.map(r=>{
+    const event=r.panel==='original'?'Original prompts':r.panel?'Held-out prompts':'';
+    const files=r.files.map((url,i)=>external(url,r.files.length===1?'GGUF':'Part '+(i+1))).join(' · ');
+    const config=[event, r.layers+' layers',r.depth?'MTP × '+r.depth:'MTP off'].filter(Boolean).join(' · ');
+    return `<tr><td>${external(r.url,r.name)}<small>${config}</small><small>${files}</small></td>
+      <td>${r.baseline.toFixed(1)}</td><td>${r.v2.toFixed(1)}</td></tr>`;
+  });
+  return `<details class="peer-list qwen-extra"><summary>Qwen4 tests on A10 and A100</summary>
+    <p class="lead">These tests use other hardware and stay outside the ranking.
+      One ${external(hardware.a100Url,'A100 SXM4 80 GB')} reached ${hardware.a100.toFixed(2)} tok/s with
+      ${external(hardware.file,'AD-IQ2_XS')} in llama.cpp, the median of three 48-token responses.</p>
+    <h3>A10 · MTP-v2</h3>
+    <p class="lead">The ${external(a10.doc,'A10 study')} compares two versions of each layout on a single 24 GB GPU.
+      Each rate uses total generated tokens divided by decode time, in tok/s. The layer count is the requested GPU setting.
+      Select a layout for its logs or the file links for the tested MTP-v2 weights.</p>
+    <p class="lead">IQ1 PLE4-Mixed used ${external('https://github.com/ggml-org/llama.cpp/commit/'+upstream,'llama.cpp')}
+      with a 160-token cap, 24 original requests and 16 held-out requests. The other 27 layouts used eight requests each,
+      capped at 96 tokens. Those logs omit the engine. <a href="audit/qwen4.csv" download>Download test results</a></p>
+    <div class="wrap">${pairTable('Qwen4 · A10 · tok/s',['Target','Dec 7','MTP-v2'],items)}</div></details>`;
+}
 function qwenComparison(rows) {
   const mixed=rows.filter(r=>r.linuxHost && usableTiming(r));
   const warm=rows.filter(r=>r.coldRate && usableTiming(r));
   const sections=[];
+  if (rows.some(r=>r.qwenTrial)) sections.push(qwenMetalComparison(rows));
+  const auto=rows.filter(r=>r.auto3Trial);
   if (mixed.length) {
     const a=mixed.find(r=>r.e==='atomic'), b=mixed.find(r=>r.e==='llama');
     const pairs=mixed.filter(r=>r.e==='atomic').map(r=>({cpu:r.hostCPU,atomic:r.tps,
@@ -1117,6 +1187,7 @@ function qwenComparison(rows) {
         Both engines used the original AD-IQ3_S file. The warm rate feeds the comparison. ${trialLedger}</p>
       <div class="wrap">${pairTable('Coding · AD-IQ3_S · tok/s',['Engine','Cold tok/s','Warm tok/s'],items)}</div>`);
   }
+  if (auto.length) sections.push(auto3Comparison(auto));
   return sections.join('');
 }
 function routingComparison(rows) {
@@ -1145,8 +1216,40 @@ function routingComparison(rows) {
 let codingDepth=2048, codingMetric='tps', codingStudy='';
 const SPARK_METRICS={tps:'Decode (tok/s)',firstText:'First text (s)',totalTime:'Total time (s)'};
 const sparkStudy=()=>S.e==='atomic'||cur.f==='dec4xl'?'atomicSweep':codingStudy||'codingSweep';
+function vllmComparison(runs) {
+  const first=runs.find(r=>r.draft);
+  const method=first.method+' × '+first.methodSteps;
+  const tasks=[['reasoning','Reasoning v1'],['coding','Code v1'],['extended','Custom']];
+  const source=r=>external(SRC[r.src][1],r.tps.toFixed(2));
+  const body=tasks.map(([work,label])=>{
+    const pair=runs.filter(r=>r.work===work);
+    const base=pair.find(r=>!r.draft), draft=pair.find(r=>r.draft);
+    const lengths=[...new Set(pair.map(r=>r.ctx))].sort((a,b)=>a-b);
+    return `<tr><td>${label}<small>${lengths.join('–')} in</small></td><td>${source(base)}</td><td>${source(draft)}</td></tr>`;
+  });
+  const also=first.triton?' The tuned run also switched to Triton attention.':'';
+  return `<h3>vLLM · ${formatButton(first,F[first.f].n)}</h3>
+    <p class="lead">PureTensor compared the defaults with ${esc(method)}. Each rate is the median of five
+      runs after two warmups, with up to 1,024 output tokens.${also} The custom prompt differs from the two standard LocalMaxxing prompts.
+      Select a rate to inspect the run.</p>
+    <div class="wrap">${pairTable('vLLM · PureTensor · tok/s',['Prompt','Base tok/s','Tuned tok/s'],body)}</div>`;
+}
+function metalMtpComparison(rows) {
+  const drafts=rows.filter(r=>r.draft);
+  const speed=r=>external(SRC[r.src][1],exact(r.tps));
+  const body=drafts.map(r=>`<tr><td>${formatButton(r,F[r.f].n)}</td>
+    <td>${speed(rows.find(x=>x.f===r.f && !x.draft))}</td><td>${speed(r)}</td></tr>`);
+  return `<h3>M5 Max · built-in MTP</h3>
+    <p class="lead">One contributor tested 256-token replies in llama.cpp b12340 with Q4_0 KV and the embedded prediction head.
+      The notes give a 131,072-token window. The form lists 2,048. Raw timing logs and acceptance counts are missing.</p>
+    <div class="wrap">${pairTable('Qwen3.8 · M5 Max · tok/s',['Target','Off tok/s','MTP × 2 tok/s'],body)}</div>`;
+}
 function comparisonTest(rows) {
   if (!S.simple) return '';
+  const pure=rows.filter(r=>r.pureTensor && usableTiming(r));
+  if (pure.length) return vllmComparison(pure);
+  const metal=rows.filter(r=>r.metalPair && usableTiming(r));
+  if (metal.length) return metalMtpComparison(metal);
   if (S.m==='ds41') return routingComparison(rows);
   const sweep=rows.filter(r=>(r.codingSweep || r.atomicSweep) && usableTiming(r));
   if (sweep.length) {
@@ -1241,7 +1344,7 @@ function reports() {
   };
   const ct = cur.prediction?.anchor;
   const trial=cacheTrial();
-  return `${comparisonTest(same)}${reportedList()}${standardPrompts(same)}${otherDevices()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
+  return `${comparisonTest(same)}${reportedList()}${standardPrompts(same)}${otherDevices()}${qwenOtherTests()}<h3 id="reportSources">${ENG[S.e].n}${cur.f?' · '+esc(F[cur.f].n):''} · Source runs</h3>
     <p class="lead">${desc} ${context} File links point to the reviewed downloads. Individual versions can differ.</p>
     ${releaseDetails(cur)}${projectionDetails(cur)}
     ${matches.some(r=>r.localmaxxing)?`<p class="lead">LocalMaxxing checks the prompt for Code v1 and Reasoning v1. Other submissions are labeled self-report. The window is the configured limit. Input and output counts describe the test. ${external(repoBase+'audit/localmaxxing.csv','Run data')}</p>`:''}
@@ -1251,6 +1354,8 @@ function reports() {
     ${fieldNotes(cur).map(n=>`<p class="lead">${fieldNoteText(n)}</p>`).join('')}
     ${ct ? `<p class="lead">The projection starts from ${exact(ct.tps)} tok/s for this build at ${ct.depth===4096?'short context':DEPTHS[ct.depth]}. ${[...new Set(ct.rows.map(r=>r.src))].map(link).join(' · ')}</p>` : ''}
     ${trial ? `<p class="lead">${trial} ${openTab('setup','Try this setup')}</p>` : ''}
+    ${excluded.some(r=>r.privateFork)?`<p class="lead">Two results on this pack used a private Basalt fork with custom CUDA kernels.
+      Expand the excluded runs to see the reported speeds and settings. Neither affects public Basalt’s ranking.</p>`:''}
     ${details('Excluded runs for this combination',excluded)}
     ${details('Earlier releases for this combination',previous)}
     ${details('Other runs for this model',adjacent)}
@@ -1374,6 +1479,19 @@ function atomicSetup(p,os,root,path) {
     (companion?' Auto can select DFlash2, MTP or native decoding. Check the selected mode in the log.':draft?' This build includes the MTP head.':'');
   return {step,start,note};
 }
+function vllmSpeculation(p,root) {
+  const samples=p.report?.rows || [], first=samples[0];
+  if (!first) return '';
+  const count=first.methodSteps || first.draftSteps || (p.f==='unsnv'?2:0);
+  if (!count || !samples.every(r=>r.method===first.method && r.methodSteps===first.methodSteps &&
+    r.draftSteps===first.draftSteps)) return '';
+  const method=p.companion?.[0]==='DFlash'?'dflash':
+    (p.companion || p.f==='unsnv' || /^(?:MTP|qwen3_(?:next|5)_mtp)$/.test(first.method))?'mtp':'';
+  if (!method) return '';
+  const config={method,num_speculative_tokens:count};
+  if (p.companion) config.model=root+'-draft';
+  return ` --speculative-config '${JSON.stringify(config)}'`;
+}
 function steps() {
   const {e,m,f,depth,place} = cur;
   const engine = ENG[e], os = S.os, mac = S.t==='mac', win = os==='win';
@@ -1481,6 +1599,10 @@ function steps() {
     download+=`\nhf download ${other} "${file}" --revision ${revision} --local-dir "${root}${atomic && m==='qwen4'?'/draft':''}"`;
   }
   if (pack.aux) download+=`\nhf download ${pack.aux.repo} --revision ${REVISIONS[pack.aux.repo]} --local-dir "${root}-quark"`;
+  if (e==='vllm' && cur.companion) {
+    const [,other,revision]=cur.companion;
+    download+=`\nhf download ${other} --revision ${revision} --local-dir "${root}-draft"`;
+  }
   if (e==='ollama') download = 'ollama pull '+pack.file;
   if (blob) {
     const show='ollama show '+pack.file+' --modelfile';
@@ -1534,7 +1656,8 @@ function steps() {
   }[cur.companion[0]]);
   const atomicTrial=e==='llama' && arm?.atomicTrial && cur.draft;
   const testedSteps=arm?.draftSteps?' --spec-draft-n-max '+arm.draftSteps:'';
-  const draftArgs = atomicTrial && arm.method==='MTP' ? ' --spec-type draft-mtp'+testedSteps :
+  const draftArgs = cur.draft && arm?.metalPair ? ' --spec-type draft-mtp --spec-draft-n-max 2' :
+    atomicTrial && arm.method==='MTP' ? ' --spec-type draft-mtp'+testedSteps :
     atomicTrial && arm.method==='ngram-mod' ? ' --spec-type ngram-mod' :
     atomicTrial && cur.companion && ['DFlash2','DSpark'].includes(arm.method) ?
       ` -md "${root}/${cur.companion[3]}" --spec-type draft-${arm.method.toLowerCase()}${testedSteps} -fa on --jinja` :
@@ -1544,9 +1667,9 @@ function steps() {
   const cpuMoe=cur.report?.rows[0]?.cpuMoe;
   const expertArgs=cpuMoe && cur.report.rows.every(r=>r.cpuMoe===cpuMoe) ?
     ' -ngl 99 --n-cpu-moe '+cpuMoe : '';
-  const vllmDraft=cur.draft && pack.f==='unsnv' ?
-    ` --speculative-config '{"method":"mtp","num_speculative_tokens":2}'` : '';
+  const vllmDraft=e==='vllm' && cur.draft ? vllmSpeculation(cur,root) : '';
   const kvArgs=cur.layout && !cur.layout.mixed ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() :
+    arm?.metalPair ? ' -fa on -ctk q4_0 -ctv q4_0' :
     arm?.study==='oracomputing' && arm.kvType==='Q8_0' ? ' -fa on -ctk q8_0 -ctv q8_0' : '';
   const kvHint = mixed || cur.layout?.mixed ?
     'The standard release uses one cache format per tensor across all layers. Its default cache may need more memory than the benchmark.' :
@@ -1577,7 +1700,7 @@ function steps() {
     llama:`llama serve -m ${path}${table} -c ${depth} -np 1${S.t==='cpu'||S.t==='ssd'?' --device none':''}${expertArgs}${kvArgs}${draftArgs}${cur.tuned || (place==='ssd' && S.t!=='ssd')?' --moe-cache-fit':''}`,
     ik:`llama-server -m ${path} -c ${depth}`,
     ollama:'ollama run '+pack.file,
-    vllm:`vllm serve ${path} --max-model-len ${depth}${vllmDraft}`,
+    vllm:`vllm serve ${path} --max-model-len ${depth}${arm?.pureTensor && m!=='oss120'?' --language-model-only':''}${arm?.triton?' --attention-backend TRITON_ATTN':''}${vllmDraft}`,
     mlx:`mlx_lm.server --model ${path} --port 8080`,
     pulsar:'./pulsar serve --model '+pulseID+(f==='m4text'?' --language-only':''),
     strata:qwenDFlash && cur.companion?.[0]==='DFlash2'?'strata launch --drafting dflash2':strataLaunch,
@@ -1605,6 +1728,7 @@ function steps() {
   };
   const note = cur.prediction?.peers ? 'The estimate assumes drafting as in the Basalt community chat benchmark. See Speed reports for the reference cards.' :
     e==='atomic' && m==='ds41' ? 'DSpark adds 8.51 GB to the target files.' :
+    e==='vllm' && cur.draft && !vllmDraft ? 'This starter command runs the base model. The reports do not establish a single draft configuration. Check the linked runs before enabling speculation.' :
     cur.draft || e==='pulsar' ? 'Match the draft settings and prompt in the speed report.' :
     cur.staged?'This text budget uses '+external(docsURL(e,'docs/models/museglimmer.md'),'dynamic vision staging')+' and leaves the bundled 1.74 GiB drafter off.':
     'For base timings, disable drafting if the runtime enables it by default.';

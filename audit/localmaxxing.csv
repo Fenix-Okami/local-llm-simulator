@@ -283,3 +283,33 @@ cms2ji9jh00nhs201vuwaesab,30,spark,q36,vllm,qtawq,registry,,,,,QuantTrio/Qwen3.6
 cmoy016sy0005mk01uyyjz4kb,6,spark,q36,vllm,rednv,registry,DFlash,15,,0.20.1rc1.dev96,RedHatAI/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-05-09,unverified,22,218,262144,128,auto,,39.7,,,,,,
 cmt5s1z0103m7pu01km9fczpa,38,spark,qwen27,vllm,unsnv,registry,,,,,unsloth/Qwen3.8-27B-NVFP4,main,NVFP4,2026-08-23,unverified,74,256,2048,128,,373.7,10.1,,,,,,
 cmt5s4kay03mapu01mlhrdcqe,38,spark,qwen27,vllm,unsnv,registry,,,unsure,,unsloth/Qwen3.8-27B-NVFP4,main,NVFP4,2026-08-23,unverified,74,256,2048,128,,135.1,71.5,,,,,,
+cmtmy9sdt0043pb01njqu42b9,50,m5max,gem26,llama,uq4km,tag,,,missing,,unsloth/gemma-4-26B-A4B-it-GGUF,main,UD-Q4_K_M,2026-09-04,unverified,79,256,2048,128,,625.1,99.2,,,,,,
+cmxfi6x6t0066px01xep1khxx,51,spark,gem26,vllm,nv,registry,MTP,4,missing,0.21.0,nvidia/Gemma-4-26B-A4B-NVFP4,main,NVFP4,2026-12-09,unverified,1692,512,262144,128,fp8,,54.093,,,,333,712,0.468
+cmvy76e5j08pioa01uo9mcxqi,39,pro6000,gem31,vllm,vbf,registry,Gemma assistant,6,extended,0.33.0rc1.dev320+g335dd77b0,google/gemma-4-31B-it,main,BF16,2026-11-01,extended,2815,1024,32768,256,auto,4480.4,98.43,,,,801,1344,0.596
+cmtmy9sxy0049pb01x859mf8w,50,m5max,gem31,llama,q4m,tag,,,missing,,unsloth/gemma-4-31B-it-GGUF,main,Q4_K_M,2026-09-04,unverified,79,256,2048,128,,139.9,24.1,,,,,,
+cmvy76b1608p9oa01psyfetwy,39,pro6000,gem31,vllm,vbf,registry,,,extended,0.33.0rc1.dev320+g335dd77b0,google/gemma-4-31B-it,main,BF16,2026-11-01,extended,2812,1024,32768,256,auto,4707.8,24.07,,,,,,
+cmtmy9t99004cpb016cuh8ptw,50,m5max,gem31,llama,q6k,tag,,,missing,,unsloth/gemma-4-31B-it-GGUF,main,Q6_K,2026-09-04,unverified,80,256,2048,128,,120.9,18.1,,,,,,
+cmtmy9tja004fpb01y5diivl5,50,m5max,gem31,llama,q8,tag,,,missing,,unsloth/gemma-4-31B-it-GGUF,main,Q8_0,2026-09-04,unverified,79,256,2048,128,,115.2,15.3,,,,,,
+cmtmy9snb0046pb01uthyo8hk,50,m5max,gem31,llama,bf16,tag,,,missing,,unsloth/gemma-4-31B-it-GGUF,main,BF16,2026-09-04,unverified,77,256,2048,128,,89.4,8.9,,,,,,
+cmvyb1z5j08x9oa017fmrxrwh,39,pro6000mq,q36,vllm,nvm,registry,MTP,5,extended,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,extended,2823,1024,32768,512,auto,30435.4,531.17,,,,756,1355,0.5579
+cmvy27dyz08cmoa01bcffuocy,39,pro6000,q36,vllm,nvm,registry,MTP,5,extended,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,extended,2819,1024,32768,256,auto,32850,498.54,,,,764,1295,0.59
+cmvy24ayh08cdoa01syfoi5rr,39,pro6000,q36,vllm,nvm,registry,,,extended,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,extended,2821,1024,32768,256,auto,37411.5,268.01,,,,,,
+cmvyb1xf808x0oa017bh0u17z,39,pro6000mq,q36,vllm,nvm,registry,,,extended,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.6-35B-A3B-NVFP4,main,NVFP4,2026-11-01,extended,2821,1024,32768,512,auto,30688.9,243.16,,,,,,
+cmtp8azm802gvn701g6n31icn,50,m5max,q36,llama,mtuq4km,tag,,,missing+generations,,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_M,2026-09-06,unverified,74,256,2048,128,,729.3,136.3,,,,,,
+cmtp8ayw102gsn701mztx0jlu,50,m5max,q36,llama,mtuq4km,tag,,,missing+generations,,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,main,UD-Q4_K_M,2026-09-06,unverified,74,256,2048,128,,746.6,93.9,,,,,,
+cmtmy9s0p0040pb015sma7md0,50,m5max,flash,llama,sep3xl,tag,,,missing+historical,,unsloth/Qwen3.8-Flash-Next-GGUF,main,UD-Q3_K_XL,2026-09-04,unverified,112,256,2048,128,,387,41.5,,,,,,
+cmtn9dsmd005qmm01wj9wx39h,50,m5max,flash,llama,oldiq4xs,tag,,,missing+historical,,unsloth/Qwen3.8-Flash-Next-GGUF,main,UD-IQ4_XS,2026-09-04,unverified,113,256,2048,128,,375.2,39.4,,,,,,
+cmvybe81908xroa01cwcdmaj6,39,pro6000,qwen27,vllm,nvm,registry,MTP,6,extended,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.8-27B-NVFP4,main,NVFP4,2026-11-01,extended,2820,1024,32768,256,auto,13725.1,206.8,,,,811,1296,0.6258
+cmwlauxjy07zbmi01z7c08yop,50,m5max,qwen27,llama,uq4km,tag,MTP,2,missing+metalPair,b12340 (8954f1948),unsloth/Qwen3.8-27B-GGUF,main,Q4_K_M,2026-11-17,unverified,116,256,2048,128,,339.8,32.9,,,,,,
+cmwlauy1w07zhmi01w8cu06bc,50,m5max,qwen27,llama,q8,tag,MTP,2,missing+metalPair,b12340 (8954f1948),unsloth/Qwen3.8-27B-GGUF,main,Q8_0,2026-11-17,unverified,116,256,2048,128,,320.6,29.9,,,,,,
+cmwlauxbi07z8mi01amatt7yt,50,m5max,qwen27,llama,uq4km,tag,,,missing+metalPair,b12340 (8954f1948),unsloth/Qwen3.8-27B-GGUF,main,Q4_K_M,2026-11-17,unverified,117,256,2048,128,,318.1,25.4,,,,,,
+cmwlauxso07zemi013r2kg2nr,50,m5max,qwen27,llama,q8,tag,,,missing+metalPair,b12340 (8954f1948),unsloth/Qwen3.8-27B-GGUF,main,Q8_0,2026-11-17,unverified,114,256,2048,128,,336.4,17.8,,,,,,
+cmvybe5o708xioa01rc2txb0j,39,pro6000,qwen27,vllm,nvm,registry,,,extended,0.33.0rc1.dev320+g335dd77b0,nvidia/Qwen3.8-27B-NVFP4,main,NVFP4,2026-11-01,extended,2820,1024,32768,256,auto,14887.2,72.38,,,,,,
+cmvy4rylb08jroa01nlrrkw5p,39,pro6000,oss120,vllm,vmx,registry,DFlash,5,extended,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,extended,2677,1024,32768,256,auto,20635,270.4,,,,686,1685,0.4071
+cmvyd8jpz08yroa011hnelcc2,39,pro6000mq,oss120,vllm,vmx,registry,DFlash,5,extended,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,extended,2678,1024,32768,512,auto,15527.4,256.88,,,,690,1670,0.4132
+cmvy4rvex08jioa01ms428lev,39,pro6000,oss120,vllm,vmx,registry,,,extended,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,extended,2678,1024,32768,256,auto,20644.5,200.94,,,,,,
+cmvyd8hk708yioa015mh2vvqq,39,pro6000mq,oss120,vllm,vmx,registry,,,extended,0.33.0rc1.dev320+g335dd77b0,openai/gpt-oss-120b,main,MXFP4,2026-11-01,extended,2677,1024,32768,512,auto,15410.5,187.82,,,,,,
+cmtrw77qx002gps01w16n9e3a,50,rtx5080,oss20,llama,mx,tag,,,missing,,ggml-org/gpt-oss-20b-GGUF,main,MXFP4,2026-09-07,unverified,116,256,2048,64,,985.4,197.4,,,,,,
+cmy5z3iwo00lvpl0124fzydty,52,rtx5090,qwen4,basalt,brad,basaltfile,DFlash2,7,mossgarden+thinkingOn,mossgarden 0.3 (Basalt 0.11.0 fork),Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-27,reasoning-v1,316,256,2048,64,,8352.7,1315,,,,215,276,0.779
+cmy5s74pk00kbpl015zst7a70,52,rtx5090,qwen4,basalt,brad,basaltfile,DFlash2,7,mossgarden+thinkingOn,mossgarden 0.1 (Basalt 0.11.0 fork),Qwen/Qwen4-35B-A3B,main,NVFP4,2026-12-27,reasoning-v1,317,256,2048,64,,5343.2,1223,,,,213,272,0.7831
+cmt1x6k7r07camv01gxx9u1t1,53,rtx4070,qwen27,llama,iq2xxs,name,,,conflict,,unsloth/Qwen3.8-27B-GGUF,main,UD-IQ2_XXS,2026-08-20,unverified,11,512,2048,,,48.51,65.73,,,9.34,,,

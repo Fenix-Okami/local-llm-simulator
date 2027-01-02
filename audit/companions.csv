@@ -1,4 +1,8 @@
 Model,Engine,Role,Bytes,URL,Required by default
+Qwen3.6 35B-A3B,vLLM,DFlash,771819674,https://huggingface.co/z-lab/Qwen3.6-35B-A3B-DFlash/blob/f181eece646affea2c38b2765f1aaa01a9734ccd/model.safetensors,No
+Gemma 4 26B,vLLM,Gemma assistant,839427840,https://huggingface.co/google/gemma-4-26B-A4B-it-assistant/blob/6e5aaaf4c42b98394530b8fda2e95cadd65c151c/model.safetensors,No
+Gemma 4 31B,vLLM,Gemma assistant,939042560,https://huggingface.co/google/gemma-4-31B-it-assistant/blob/627c5ec1458b9086b841a91e0512fd31fd2fbbf1/model.safetensors,No
+gpt-oss 120B,vLLM,DFlash,1569547192,https://huggingface.co/z-lab/gpt-oss-120b-DFlash/blob/1278df34f0a7bd2c8588a27f49048aaa05c7db00/model.safetensors,No
 DeepSeek V4.1 Flash,Atomic Engine,DSpark · R2,8506279680,https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF/blob/9186e7a54f02a25b8853b21ce8af438806eaf36f/DeepSeek-V4.1-Flash-1214-DSpark.gguf,No
 DeepSeek V4.1 Flash,llama.cpp,DSpark · R2,8506279680,https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF/blob/9186e7a54f02a25b8853b21ce8af438806eaf36f/DeepSeek-V4.1-Flash-1214-DSpark.gguf,No
 Inkling 2 Mini,Atomic Engine,DFlash2,551600700,https://huggingface.co/strata-engine/Inkling-2-Mini-DFlash2/blob/04ecd36faef74e696f0a7b6b3c119264442a6234/Inkling-2-Mini-DFlash2-mix.safetensors,No

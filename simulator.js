@@ -343,7 +343,7 @@ function matchesReport(p,r) {
 // different size of the same Mac. Never round these to a RAM preset.
 // In the default comparison they still describe the same three choices.
 for (const r of EVIDENCE) {
-  if (!(r.localmaxxing || r.dataset || r.atomicTrial) || r.reason || !usableTiming(r)) continue;
+  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial) || r.reason || !usableTiming(r)) continue;
   const t=keyOf(r.h);
   const depths=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d));
   const sizes=ramOptions(t,r.h);
@@ -413,7 +413,9 @@ function separateSettings(rows) {
   // A paired experiment can change the drafter or tune a single knob.
   // Compare with the standard protocol whenever both arms are available.
   const standard=rows.filter(r=>!r.otherProtocol);
-  const primary=standard.length ? standard : rows;
+  const available=standard.length ? standard : rows;
+  const complete=available.filter(r=>!r.partialLog);
+  const primary=complete.length ? complete : available;
   // An identified reasoning prompt is comparable across contributors.
   // Keep ad hoc prompts out of its median when both sources exist.
   const reasoning = primary.filter(r=>r.localmaxxing && r.work==='reasoning');
@@ -467,6 +469,7 @@ function typicalReport(rows) {
   }
   prefer(r=>!r.earlier);
   prefer(r=>!r.otherProtocol);
+  prefer(r=>!r.partialLog);
   prefer(r=>!r.onlyRange);
   prefer(r=>!r.expertOffload);
   prefer(r=>r.work!=='coding' && r.work!=='extraction');
@@ -832,7 +835,8 @@ function rankPlan(p,goal='balanced',credit=repeatCredit) {
   const tight = p.place==='ssd' ? 0 : .04*clamp(1-headroom/Math.max(1,.06*p.need),0,1);
   const placement = p.place==='ssd' ? .12 : p.place==='ram' ? .025 : 0;
   const observed = p.kind==='estimate' ? 0 : p.kind==='range' ? .009 :
-    (p.report.codeOnly || p.report.extraction ? .012 : .032) + (p.report.n>1 ? .006 : 0);
+    (p.report.codeOnly || p.report.extraction || p.report.rows.every(r=>r.partialLog) ? .012 : .032)
+      + (p.report.n>1 ? .006 : 0);
   const confidence = p.quality.compared ? .006 : 0;
   // In the simple comparison, require a meaningful advantage before taking
   // a prediction over a measured alternative. Keep the penalty small when
@@ -1072,7 +1076,8 @@ function reportRows() {
       r.kvKiB,r.stateMiB,r.structured,r.pp16,r.pp64,r.weighted,r.community?'community-1':r.preset,r.cpuMoe,
       r.serverMiB,r.hostBlocks,r.draftSpec||r.method,r.draftSteps||r.methodSteps,r.fullGPU,
       r.outputTokens,r.window,r.ppTokens,r.peakGB,
-      r.localmaxxing ? (r.canonical ? (r.work==='coding'?'code-v1':'reasoning-v1') : 'unverified') : '',
+      r.localmaxxing ? (r.canonical ? (r.work==='coding'?'code-v1':'reasoning-v1') :
+        r.work==='extended'?'extended':'unverified') : '',
       r.revision,r.kvType,r.pp32,r.expertOffload,r.trials])
   ];
 }

@@ -30,10 +30,22 @@ SOURCES = {
     "9000edaadb16fc77ab78b39917245a03d4d7585c3ba770cb045a47a0e0683445": "reasoning-v1",
     "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690": "code-v1",
 }
+# The contributor supplied the same nonstandard prompt hash across six
+# hardware/weight pairs. Never count that hash as a site-checked prompt.
+EXTENDED = "5a6b7bc1cbbc73a75d661fb7055e690c0afaeda06f3d3ea75cdae89c110802fd"
+PROMPT_NOTICE = "Prompt is not one of the canonical speed-test prompts (see /api/agent-context canonicalPrompts)."
+MISSING = {
+    "promptSha256 missing: the client did not report the prompt hash.",
+    "outputSample missing: the client did not capture generated text.",
+    "engineTimingsRaw missing: the engine usage/timings blob was not captured.",
+}
+DRAFT_NOTICE = ("Speculative/MTP runs must report engineFlags.specDraftTokens and specAcceptedTokens "
+                "(a bare specMeanAcceptedLength is not sufficient for verification).")
 # Model search terms from the accepted observations.
 SEARCH = ("Qwen4", "Inkling", "Qwen3.8", "Muse-Glimmer", "Qwen3.6-35B", "NemoChonk",
           "Gemma-4-31B", "Gemma-4-26B", "Gemma-4-12B", "gpt-oss-120B", "gpt-oss-20B")
 CARDS = {
+    "rtx4070": ("RTX 4070", 12), "rtx5080": ("RTX 5080", 16),
     "rtx3090": ("RTX 3090", 24), "rtx3060": ("RTX 3060", 12),
     "rtx4080s": ("RTX 4080 Super", 16), "rtx4090": ("RTX 4090", 24),
     "rtx5090": ("RTX 5090", 32), "rtx5070-12gb": ("RTX 5070", 12),
@@ -50,6 +62,13 @@ SHARED = {
 ENGINES = {"llama": "llama.cpp", "vllm": "vllm", "mlx": "mlx", "ollama": "ollama",
            "strata": "strata", "omlx": "omlx", "basalt": "basalt", "exl": "exllamav3"}
 LABELS = {"tg": "llama-bench · separate prompt test", "oc": "Overclocked",
+          "missing": "Self-report · no prompt hash, output sample or raw timing log",
+          "metalPair": "Metal · Q4_0 KV · notes specify a 131,072-token window",
+          "extended": "Custom prompt · median of 5 after 2 warmups",
+          "mossgarden": "Private fork · median of 51 requests · pack hash 713ac2fbcf8e6a97",
+          "conflict": "Command specifies MTP × 3 and a 32,768-token window",
+          "generations": "Two rates with identical listed settings · drafting unspecified",
+          "historical": "Historical layout from the report date · digest unspecified",
           "zero": "0 accepted drafts", "median7": "Median of 7 runs",
           "spill7": "0.7 GiB KV in host memory", "split": "CPU split",
           "thinkingOff": "Thinking off", "thinkingOn": "Thinking on",
@@ -75,10 +94,12 @@ def source_values(r):
     flags = r.get("engineFlags") or {}
     hw = r["hardware"]
     check(r["batchSize"] == hw["gpuCount"] == 1 and not hw["isHeterogeneousGpu"], key)
-    check((flags.get("tensorParallel") or 1) == 1 and not r["verificationIssues"], key)
+    check((flags.get("tensorParallel") or 1) == 1, key)
     prompt = r["promptSha256"]
     if r["verifiedRun"]:
         workload = SOURCES[prompt]
+    elif prompt == EXTENDED:
+        workload = "extended"
     else:
         check(not prompt, key)
         workload = "unverified"
@@ -111,6 +132,47 @@ def verify_row(item, raw):
         check(name != "spark" or hw["unifiedMemoryGb"] <= 128, k + " possible dual GB10")
     e = item["Engine"]
     engine = raw["engine"]
+    tags = set(item["Conditions"].split("+"))
+    notices = set(raw["verificationIssues"])
+    flags = raw.get("engineFlags") or {}
+    command = flags.get("commandSnippet") or ""
+    notes = raw.get("notes") or ""
+    expected = set()
+    if "extended" in tags:
+        check(raw["promptSha256"] == EXTENDED and raw["outputTokens"] == 1024 and item["Group"]=="39", k)
+        expected.add(PROMPT_NOTICE)
+    if item["Group"] == "39":
+        check("PureTensor lab" in notes and "median of 5 runs after 2 warmup" in notes and
+              "Batch 1" in notes and 0 < raw["outputTokens"] <= 1024 and
+              engine["engineBuild"] == "vllm/vllm-openai@sha256:66f19872e759e7d74f0729c4c7068eaaf71bc8b35f613573c36062a81be8cb3d", k)
+        check(("--language-model-only" in command) == (item["Model"] != "oss120"), k)
+        check(("--attention-backend TRITON_ATTN" in command) ==
+              (name=="pro6000mq" and item["Model"]=="q36" and bool(item["Method"])), k)
+        check(("--speculative-config" in command) == bool(item["Method"]), k)
+        if item["Method"]:
+            check(int(item["Steps"]) == flags["specNumTokens"] and
+                  abs(flags["specAcceptedTokens"]/flags["specDraftTokens"]-flags["specAcceptanceRate"]) <= .0001, k)
+    if "missing" in tags:
+        check(not raw["verifiedRun"] and not raw["promptSha256"], k)
+        expected.update(MISSING)
+    if "metalPair" in tags:
+        check("b12340" in notes and "-c 131072" in notes and "q4_0 K/V" in notes, k)
+        if item["Method"]:
+            expected.add(DRAFT_NOTICE)
+            check("draft-mtp" in notes and "spec-draft-n-max 2" in notes, k)
+    if "mossgarden" in tags:
+        check("713ac2fbcf8e6a97" in notes and "private" in notes.lower() and
+              "median of 51" in notes and "mossgarden" in engine["engineVersion"], k)
+    if "conflict" in tags:
+        check("--spec-type draft-mtp" in command and "-c 32768" in command and
+              flags["specDecoding"] is False and flags["mtpEnabled"] is False, k)
+    if e == "vllm" and item["Method"] and item["Model"] in {"gem26","gem31","oss120"}:
+        model = {"gem26":"gemma-4-26B-A4B-it-assistant", "gem31":"gemma-4-31B-it-assistant",
+                 "oss120":"gpt-oss-120b-DFlash"}[item["Model"]]
+        check(model in command and "--speculative-config" in command, k)
+    if e == "vllm" and item["Method"] == "DFlash" and item["Model"] == "q36":
+        check(flags["specModel"] == "z-lab/Qwen3.6-35B-A3B-DFlash", k)
+    check(notices == expected, k + " verification notices changed")
     tag = engine["engineName"]
     if tag == "custom":
         origin = " ".join(engine.get(a) or "" for a in ("engineVersion", "engineRepository"))
@@ -179,7 +241,8 @@ def observation(r):
     tags = r["Conditions"].split("+") if r["Conditions"] else []
     bench = "tg" in tags
     check(not bench or r["Engine"] == "llama", key)
-    work = {"reasoning-v1": "reasoning", "code-v1": "coding", "unverified": "unspecified"}[r["Workload"]]
+    work = {"reasoning-v1": "reasoning", "code-v1": "coding", "unverified": "unspecified",
+            "extended": "extended"}[r["Workload"]]
     kv = {"auto": "", "fp16": "F16", "bfloat16": "BF16"}.get(r["KV"], r["KV"].upper())
     test = [LABELS[t] for t in tags]
     if r["Method"]:
@@ -188,7 +251,20 @@ def observation(r):
     if "unsure" in tags:
         check(not r["Method"] and work == "unspecified", key)
         reason = "Unusually fast for dense weights · drafting unconfirmed"
+    if "mossgarden" in tags:
+        check(r["Build"] == "brad" and r["Engine"] == "basalt", key)
+        reason = "Private fork with custom CUDA kernels"
+    if "conflict" in tags:
+        reason = "Form disables drafting and lists a different window"
+    companion = None
+    if r["Method"] and r["Engine"]=="vllm" and r["Model"] in {"gem26","gem31","oss120"}:
+        companion = 0
+    if r["Method"]=="DFlash" and r["Engine"]=="vllm" and r["Model"]=="q36":
+        companion = 0
     return dict(h=r["Hardware"], m=r["Model"], e=r["Engine"], f=r["Build"], tps=fields["Decode"],
+                companion=companion, partialLog="missing" in tags, privateFork="mossgarden" in tags,
+                metalPair="metalPair" in tags, pureTensor=r["Group"]=="39",
+                triton=r["Group"]=="39" and r["Hardware"]=="pro6000mq" and r["Model"]=="q36" and bool(r["Method"]),
                 pp=fields["Prefill"], ctx=0 if bench else fields["Input"], outputTokens=fields["Output"],
                 window=None if bench else fields["Window"], ppTokens=fields["Input"] if bench else None,
                 ram=fields["RAM"], peakGB=fields["PeakVRAM"], work=work, kvType=kv,
@@ -213,12 +289,12 @@ def render(items):
         material = {key: val for key, val in r.items() if val is not None and val is not False and val != ""}
         rows.append("  " + json.dumps(material, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     print(f"{len(rows)} reports, {len(groups)} combinations, "
-          f"{sum(r['Workload'] != 'unverified' for r in items)} canonical prompts")
+          f"{sum(r['Workload'] in SOURCES.values() for r in items)} canonical prompts")
     return OPEN + "for (const run of [\n" + ",\n".join(rows) + """
 ]) {
   const src = 'lmx_'+run.id;
-  const canonical=run.work!=='unspecified';
-  SRC[src]=['LocalMaxxing · '+(canonical?'standard prompt':'self-report'),
+  const canonical=run.work==='coding'||run.work==='reasoning';
+  SRC[src]=['LocalMaxxing · '+(canonical?'standard prompt':run.work==='extended'?'custom prompt':'self-report'),
     'https://www.localmaxxing.com/en/runs/'+run.id];
   EVIDENCE.push({...run,src,localmaxxing:true,canonical,otherProtocol:true});
 }
