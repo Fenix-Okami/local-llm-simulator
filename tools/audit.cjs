@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname,'..');
-const source = ['data','catalog','support','basalt-runs','evidence','simulator'].map(file=>
+const source = ['data','catalog','support','basalt-runs','infer-runs','evidence','release-runs','simulator'].map(file=>
   fs.readFileSync(path.join(root,file+'.js'),'utf8')).join('\n');
 const flags = new Set(process.argv.slice(2));
 const write = flags.has('--write');
@@ -56,7 +56,7 @@ function registry() {
     assert(p.bytes>0 && Number.isSafeInteger(p.bytes) && p.engines.length,key);
     assert(!p.table || p.table>0 && p.table<p.bytes,key);
     if (MODELS[p.m].moe) {
-      assert(ROUTING[p.m]>0 && ROUTING[p.m]<1 && routedSize(p.m,p)>0 && routedSize(p.m,p)<p.bytes,key);
+      assert(ROUTING[p.m]>0 && ROUTING[p.m]<1 && EXPERT_LAYERS[p.m]>0 && routedSize(p.m,p)>0 && routedSize(p.m,p)<p.bytes,key);
       if (p.routedBytes) assert(SRC[p.routedSource]?.[1].startsWith('https://'));
     }
     assert(p.lazy.every(e=>p.table && p.engines.includes(e)),key);
@@ -92,7 +92,8 @@ function registry() {
     assert(!r.denseMask || (r.e==='llama' && r.m==='flash'),r.src);
     if (r.companion!=null) {
       const c=companionsOf(r.e,r.m)[r.companion], p=PACK[r.m][r.f];
-      assert(r.draft && c[1]===p.repo && c[2]===REVISIONS[p.repo] && c[4]>0,r.src);
+      assert(r.draft && c[4]>0 && /^[0-9a-f]{40}$/.test(c[2]),r.src);
+      if (r.e!=='strata') assert(c[1]===p.repo && c[2]===REVISIONS[p.repo],r.src);
     }
     assert(r.reason || r.e && r.f && formatsOf(r.e,r.m,r.h).includes(r.f),r.src);
   }
@@ -127,13 +128,19 @@ function registry() {
   artifact('audit/builds.csv',csv([['Model','Build ID','Label','Nominal bits or bpw','Family','Engines before platform checks',
     'Weight bytes','Optional bundle bytes','Table bytes','Table may be mapped by','Part count','Revision or tag digest',
     'Weight URL','Separate table','Tag aliases','KL','Agreement %','Quality source','Notes','Log perplexity','Quality targets',
-    'Routed expert fraction per token','Routed weight bytes from header','Tensor source','Config'],
+    'Routed expert fraction per token','Routed weight bytes from header','Tensor source','Config','Routed layers'],
     ...packs.map(p=>[MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,F[p.f].bits,F[p.f].family,
       p.engines.map(e=>ENG[e].n).join(' / '),p.bytes,p.bundled,p.table,p.lazy.map(e=>ENG[e].n).join(' / '),
       p.repo==='ollama'?'':p.count||1,p.digest||REVISIONS[p.repo],fileURL(p),p.extra?fileURL(p,true):'',
       p.aliases?.join(' / '),p.kl,p.agree,qualityStudy(p)?.[2],
       [p.mix,p.patch,p.legacy?'Legacy':'',p.convert?'Conversion':'',p.mlxRuntime?'MLX runner':''].filter(Boolean).join('. '),p.logPpl,p.targets,
-      ROUTING[p.m],p.routedBytes,p.routedSource && SRC[p.routedSource][1],CONFIG[p.m]])
+      ROUTING[p.m],p.routedBytes,p.routedSource && SRC[p.routedSource][1],CONFIG[p.m],EXPERT_LAYERS[p.m]])
+  ]));
+  artifact('audit/quality.csv',csv([['Model','Build ID','Quant','Study','Reference','KL','Agreement %','Log perplexity','Targets','Primary','Used by ranking','Source'],
+    ...packs.flatMap(p=>[p,...(p.additional||[])].filter(qualityStudy).map(r=>{
+      const [lab,ref,url]=qualityStudy(r);
+      return [MODELS[p.m].n,p.m+'/'+p.f,F[p.f].n,lab,ref,r.kl,r.agree,r.logPpl,r.targets,p===r,p===r&&fidelity(p.m,p.f).compared,url];
+    }))
   ]));
   artifact('audit/shards.csv',csv([['Model','Build ID','Label','Part','Parts','File','Revision','URL'],
     ...packs.filter(p=>p.file && p.count>1).flatMap(p=>weightParts(p).map((file,i)=>[
@@ -192,6 +199,40 @@ function regression() {
   assert(!plan('gpu','rtx4090','ds41','mayaxsiq1s','maya',128,65536).caution);
   const intel=plan('gpu','rtx4090','nano','gsstd3xxs','infer',32);
   assert(fieldNotes(intel).some(n=>n.other) && !intel.caution && intel.kind==='estimate');
+  // Check the release header, device and metric selections independently.
+  assert.equal(plan('box','spark','ds41','gsiq1m','infer',128).tps,22.094);
+  const release=plan('gpu','rtx5090','qwen4','gsstd3xxs','infer',64,4096,true,true);
+  assert(release.tps===171.869 && release.report.rows[0].pp===1913.851);
+  const small=plan('gpu','rtx5060','qwen4','q4xl','infer',64,4096,true,true);
+  assert(small.tps===40.939 && small.report.rows[0].ver==='261225.846');
+  assert(plan('mac','m5max','qwen4','q4xl','infer',128).kind==='estimate');
+  assert.equal(plan('mac','m5max','qwen4','q4xl','infer',128,4096,true,true).tps,105.806);
+  const logged=plan('gpu','rtx5090','flash','gsq20','infer',64,4096,true,true);
+  assert(logged.tps===32.259464 && logged.report.rows[0].ctx===4180);
+  assert.equal(plan('ssd','gen3','q36','q4xl','infer',16,4096,true,true).tps,4.9155);
+  const first=plan('gpu','rtx5080','qwen4','fitq','maya',64,4096,true,true);
+  assert(first.tps===58.1 && first.report.rows[0].earlier);
+  assert.equal(plan('gpu','rtx5080','qwen4','fitq','maya',32).kind,'estimate');
+  const splitGlimmer=plan('gpu','rtx3060','muse30','gsiq3s','strata',64,4096,true,true);
+  assert(splitGlimmer.place==='ram' && splitGlimmer.tps===18.8 && splitGlimmer.draft && !splitGlimmer.companion);
+  const sample=plan('gpu','rtx5090','muse30','q4xl','strata',64,4096,true,true);
+  assert(sample.tps===103.7 && sample.report.rows[0].temp===1 && sample.draftBytes===1645665280);
+  assert.equal(plan('gpu','rtx5060','muse30','q4xl','strata',64,4096,true,true).tps,49.9);
+  assert.equal(plan('gpu','rtx3090','ink','sq20','strata',64).size,19.374768128);
+  assert(!isConditional('strata',PACK.qwen4.sc3) && isConditional('strata',PACK.qwen4.sc));
+  assert.equal(PACK.qwen4.q4xl.kl,.0153);
+  const pulses=plan('mac','m5max','qwen4','m4text','pulsar',128,4096,true,true);
+  assert.equal(pulses.tps,284);
+  assert(allReportRows(pulses.report).some(r=>r.tps===473 && r.work==='coding'));
+  const qwen=compareModel('gpu','rtx5090','qwen4');
+  const single=qwen.choices.strata.list.find(p=>p.f==='q4xl');
+  const pool=qwen.choices.basalt.list.find(p=>p.f==='bgnv');
+  assert(single.tps===588.2 && pool.report.n>=20);
+  assert(rankPlan(pool)>rankPlan(single) && rankPlan(pool,'speed')<rankPlan(single,'speed'));
+  for (const set of grouped(EVIDENCE.filter(r=>r.release && r.e==='infer'),tupleKey).values()) {
+    assert(set.filter(usableTiming).length===1 && set.every(x=>Number(x.ver)<=Number(set[0].ver)));
+    assert(set.slice(1).every(x=>x.previous && !usableTiming(x)));
+  }
   assert.equal(formatsOf('ollama','kimi','rtx5090').length,0);
   assert(formatsOf('ollama','gem26','m4max').includes('olgnv'));
   assert(!formatsOf('ollama','gem26','halo').includes('olgnv'));
@@ -276,8 +317,8 @@ function regression() {
 // In particular, hide both the measured speed and any test-specific tuning.
 // The GB10 stress test overrides the free memory and context of its allocation.
 function blindTarget(x) {
-  const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional}=x;
-  return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional};
+  const {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional,staged,embeddedDraft}=x;
+  return {t,h,m,f,e,ram,depth,weights,need,fast,available,place,kv,kvMode,conditional,staged,embeddedDraft};
 }
 function exactDepthTest() {
   // Check that every otherwise eligible source row is reachable through the

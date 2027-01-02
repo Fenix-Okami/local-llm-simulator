@@ -43,19 +43,21 @@ Colored bands approximate capacity at the indicated bit width. Rings use actual 
 
 ## Evidence and limits
 
-The [2 January 2027 audit](AUDIT.md) covers 17 checkpoints, 16 engines, 24 hardware profiles, 789 builds and 2,491 source observations. The default view checks **34,758 compatible combinations** before the memory check. Of 32,380 with a speed, **499 have published measurements or ranges**. These cover 166 device and model pairs. The other speeds are labeled estimates. Speed reports also links to the same engine and quant on other hardware when available.
+The [2 January 2027 audit](AUDIT.md) covers 17 checkpoints, 16 engines, 24 hardware profiles, 791 builds and 2,859 source observations. The default view checks **35,093 compatible combinations** before the memory check. Of 32,744 with a speed, **624 have published measurements or ranges**. These cover 175 device and model pairs. Balanced picks a measured option for 165 of the 386 pairs with an automatic choice. The other speeds are labeled estimates. Speed reports also links to the same engine and quant on other hardware when available.
 
 - [Reported results only](audit/measured.csv) includes speeds, original source links and one-click setups.
 - [Recommendations](audit/picks.csv) compares the three goals for each device and model.
 - [Coverage](audit/simple.json), [compatibility matrix](audit/support.csv) and [weight files](audit/builds.csv) document the checks and remaining gaps.
 
+The [release tables](AUDIT.md#engine-benchmark-tables) include [DeepSeek V4.1 Flash with InferSSD](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=ds41&engine=infer&build=gsiq1m&tab=src) and [Qwen4 with Strata](https://fenix-okami.github.io/local-llm-simulator/#device=rtx5090&model=qwen4&engine=strata&build=q4xl&tab=src). The source table keeps short, long, greedy, sampled and older runs distinct.
+
 The [Basalt sample](AUDIT.md#basalt-community-benchmarks) includes 336 single-GPU runs from 194 contributors. The table uses the conversation fixture, with prose in its own column. For Qwen4 NVFP4 the chat medians are 188.5 tok/s on the RTX 5060 Ti 16 GB, 315.4 on the 5070 Ti, 346.4 on the 5080 and 514.45 on the 5090. These are community results across versions, power limits and host configurations with drafting enabled. Speed reports shows the [release commit](https://github.com/jesdga95/basalt/commit/09a63c28966a905ba28752d74fd99a7ce970c961) separately when available.
 
 **Reports** describe single-stream generation. The default comparison allows different amounts of RAM and different context lengths. We prefer short conversational tests and use measured drafting when it improves a comparable result. The memory bar uses a 4K reference budget. Expand **Advanced** to check a specific memory and context budget. [All observations](audit/reports.csv) includes the actual versions and conditions where known. [Field notes](audit/field.csv) cover failures and related hardware.
 
-**Estimates** use active weights, bandwidth, cache and placement. In [323 tests of the default comparison](audit/simple-validation.csv), the median absolute error was **10.7%** and the 90th percentile was **53.1%**. Resident builds had a median error of 8.1%. Splits between GPU and RAM had 37.2%. Six unmeasured Basalt builds use a separate [drafting estimate](audit/draft-projections.csv) from at least two other desktop RTX 50 cards running the same pack. The interface identifies each reference. See the [Advanced checks](audit/validation.csv), [long prompts](audit/context.csv) and [peak VRAM comparisons](audit/memory.csv).
+**Estimates** use active weights, bandwidth, cache and placement. In [375 tests of the default comparison](audit/simple-validation.csv), the median absolute error was **12.5%** and the 90th percentile was **48.4%**. Resident builds had a median error of 9.4%. Splits between GPU and RAM had 28.9%. Disk streaming had 31%. Six unmeasured Basalt builds use a separate [drafting estimate](audit/draft-projections.csv) from at least two other desktop RTX 50 cards running the same pack. The interface identifies each reference. See the [Advanced checks](audit/validation.csv), [long prompts](audit/context.csv) and [peak VRAM comparisons](audit/memory.csv).
 
-**Balanced** compares usable generation speed and likely fidelity for the selected checkpoint. It discounts uncertain predictions, tight fits and slow offload, and uses same-study quantization measurements where available. **Speed** and **Quality** change those priorities. Basalt wins 28 of 68 desktop GeForce RTX 50 comparisons under Balanced. The [method and ranking checks](AUDIT.md#what-balanced-optimizes) explain the assumptions and limits.
+**Balanced** compares usable generation speed and likely fidelity for the selected checkpoint. It discounts uncertain predictions, tight fits and slow offload. Repeated reports get a small advantage in close calls. [Quality data](audit/quality.csv) compares quantizations tested under the same conditions. **Speed** and **Quality** change those priorities. Basalt wins 28 of 68 desktop GeForce RTX 50 comparisons under Balanced. The [method and ranking checks](AUDIT.md#what-balanced-optimizes) explain the assumptions and limits.
 
 ## Combined scores
 
@@ -77,7 +79,7 @@ The [review instructions](AUDIT.md#reproduce-the-review) cover adding evidence, 
 |---|---|
 | `data.js` | Devices, checkpoints, model scores and source keys |
 | `catalog.js`, `support.js` | Weight metadata, engine revisions, platform and loader checks |
-| `evidence.js`, `basalt-runs.js` | Speed observations and quantization studies |
+| `evidence.js`, `basalt-runs.js`, `infer-runs.js`, `release-runs.js` | Speed observations and quantization studies |
 | `simulator.js` | Memory, evidence matching, speed estimation and ranking |
 | `tools/`, `audit/` | Reproducible tests, registry checks, exports and validation |
 | `app.js`, `index.html`, `style.css` | Interface, text simulation and downloads |

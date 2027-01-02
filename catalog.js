@@ -319,8 +319,10 @@ const FORMATS = {
   "rh4": ["Red Hat W4A16",4,"Safetensors"],
   "rhmx": ["Red Hat MXFP4",4,"Safetensors"],
   "rhnv": ["Red Hat NVFP4",4,"Safetensors"],
-  "sb": ["Balanced",4,"Strata"],
-  "sc": ["Compact",2,"Strata"],
+  "sb": ["Balanced v2",4,"Strata"],
+  "sb3": ["Balanced v3",5,"Strata"],
+  "sc": ["Compact v2",2,"Strata"],
+  "sc3": ["Compact v3",3,"Strata"],
   "scnano": ["Nano Compact",2,"Strata"],
   "sq10": ["SQ-10",3,"Strata"],
   "sq15": ["SQ-15",4,"Strata"],
@@ -381,6 +383,23 @@ const PULSAR_DRAFT = {
 
 // Optional companions by engine/model. Role, repository, revision, path, bytes.
 const COMPANIONS = {
+  "strata/ink": [
+    ["DFlash2","strata-engine/Inkling-2-Mini-DFlash2","04ecd36faef74e696f0a7b6b3c119264442a6234","Inkling-2-Mini-DFlash2-mix.safetensors",551600700],
+    ["Vision","strata-engine/Inkling-2-Mini-Strata","5623ceb47d7a01db827460ce1c23e7818a75661b","Inkling-2-Mini-Vision-v2.strata",636551168]
+  ],
+  "strata/muse30": [
+    ["DFlash2","ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF","50d3ef7c9a9df569ab7ada95cb9bd816bb9279e1","dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf",1645665280],
+    ["Vision","ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF","50d3ef7c9a9df569ab7ada95cb9bd816bb9279e1","mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf",2055298080]
+  ],
+  "strata/nano": [
+    ["DMTP5","strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata","d0bfcb0caf0f74feb6537c84bc82a1efff98fb36","NemoChonk-Nano-95B-A7B-DMTP5.strata",1075544064],
+    ["Vision","strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata","d0bfcb0caf0f74feb6537c84bc82a1efff98fb36","NemoChonk-Nano-95B-A7B-Vision.strata",1742110720]
+  ],
+  "strata/qwen4": [
+    ["Native MTP","strata-engine/Qwen4-35B-A3B-Strata","7075570aadec5c33168c9295521d032bc2b83c48","Qwen4-35B-A3B-MTP-ptq-e45bb9529f2e.strata",375226368],
+    ["Vision","strata-engine/Qwen4-35B-A3B-Strata","7075570aadec5c33168c9295521d032bc2b83c48","Qwen4-35B-A3B-Vision.strata",893190144]
+  ],
+  "strata/ds41": [["DSpark","ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF","02631ea947c2548e52b520d72a8fe63d43804bf5","dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf",8506280032]],
   "maya/qwen4": [["MTP","peasantsmith/Qwen4-35B-A3B-Maya-GGUF","0297d65f17075c2cffae431aecc988bc05bd722c","MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf",2006805984],["Vision","unsloth/Qwen4-35B-A3B-GGUF","85a51187d937d87d799be9a10fa30732ee31432c","mmproj-BF16.gguf",902822144]],
   "maya/ink": [["DSpark","peasantsmith/Inkling-2-Mini-Maya-GGUF","37027719327de5f574684b525ad88fe50c4ff222","drafter/dspark-Inkling-2-Mini-Q8_0.gguf",402278560],["Vision","peasantsmith/Inkling-2-Mini-Maya-GGUF","7ab64bac7090c9f77df551ac0fac98119494a2a5","vision/mmproj-Inkling-2-Mini-BF16.gguf",641805760]],
   "maya/nano": [["Vision","peasantsmith/NemoChonk-Nano-95B-A7B-Preview-Maya-GGUF","f8440a01dc6b9e546ccb53e55a2a86999c087141","vision/mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf",3339266208]],
@@ -918,7 +937,7 @@ const BUILDS = {
     tw4: ["vllm",16468341632,"Tech2wild/Inkling-2-Mini-W4A16","",{"patch":"Ampere overlay for reported run","count":4,"bundled":635801416,"addons":["mtp.safetensors"]}],
     sq10: ["strata",10471526400,"strata-engine/Inkling-2-Mini-Strata","Inkling-2-Mini-SQ-10.strata"],
     sq15: ["strata",14348316672,"strata-engine/Inkling-2-Mini-Strata","Inkling-2-Mini-SQ-15.strata"],
-    sq20: ["strata",19346685952,"strata-engine/Inkling-2-Mini-Strata","Inkling-2-Mini-SQ-20.strata"],
+    sq20: ["strata",19374768128,"strata-engine/Inkling-2-Mini-Strata","Inkling-2-Mini-SQv2-20.strata"],
   },
   qwen27: {
     atadiq1m: ["llama",8498107872,"AtomicChat/Qwen3.8-27B-GGUF","Qwen3.8-27B-AD-IQ1_M.gguf",{"kl":0.342121,"agree":76.344}],
@@ -1323,8 +1342,10 @@ const BUILDS = {
     nvm: ["vllm",46877949588,"nvidia/Qwen4-35B-A3B-NVFP4","",{"count":4,"table":20480458756}],
     fp8: ["vllm",60165780266,"Qwen/Qwen4-35B-A3B-FP8","",{"count":33,"table":20480458754}],
     vbf: ["vllm",113646722552,"Qwen/Qwen4-35B-A3B","",{"count":33,"table":40960917504}],
-    sc: ["strata",23009555440,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Compact.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"Include the separate PLE file in setup","table":11520226288}],
-    sb: ["strata",34156426224,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Balanced.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"Include the separate PLE file in setup","table":11520226288}],
+    sc: ["strata",23009555440,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Compact.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"For an existing v2 install, keep the separate PLE file","table":11520226288,"legacy":true}],
+    sb: ["strata",34156426224,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Balanced.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"For an existing v2 install, keep the separate PLE file","table":11520226288,"legacy":true}],
+    sc3: ["strata",26782839792,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Compact-v3.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"Select Compact in setup. The installer uses v3 and a separate PLE file","table":11520226288}],
+    sb3: ["strata",36389893104,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Balanced-v3.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"Select Balanced in setup. The installer uses v3 and a separate PLE file","table":11520226288}],
     su: ["strata",39598535664,"strata-engine/Qwen4-35B-A3B-Strata","Qwen4-35B-A3B-Ultra.strata",{"lazy":"strata","extra":"Qwen4-35B-A3B-PLE-Q4.gguf","mix":"Include the separate PLE file in setup","table":11520226288}],
   },
   nano: {

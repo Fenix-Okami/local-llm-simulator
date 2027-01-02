@@ -139,7 +139,6 @@ const platformReason = (t,h,e) => {
   if (e === 'vllm' && h === 'halo') return 'This serving profile uses CUDA.';
   if (e === 'ik' && h === 'halo') return 'Only the CPU and CUDA paths are reviewed for this fork.';
   if (e === 'maya' && h === 'spark') return 'The reviewed Core 2 Linux packages require x86-64. The Spark run uses an earlier engine.';
-  if (e === 'infer' && h === 'spark') return 'The ARM64 CUDA path has not been confirmed here.';
   return '';
 };
 const enginesOf = (t,h) => TYPES[t].eng.filter(e => !platformReason(t,h,e));

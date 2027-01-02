@@ -197,7 +197,68 @@ function simpleChecks(plans) {
   const raw=percent(median(trials.map(r=>r.raw))), inside=trials.filter(r=>r.hit).length;
   console.log('Simple estimates',metrics,{raw,inside,skipped});
   return {metrics,raw,inside,skipped,community:checkContributors(),projection:checkDraftProjection(plans),
+    repeat:checkStudyRanks(plans),
     ranking:checkSimpleRanks(plans,trials)};
+}
+
+// Compare two measured options on independent reports. Remove *both*
+// held-out study groups from both training sets. Test only when unequal
+// remaining sample sizes could affect the comparison. Score the outcomes
+// with one study per side, so credit cannot define its own ground truth.
+function checkStudyRanks(plans) {
+  const options=plans.filter(p=>!p.manual && p.report.n>=2 && p.report.rows.every(r=>!r.onlyRange));
+  const log=[['Device','Model','A','B','Held study A','Held study B','Remaining A','Remaining B',
+    'Decision without extra credit','Decision with credit','Held winner','Loss without credit %','Loss with credit %',
+    'A reports CSV rows withheld','B reports CSV rows withheld']];
+  const differences=[],pairs=[];
+  const byStudy=new Map();
+  for (const p of options) {
+    const groups=grouped(p.report.rows,studyOf);
+    const rates=[...groups.values()].map(rows=>summarizeReports(rows).tps);
+    byStudy.set(p,groups);
+    for (let i=0;i<rates.length;i++) for (let j=0;j<i;j++)
+      differences.push(Math.abs(Math.log(rates[i]/rates[j])));
+  }
+  const subset=(p,rows)=>{
+    const report=summarizeReports(rows);
+    return report && {...p,report,tps:report.tps,lo:report.lo,hi:report.hi};
+  };
+  const gap=(a,b,scale)=>rankPlan(a,'balanced',scale)-rankPlan(b,'balanced',scale);
+  const preferred=delta=>delta>=0?'A':'B';
+  const average=xs=>sum(xs)/xs.length;
+  for (const set of grouped(options,simplePair).values()) {
+    for (const [i,b] of set.entries()) for (const a of set.slice(0,i)) {
+      const losses=[[],[]];
+      for (const [left,ra] of byStudy.get(a)) for (const [right,rb] of byStudy.get(b)) {
+        const retain=r=>studyOf(r)!==left && studyOf(r)!==right;
+        const x=subset(a,a.report.rows.filter(retain)), y=subset(b,b.report.rows.filter(retain));
+        if (!x || !y || x.report.n===y.report.n) continue;
+        assert(x.report.rows.every(retain) && y.report.rows.every(retain));
+        const revealed=gap(subset(a,ra),subset(b,rb),0);
+        const decisions=[0,repeatCredit].map(c=>preferred(gap(x,y,c)));
+        const loss=decisions.map((d,k)=>{
+          const cost=d===preferred(revealed)?0:100*(1-Math.exp(-Math.abs(revealed)));
+          losses[k].push(cost);
+          return rounded(cost);
+        });
+        log.push([name(a.h),MODELS[a.m].n,tupleKey(a),tupleKey(b),left,right,x.report.n,y.report.n,
+          ...decisions,preferred(revealed),...loss,reportNumbers(ra),reportNumbers(rb)]);
+      }
+      if (losses[0].length) pairs.push(losses);
+    }
+  }
+  artifact('audit/study-ranks.csv',csv(log));
+  // Average within each matchup first. A large product of contributor
+  // counts must not give that particular hardware comparison more weight.
+  const stats=[0,1].map(k=>({
+    same:percent(100*average(pairs.map(v=>average(v[k].map(n=>Number(!n)))))),
+    loss:rounded(average(pairs.map(v=>average(v[k])))),
+    withinFive:percent(100*average(pairs.map(v=>average(v[k].map(n=>Number(n<=5))))))
+  }));
+  const result={options:options.length,differences:differences.length,medianLog:rounded(median(differences)),
+    matchups:pairs.length,tests:log.length-1,scale:repeatCredit,before:stats[0],after:stats[1]};
+  console.log('Study rankings',result);
+  return result;
 }
 
 // Skip a target if it would need a different reference budget to run.

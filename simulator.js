@@ -110,7 +110,10 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   const need = weights+kv+reserve;
   // Both Basalt guides require every Qwen3.6 expert on a single card.
   const residentOnly = p.mlxRuntime || (m==='q36' && ['basalt','ada'].includes(e));
-  const split = gpu && !residentOnly && splitEngines.includes(e) && (model.moe || ['llama','ik','ollama','infer','mag','colibri'].includes(e));
+  // Strata's Glimmer planner can stage overflow FFN layers in pinned
+  // host memory even though this checkpoint is dense.
+  const split = gpu && !residentOnly && splitEngines.includes(e) &&
+    (model.moe || (e==='strata' && m==='muse30') || ['llama','ik','ollama','infer','mag','colibri'].includes(e));
   const second = split ? freeHost : 0;
   const available = fast + second;
   const a = {t,h,m,f,e,ram:r,depth,need,kv,reserve,weights,table,fast,second,available,
@@ -146,6 +149,12 @@ const ROUTING = {
   oss20:4/32, oss120:4/128, gem26:8/128, ink:8/128, q36:8/256, qwen4:8/256,
   flash:10/512, nano:10/512, mflash:10/512, glm:8/288, ds41:6/384, glm54:8/256, kimi:16/896
 };
+// Layers containing routed experts. For hybrid stacks count the MoE blocks,
+// for models with an initial dense section omit that section.
+const EXPERT_LAYERS = {
+  oss20:24, oss120:36, gem26:30, ink:24, q36:40, qwen4:40, flash:48,
+  nano:28, mflash:36, glm:42, ds41:40, glm54:75, kimi:92
+};
 function routedSize(m,pack) {
   // Total minus active parameters counts the experts that did not fire.
   // Use a GGUF tensor inventory where available instead of uniform precision.
@@ -155,6 +164,31 @@ function routedSize(m,pack) {
   return (pack.bytes-(pack.table||0))*share;
 }
 const driveRate = (t,h) => t==='ssd' ? DEV[h].bw : HW[h]?.ssd || DEV.gen4.bw;
+// For a warmed expert cache, approximate selection frequency at fractional
+// rank x by 1/(x+k), where k is the fraction chosen per layer. Integrate the
+// uncached tail, normalized by the whole distribution. 4/3 is a prior for
+// further reuse across adjacent tokens. No test-time cache hits are inputs.
+function expertTraffic(p,active,hostRate,io) {
+  const {m,f,e,t,fast,need,available,place}=p;
+  const pool=routedSize(m,PACK[m][f]);
+  const k=ROUTING[m];
+  const routed=Math.min(active,pool/1e9*k);
+  const miss=capacity=>{
+    const fraction=clamp((need-capacity)*GiB/pool,0,1);
+    const cold=-Math.log1p(-fraction/(1+k))/Math.log1p(1/k);
+    return routed*Math.pow(clamp(cold,0,1),4/3);
+  };
+  // InferSSD models partial overlap between GPU and host cache slots.
+  // On unified memory there is only one pool. Keep the distinction
+  // between CPU service and a cold read from the drive.
+  const overlap=e==='infer' && t==='gpu' ? .5*Math.min(fast,available-fast) : 0;
+  const disk=place==='ssd' ? miss(available-overlap) : 0;
+  const slow=t==='gpu' ? miss(fast) : disk;
+  // Dispatch, synchronization and per-layer work in a split model. See
+  // AUDIT.md for the timing traces, assumptions and held-out errors.
+  const overhead=EXPERT_LAYERS[m]*(e==='infer' ? .0005 : .00004);
+  return {slow,host:(slow-disk)/hostRate,storage:disk/io,overhead};
+}
 // Traffic model for one output token. Reading a routed expert costs bandwidth
 // only when the router selects it. Looking up an embedding reads a few rows,
 // even when the entire table counts against the memory budget.
@@ -186,15 +220,18 @@ function traffic(p) {
   const efficiency = cpu ? (moe ? cpuEfficiency : .63) : moe ? .63 : .81;
   const rate = bw*efficiency*unpack;
   const launch = (cpu ? .008 : gpu ? .00055 : .0012)*(moe ? 3.3 : 1);
-  // Cold expert misses are expensive even when the transfer is small. For a
-  // discrete GPU assume dual-channel DDR5 and a Gen4 drive unless specified.
+  // Cold expert misses are expensive even when the transfer is small.
   const spill = clamp((need-fast)/weights,0,1);
-  // Layer splits execute a roughly proportional share on the CPU. Specialized
-  // hot-expert caches retain frequently used weights, so their miss probability
-  // drops faster than the fraction of weights held off-card. This is a prior,
-  // not a measured hit rate. Treat mixed llama.cpp tuning more conservatively.
+  const hostRate = DEV.ddr5.bw*desktopEfficiency*unpack;
+  const io = driveRate(t,h) * .48;
   const cached = moe && (p.tuned || (e==='llama' && place==='ssd' && !cpu) ||
     ['strata','maya','basalt','ada','mag','colibri','infer'].includes(e));
+  if (cached && !cpu && place!=='fit') {
+    const {slow,host,storage,overhead}=expertTraffic(p,active,hostRate,io);
+    const seconds=(active-slow+cache)/rate+launch+host+storage+overhead;
+    return {rate:1/seconds,active,cache,bw,seconds,storage,host};
+  }
+  // Ordinary layer splits, CPU-only profiles and file paging.
   const locality = cached ? 4 : moe ? 1.5 : 1;
   const inRam = Math.pow(spill,locality);
   let onDisk=0;
@@ -205,15 +242,13 @@ function traffic(p) {
     // Shared layers stay in memory. Read only the missing routed experts.
     onDisk = stream/active*Math.pow(diskFraction,moe ? 1.7 : 1);
   }
-  const hostRate = DEV.ddr5.bw*desktopEfficiency*unpack;
-  const io = driveRate(t,h) * .48;
   const slowShare = gpu ? Math.max(onDisk,inRam) : onDisk;
   const device = (active*(1-slowShare)+cache)/rate;
   const host = gpu ? active*(slowShare-onDisk)/hostRate : 0;
   const storage = active*onDisk/io;
   // Even a small spill has to synchronize dispatch between GPU and CPU.
   // Use a fixed allowance for that round trip across all split layers.
-  const sync = gpu && spill>0 ? (cached ? .0015 : .006) : 0;
+  const sync = gpu && spill>0 ? .006 : 0;
   const seconds = device+host+storage+launch+sync;
   return {rate:1/seconds,active,cache,bw,seconds,storage,host};
 }
@@ -316,6 +351,8 @@ function typicalReport(rows) {
     const subset=group.filter(test);
     if (subset.length) group=subset;
   }
+  prefer(r=>!r.earlier);
+  prefer(r=>!r.otherProtocol);
   prefer(r=>!r.onlyRange);
   prefer(r=>r.work!=='coding' && r.work!=='extraction');
   prefer(r=>atDepth(r,4096));
@@ -416,6 +453,7 @@ function makeEstimator(examples) {
   }
   const params = new Map([...buckets].map(([key,v])=>[key,{n:v.length,center:median(v)}]));
   const anchors = grouped(examples,tupleKey);
+  const diskExamples=grouped(examples.filter(x=>x.place==='ssd'),caseKey);
   // Matched runtime comparisons remove much of the variation in the host
   // memory, model and file. Count a model once even with many quantizations.
   // Limit any transfer to the same machine, placement and architecture.
@@ -457,6 +495,16 @@ function makeEstimator(examples) {
     // cross-device signal. Leave the physical prior alone for sparse splits.
     // Do the same for an architecture with no close model on this backend.
     if ((p.place==='ram' && (level<4 || count<4)) || (p.place==='fit' && level<3)) correction=0;
+    if (p.place==='ssd') {
+      // Do not transfer a storage correction between engines. When the
+      // same build has been streamed elsewhere, bridge to the median of
+      // those devices in log space. Each device contributes once.
+      const peers=(diskExamples.get(caseKey(p))||[]).filter(x=>x.h!==p.h);
+      const medians=[...grouped(peers,x=>x.h).values()].map(xs=>median(xs.map(x=>x.tps)));
+      count=medians.length;
+      level=count?3:-1;
+      correction=count ? .5*Math.log(median(medians)/baseline.rate) : 0;
+    }
     if (level<5 && p.place==='fit') correction += effects.get(pairKey(p)) || 0;
     // If a shorter timing exists for the same build and placement,
     // project its slowdown with the changing attention and offload traffic.
@@ -583,13 +631,20 @@ function fidelity(m,f) {
   qualityIndex.set(pack,value);
   return value;
 }
-function rankPlan(p,goal='balanced') {
+// Bounded credit for independent reports in close Balanced comparisons.
+// The scale is a preference, informed by median absolute log differences
+// between studies. It changes only the ranking, never a displayed rate.
+const repeatCredit = .16;
+function rankPlan(p,goal='balanced',credit=repeatCredit) {
   if (p.place==='no' || p.conditional) return -Infinity;
   const weight = GOALS[goal].speed;
   // Compare a risk-adjusted speed. A sparse estimate is discounted farther
   // than an observed result, and extreme peaks have diminishing returns.
-  const cautious = p.kind==='estimate' ? p.tps*Math.pow(p.lo/p.tps,.38)
+  const reliability=p.simple && goal==='balanced' && p.kind==='summary' ?
+    credit*(1-1/Math.sqrt(p.report.n)) : 0;
+  const conservative = p.kind==='estimate' ? p.tps*Math.pow(p.lo/p.tps,.38)
     : (p.kind==='range' ? p.lo : p.tps) * (p.report.codeOnly || p.report.extraction ? .8 : 1);
+  const cautious=conservative*Math.exp(reliability);
   const pace = cautious/(cautious+18);
   // Keep some sensitivity to relative speed even above interactive rates.
   // A saturation curve alone treats 200 and 400 tok/s as almost identical.
@@ -788,20 +843,21 @@ function setupLink(p,s={},base=siteURL) {
     .map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
 }
 
+const promptTier = r=>r.tier ? (r.ctx===1048576?'1M':r.ctx/1024+'K') : r.promptTier || '';
 // Shared by the in-browser CSV and the independent audit export.
 function reportRows() {
   return [
     ['Device','RAM (GB)','Model','Engine','Tested build','Quantization','Generation tok/s','Range low','Range high','Prefill tok/s','Context','Drafting','Conditions','Advanced exclusion reason','Source','Source URL','Trial','Reviewed file','Study group','Attribution','Build ID','Workload','Expert cache MiB','Draft file','Source key','llama.cpp KV type','Exact host RAM required for lookup table','Legacy dense mask',
       'Peak VRAM MiB','Reported KV MiB','Resident KV tokens','DwarfStar cache slots','Forced split',
       'Eligible for simple comparison','Prose tok/s','Quant as reported','Visible host GiB','Draft acceptance %','Pack source',
-      'Community commit','Verified release commit'],
+      'Community commit','Verified release commit','Reported tier','Temperature','Release notes line'],
     ...EVIDENCE.map(r=>[name(r.h),r.ram,MODELS[r.m].n,ENG[r.e]?.n||r.runtime,r.ver,F[r.f]?.n||r.quant,
       r.onlyRange ? '' : r.tps,r.range?.[0],r.range?.[1],r.pp,r.ctx,r.draft?'Assisted':'Base or unspecified',r.test,
       r.reason || (r.peak?'Peak':r.work==='structured'?'Structured output':''),...SRC[r.src],r.id,
       reportFile(r),studyOf(r),'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/AUDIT.md#credits',
       r.f?r.m+'/'+r.f:'',r.work,r.expertMiB,r.companion!=null?companionURL(companionsOf(r.e,r.m)[r.companion]):'',r.src,r.kvType,!!r.hostTable,!!r.denseMask,
       r.peakMiB,r.kvMiB,r.kvResident,r.slots,!!r.offload,usableTiming(r),r.prose,r.reportedQuant,r.hostGiB,r.accept,
-      packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:''])
+      packDetailsURL(r),r.commit,onRelease(r)?ENG[r.e].commit:'',promptTier(r),r.temp,r.tableLine])
   ];
 }
 

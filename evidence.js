@@ -63,6 +63,7 @@ Object.assign(SRC, {
   stRun20261005_27: ["Strata · RTX 5080 · 2026-10-05","https://github.com/Niko1221/Strata/blob/v0.2.49/docs/bench-results/2026-10-05-community-rtx5080-9900x3d/README.md"],
   stRun20261009_48: ["Strata · RTX 5080 · 2026-10-09","https://github.com/Niko1221/Strata/blob/v0.2.49/docs/bench-results/2026-10-09-community-rtx-5080-w7-2475x-ud-iq4xs-786k/README.md"],
   stRun20261001_2: ["Strata · RTX 5090 · 2026-10-01","https://github.com/Niko1221/Strata/blob/v0.2.49/docs/bench-results/2026-10-01-community-rtx-5090-5950x/README.md"],
+  mayaField1869: ["Project Maya · kennethx · #1869","https://github.com/mw00/MayaEngine/issues/1869"],
   basaltCommunity: ['Basalt · community preset','https://github.com/jesdga95/basalt/blob/'+BASALT_COMMIT+'/docs/community.md'],
   basaltRelease: ['Basalt · v0.12.0 release tests','https://github.com/jesdga95/basalt/releases/tag/v0.12.0'],
   "mayaNanoRig": ["gsiolim-source · RTX 4090, Nano Maya-L setup","https://github.com/mw00/MayaEngine/issues/2277"],
@@ -1073,10 +1074,10 @@ const EVIDENCE = [
   {"h":"spark","m":"ds41","e":"llama","tps":1.608,"src":"infdata","test":"4K prompt tier · output tokens 129–256 · SSD","pp":2.73,"reason":"Older DeepSeek 1017 checkpoint · llama.cpp fork","ram":128,"quant":"mrfakename Q8_0","study":"infer"},
   {"h":"spark","m":"ds41","e":"colibri","tps":0.356,"src":"infdata","test":"4K prompt tier · output tokens 129–256 · SSD","pp":0.826,"reason":"Older DeepSeek 1017 checkpoint","ram":128,"quant":"mrfakename Q8_0","study":"infer"},
   {"h":"spark","m":"ds41","e":"infer","tps":7.26,"src":"infdata","test":"4K prompt tier · output tokens 129–256 · SSD","pp":127.5,"reason":"Older DeepSeek 1017 checkpoint","ram":128,"quant":"mrfakename Q8_0","study":"infer"},
-  {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":4.924,"src":"saty","test":"i7-14700 · 8 threads · request 1 · prefetch enabled · 43.333 GB reads · 256 out","pp":22.6,"reason":"Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.","ctx":545,"id":"A1","constrained":"A"},
-  {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":5.056,"src":"saty","test":"i7-14700 · 8 threads · request 2 · prefetch enabled · 41.446 GB reads · 256 out","pp":24.94,"reason":"Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.","ctx":545,"id":"A2","constrained":"A"},
-  {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":4.894,"src":"saty","test":"i7-14700 · 8 threads · request 1 · prefetch depth 0 · 35.105 GB reads · 256 out","pp":24.07,"reason":"Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.","ctx":545,"id":"B1","constrained":"B"},
-  {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":4.907,"src":"saty","test":"i7-14700 · 8 threads · request 2 · prefetch depth 0 · 33.351 GB reads · 256 out","pp":24.07,"reason":"Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.","ctx":545,"id":"B2","constrained":"B"},
+  {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":4.924,"src":"saty","test":"i7-14700 · 8 threads · request 1 · prefetch enabled · 43.333 GB reads · 256 out","pp":22.6,"reason":"Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.","ctx":545,"id":"A1","constrained":"A","combo":true},
+  {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":5.056,"src":"saty","test":"i7-14700 · 8 threads · request 2 · prefetch enabled · 41.446 GB reads · 256 out","pp":24.94,"reason":"Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.","ctx":545,"id":"A2","constrained":"A","combo":true},
+  {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":4.894,"src":"saty","test":"i7-14700 · 8 threads · request 1 · prefetch depth 0 · 35.105 GB reads · 256 out","pp":24.07,"reason":"Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.","ctx":545,"id":"B1","constrained":"B","combo":true},
+  {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":4.907,"src":"saty","test":"i7-14700 · 8 threads · request 2 · prefetch depth 0 · 33.351 GB reads · 256 out","pp":24.07,"reason":"Samsung MZVLB2T0HALB. Test imposed an 8 GiB memory budget.","ctx":545,"id":"B2","constrained":"B","combo":true},
   {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":5.255,"src":"saty","test":"i7-14700 · 8 threads · request 1 · all experts resident · 0 GB reads · 256 out","pp":23.27,"reason":"Samsung MZVLB2T0HALB. Host memory and DDR generation unreported.","ctx":545,"id":"D1","constrained":"D"},
   {"h":"gen3","m":"q36","e":"infer","f":"q4xl","tps":5.592,"src":"saty","test":"i7-14700 · 8 threads · request 2 · all experts resident · 0 GB reads · 256 out","pp":24.02,"reason":"Samsung MZVLB2T0HALB. Host memory and DDR generation unreported.","ctx":545,"id":"D2","constrained":"D"},
   {"h":"rtx5060","m":"qwen27","e":"llama","f":"iq4xs","tps":27.6,"src":"p10","test":"All GPU · Q8 KV · 8K window · two warm runs · plain","ver":"23b0202a","ctx":30,"kvType":"Q8"},
@@ -1953,17 +1954,17 @@ const EVIDENCE = [
   {"h":"rtx3090","m":"qwen27","e":"exl","tps":40.28,"src":"exo403","test":"250 W cap · 26 consecutive requests · 90–135K · MTP and DFlash2","ver":"1.5.1","draft":true,"reason":"Two draft configurations · SC branch unspecified","quant":"EXL3 SC 4.0","field":true,"study":"exl-oculink"},
   {"h":"rtx3090","m":"flash","e":"exl","tps":20,"src":"exo572","test":"OCuLink Gen4 ×4 · 82.7 GB DDR5 · agent sessions","ver":"1.6.4","reason":"Custom calibration and external GPU","range":[20.0,30.0],"quant":"EXL3 3.18 ng8","field":true,"onlyRange":true,"study":"exl-oculink"},
   {"h":"rtx3090","m":"flash","e":"strata","f":"gsiq3s","tps":70,"src":"exo572","test":"OCuLink Gen4 ×4 · 82.7 GB DDR5 · agent sessions","ver":"0.2.6","reason":"Different host memory · external GPU","range":[70.0,90.0],"field":true,"onlyRange":true,"study":"exl-oculink"},
-  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":251.8,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · greedy · 3 × 256 · prefill 4,504 at 2K","pp":4695,"ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","ram":32,"range":[180,348.6],"field":true},
-  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":171.3,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 1","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","ram":32,"ctx":32768,"field":true},
-  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":158.5,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 2 cached","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","ram":32,"ctx":32250,"field":true},
-  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":153.5,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 1","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","ram":32,"ctx":65536,"field":true},
-  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":249.7,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 2 cached","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","ram":32,"ctx":64256,"field":true},
-  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":134.2,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 1","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","ram":32,"ctx":131072,"field":true},
-  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":194.1,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 2 cached","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","ram":32,"ctx":128214,"field":true},
+  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":251.8,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · greedy · 3 × 256 · prefill 4,504 at 2K","pp":4695,"ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":32,"range":[180,348.6],"field":true},
+  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":171.3,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 1","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":32,"ctx":32768,"field":true},
+  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":158.5,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 2 cached","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":32,"ctx":32250,"field":true},
+  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":153.5,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 1","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":32,"ctx":65536,"field":true},
+  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":249.7,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 2 cached","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":32,"ctx":64256,"field":true},
+  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":134.2,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 1","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":32,"ctx":131072,"field":true},
+  {"h":"rtx4090","m":"ink","e":"maya","f":"mayapinq4xl","tps":194.1,"src":"mayar1430","test":"Ryzen 9 7950X · FP8 KV · DSpark · turn 2 cached","ver":"1.1.87","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":32,"ctx":128214,"field":true},
   {"h":"rtx3090","m":"glm","e":"maya","tps":13.3,"src":"mayar1429","test":"Ryzen 5 5600X · DDR4-3200 · 128K window · drafting off","pp":1049,"ver":"1.1.85","reason":"Earlier Maya 1.x runtime and unlisted tier","ram":64,"quant":"Maya-XS IQ1_S","range":[12.7,14.7],"field":true},
-  {"h":"rtx3090","m":"ds41","e":"maya","f":"mayaxsiq1s","tps":11.7,"src":"mayar1867","test":"Windows · DDR4-3000 · SSD cache auto · DSpark","pp":427,"ver":"1.2.22","draft":true,"reason":"Earlier Maya 1.x runtime","ram":64,"range":[10.5,12.5],"field":true},
-  {"h":"rtx3090","m":"ds41","e":"maya","f":"mayaxsiq1s","tps":4.3,"src":"mayar1867","test":"Windows · DDR4-3000 · SSD cache off · DSpark","pp":397,"ver":"1.2.22","draft":true,"reason":"Earlier Maya 1.x runtime","ram":64,"range":[4.2,5],"field":true},
-  {"h":"rtx3090","m":"ds41","e":"maya","f":"mayaxsiq1s","tps":13,"src":"mayar1867","test":"Windows · six answers · approximate · drafting off","ver":"1.2.22","reason":"Earlier Maya 1.x runtime","ram":64,"field":true},
+  {"h":"rtx3090","m":"ds41","e":"maya","f":"mayaxsiq1s","tps":11.7,"src":"mayar1867","test":"Windows · DDR4-3000 · SSD cache auto · DSpark","pp":427,"ver":"1.2.22","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":64,"range":[10.5,12.5],"field":true},
+  {"h":"rtx3090","m":"ds41","e":"maya","f":"mayaxsiq1s","tps":4.3,"src":"mayar1867","test":"Windows · DDR4-3000 · SSD cache off · DSpark","pp":397,"ver":"1.2.22","draft":true,"reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":64,"range":[4.2,5],"field":true},
+  {"h":"rtx3090","m":"ds41","e":"maya","f":"mayaxsiq1s","tps":13,"src":"mayar1867","test":"Windows · six answers · approximate · drafting off","ver":"1.2.22","reason":"Earlier Maya 1.x runtime","earlier":true,"combo":true,"ram":64,"field":true},
   {"h":"pro6000","m":"ds41","e":"maya","f":"mayasiq2xxs","tps":102.48,"src":"mayar2182","test":"First session · DSpark · 46–48 tokens","ver":"1.2.39","draft":true,"reason":"Earlier Maya 1.x runtime · modified weights","ram":192,"field":true},
   {"h":"pro6000","m":"ds41","e":"maya","f":"mayasiq2xxs","tps":101.44,"src":"mayar2182","test":"First session · DSpark · 81–86K tokens","ver":"1.2.39","draft":true,"reason":"Earlier Maya 1.x runtime · modified weights","ram":192,"field":true},
   {"h":"rtx4090","m":"oss20","e":"llama","f":"mx","tps":256.041,"src":"kolta","test":"Code · draft off · 500 out · 32K window","pp":1969.63,"ver":"b13741","ctx":82,"id":"CSV 11","wave3":true,"work":"coding"},
@@ -2549,6 +2550,7 @@ const EVIDENCE = [
   {"h":"rtx5090","m":"flash","e":"strata","f":"gsiq3s","tps":158.2,"src":"stRun20261001_2","test":"medium · Ryzen 5950X · MTP ×4 · setup's defaults · median of 3","study":"github/brenoperucchi","ver":"0.1.39","ram":96,"draft":true,"pp":2407,"range":[147.4,165.0],"ctx":2680,"ssdExperts":false},
   {"h":"rtx5090","m":"flash","e":"strata","f":"gsiq3s","tps":177.9,"src":"stRun20261001_2","test":"long · Ryzen 5950X · MTP ×4 · setup's defaults · median of 3","study":"github/brenoperucchi","ver":"0.1.39","ram":96,"draft":true,"pp":5605,"range":[177.6,181.2],"ctx":14685,"ssdExperts":false},
   {"h":"rtx5090","m":"flash","e":"strata","f":"gsiq3s","tps":170.2,"src":"stRun20261001_2","test":"xlong · Ryzen 5950X · MTP ×4 · setup's defaults · median of 3","study":"github/brenoperucchi","ver":"0.1.39","ram":96,"draft":true,"pp":5565,"range":[160.9,172.2],"ctx":28883,"ssdExperts":false},
+  {"h":"rtx5080","m":"qwen4","e":"maya","f":"fitq","tps":58.1,"src":"mayaField1869","test":"Core Ultra 7 265KF · Windows 11 · Q8 KV · 262,144 window · greedy · drafting and thinking off · median of 3 × 256 · 2K prefill 43 · 8K prefill 42","study":"github/kennethx","ver":"1.2.29","reason":"Earlier Maya 1.x runtime","combo":true,"ram":32,"ctx":46,"pp":133.3,"range":[41.3,64.8],"earlier":true},
 ];
 
 // Basalt reports measured host GiB, which can differ from installed memory.
@@ -2562,4 +2564,40 @@ for (const [slug,id,h,m,f,reportedQuant,author,date,version,commit,os,hostGiB,wa
   EVIDENCE.push({h,m,e:'basalt',f,src,id,ver:[version,commit].filter(Boolean).join(' · '),test,
     study:'basalt-bench/'+author.toLowerCase(),community:true,work:'conversation',draft:true,
     tps,prose,accept,hostGiB,reportedQuant,pr,ssdExperts,kv,commit});
+}
+
+// Versioned releases use the same 4K fixture. Use the newest result for
+// each combination, including when the latest table omits a card. Keep older
+// results as source history. Release rows report a tier, not exact input tokens.
+{
+  const latest=new Map();
+  for (const [h,m,f,ver,ram,backend,storage,pp,tps] of INFER_RUNS) {
+    const id=[h,m,f].join('/');
+    const src='inferRelease'+ver.replace('.','_');
+    SRC[src]=['InferSSD · '+ver,releaseURL('infer',ver)];
+    const test=['4K prompt tier','decode tokens 129–256 of 256',backend,storage,
+      h==='m5max'?'GPU core count unspecified':''].filter(Boolean).join(' · ');
+    const r={h,m,e:'infer',f,src,ver,ram,pp,tps,test,study:'infer',promptTier:'4K',release:true};
+    if (latest.has(id)) {
+      r.previous=true;
+      r.reason='Earlier release. Newest matching rate in '+latest.get(id)+'.';
+    } else {
+      latest.set(id,ver);
+      if (h==='m5max' || h==='rtx5060') {
+        r.combo=true;
+        r.reason=ram+' GB '+(h==='m5max'?'unified':'host')+' memory outside Advanced presets';
+      }
+    }
+    EVIDENCE.push(r);
+  }
+}
+
+// InferSSD also times a single desktop 5090 against its own estimates.
+// Use elapsed time for tokens 129–256. The reported host value is free
+// memory at startup under a cgroup limit rather than installed RAM.
+SRC.inferRaw=['InferSSD · RTX 5090 timing log',INFER_LOG];
+for (const [f,ver,ctx,hostGiB,tps] of INFER_TIMINGS) {
+  EVIDENCE.push({h:'rtx5090',m:'flash',e:'infer',f,ver,ctx,hostGiB,tps,
+    src:'inferRaw',study:'infer',combo:true,reason:'Host memory limited by cgroup',
+    test:'EPYC 7B13 · 60 threads · '+hostGiB+' GiB free · greedy · decode tokens 129–256 of 256'});
 }

@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const fmt = n => n>=100 ? Math.round(n).toString() : n>=1 ? (+n.toFixed(1)).toString()
   : n>=.01 ? (+n.toFixed(2)).toString() : n>0 ? '<0.01' : '0';
 const exact = x => (+x.toFixed(4)).toString();
-const reportedRate = x => x>=.01 ? (+x.toFixed(2)).toString() : fmt(x);
+const reportedRate = x => x>=.01 ? (+x.toFixed(3)).toString() : fmt(x);
 const gbs = n => n>=1000 ? (n/1000).toFixed(2)+' TB' : +(n.toFixed(1))+' GB';
 const gib = n => (+n.toFixed(1))+' GiB';
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -358,6 +358,8 @@ function tween(el,to,format) {
 
 // ---------- the result ----------
 const openTab = (k,title) => `<button type="button" class="inline" data-open="${k}">${title}</button>`;
+const contextNote = r=>promptTier(r) ? promptTier(r)+' prompt tier' :
+  r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'';
 function sourceSummary(p) {
   if (p.place==='no') return p.reason;
   if (p.caution) return 'Prefill failed in a published test. Manual review only. '+openTab('src','View report');
@@ -370,10 +372,12 @@ function sourceSummary(p) {
     }
     const details = p.kind==='summary' ? `${n} results from ${r.n} ${r.n===1?'study':'studies'} · ${interval(p)} tok/s` :
       p.kind==='range' ? 'Playback uses the midpoint.' :
-      [rows[0].ver,rows[0].ctx!=null ? rows[0].ctx.toLocaleString('en-US')+' context' : 'Depth unreported'].filter(Boolean).join(' · ');
+      [rows[0].ver,contextNote(rows[0]) || 'Depth unreported'].filter(Boolean).join(' · ');
     const conditions=r.extraction?'Long extraction workload':
-      p.simple && r.longOnly && rows.length!==1 ? r.rows[0].ctx?.toLocaleString('en-US')+' context':'';
-    return [details,conditions,r.rows.every(x=>x.offload)?'CPU split':'',r.codeOnly?'Code only':'',r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
+      p.simple && r.longOnly && rows.length!==1 ? contextNote(r.rows[0]):'';
+    const sampling=rows[0]?.temp!=null && rows.every(x=>x.temp===rows[0].temp) ?
+      (rows[0].temp===0?'Greedy':'Temperature '+rows[0].temp) : '';
+    return [details,conditions,sampling,r.rows.every(x=>x.offload)?'CPU split':'',r.codeOnly?'Code only':'',r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
   }
   const pred = p.prediction;
   if (pred.peers) {
@@ -385,7 +389,7 @@ function sourceSummary(p) {
     pred.level<3 || p.t==='cpu' ? 'Limited comparable data' : 'Calibrated from related runs';
   const row = (p.simple ? SIMPLE_VALIDATION : VALIDATION)
     .find(v=>v[0]===({fit:'Resident',ram:'GPU with RAM',ssd:'Disk streaming'})[p.place]);
-  const caveat = p.place==='ssd' ? 'Only '+row[1]+' disk tests.' :
+  const caveat = p.place==='ssd' ? 'Median error '+row[2]+'% across '+row[1]+' disk tests.' :
     p.place==='ram' ? 'Median split error '+row[2]+'%.' :
     p.simple ? 'Median error '+row[2]+'% across resident tests.' : '';
   const measured=reportedChoices().length;
@@ -420,11 +424,16 @@ function recommendation(p) {
   const higher = alternatives.filter(x=>x.quality.q>best.quality.q+.04 && x.tps<best.tps*.8)
     .sort((a,b)=>b.tps-a.tps)[0];
   const measured=best.kind==='estimate' && alternatives.filter(x=>x.report).sort((a,b)=>comparePlans(a,b,S.goal))[0];
+  const narrow=S.simple && S.goal==='balanced' && best.report?.n>1 &&
+    alternatives.filter(x=>x.report && x.report.n<best.report.n && x.tps>best.tps &&
+      rankPlan(x,'balanced',0)>rankPlan(best,'balanced',0)).sort((a,b)=>comparePlans(a,b))[0];
   const other = measured || (S.goal==='speed' ? higher : faster || higher);
   const reason = best.tps<1 ? 'Allow over a second per token.' :
     best.quality.compared ? 'Uses a same-model quality test.' :
       best.quality.cap===4 ? 'The original weights already use 4-bit values.' : 'Quality is inferred from precision.';
-  const comparisonText = measured ? ` ${formatButton(measured,buildName(measured))} has a reported ${esc(rateText(measured))} tok/s${measured.draft?' with drafting':''}.` :
+  const comparisonText = narrow ?
+    ` ${formatButton(narrow,buildName(narrow))} reached ${esc(rateText(narrow))} tok/s. This pick has more independent reports (${best.report.n} vs ${narrow.report.n}).` :
+    measured ? ` ${formatButton(measured,buildName(measured))} has a reported ${esc(rateText(measured))} tok/s${measured.draft?' with drafting':''}.` :
     other ? ` ${formatButton(other,buildName(other))} ${other.report?'reported':'is estimated at'} ${esc(rateText(other))} tok/s with ${other===faster?'lower':'higher'} expected fidelity.` : '';
   const flag = best.draft?' with drafting':'';
   const scope=S.autoBits?'':' at '+comparison.target+' bits';
@@ -483,6 +492,11 @@ function result() {
   else if (p.conditional) notes.push('Read the setup notes before using this build.');
   if (p.report?.rows.some(r=>r.src==='mayaNeedle')) notes.push('Historical retrieval test. The later retest gives no new decode speed.');
   else if (p.report?.rows.some(r=>r.approx)) notes.push('The source gives approximate rates.');
+  if (p.report?.rows.some(r=>r.release && r.ram!==p.ram)) {
+    notes.push('Tested with '+p.report.rows[0].ram+' GB '+(H?.uni?'shared memory':'system RAM')+'.');
+  }
+  if (p.report?.rows.some(r=>r.earlier)) notes.push('This pack was timed on Maya 1.x. Core 2 performance may differ.');
+  if (p.report?.rows.some(r=>r.constrained)) notes.push('The benchmark limited memory to 8 GiB.');
   $('note').innerHTML = notes.join(' ');
   $('rec').innerHTML = recommendation(p);
   $('hM').innerHTML = head(modelArt(S.m),'Model',M.n,[M.arch,M.ctx+' context',M.lic]);
@@ -570,6 +584,9 @@ const review = e => external(releaseURL(e),versionOf(e));
 const formatButton = (p,label) => `<button type="button" class="inline select-file" data-engine="${p.e}" data-format="${p.f}" aria-pressed="${cur.f===p.f && S.e===p.e}">${esc(label)}</button>`;
 function qualityCell(pack) {
   if (!qualityStudy(pack)) return '—';
+  return [pack,...(pack.additional||[])].map(qualityReading).join('');
+}
+function qualityReading(pack) {
   const [lab,ref,url] = qualityStudy(pack);
   const agree = pack.agree==null ? '' : ` · ${pack.agree}% agree`;
   const metric=pack.kl!=null?'KL '+pack.kl:'Log perplexity '+pack.logPpl;
@@ -639,7 +656,7 @@ function runTable(rows) {
     const build=(pack || r.preview ? external(reportFile(r),pack?F[r.f].n:r.quant) : esc(r.quant||'Unspecified'))+
       (helper?' + '+external(companionURL(helper),helper[0]):'');
     const value = r.onlyRange ? '' : (r.approx?'≈':'')+exact(r.tps)+(r.prose?`<small>Chat</small>${exact(r.prose)}<small>Prose</small>`:'');
-    const notes = [r.test,r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'',r.ram?r.ram+' GB RAM':'',
+    const notes = [r.test,contextNote(r),r.ram?r.ram+' GB RAM':'',
       r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',r.draft?'Assisted':'',r.peak?'Peak':''].filter(Boolean);
     return `<tr class="${used?'me':''}"><td>${MODELS[r.m].n}<small>${esc(ENG[r.e]?.n||r.runtime||'Unknown')} ${esc(r.ver||'')}${onRelease(r)?' · Release commit':''}</small></td>
       <td>${build}<small>${esc(runReason(r))}</small></td>
@@ -738,7 +755,8 @@ function projectionDetails(p) {
 function reports() {
   const same = byDeviceModel.get(S.h+'/'+S.m)||[];
   const matches = [...allReportRows(cur.plain),...allReportRows(cur.assisted)];
-  const adjacent = same.filter(r=>!matches.includes(r));
+  const previous = same.filter(r=>r.previous && tupleKey(r)===tupleKey(cur));
+  const adjacent = same.filter(r=>!matches.includes(r) && !previous.includes(r));
   const rest = EVIDENCE.filter(r=>r.h===S.h && r.m!==S.m);
   const desc = matches.length ? 'Highlighted runs supply the displayed speed. Repeats count once per study. Multiple studies use their median. A range alone uses its midpoint for playback.' :
     'No matching published speed in this review. Runs on other builds or with incomplete settings are listed separately when available.';
@@ -762,6 +780,7 @@ function reports() {
     ${fieldNotes(cur).map(n=>`<p class="lead">${fieldNoteText(n)}</p>`).join('')}
     ${ct ? `<p class="lead">The projection starts from ${exact(ct.tps)} tok/s for this build at ${ct.depth===4096?'short context':DEPTHS[ct.depth]}. ${[...new Set(ct.rows.map(r=>r.src))].map(link).join(' · ')}</p>` : ''}
     ${trial ? `<p class="lead">${trial} ${openTab('setup','Try this setup')}</p>` : ''}
+    ${details('Earlier releases for this combination',previous)}
     ${details('Other runs for this model',adjacent)}
     ${details('Other models on this device',rest)}
     <h3 class="foot">How reliable are the estimates?</h3>
@@ -861,6 +880,7 @@ function steps() {
   }[e];
   const system = e==='vllm' && win ? 'Use a Linux shell under WSL 2. ' :
     e==='ds4' && win ? 'Use a supported Linux build. ' :
+    S.h==='spark' && e==='infer' ? 'Build the ARM64 version on Linux with the CUDA toolkit. ' :
     S.h==='spark' ? 'Use the ARM64 CUDA build. ' : '';
   list.push(['Install '+engine.n,`${system}Use the ${guide} for ${review(e)} and verify the installed version. Check the ${docs} for backend requirements.`,setup]);
   const blob = e==='llama' && !!pack.blob;
@@ -882,10 +902,13 @@ function steps() {
     pack.convert ? 'Convert the source weights using the GLM guide before serving.' : '',
     pack.bundled ? 'Bundled draft or projector files add '+gbs(pack.bundled/1e9)+', included in the download total.' : '',
     draft].filter(Boolean).join(' ');
-  const companions = companionsOf(e,m).filter(c=>c!==cur.companion);
+  const companions = companionsOf(e,m).filter(c=>c!==cur.companion &&
+    (c[0]!=='Native MTP' || F[f].family==='Strata'));
   if (companions.length) {
     const links=companions.map(c=>external(companionURL(c),c[0]+' · '+gbs(c[4]/1e9))).join(' · ');
-    list.push(['Optional companion weights',links+'. Check the selected release and allocate extra memory when enabling these components.']);
+    list.push([e==='strata'?'Companion weights':'Optional companion weights',links+
+      (e==='strata' && m==='ink'?'. Strata setup also downloads the vision file and DFlash 2.':
+        '. Check the selected release and allocate extra memory when enabling these components.')]);
   }
   const sources=[...parts,pack.extra,cur.companion?.[3]].filter(Boolean);
   const fetch = pack.file ? sources.map(s=>'"'+s+'"').join(' ') : '';
