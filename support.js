@@ -109,6 +109,15 @@ const ENG = {
     note:'Supports native GGUF loaders. Expert streaming applies to mixtures. Dense models in this profile need enough RAM or GPU memory for the weights.'
   }
 };
+// A single manual layout for Kimi. The upstream Colibri loader retains its
+// own release, setup steps and measurements for the unsplit checkpoint.
+const COLIBRI_R40 = {
+  n:'Colibri · CyberRSR Windows fork', repo:'CyberRSR/colibri', ref:'kimi-k31-pro-4090-r40',
+  commit:'b2b2f9bc6f67ecddf9ac8ed67b57ce19fe465755', date:'2027-01-01',
+  docs:['docs/kimi_k31_4090.md','docs/experiments/kimi-k31-coding-r40/README.md',
+    'docs/experiments/kimi-k31-coding-r40/speed.csv','docs/experiments/kimi-k31-coding-r34/README.md',
+    'c/tools/k3_download.py','c/tools/start_kimi_k31_pro_4090.ps1','c/tools/k38_pack.py']
+};
 const versionOf = e => {
   const r = ENG[e].ref;
   return r.startsWith('@') ? r.slice(r.lastIndexOf('@')+1) : r.length === 40 ? r.slice(0,8) : r;
@@ -192,6 +201,8 @@ function familyReason(e,m,h) {
   return '';
 }
 function packReason(e,h,p) {
+  if (p.f==='kmx40' && h!=='rtx4090')
+    return 'The r40 compact bank was verified only with the Windows RTX 4090 fork.';
   if (e==='abyss' && p.f==='abglm5' && h!=='rtx3090')
     return 'The GLM-5.4 dense overlay was verified only on the RTX 3090.';
   if (e==='abyss' && h==='spark' && !['abs1','ab16'].includes(p.f))

@@ -1,4 +1,5 @@
 Model,Engine,Role,Bytes,URL,Required by default
+Kimi K3.1 Pro,Colibri,DSpark,4959959810,https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark/blob/50f5a10c9385fb9a225c534dda8f7a1f5ae87110/model.safetensors,No
 Qwen3.8 27B,Colibri,MTP · Q4_0,1369590656,https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/MTP/mtp-Qwen3.8-27B-Q4_0.gguf,No
 Qwen4 35B-A3B,Colibri,DFlash2,790326352,https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/blob/cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7/model.safetensors,No
 Qwen3.8 Flash-Next,Colibri,MTP · Q8_0,4137429120,https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/38bb39ee97821de2c9009abb7e93950eec396e66/MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf,No

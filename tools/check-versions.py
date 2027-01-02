@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = """
 const fs = require('node:fs');
 const source = ['data','catalog','support'].map(s => fs.readFileSync(s+'.js','utf8')).join('\\n');
-require('node:vm').runInNewContext(source+'\\nconsole.log(JSON.stringify(ENG))',{console});
+require('node:vm').runInNewContext(source+'\\nconsole.log(JSON.stringify({...ENG,coliR40:COLIBRI_R40}))',{console});
 """
 
 

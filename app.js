@@ -380,6 +380,7 @@ function taskLabel(rows) {
 }
 function sourceSummary(p) {
   if (p.place==='no') return p.reason;
+  if (p.f==='kmx40' && p.report) return 'Windows r40 fork · 8 coding responses · 192 GiB · '+openTab('src','View paired tests');
   if (p.e==='abyss' && patchFor(p.e,PACK[p.m][p.f]))
     return 'Original files required. The installer rejects the new header. '+openTab('src','Check the test');
   if (p.caution) return 'Prefill failed in a published test. Manual review only. '+openTab('src','View report');
@@ -406,9 +407,10 @@ function sourceSummary(p) {
       r.kvType?esc(r.kvType)+' KV':'',r.tuned?'Tuned expert cache':'',openTab('src','View reports')].filter(Boolean).join(' · ');
   }
   const pred = p.prediction;
-  if (pred.macTransfer) {
-    const n=pred.macTransfer.matches.length;
-    return `Estimated with the same build on ${n===1?'one other Mac chip':n+' other Mac chips'}. Rough range ${interval(p)} tok/s. ${openTab('src','See the calculation')}`;
+  if (pred.macTransfer || pred.gpuTransfer) {
+    const n=(pred.macTransfer || pred.gpuTransfer).matches.length;
+    const label=pred.gpuTransfer?'GPU':'Mac chip';
+    return `Estimated with the same build on ${n===1?'one':n} other ${label}${n===1?'':'s'}. Rough range ${interval(p)} tok/s. ${openTab('src','See the calculation')}`;
   }
   if (pred.peers) {
     return `No direct report. Projected from ${pred.peers.length} other RTX 50 cards using this pack with drafting. Rough range ${interval(p)} tok/s. ${openTab('src','See the calculation')}`;
@@ -540,6 +542,8 @@ function result() {
     : 'Memory uses the reported KV allocation.');
   if (p.e==='pulsar' && ok && !p.draft) notes.push('Pulsar uses a drafter. Its speedup is unknown, so only the base rate is modeled.');
   if (p.caution) notes.push(esc(p.caution.note)+' '+link(p.caution.src));
+  else if (p.f==='kmx40') notes.push('CyberRSR fork. Three SSDs for experts plus a fourth for the split checkpoint. '+
+    (p.report?'':'Estimates assume a single drive. ')+openTab('setup','Storage requirements'));
   else if (p.conditional) notes.push('Read the setup notes before using this build.');
   if (p.report?.rows.some(r=>r.src==='mayaNeedle')) notes.push('Historical retrieval test. The later retest gives no new decode speed.');
   else if (p.report?.rows.some(r=>r.approx)) notes.push('The source gives approximate rates.');
@@ -1360,7 +1364,25 @@ function abyssComparison(rows) {
   }
   return '';
 }
+function kimiComparison() {
+  const [old,current]=KIMI_SUMMARY;
+  const cell=(now,before,digits=2)=>`<td><b>${now.toFixed(digits)}</b><small>${before.toFixed(digits)}</small></td>`;
+  const rows=KIMI_TIMES.map(([file,language,prompt,count,first,rate,wall,nFirst,nRate,nWall])=>
+    `<tr><td>${external(KIMI_STUDY+file+'.csv',language)}<small>${prompt.toLocaleString('en-US')} in · ${count.toLocaleString('en-US')} out</small></td>
+     ${cell(nFirst,first)}${cell(nRate,rate,3)}${cell(nWall,wall)}</tr>`);
+  return `<section class="colibri-results kimi">
+    <h3>Kimi K3.1 Pro · RTX 4090</h3>
+    <p class="lead">${external(KIMI_STUDY+'README.md','CyberRSR')} tested a Windows fork with DSpark, a Ryzen 9 7950X3D, 192 GiB of RAM and three SSDs serving experts. A fourth drive held the checkpoint.
+      The last two rows cover eight complete answers per build. With r40, 9,704 tokens took ${current[3].toLocaleString('en-US')} s to generate, or <b>${current[1]} tok/s</b>.
+      The previous build reached ${old[1]} tok/s. The mean wait for the first token fell from ${old[2]} to ${current[2]} s.</p>
+    <p class="lead"><b>r40</b> appears above r39 in each cell. Each task ran four times per build. First token and total time include program startup. Generation speed excludes startup and prompt processing.</p>
+    <div class="wrap">${pairTable('CyberRSR r40 above r39',['Coding task','First token (s)','Gen tok/s','Total (s)'],rows)}</div>
+    <p class="lead">${external(KIMI_STUDY+'quality.csv','Four output checks')} matched r39 across 6,886 rows of logits.
+      <a href="audit/kimi.csv" download>Download 40 timed runs</a> · ${openTab('setup','Windows setup')}</p>
+  </section>`;
+}
 function colibriComparison(rows) {
+  if (cur.f==='kmx40') return kimiComparison();
   const set=rows.filter(r=>r.coliTrial && r.f===cur.f);
   if (!set.length) return '';
   const links=[...new Set(set.map(r=>r.src))].map(link).join(' · ');
@@ -1418,10 +1440,69 @@ function colibriComparison(rows) {
   }
   return '';
 }
+function basaltWorkloads() {
+  const b=BASALT_TESTS;
+  const csv='<a href="audit/basalt-tests.csv" download>Download all four tests</a>';
+  const source=i=>link('basaltIssue'+i);
+  const table=(name,head,data)=>`<div class="wrap">${pairTable(name,head,
+    data.map(row=>'<tr>'+row.map(cell=>`<td>${esc(String(cell))}</td>`).join('')+'</tr>'))}</div>`;
+  if (S.h==='laptop5090' && S.m==='qwen4' && cur.f==='bgnv') {
+    const depth=b.depth.map(([kv,,length,,first,speed])=>
+      [length,kv.startsWith('int8,')?'INT8*':kv.toUpperCase(),first==='-'?'—':first+' s',speed]);
+    return `<section class="abyss-results basalt-tests"><h3>RTX 5090 Laptop · two Basalt releases</h3>
+      <p class="lead">On a 175 W laptop, short chat reached 290 tok/s on v0.12.0. At 216K tokens,
+        generation with a warm cache slowed 14.1%. The same Windows laptop ran both versions
+        with INT8 KV and all experts in VRAM. ${source(6046)}</p>
+      ${table('Qwen4 NVFP4 · Basalt versions',['Test','v0.11.0','v0.12.0'],b.versions)}
+      <p class="lead">Rates in tok/s. The first three rows show short tests, with two runs on v0.11.0.
+        Cold time measures the wait for the first token. The release comparison stays separate from the
+        community chat median.</p>
+      <details><summary>Cache precision and context depth</summary>
+        <p class="lead">On another 175 W laptop the official file reached 293 tok/s in the standard chat test.
+          For the recall test below the owner enabled a control vector on layers 12–29. The model found
+          all three hidden numbers on each of eight prompts, one trial per setting. ${source(1449)}</p>
+        ${table('Qwen4 NVFP4 · recall',['Depth','KV','First token','tok/s'],depth)}
+        <p class="lead">* The final run used a 1M window with 65,536 tokens resident. FP16 used 128K.
+          All other rows used 256K. At 249K the NVFP4 cache gave faster output and a longer wait.</p>
+        ${table('Short chat · control vector enabled',['KV allocation','Chat','Prose'],
+          b.resident.map(([cache,chat,,prose])=>[cache.replace('kv-resident 65536','64K resident'),chat,prose]))}
+        <p class="lead">Short tests in tok/s with the same control vector. The window sets capacity.
+          It does not indicate how long the prompt was.</p>
+      </details><p class="lead">${csv}</p></section>`;
+  }
+  if (S.h!=='rtx5080') return '';
+  const qwen=S.m==='qwen4' && cur.f==='bgnv';
+  if (!qwen && !(S.m==='gem26' && cur.f==='bnvfp4f8')) return '';
+  const next={...cur,m:qwen?'gem26':'qwen4',f:qwen?'bnvfp4f8':'bgnv'};
+  const alternate=`<a href="${esc(setupLink(next,{tab:'src'},''))}">See the ${qwen?'Gemma translation':'Qwen4 judging'} test</a>`;
+  const test=qwen ? `<h3>RTX 5080 · judging translations</h3>
+    <p class="lead">One owner compared 9,464 lines with four clients. With other apps open,
+      about 8 GiB of experts were read from SSD. Closing those apps let the rest stay in RAM.
+      ${source(5197)}</p>
+    ${table('Qwen4 · four clients',['Tier','Median','Total','Req/min'],
+      b.judge.map(([place,median,,,total,rpm])=>[place,median,total,rpm]))}
+    <p class="lead">Median and total output are in tok/s. The median is per request. The middle 80% ran at ${b.judge[0][2]}–${b.judge[0][3]} on SSD
+      and ${b.judge[1][2]}–${b.judge[1][3]} in RAM. Some clients were idle early in the SSD test,
+      which widens the gap in total output.</p>` :
+    `<h3>RTX 5080 · translating subtitles</h3>
+    <p class="lead">Each run lasted two minutes. Three slots finished the most requests.
+      Four generated more tokens per second, and paused running requests 28 times. ${source(5261)}</p>
+    ${table('Gemma 4 · subtitle translation',['Slots','Total tok/s','Requests','Pauses'],
+      b.slots.map(([slots,total,n,,,interruptions],i)=>[i===0?'2*':slots,total,n,interruptions]))}
+    <p class="lead">* Another app occupied VRAM during the first test. For the other three runs
+      about a quarter of the experts stayed outside the GPU.</p>`;
+  return `<section class="abyss-results basalt-tests">${test}
+    <p class="lead">Basalt v0.10.0 · Windows · 250 W. Concurrent workloads are excluded from the
+      single-chat rate. ${alternate} · ${csv}</p></section>`;
+}
 function comparisonTest(rows) {
   if (!S.simple) return '';
   if (S.e==='abyss') return abyssComparison(rows);
   if (S.e==='colibri') return colibriComparison(rows);
+  if (S.e==='basalt') {
+    const workload=basaltWorkloads();
+    if (workload) return workload;
+  }
   if (S.e==='basalt' && cur.f && PACK[S.m][cur.f].convert==='basalt') {
     const p=PACK[S.m][cur.f], details=external('https://github.com/jesdga95/basalt/pull/'+p.conversionPr,'Original report');
     const test=rows.filter(r=>r.community && r.f===cur.f).sort((a,b)=>a.watts-b.watts);
@@ -1510,8 +1591,9 @@ function releaseDetails(p) {
 }
 function projectionDetails(p) {
   const y=p.prediction;
-  if (y?.macTransfer) {
-    const {matches,share,projected,priorRate}=y.macTransfer;
+  if (y?.macTransfer || y?.gpuTransfer) {
+    const {matches,share,projected,priorRate}=y.macTransfer || y.gpuTransfer;
+    const gpu=!!y.gpuTransfer, devices=gpu?'GPUs':'Mac chips';
     const items=matches.map(x=>{
       const href=setupLink({h:x.h,m:p.m,e:p.e,f:p.f,simple:true},{tab:'src'},'');
       const workload=x.rows.every(r=>r.work==='coding')?'Code · ':'';
@@ -1521,14 +1603,14 @@ function projectionDetails(p) {
         <td>${reportedRate(x.tps)}</td><td>${x.adjusted.toFixed(1)}</td></tr>`;
     });
     return `<section class="abyss-results"><h3>Estimate for ${esc(name(p.h))}</h3>
-      <p class="lead">The same engine, model and quantization ran on these chips without drafting.
-        The last column adjusts each rate for this Mac’s bandwidth. Values are in tok/s.</p>
-      <div class="wrap">${pairTable('Other Mac chips · tok/s',['Chip','Reported','Adjusted'],items)}</div>
-      <p class="lead">The estimate gives ${Math.round(100*share)}% weight to the other chips
+      <p class="lead">The same engine, model and quantization ran on these ${devices} without drafting.
+        The last column adjusts each rate for this ${gpu?'GPU':'Mac'}’s bandwidth. Values are in tok/s.</p>
+      <div class="wrap">${pairTable('Other '+devices+' · tok/s',[gpu?'GPU':'Chip','Reported','Adjusted'],items)}</div>
+      <p class="lead">The estimate gives ${Math.round(100*share)}% weight to the other ${devices}
         (${projected.toFixed(1)} tok/s) and the rest to the calibrated model (${priorRate.toFixed(1)} tok/s).
         We combine them on a log scale and cap the result at the memory bandwidth limit.
-        ${external(repoBase+'AUDIT.md#transferring-speeds-between-mac-chips','Method')} ·
-        <a href="audit/apple-builds.csv" download>Validation data</a></p></section>`;
+        ${external(repoBase+'AUDIT.md#transferring-speeds-between-'+(gpu?'gpus':'mac-chips'),'Method')} ·
+        <a href="audit/${gpu?'gpu':'apple'}-builds.csv" download>Validation data</a></p></section>`;
   }
   if (!y?.peers) return '';
   const rows=y.peers.map(x=>`<tr><td><a href="${esc(setupLink(x,{tab:'src'},''))}">${esc(name(x.h))}</a></td><td>${x.n}</td>
@@ -1819,6 +1901,32 @@ function basaltConversion(p,pack,win,lead,list,files) {
     `${bin} serve ${target} --max-context ${depth}${options}`]);
   return {lead,list};
 }
+function kimiSteps(cur,pack,win) {
+  const guide=KIMI_TREE+'docs/kimi_k31_4090.md', draft=companionsOf('colibri','kimi')[0];
+  const warning='This compact pack uses the '+external(kimiRelease('r40'),'CyberRSR r40 Windows fork')+
+    ' on an RTX 4090. The test used a Zen 4 processor and 192 GiB of RAM.';
+  if (!win) return {lead:warning+' Choose Windows to view the preparation steps.',list:[]};
+  const list=[
+    ['Check storage before downloading',
+      'The active files require about 5.72 TB spread over four SSDs. Three hold a 1.386 TB expert bank each. '+
+      'The fourth keeps the original 1.56 TB checkpoint. Allow extra space for conversion and backups. '+
+      'Check the '+external(guide+'#prepare-a-compact-bank','storage guide')+' before proceeding.'],
+    ['Prepare the split checkpoint',
+      external(fileURL(pack),'Kimi K3.1 Pro MXFP4')+' · '+external(companionURL(draft),'DSpark weights')+'. '+
+      'Use the '+external(KIMI_TREE+'c/tools/k3_download.py','split downloader')+' to divide 92 of 96 shards across two destinations. '+
+      'Verify the split, preserve the original headers and collect all 188 parts in the checkpoint directory. '+
+      'Keep the draft model and its configuration in a separate folder.'],
+    ['Build and verify the expert banks',
+      'Follow the '+external(KIMI_TREE+'docs/experiments/kimi-k31-coding-r34/README.md#full-82432-expert-layout','full bank guide')+
+      ' and verify all 82,432 experts. Use the '+external(guide+'#prepare-a-compact-bank','compact converter')+
+      ' with the verified r35 bank. Copy the compact files into empty folders on each active expert drive. Keep the source files.'],
+    ['Check the Windows profile',
+      'Extract r40 into a separate folder. Check the paths, three active expert drives, 186 GB process limit and DSpark settings. '+
+      'Verify that the launcher selected r38-scale24 before using the '+external(guide+'#r40-prompt-processing','r40 launcher')+'.',
+      '.\\START-KIMI-K31-PRO.cmd -ShowSettings']
+  ];
+  return {lead:warning,list};
+}
 function steps() {
   const {e,m,f,depth,place} = cur;
   const engine = ENG[e], os = S.os, mac = S.t==='mac', win = os==='win';
@@ -1830,6 +1938,7 @@ function steps() {
   if (place==='no') return {lead:cur.reason+' '+openTab('support','Check alternatives'),
     list:files ? [['Weight files for reference',fileLinks(cur,true),null,files]] : []};
   const label = F[f].n;
+  if (f==='kmx40') return kimiSteps(cur,pack,win);
   const lead = `Allow ${gbs(cur.size)} for the listed weights and additional space for metadata, caches and any conversions. ${engine.note}`;
   if (mac!==(os==='mac') || (S.h==='spark' && os!=='linux')) return {
     lead:mac?'This is an Apple silicon configuration. Choose macOS.':S.h==='spark'?'DGX Spark uses Linux.':'Choose a matching desktop OS or change the device to a Mac.',list:[]

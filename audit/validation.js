@@ -2,15 +2,15 @@
 const VALIDATION = [
   [
     "Build combination",
-    516,
-    10.8,
-    37.9
+    519,
+    10,
+    37.4
   ],
   [
     "Resident",
-    445,
-    9,
-    30.8
+    448,
+    8.1,
+    30.5
   ],
   [
     "GPU with RAM",
@@ -38,33 +38,33 @@ const VALIDATION = [
   ],
   [
     "Entire device",
-    516,
-    11.4,
-    45.2
+    519,
+    10.4,
+    44.5
   ],
   [
     "Entire model",
-    516,
-    13.4,
-    43.9
+    519,
+    13.5,
+    43.8
   ],
   [
     "Entire engine",
-    516,
+    519,
     14.3,
-    47.1
+    46.9
   ],
   [
     "All contributing studies",
-    516,
-    12.7,
-    43.2
+    519,
+    12.6,
+    43.4
   ],
   [
     "Later collection",
     78,
-    8.3,
-    24.7
+    7.9,
+    24.6
   ],
   [
     "Field follow-up",
@@ -75,14 +75,14 @@ const VALIDATION = [
   [
     "CPU and archived builds",
     8,
-    23.6,
-    72.8
+    23.5,
+    72.9
   ],
   [
     "Desktop to laptop",
     2,
     10.4,
-    16.6
+    16.7
   ],
   [
     "GB10 free GiB stress test",
@@ -104,9 +104,9 @@ const VALIDATION = [
   ],
   [
     "8K from short runs",
-    63,
+    64,
     3,
-    18
+    17.7
   ],
   [
     "12K from short runs",
@@ -116,9 +116,9 @@ const VALIDATION = [
   ],
   [
     "16K from short runs",
-    109,
-    1.5,
-    15.3
+    110,
+    1.7,
+    17.1
   ],
   [
     "20K from short runs",
@@ -136,7 +136,7 @@ const VALIDATION = [
     "32K from short runs",
     65,
     3.3,
-    16.1
+    16.3
   ],
   [
     "48K from short runs",
@@ -210,14 +210,14 @@ const SIMPLE_VALIDATION = [
   [
     "All base timings",
     770,
-    12.3,
+    11.8,
     47.8
   ],
   [
     "Resident",
     625,
-    10.2,
-    36
+    9.9,
+    35.5
   ],
   [
     "GPU with RAM",
@@ -234,22 +234,22 @@ const SIMPLE_VALIDATION = [
   [
     "Desktop RTX 50",
     212,
-    9.9,
+    9,
     61.3
   ],
   [
     "Primary base timings",
-    562,
-    12,
-    44.8
+    560,
+    11.2,
+    46
   ],
   [
     "Short or unspecified, ordinary placement",
     668,
-    11,
-    41.1
+    10.7,
+    41.6
   ]
 ];
-const CONTRIBUTOR_CHECK = {"combinations":46,"tests":369,"chat":[12.8,35.4],"prose":[10.2,32.5]};
+const CONTRIBUTOR_CHECK = {"combinations":47,"tests":372,"chat":[12.8,35.3],"prose":[10.3,32.3]};
 const PROJECTION_CHECK = ["Desktop RTX 50 drafting",54,9.8,36.4];
-const TRANSFER_CHECK = [["Hardware",770,13.3,52.5],["Study and combination",770,15.3,51.4],["Hardware and study",770,15.2,51.9],["Model",770,15.6,50.1],["Engine",770,15.9,51.8]];
+const TRANSFER_CHECK = [["Hardware",770,12.8,52.5],["Study and combination",770,15.1,51.5],["Hardware and study",770,15.3,51.9],["Model",770,15.6,50.1],["Engine",770,16,53.2]];

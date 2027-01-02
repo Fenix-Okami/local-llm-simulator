@@ -174,6 +174,10 @@ function registry() {
           oss120:'z-lab/gpt-oss-120b-DFlash',q36:'z-lab/Qwen3.6-35B-A3B-DFlash'}[r.m],r.src);
         assert.equal(c[3],'model.safetensors');
         assert(r.methodSteps>0 && (c[1].startsWith('z-lab/')?r.method==='DFlash':['Gemma assistant','MTP'].includes(r.method)));
+      } else if (r.kimiTrial) {
+        assert(r.h==='rtx4090' && r.m==='kimi' && r.e==='colibri' && r.f==='kmx40' && r.trials===8 && r.work==='coding');
+        assert(c[1]==='Inferact/Kimi-K3.1-Pro-DSpark' && c[4]===4959959810 && r.method==='DSpark');
+        assert.equal(usableTiming(r), r.ver==='r40');
       } else if (r.coliTrial && r.m==='qwen4') {
         assert(r.method==='DFlash2' && c[1]==='RadixArk/Qwen4-35B-A3B-Dflash2' && c[4]===790326352);
       } else if (r.abyssTrial) {
@@ -359,6 +363,13 @@ function regression() {
   const asus=gb10.filter(r=>r.test.includes('ASUS Ascent GX10'));
   assert(asus.length===4 && asus.every(r=>[3756,4103].includes(r.pr) && entries.get(r.id)[22]==='ASUS Ascent GX10'));
   assert.equal(entries.get('e1dca0761868')[21],'unresolved or unlisted pack');
+  for (const [id,pr,chat] of [['964e4f0c690b',312,242.5],['0133995298fd',316,67],['4ad443bd5798',528,88.7]]) {
+    const run=EVIDENCE.find(r=>r.community && r.id===id);
+    assert(run.f==='bnvfp4dq6k' && run.pr===pr && run.tps===chat && run.weighted!==chat);
+    assert.equal(entries.get(id)[21],'used');
+  }
+  // A matching device and a generic NVFP4 label cannot disambiguate the file.
+  assert.equal(entries.get('db35cc4c7b45')[21],'unresolved or unlisted pack');
   assert.equal(entries.get('a4a01f293677')[21],'different hardware');
   // A raw submission can provide context without identifying a catalog
   // file or a single GPU. Only reviewed chat runs feed the planner.
@@ -425,6 +436,13 @@ function regression() {
   const dual=plan('gpu','laptop5090','qwen4','bq4xldm','basalt',32,4096,true,true);
   assert(dual.tps===234 && dual.report.prose===186.8 && releaseSample(dual).tps===234);
   assert.equal(plan('gpu','laptop5090','qwen4','bq4xl','basalt',32,4096,true,true).tps,267.6);
+  const issueChat=plan('gpu','laptop5090','qwen4','bgnv','basalt',32,4096,true,true);
+  assert.equal(issueChat.tps,288.35);
+  assert(issueChat.report.rows.some(r=>r.src==='basaltIssue1449' && r.tps===293 && r.prose===231));
+  assert.deepEqual(issueChat.report.alternates.filter(r=>r.basaltTest).map(r=>r.tps),[275,251,290]);
+  assert(EVIDENCE.filter(r=>r.basaltTest).every(r=>r.h==='laptop5090' && r.work==='conversation'));
+  assert.deepEqual(BASALT_TESTS.judge.map(r=>r[1]),[49.3,80.5]);
+  assert.deepEqual(BASALT_TESTS.slots.map(r=>Number(r[1])),[224,271,274,281]);
   assert.equal(plan('gpu','pro6000mq','gem31','bfp8','basalt',128,229376).tps,27.2);
   assert.equal(plan('gpu','rtx5090','qwen27','bunsnv','basalt',64,4096,true).weights,19.8);
   const glmConverted=plan('gpu','rtx5090','glm','convq4xl','basalt',64,4096,true,true);
@@ -493,6 +511,14 @@ function regression() {
     assert(report.rangeOnly && report.lo===lo && report.hi===hi,h);
   }
   assert.equal(colibriRun('rtx3090','flash','sep2xl').tps,40.7);
+  const compact=colibriRun('rtx4090','kimi','kmx40');
+  assert(compact.manual && compact.ram===192 && compact.place==='ssd' && compact.report.codeOnly);
+  assert(compact.tps===1.84258 && compact.companion[0]==='DSpark' && compact.report.rows.length===1);
+  assert(!colibriRun('rtx4090','kimi','kmx').report);
+  assert(!formatsOf('colibri','kimi','rtx5090').includes('kmx40'));
+  assert.equal(plan('gpu','rtx4090','kimi','kmx40','colibri',128,4096,true,false).place,'no');
+  assert(!plan('gpu','rtx4090','kimi','kmx40','colibri',192,4096,false,false).report);
+  assert.equal(plan('gpu','rtx4090','kimi','kmx40','colibri',192,4096,true,false).tps,compact.tps);
   const paired3080=simpleRate('rtx3080','qwen27','iq2xxs','llama');
   assert.equal(paired3080.plain.tps,44.41);
   assert.equal(paired3080.assisted.tps,70.28);

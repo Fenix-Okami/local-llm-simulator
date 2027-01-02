@@ -174,6 +174,8 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
     contextLimit(m).toLocaleString('en-US')+' tokens. Choose a shorter context.')};
   if (e==='abyss' && m==='glm54' && depth>32768)
     return {...a,...no('context','The Abyss GLM-5.4 profile supports up to 32,768 tokens.')};
+  if (f==='kmx40' && r<192)
+    return {...a,...no('size','The reviewed r40 preset uses a 186 GB process budget on a 192 GB system.')};
   if (denseAbyss && !denseAbyss.fits) {
     if (!denseAbyss.split) return {...a,...no('vram','The Abyss installer cannot fit this context even with CPU offload.')};
     if (r<32) return {...a,...no('size','The Abyss CPU split needs at least 32 GB of RAM.')};
@@ -588,6 +590,55 @@ function referenceSet(rows) {
   }
   return examples;
 }
+// Learn the residual effect of bandwidth after the memory traffic model.
+// Compare the same build across cards within one study, then give each build
+// one vote. A benchmark sweep with many cards must not set the slope alone.
+function gpuFileModel(examples) {
+  const resident=examples.filter(x=>x.t==='gpu' && x.place==='fit' && !MOBILE_GPUS.includes(x.h) &&
+    !x.tuned && x.rows.every(r=>!r.offload && !r.expertOffload && atDepth(r,4096)));
+  const files=grouped(resident,caseKey);
+  const groups={dense:[],moe:[]};
+  for (const cards of files.values()) {
+    if (cards.length<2) continue;
+    const studies=new Map();
+    for (const x of cards) {
+      for (const [study,rows] of grouped(x.rows,studyOf)) {
+        if (!studies.has(study)) studies.set(study,[]);
+        studies.get(study).push({bw:HW[x.h].bw,err:Math.log(median(rows.map(r=>r.tps))/x.raw)});
+      }
+    }
+    const slopes=[];
+    for (const set of studies.values()) {
+      const pairs=[];
+      for (let i=0;i<set.length;i++) for (let j=0;j<i;j++) {
+        const span=Math.log(set[i].bw/set[j].bw);
+        if (Math.abs(span)>=Math.log(1.25)) pairs.push((set[i].err-set[j].err)/span);
+      }
+      if (pairs.length) slopes.push(median(pairs));
+    }
+    if (slopes.length) groups[MODELS[cards[0].m].moe?'moe':'dense'].push(median(slopes));
+  }
+  // With few comparable sweeps retain the physical bandwidth response.
+  // A rate can grow more slowly than bandwidth, never faster in this step.
+  const factor=xs=>xs.length<5?0:clamp(median(xs),-.5,0);
+  return {files,slopes:{moe:factor(groups.moe),dense:factor(groups.dense)}};
+}
+// Keep the traffic model in the blend even with one matching device.
+// Weight falls with bandwidth distance and disagreement among peers.
+function fileAdjustment(p,raw,priorRate,examples,slope) {
+  const peers=examples.filter(r=>r.h!==p.h);
+  if (!peers.length) return null;
+  const distance=peers.map(r=>Math.log(HW[p.h].bw/HW[r.h].bw));
+  const errors=peers.map((r,i)=>r.err+slope*distance[i]);
+  const center=median(errors);
+  const disagreement=median(errors.map(e=>Math.abs(e-center)));
+  const prior=2*(1+median(distance.map(Math.abs))+2*disagreement);
+  const share=peers.length/(peers.length+prior);
+  const projected=raw*Math.exp(center);
+  return {priorRate,projected,share,slope,matches:peers.map((r,i)=>({
+    h:r.h,rows:r.rows,tps:r.tps,adjusted:raw*Math.exp(errors[i])
+  }))};
+}
 // Robust multiplicative corrections. More specific groups shrink toward their
 // broader parents when there are few independent combinations. The fit uses
 // only reference rows passed to this function, including during validation.
@@ -612,6 +663,7 @@ function makeEstimator(examples, compareChips=false, matchFiles=compareChips) {
   const params = new Map([...buckets].map(([key,v])=>[key,{n:v.length,center:median(v)}]));
   const anchors = grouped(examples,tupleKey);
   const diskExamples=grouped(examples.filter(x=>x.place==='ssd'),caseKey);
+  const gpuPeers=gpuFileModel(examples);
   // A chip with many published quantizations should not determine the
   // adjustment for the entire family. Count each resident chip once.
   const chipPeers = new Map();
@@ -703,34 +755,28 @@ function makeEstimator(examples, compareChips=false, matchFiles=compareChips) {
     // effective weight and KV bytes per second than the memory interface.
     const roof = baseline.bw/(baseline.active+baseline.cache);
     const priorRate = Math.min(roof,baseline.rate*factor);
-    let tps=priorRate, macTransfer=null;
-    // Transfer only an identical engine and quant. Each other chip contributes
-    // once. Mac speeds typically grow more slowly than bandwidth. Scale the
-    // physical model's log correction to use a 2/3 bandwidth exponent here.
-    if (!anchor && p.place==='fit' && p.t==='mac' && macFiles.has(caseKey(p))) {
-      const matches=macFiles.get(caseKey(p)).filter(x=>x.h!==p.h);
-      if (matches.length) {
-        const distance=matches.map(r=>Math.log(HW[p.h].bw/r.bw));
-        const errors=matches.map((r,i)=>r.err-distance[i]/3);
-        const center=median(errors);
-        const disagreement=median(errors.map(e=>Math.abs(e-center)));
-        const prior=2*(1+median(distance.map(Math.abs))+2*disagreement);
-        const share=matches.length/(matches.length+prior);
-        const projected=baseline.rate*Math.exp(center);
-        tps=Math.min(roof,priorRate*Math.exp(share*Math.log(projected/priorRate)));
-        macTransfer={priorRate,projected,share,matches:matches.map((r,i)=>({
-          ...r,adjusted:baseline.rate*Math.exp(errors[i])
-        }))};
-      }
+    // Transfer only the identical engine, model and quant. Mac speeds
+    // typically scale with bandwidth to the 2/3 power. For GPUs the slope
+    // is the measured correction to the physical traffic model above.
+    let macTransfer=null, gpuTransfer=null;
+    if (!anchor && p.place==='fit') {
+      const key=caseKey(p);
+      if (p.t==='mac' && macFiles.has(key))
+        macTransfer=fileAdjustment(p,baseline.rate,priorRate,macFiles.get(key),-1/3);
+      if (p.t==='gpu' && !MOBILE_GPUS.includes(p.h) && p.depth===4096 && !p.tuned && gpuPeers.files.has(key))
+        gpuTransfer=fileAdjustment(p,baseline.rate,priorRate,gpuPeers.files.get(key),
+          gpuPeers.slopes[MODELS[p.m].moe?'moe':'dense']);
     }
+    const transfer=macTransfer || gpuTransfer;
+    const tps=transfer ? Math.min(roof,priorRate*Math.exp(transfer.share*Math.log(transfer.projected/priorRate))) : priorRate;
     const uncertainty = p.place==='ssd' ? 5 : p.place==='ram' ? 3.5 :
       p.t==='cpu' || level<3 ? 2 : level<4 || count<3 ? 1.65 : 1.4;
     const spread = uncertainty*(p.depth>4096?1.3:1)*(p.conditional?1.25:1);
     // If the physical and cross-chip predictions disagree, show their
     // separation in the interval instead of hiding a large discrepancy.
-    const rates=macTransfer ? [priorRate,macTransfer.projected] : [];
+    const rates=transfer ? [priorRate,transfer.projected] : [];
     return {tps,lo:Math.min(tps/spread,...rates),hi:Math.min(roof,Math.max(tps*spread,...rates)),level,count,
-      baseline:baseline.rate,anchor,roof,macTransfer};
+      baseline:baseline.rate,anchor,roof,macTransfer,gpuTransfer};
   }
   return estimate;
 }
@@ -929,7 +975,7 @@ function comparisonAllocation(t,h,m,f,e,extra=0) {
   // Keep one fixed reference for predictions. If a real split needs more
   // host space, show its larger budget instead of hiding the measurement.
   const allocate=r=>allocation(t,h,m,f,e,r,4096,extra);
-  let p=allocate(referenceRam(t,h));
+  let p=allocate(f==='kmx40' ? 192 : referenceRam(t,h));
   if (t==='mac' && p.why==='size' && p.need<=p.ram-4 &&
       byTuple.get(tupleKey(p))?.some(r=>r.listing && usableTiming(r))) {
     p={...p,place:'fit',conditional:true,referenceLimit:p.fast,fast:p.need,available:p.need,

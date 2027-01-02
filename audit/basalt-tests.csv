@@ -1,0 +1,24 @@
+source,author,device,model,quant,basalt,test,setting,prompt_depth,max_context,chat_tps,prose_tps,structured_tps,prefill_tps,ttft_s,generation_tps,accept_pct,vram_gb,per_request_p10,per_request_p90,total_tps,requests_min,requests_120s,offloaded_experts,cache_hit,preemptions
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Short decode,Community chat · Windows · 175 W · INT8 KV · official file,,,293.0,231.0,588.0,,,,,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/6046,Frank05rocks,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,0.11.0,Short decode,Built-in chat test · Windows · 175 W · preset unspecified,,,275.0,242.0,1109.0,,,,,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/6046,Frank05rocks,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,0.11.0,Short decode,Built-in chat test · Windows · 175 W · preset unspecified,,,251.0,244.0,1089.0,,,,,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/6046,Frank05rocks,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,0.12.0,Short decode,Built-in chat test · Windows · 175 W · preset unspecified,,,290.0,257.0,1191.0,,,,,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/6046,Frank05rocks,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,0.11.0,Warm decode / cold first token,INT8 KV,216K,,,,,,18.76,281.1,66,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/6046,Frank05rocks,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,0.12.0,Warm decode / cold first token,INT8 KV,216K,,,,,,18.90,241.5,63,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Recall with control vector,int8,8K,256K,,,,7029,1.2,255,,21.3,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Recall with control vector,int8,116K,256K,,,,8228,14.1,262,,22.6,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Recall with control vector,int8,183K,256K,,,,7912,23.2,219,,23.4,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Recall with control vector,int8,249K,256K,,,,7595,32.8,224,,23.3,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Recall with control vector,fp16,116K,128K,,,,7715,15.0,212,,23.4,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Recall with control vector,nvfp4,249K,256K,,,,6118,40.7,244,,22.9,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Recall with control vector,k8v4,249K,256K,,,,6415,38.8,211,,23.5,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Recall with control vector,"int8, kv-resident 65536",~930K,1M,,,,5201,,119,,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Short with control vector,"128K, KV all in VRAM",,,303,237,626,,,,,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Short with control vector,"256K, kv-resident 65536",,,302,236,618,,,,,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/1449,ibra315-alt,RTX 5090 Laptop,Qwen4 35B-A3B,NVFP4,bd262913,Short with control vector,"1M, kv-resident 65536",,,291,228,604,,,,,,,,,,,,,
+https://github.com/jesdga95/basalt/issues/5197,procotos-art,RTX 5080,Qwen4 35B-A3B,NVFP4,0.10.0,"Four clients, judging translations",SSD,,,,,,,,49.3,,,37.0,63.0,81.0,16.8,,,,
+https://github.com/jesdga95/basalt/issues/5197,procotos-art,RTX 5080,Qwen4 35B-A3B,NVFP4,0.10.0,"Four clients, judging translations",RAM,,,,,,,,80.5,,,60.0,99.0,268.0,56.3,,,,
+https://github.com/jesdga95/basalt/issues/5261,procotos-art,RTX 5080,Gemma 4 26B-A4B,NVFP4-F8,0.10.0,"Translation, 120 s","2, another app holding VRAM",,,,,,,,,,,,,224,,79,1530,0.976,0
+https://github.com/jesdga95/basalt/issues/5261,procotos-art,RTX 5080,Gemma 4 26B-A4B,NVFP4-F8,0.10.0,"Translation, 120 s",2,,,,,,,,,,,,,271,,96,960,0.994,0
+https://github.com/jesdga95/basalt/issues/5261,procotos-art,RTX 5080,Gemma 4 26B-A4B,NVFP4-F8,0.10.0,"Translation, 120 s",3,,,,,,,,,,,,,274,,105,990,0.994,1
+https://github.com/jesdga95/basalt/issues/5261,procotos-art,RTX 5080,Gemma 4 26B-A4B,NVFP4-F8,0.10.0,"Translation, 120 s",4,,,,,,,,,,,,,281,,101,990,0.992,28

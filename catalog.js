@@ -358,6 +358,7 @@ const FORMATS = {
   "klxiq1s": ["KLX-IQ1_S",1,"GGUF"],
   "klxstd2xxs": ["KLX-IQ2_XXS",2,"GGUF"],
   "kmx": ["QAT MXFP4",4,"Safetensors"],
+  "kmx40": ["MXFP4 · r40 compact",4,"Safetensors"],
   "libnvfp4bf16": ["NVFP4-BF16",4,"GGUF"],
   "libnvfp4q4km": ["NVFP4-Q4_K_M",4,"GGUF"],
   "libnvfp4q80": ["NVFP4-Q8_0",4,"GGUF"],
@@ -522,6 +523,9 @@ const PULSAR_DRAFT = {
 
 // Optional companions by engine/model. Role, repository, revision, path, bytes.
 const COMPANIONS = {
+  "colibri/kimi": [
+    ["DSpark","Inferact/Kimi-K3.1-Pro-DSpark","50f5a10c9385fb9a225c534dda8f7a1f5ae87110","model.safetensors",4959959810]
+  ],
   "colibri/qwen27": [
     ["MTP · Q4_0","unsloth/Qwen3.8-27B-GGUF","4af51b3542f775b0a8e4b310bfb3f17e01c306c9","MTP/mtp-Qwen3.8-27B-Q4_0.gguf",1369590656]
   ],
@@ -2032,5 +2036,6 @@ const BUILDS = {
     klxiq1s: ["llama infer",592677343328,"KarLexAI/Kimi-K3.1-Pro-GGUF","KLX-IQ1_S/Kimi-K3.1-Pro-KLX-IQ1_S-00001-of-00014.gguf",{"count":14}],
     klxstd2xxs: ["llama infer",709876827040,"KarLexAI/Kimi-K3.1-Pro-GGUF","KLX-IQ2_XXS/Kimi-K3.1-Pro-KLX-IQ2_XXS-00001-of-00017.gguf",{"count":17}],
     kmx: ["colibri vllm",1561293160568,"moonshotai/Kimi-K3.1-Pro","",{"count":96}],
+    kmx40: ["colibri",1561293160568,"moonshotai/Kimi-K3.1-Pro","",{"count":96,"patch":"CyberRSR r40 on Windows x64. Needs a split checkpoint and three compact expert banks on separate SSDs."}],
   },
 };

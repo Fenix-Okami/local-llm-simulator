@@ -16,9 +16,18 @@ function simpleMatrix(devices) {
     assert(!run.peak && !run.laptop && (!run.limitGiB || run.limitGiB>=HW[run.h]?.use) && run.work!=='structured',run.src);
     eligible.add(tupleKey(run));
     if (!communityPreset(run)) continue;
-    assert(BLACKWELL.includes(run.h) && run.e==='basalt' && run.prose>0 && run.hostGiB>0,run.src);
+    assert(BLACKWELL.includes(run.h) && run.e==='basalt' && run.prose>0,run.src);
     assert.equal(run.draft,run.m!=='glm',run.src);
     assert([run.structured,run.pp16,run.pp64,run.weighted].every(v=>Number.isFinite(v) && v>0),run.src);
+    if (run.basaltTest) {
+      // Issue 1449 specifies installed RAM. The later archive submission
+      // from this laptop used modified weights, so it must stay separate.
+      assert.equal(SRC[run.src][1],'https://github.com/jesdga95/basalt/issues/1449');
+      assert(run.ram===64 && !run.community && !run.hostGiB && !run.id);
+      assert(!BASALT_RUNS.some(row=>row[1]==='69c2b061375e'));
+      continue;
+    }
+    assert(run.hostGiB>0,run.src);
     if (!run.community) {
       assert(SRC[run.src][1].endsWith('/benchmarks/'+run.id+'.json') && run.packRef,run.src);
       assert(!BASALT_RUNS.some(row=>row[1]===run.id),'Duplicate public benchmark '+run.id);
@@ -204,7 +213,9 @@ function simpleChecks(plans) {
   }
   const raw=percent(median(trials.map(r=>r.raw))), inside=trials.filter(r=>r.hit).length;
   console.log('Simple estimates',metrics,{raw,inside,skipped});
-  return {metrics,raw,inside,skipped,transfer:transferChecks(trials),community:checkContributors(),projection:checkDraftProjection(plans),
+  const cards=trials.filter(r=>r.predicted.gpuTransfer).map(r=>({...r,hidden:'Combination'}));
+  const transfer=transferChecks(trials,cards), gpuFiles=checkGpuFiles(cards);
+  return {metrics,raw,inside,skipped,transfer,gpuFiles,community:checkContributors(),projection:checkDraftProjection(plans),
     apple:checkMacFamilies(trials),macFiles:checkMacFiles(trials),repeat:checkStudyRanks(plans),
     ranking:checkSimpleRanks(plans,trials)};
 }
@@ -290,7 +301,7 @@ function checkMacFamilies(trials) {
 // Keep exactly the same base tests and 4K assumptions in each experiment.
 // If a calibration row pooled contributors, remove it in full when even one
 // of them supplied the hidden observation.
-function transferChecks(trials) {
+function transferChecks(trials,cards) {
   const table=[['Hidden','Device','Model','Engine','Quant','Build ID','Test study groups','Calibration cases',
     'Reported tok/s','Estimate tok/s','Low','High','Absolute % error','Inside range','Reports CSV rows','Open setup']];
   const metrics=[];
@@ -318,6 +329,7 @@ function transferChecks(trials) {
       const {estimate,n}=fits.get(id);
       const y=estimate(blindTarget(predicted));
       assert(!y.anchor && y.tps>0 && Number.isFinite(y.tps));
+      if (y.gpuTransfer) cards.push({p,predicted:y,hidden:label});
       const error=absoluteError(y.tps,plain.tps);
       errors.push(error);
       table.push([label,name(h),MODELS[m].n,ENG[e].n,F[f].n,m+'/'+f,[...studies].sort().join(' '),n,
@@ -332,6 +344,45 @@ function transferChecks(trials) {
   artifact('audit/transfer.csv',csv(table));
   console.log('Transfer to hidden hardware and sources',metrics);
   return metrics;
+}
+
+// Compare both rates from the same blind fit. Only include cases where
+// another card is still available after removing the requested evidence.
+function checkGpuFiles(cards) {
+  const table=[['Hidden','Device','Model','Engine','Build ID','Reported tok/s','Without same-file adjustment',
+    'Other cards adjusted tok/s','Other cards weight','Bandwidth correction exponent','Estimate tok/s',
+    'Prior error %','Adjusted error %','Other cards','Reference reports CSV rows','Held-out reports CSV rows',
+    'Inside range','Open setup']];
+  const summary=[];
+  for (const [label,tests] of grouped(cards,r=>r.hidden)) {
+    const before=[],after=[],desktop=[];
+    let hits=0;
+    for (const {p,predicted:y} of tests) {
+      const {matches,share,slope,projected,priorRate}=y.gpuTransfer;
+      const sources=matches.flatMap(x=>x.rows), studies=new Set(p.plain.rows.map(studyOf));
+      const separate=label==='Study and combination' || label==='Hardware and study';
+      assert(p.t==='gpu' && !MOBILE_GPUS.includes(p.h) && matches.length && new Set(matches.map(r=>r.h)).size===matches.length);
+      assert(sources.every(r=>r.h!==p.h && !MOBILE_GPUS.includes(r.h) && caseKey(r)===caseKey(p) &&
+        !r.draft && !r.onlyRange && !r.reason && !r.offload && !r.expertOffload &&
+        atDepth(r,4096) && !p.plain.rows.includes(r) && !(separate && studies.has(studyOf(r)))),tupleKey(p));
+      assert(share>0 && share<1 && slope>=-.5 && slope<=0);
+      assert(Math.abs(Math.exp(median(matches.map(x=>Math.log(x.adjusted))))-projected)<1e-6);
+      assert(Math.abs(Math.min(y.roof,priorRate**(1-share)*projected**share)-y.tps)<1e-6);
+      const actual=p.plain.tps, a=absoluteError(priorRate,actual), b=absoluteError(y.tps,actual);
+      const inside=y.lo<=actual && actual<=y.hi;
+      if (inside) hits++;
+      before.push(a); after.push(b);
+      if (GEFORCE50.includes(p.h)) desktop.push({a,b});
+      table.push([label,name(p.h),MODELS[p.m].n,ENG[p.e].n,p.m+'/'+p.f,
+        ...[actual,priorRate,projected,share,slope,y.tps,a,b].map(rounded),
+        matches.map(r=>name(r.h)).join(' / '),reportNumbers(sources),reportNumbers(p.plain.rows),inside,setupLink(p,{tab:'src'})]);
+    }
+    const metrics=xs=>[percent(median(xs)),percent(quantile(xs,.9))];
+    summary.push({label,tests:tests.length,hits,before:metrics(before),after:metrics(after),
+      desktop50:{tests:desktop.length,before:metrics(desktop.map(x=>x.a)),after:metrics(desktop.map(x=>x.b))}});
+  }
+  artifact('audit/gpu-builds.csv',csv(table));
+  return summary;
 }
 
 // Compare two measured options on independent reports. Remove *both*

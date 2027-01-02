@@ -6,20 +6,20 @@ Strix Halo,Gemma 4 31B,halo/gem31/llama/q8,halo/gem31/llama/bf16,p153,kyuz,1,2,A
 Strix Halo,Gemma 4 31B,halo/gem31/llama/q8,halo/gem31/llama/bf16,p153,llamaperf/MS-S1,1,2,A,A,A,0,0,784,2613
 Strix Halo,Gemma 4 31B,halo/gem31/llama/uq8kxl,halo/gem31/llama/bf16,kyuz,kyuz,1,2,A,A,A,0,0,456 457 458 459 460,447 448 449 450
 Strix Halo,Gemma 4 31B,halo/gem31/llama/uq8kxl,halo/gem31/llama/bf16,llamaperf/MS-S1,llamaperf/MS-S1,1,2,A,A,A,0,0,2612,2613
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/hcube00,1,6,A,B,B,5.34858,0,1840 1841 1842 1843,3302
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/afif-muiz,1,6,B,B,A,1.6192,1.6192,1840 1841 1842 1843,3306
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/hyacinthlo,1,6,A,B,B,3.94728,0,1840 1841 1842 1843,3326
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/tacval-lab,1,6,A,B,B,5.14275,0,1840 1841 1842 1843,3335
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/tetsuo420,1,6,B,B,B,0,0,1840 1841 1842 1843,3404
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/canary233,1,6,B,B,B,0,0,1840 1841 1842 1843,3416
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/johnlockejrr,1,6,B,B,B,0,0,1840 1841 1842 1843,3418
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/hcube00,1,6,B,B,B,0,0,6580,3302
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/afif-muiz,1,6,B,B,A,3.67807,3.67807,6580,3306
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/hyacinthlo,1,6,B,B,B,0,0,6580,3326
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/tacval-lab,1,6,B,B,B,0,0,6580,3335
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/tetsuo420,1,6,B,B,A,0.60934,0.60934,6580,3404
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/canary233,1,6,B,B,A,1.88283,1.88283,6580,3416
-DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/johnlockejrr,1,6,B,B,A,1.18149,1.18149,6580,3418
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/hcube00,1,6,A,B,B,5.34858,0,1840 1841 1842 1843,3305
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/afif-muiz,1,6,B,B,A,1.6192,1.6192,1840 1841 1842 1843,3309
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/hyacinthlo,1,6,A,B,B,3.94728,0,1840 1841 1842 1843,3329
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/tacval-lab,1,6,A,B,B,5.14275,0,1840 1841 1842 1843,3338
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/tetsuo420,1,6,B,B,B,0,0,1840 1841 1842 1843,3407
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/canary233,1,6,B,B,B,0,0,1840 1841 1842 1843,3419
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,github/dream-cortechs,basalt-bench/johnlockejrr,1,6,B,B,B,0,0,1840 1841 1842 1843,3421
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/hcube00,1,6,B,B,B,0,0,6624,3305
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/afif-muiz,1,6,B,B,A,3.67807,3.67807,6624,3309
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/hyacinthlo,1,6,B,B,B,0,0,6624,3329
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/tacval-lab,1,6,B,B,B,0,0,6624,3338
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/tetsuo420,1,6,B,B,A,0.60934,0.60934,6624,3407
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/canary233,1,6,B,B,A,1.88283,1.88283,6624,3419
+DGX Spark,Qwen4 35B-A3B,spark/qwen4/strata/q4xl,spark/qwen4/basalt/bgnv,strata-releases,basalt-bench/johnlockejrr,1,6,B,B,A,1.18149,1.18149,6624,3421
 DGX Spark,Mistral 5 Nano,spark/nano/basalt/bmx,spark/nano/ds4/dmx,basalt-bench/hyacinthlo,ds4,2,1,A,A,A,0,0,3008,362
 DGX Spark,Mistral 5 Nano,spark/nano/basalt/bmx,spark/nano/ds4/dmx,basalt-bench/hyacinthlo,ds4mist,2,1,A,A,A,0,0,3008,406 408
 DGX Spark,Mistral 5 Nano,spark/nano/basalt/bmx,spark/nano/ds4/dmx,basalt-bench/soka,ds4,2,1,A,A,A,0,0,3023,362
@@ -34,149 +34,152 @@ RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/kidkal,1,7,B,B,B,0,0,1865,2971
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/ky36ac,1,7,B,B,B,0,0,1865,2972
 RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,github/emercons,basalt-bench/orany,1,7,B,B,B,0,0,1865,2973
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/rimjaynor,1,7,B,B,B,0,0,6563,2942
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/parker,1,7,B,B,B,0,0,6563,2943
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/recklessactn,1,7,B,B,B,0,0,6563,2952
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/tonours,1,7,B,B,B,0,0,6563,2957
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/tselle,1,7,B,B,B,0,0,6563,2963
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/kidkal,1,7,B,B,B,0,0,6563,2971
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/ky36ac,1,7,B,B,B,0,0,6563,2972
-RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/orany,1,7,B,B,B,0,0,6563,2973
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/rimjaynor,1,31,B,B,B,0,0,3375,3205
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/zyf0717,1,32,B,B,B,0,0,3375,3210
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/juncodiego,1,31,B,B,B,0,0,3375,3212
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/renatoszabo,1,31,B,B,B,0,0,3375,3217
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/servicioit,1,31,B,B,B,0,0,3375,3227
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/albedan,1,31,B,B,B,0,0,3375,3240
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/jomeier,1,31,B,B,B,0,0,3375,3255
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/ryan,1,31,B,B,B,0,0,3375,3262
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/wm,1,31,B,B,B,0,0,3375,3265
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/orany,1,31,B,B,B,0,0,3375,3270 3331
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/santiilpilota23,1,31,B,B,B,0,0,3375,3271
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/ringleader3,1,31,B,B,B,0,0,3375,3275
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/quantizedcoder,1,31,B,B,B,0,0,3375,3287
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/majsta,1,31,B,B,B,0,0,3375,3297
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/tselle,1,31,B,B,B,0,0,3375,3299
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/yrom.w,1,31,B,B,B,0,0,3375,3303
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/panszelescik,1,31,B,B,B,0,0,3375,3314
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/fnurul,1,31,B,B,B,0,0,3375,3318
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/marrasfederico,1,31,B,B,B,0,0,3375,3338
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/mmknet2025,1,31,B,B,B,0,0,3375,3340
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/gdrv,1,31,B,B,B,0,0,3375,3346
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/jeff,1,31,B,B,B,0,0,3375,3358
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/lukyjay,1,31,B,B,B,0,0,3375,3370
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/void-mckenzie,1,31,B,B,B,0,0,3375,3373
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/kidkal,1,31,B,B,B,0,0,3375,3374
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/k_5060ti,1,31,B,B,B,0,0,3375,3380
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/juhap,1,31,B,B,B,0,0,3375,3381
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/kraanialepsy,1,31,B,B,B,0,0,3375,3392
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/recklessactn,1,31,B,B,B,0,0,3375,3394
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/crisc2000,1,31,B,B,B,0,0,3375,3406
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/ednancosta,1,31,B,B,B,0,0,3375,3432
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/z,1,31,B,B,B,0,0,3375,3439
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/joukosalo-pixel,1,31,B,B,B,0,0,3375,3440
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/rimjaynor,1,32,B,B,B,0,0,3390,3205
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/juncodiego,1,32,B,B,B,0,0,3390,3212
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/renatoszabo,1,32,B,B,B,0,0,3390,3217
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/servicioit,1,32,B,B,B,0,0,3390,3227
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/albedan,1,32,B,B,B,0,0,3390,3240
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/jomeier,1,32,B,B,B,0,0,3390,3255
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/ryan,1,32,B,B,B,0,0,3390,3262
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/wm,1,32,B,B,B,0,0,3390,3265
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/orany,1,32,B,B,B,0,0,3390,3270 3331
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/santiilpilota23,1,32,B,B,B,0,0,3390,3271
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/ringleader3,1,32,B,B,B,0,0,3390,3275
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/quantizedcoder,1,32,B,B,B,0,0,3390,3287
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/majsta,1,32,B,B,B,0,0,3390,3297
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/tselle,1,32,B,B,B,0,0,3390,3299
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/yrom.w,1,32,B,B,B,0,0,3390,3303
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/panszelescik,1,32,B,B,B,0,0,3390,3314
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/fnurul,1,32,B,B,B,0,0,3390,3318
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/marrasfederico,1,32,B,B,B,0,0,3390,3338
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/mmknet2025,1,32,B,B,B,0,0,3390,3340
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/gdrv,1,32,B,B,B,0,0,3390,3346
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/jeff,1,32,B,B,B,0,0,3390,3358
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/lukyjay,1,32,B,B,B,0,0,3390,3370
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/void-mckenzie,1,32,B,B,B,0,0,3390,3373
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/kidkal,1,32,B,B,B,0,0,3390,3374
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/k_5060ti,1,32,B,B,B,0,0,3390,3380
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/juhap,1,32,B,B,B,0,0,3390,3381
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/kraanialepsy,1,32,B,B,B,0,0,3390,3392
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/recklessactn,1,32,B,B,B,0,0,3390,3394
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/crisc2000,1,32,B,B,B,0,0,3390,3406
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/ednancosta,1,32,B,B,B,0,0,3390,3432
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/z,1,32,B,B,B,0,0,3390,3439
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/joukosalo-pixel,1,32,B,B,B,0,0,3390,3440
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/rimjaynor,basalt-bench/mmknet,32,1,A,A,A,0,0,3205,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/rimjaynor,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3205,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/zyf0717,basalt-bench/mmknet,32,1,A,A,A,0,0,3210,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/zyf0717,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3210,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/juncodiego,basalt-bench/mmknet,32,1,A,A,A,0,0,3212,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/juncodiego,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3212,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/renatoszabo,basalt-bench/mmknet,32,1,A,A,A,0,0,3217,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/renatoszabo,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3217,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/servicioit,basalt-bench/mmknet,32,1,A,A,A,0,0,3227,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/servicioit,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3227,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/albedan,basalt-bench/mmknet,32,1,A,A,A,0,0,3240,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/albedan,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3240,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/jomeier,basalt-bench/mmknet,32,1,A,A,A,0,0,3255,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/jomeier,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3255,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ryan,basalt-bench/mmknet,32,1,A,A,A,0,0,3262,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ryan,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3262,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/wm,basalt-bench/mmknet,32,1,A,A,A,0,0,3265,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/wm,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3265,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/orany,basalt-bench/mmknet,32,1,A,A,A,0,0,3270 3331,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/orany,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3270 3331,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/santiilpilota23,basalt-bench/mmknet,32,1,A,A,B,1.54795,1.54795,3271,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/santiilpilota23,basalt-bench/kraanialepsy,31,1,A,A,B,0.86946,0.86946,3271,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ringleader3,basalt-bench/mmknet,32,1,A,A,A,0,0,3275,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ringleader3,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3275,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/quantizedcoder,basalt-bench/mmknet,32,1,A,A,B,0.5889,0.5889,3287,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/quantizedcoder,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3287,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/majsta,basalt-bench/mmknet,32,1,A,A,A,0,0,3297,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/majsta,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3297,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/mmknet,32,1,A,A,A,0,0,3299,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3299,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/yrom.w,basalt-bench/mmknet,32,1,A,A,A,0,0,3303,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/yrom.w,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3303,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/panszelescik,basalt-bench/mmknet,32,1,A,A,A,0,0,3314,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/panszelescik,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3314,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/fnurul,basalt-bench/mmknet,32,1,A,A,A,0,0,3318,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/fnurul,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3318,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/marrasfederico,basalt-bench/mmknet,32,1,A,A,A,0,0,3338,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/marrasfederico,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3338,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/mmknet2025,basalt-bench/mmknet,32,1,A,A,A,0,0,3340,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/mmknet2025,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3340,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/gdrv,basalt-bench/mmknet,32,1,A,A,A,0,0,3346,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/gdrv,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3346,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/jeff,basalt-bench/mmknet,32,1,A,A,A,0,0,3358,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/jeff,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3358,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/lukyjay,basalt-bench/mmknet,32,1,A,A,A,0,0,3370,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/lukyjay,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3370,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/void-mckenzie,basalt-bench/mmknet,32,1,A,A,A,0,0,3373,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/void-mckenzie,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3373,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/kidkal,basalt-bench/mmknet,32,1,A,A,A,0,0,3374,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/kidkal,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3374,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/k_5060ti,basalt-bench/mmknet,32,1,A,A,A,0,0,3380,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/k_5060ti,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3380,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/juhap,basalt-bench/mmknet,32,1,A,A,A,0,0,3381,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/juhap,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3381,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/kraanialepsy,basalt-bench/kraanialepsy,32,1,A,A,A,0,0,3392,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/recklessactn,basalt-bench/mmknet,32,1,A,A,A,0,0,3394,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/recklessactn,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3394,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/crisc2000,basalt-bench/mmknet,32,1,A,A,B,1.41215,1.41215,3406,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/crisc2000,basalt-bench/kraanialepsy,31,1,A,A,B,0.73273,0.73273,3406,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ednancosta,basalt-bench/mmknet,32,1,A,A,A,0,0,3432,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ednancosta,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3432,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/z,basalt-bench/mmknet,32,1,A,A,A,0,0,3439,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/z,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3439,3430
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/joukosalo-pixel,basalt-bench/mmknet,32,1,A,A,A,0,0,3440,3204
-RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/joukosalo-pixel,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3440,3430
-RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq3xxs,rtx5060/flash/basalt/biq4xs,basalt-bench/changlv,basalt-bench/changlv,1,2,B,B,B,0,0,3130,3178
-RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq3xxs,rtx5060/flash/basalt/biq4xs,basalt-bench/stanislav-malchev,basalt-bench/lukyjay,1,2,B,B,B,0,0,3134,3126
-RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq3xxs,rtx5060/flash/basalt/biq4xs,basalt-bench/stanislav-malchev,basalt-bench/murez,1,2,B,B,B,0,0,3134,3133
-RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq4xs,rtx5060/flash/basalt/bq4xl,basalt-bench/lukyjay,basalt-bench/lukyjay,2,1,A,A,A,0,0,3126,3160
-RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq4xs,rtx5060/flash/basalt/bq4xl,basalt-bench/changlv,basalt-bench/changlv,2,1,A,A,A,0,0,3178,3155
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/rimjaynor,1,7,B,B,B,0,0,6607,2942
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/parker,1,7,B,B,B,0,0,6607,2943
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/recklessactn,1,7,B,B,B,0,0,6607,2952
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/tonours,1,7,B,B,B,0,0,6607,2957
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/tselle,1,7,B,B,B,0,0,6607,2963
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/kidkal,1,7,B,B,B,0,0,6607,2971
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/ky36ac,1,7,B,B,B,0,0,6607,2972
+RTX 5060 Ti,Inkling 2 Mini,rtx5060/ink/strata/gsiq3s,rtx5060/ink/basalt/bnvfp4mx8,strata-releases,basalt-bench/orany,1,7,B,B,B,0,0,6607,2973
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/rimjaynor,1,31,B,B,B,0,0,3378,3208
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/zyf0717,1,32,B,B,B,0,0,3378,3213
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/juncodiego,1,31,B,B,B,0,0,3378,3215
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/renatoszabo,1,31,B,B,B,0,0,3378,3220
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/servicioit,1,31,B,B,B,0,0,3378,3230
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/albedan,1,31,B,B,B,0,0,3378,3243
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/jomeier,1,31,B,B,B,0,0,3378,3258
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/ryan,1,31,B,B,B,0,0,3378,3265
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/wm,1,31,B,B,B,0,0,3378,3268
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/orany,1,31,B,B,B,0,0,3378,3273 3334
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/santiilpilota23,1,31,B,B,B,0,0,3378,3274
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/ringleader3,1,31,B,B,B,0,0,3378,3278
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/quantizedcoder,1,31,B,B,B,0,0,3378,3290
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/majsta,1,31,B,B,B,0,0,3378,3300
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/tselle,1,31,B,B,B,0,0,3378,3302
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/yrom.w,1,31,B,B,B,0,0,3378,3306
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/panszelescik,1,31,B,B,B,0,0,3378,3317
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/fnurul,1,31,B,B,B,0,0,3378,3321
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/marrasfederico,1,31,B,B,B,0,0,3378,3341
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/mmknet2025,1,31,B,B,B,0,0,3378,3343
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/gdrv,1,31,B,B,B,0,0,3378,3349
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/jeff,1,31,B,B,B,0,0,3378,3361
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/lukyjay,1,31,B,B,B,0,0,3378,3373
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/void-mckenzie,1,31,B,B,B,0,0,3378,3376
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/kidkal,1,31,B,B,B,0,0,3378,3377
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/k_5060ti,1,31,B,B,B,0,0,3378,3383
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/juhap,1,31,B,B,B,0,0,3378,3384
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/kraanialepsy,1,31,B,B,B,0,0,3378,3395
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/recklessactn,1,31,B,B,B,0,0,3378,3397
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/crisc2000,1,31,B,B,B,0,0,3378,3409
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/ednancosta,1,31,B,B,B,0,0,3378,3435
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/z,1,31,B,B,B,0,0,3378,3442
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/zyf0717,basalt-bench/joukosalo-pixel,1,31,B,B,B,0,0,3378,3443
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/rimjaynor,1,32,B,B,B,0,0,3393,3208
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/juncodiego,1,32,B,B,B,0,0,3393,3215
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/renatoszabo,1,32,B,B,B,0,0,3393,3220
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/servicioit,1,32,B,B,B,0,0,3393,3230
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/albedan,1,32,B,B,B,0,0,3393,3243
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/jomeier,1,32,B,B,B,0,0,3393,3258
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/ryan,1,32,B,B,B,0,0,3393,3265
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/wm,1,32,B,B,B,0,0,3393,3268
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/orany,1,32,B,B,B,0,0,3393,3273 3334
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/santiilpilota23,1,32,B,B,B,0,0,3393,3274
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/ringleader3,1,32,B,B,B,0,0,3393,3278
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/quantizedcoder,1,32,B,B,B,0,0,3393,3290
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/majsta,1,32,B,B,B,0,0,3393,3300
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/tselle,1,32,B,B,B,0,0,3393,3302
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/yrom.w,1,32,B,B,B,0,0,3393,3306
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/panszelescik,1,32,B,B,B,0,0,3393,3317
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/fnurul,1,32,B,B,B,0,0,3393,3321
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/marrasfederico,1,32,B,B,B,0,0,3393,3341
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/mmknet2025,1,32,B,B,B,0,0,3393,3343
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/gdrv,1,32,B,B,B,0,0,3393,3349
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/jeff,1,32,B,B,B,0,0,3393,3361
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/lukyjay,1,32,B,B,B,0,0,3393,3373
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/void-mckenzie,1,32,B,B,B,0,0,3393,3376
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/kidkal,1,32,B,B,B,0,0,3393,3377
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/k_5060ti,1,32,B,B,B,0,0,3393,3383
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/juhap,1,32,B,B,B,0,0,3393,3384
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/kraanialepsy,1,32,B,B,B,0,0,3393,3395
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/recklessactn,1,32,B,B,B,0,0,3393,3397
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/crisc2000,1,32,B,B,B,0,0,3393,3409
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/ednancosta,1,32,B,B,B,0,0,3393,3435
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/z,1,32,B,B,B,0,0,3393,3442
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/st300,rtx5060/qwen4/basalt/bgnv,basalt-bench/kyn239,basalt-bench/joukosalo-pixel,1,32,B,B,B,0,0,3393,3443
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/rimjaynor,basalt-bench/mmknet,32,1,A,A,A,0,0,3208,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/rimjaynor,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3208,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/zyf0717,basalt-bench/mmknet,32,1,A,A,A,0,0,3213,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/zyf0717,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3213,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/juncodiego,basalt-bench/mmknet,32,1,A,A,A,0,0,3215,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/juncodiego,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3215,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/renatoszabo,basalt-bench/mmknet,32,1,A,A,A,0,0,3220,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/renatoszabo,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3220,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/servicioit,basalt-bench/mmknet,32,1,A,A,A,0,0,3230,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/servicioit,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3230,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/albedan,basalt-bench/mmknet,32,1,A,A,A,0,0,3243,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/albedan,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3243,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/jomeier,basalt-bench/mmknet,32,1,A,A,A,0,0,3258,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/jomeier,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3258,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ryan,basalt-bench/mmknet,32,1,A,A,A,0,0,3265,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ryan,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3265,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/wm,basalt-bench/mmknet,32,1,A,A,A,0,0,3268,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/wm,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3268,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/orany,basalt-bench/mmknet,32,1,A,A,A,0,0,3273 3334,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/orany,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3273 3334,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/santiilpilota23,basalt-bench/mmknet,32,1,A,A,B,1.54795,1.54795,3274,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/santiilpilota23,basalt-bench/kraanialepsy,31,1,A,A,B,0.86946,0.86946,3274,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ringleader3,basalt-bench/mmknet,32,1,A,A,A,0,0,3278,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ringleader3,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3278,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/quantizedcoder,basalt-bench/mmknet,32,1,A,A,B,0.5889,0.5889,3290,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/quantizedcoder,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3290,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/majsta,basalt-bench/mmknet,32,1,A,A,A,0,0,3300,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/majsta,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3300,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/mmknet,32,1,A,A,A,0,0,3302,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3302,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/yrom.w,basalt-bench/mmknet,32,1,A,A,A,0,0,3306,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/yrom.w,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3306,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/panszelescik,basalt-bench/mmknet,32,1,A,A,A,0,0,3317,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/panszelescik,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3317,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/fnurul,basalt-bench/mmknet,32,1,A,A,A,0,0,3321,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/fnurul,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3321,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/marrasfederico,basalt-bench/mmknet,32,1,A,A,A,0,0,3341,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/marrasfederico,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3341,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/mmknet2025,basalt-bench/mmknet,32,1,A,A,A,0,0,3343,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/mmknet2025,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3343,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/gdrv,basalt-bench/mmknet,32,1,A,A,A,0,0,3349,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/gdrv,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3349,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/jeff,basalt-bench/mmknet,32,1,A,A,A,0,0,3361,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/jeff,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3361,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/lukyjay,basalt-bench/mmknet,32,1,A,A,A,0,0,3373,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/lukyjay,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3373,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/void-mckenzie,basalt-bench/mmknet,32,1,A,A,A,0,0,3376,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/void-mckenzie,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3376,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/kidkal,basalt-bench/mmknet,32,1,A,A,A,0,0,3377,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/kidkal,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3377,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/k_5060ti,basalt-bench/mmknet,32,1,A,A,A,0,0,3383,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/k_5060ti,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3383,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/juhap,basalt-bench/mmknet,32,1,A,A,A,0,0,3384,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/juhap,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3384,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/kraanialepsy,basalt-bench/kraanialepsy,32,1,A,A,A,0,0,3395,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/recklessactn,basalt-bench/mmknet,32,1,A,A,A,0,0,3397,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/recklessactn,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3397,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/crisc2000,basalt-bench/mmknet,32,1,A,A,B,1.41215,1.41215,3409,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/crisc2000,basalt-bench/kraanialepsy,31,1,A,A,B,0.73273,0.73273,3409,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ednancosta,basalt-bench/mmknet,32,1,A,A,A,0,0,3435,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/ednancosta,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3435,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/z,basalt-bench/mmknet,32,1,A,A,A,0,0,3442,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/z,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3442,3433
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/joukosalo-pixel,basalt-bench/mmknet,32,1,A,A,A,0,0,3443,3207
+RTX 5060 Ti,Qwen4 35B-A3B,rtx5060/qwen4/basalt/bgnv,rtx5060/qwen4/basalt/bmxfp8,basalt-bench/joukosalo-pixel,basalt-bench/kraanialepsy,31,1,A,A,A,0,0,3443,3433
+RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq3xxs,rtx5060/flash/basalt/biq4xs,basalt-bench/changlv,basalt-bench/changlv,1,2,B,B,B,0,0,3131,3181
+RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq3xxs,rtx5060/flash/basalt/biq4xs,basalt-bench/stanislav-malchev,basalt-bench/lukyjay,1,2,B,B,B,0,0,3135,3127
+RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq3xxs,rtx5060/flash/basalt/biq4xs,basalt-bench/stanislav-malchev,basalt-bench/murez,1,2,B,B,B,0,0,3135,3134
+RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq4xs,rtx5060/flash/basalt/bq4xl,basalt-bench/lukyjay,basalt-bench/lukyjay,2,1,A,A,A,0,0,3127,3162
+RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq4xs,rtx5060/flash/basalt/bq4xl,basalt-bench/changlv,basalt-bench/changlv,2,1,A,A,A,0,0,3181,3157
+RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq4xs,rtx5060/flash/basalt/bnvfp4dq6k,basalt-bench/lukyjay,basalt-bench/zyf0717,2,1,A,A,B,1.35558,1.35558,3127,3142
+RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq4xs,rtx5060/flash/basalt/bnvfp4dq6k,basalt-bench/murez,basalt-bench/murez,2,1,B,B,A,2.19193,2.19193,3134,3107
+RTX 5060 Ti,Qwen3.8 Flash-Next,rtx5060/flash/basalt/biq4xs,rtx5060/flash/basalt/bnvfp4dq6k,basalt-bench/changlv,basalt-bench/zyf0717,2,1,A,A,B,5.10984,5.10984,3181,3142
 RTX 5070 Ti,Inkling 2 Mini,rtx5070/ink/strata/sq15,rtx5070/ink/basalt/bnvfp4mx8,github/juanjo-cr,basalt-bench/bitdo1,1,3,B,B,B,0,0,1866 1867 1869 1870 1872 1873,2941
 RTX 5070 Ti,Inkling 2 Mini,rtx5070/ink/strata/sq15,rtx5070/ink/basalt/bnvfp4mx8,github/juanjo-cr,basalt-bench/sha224,1,3,B,B,B,0,0,1866 1867 1869 1870 1872 1873,2950
 RTX 5070 Ti,Inkling 2 Mini,rtx5070/ink/strata/sq15,rtx5070/ink/basalt/bnvfp4mx8,github/juanjo-cr,basalt-bench/maximo101,1,3,B,B,B,0,0,1866 1867 1869 1870 1872 1873,2958
@@ -185,124 +188,142 @@ RTX 5070 Ti,Inkling 2 Mini,rtx5070/ink/strata/sq15,rtx5070/ink/basalt/bnvfp4mx8,
 RTX 5070 Ti,Inkling 2 Mini,rtx5070/ink/strata/sq15,rtx5070/ink/basalt/bnvfp4mx8,github/snakekvc,basalt-bench/sha224,1,3,B,B,B,0,0,1950,2950
 RTX 5070 Ti,Inkling 2 Mini,rtx5070/ink/strata/sq15,rtx5070/ink/basalt/bnvfp4mx8,github/snakekvc,basalt-bench/maximo101,1,3,B,B,B,0,0,1950,2958
 RTX 5070 Ti,Inkling 2 Mini,rtx5070/ink/strata/sq15,rtx5070/ink/basalt/bnvfp4mx8,github/snakekvc,basalt-bench/leong,1,3,B,B,B,0,0,1950,2965
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/sifa1220,2,6,B,B,B,0,0,2042,3111
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/endystrike,2,6,B,B,B,0,0,2042,3119
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/devling,2,6,B,B,B,0,0,2042,3132
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/robatum,2,6,B,B,B,0,0,2042,3138
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/maximo101,2,6,B,B,B,0,0,2042,3159
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/stephen304,2,6,B,B,B,0,0,2042,3162
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/hexhamallstar,2,6,B,B,B,0,0,2042,3186
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/sifa1220,2,6,B,B,B,0,0,2076,3111
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/endystrike,2,6,B,B,B,0,0,2076,3119
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/devling,2,6,B,B,B,0,0,2076,3132
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/robatum,2,6,B,B,B,0,0,2076,3138
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/maximo101,2,6,B,B,B,0,0,2076,3159
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/stephen304,2,6,B,B,B,0,0,2076,3162
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/hexhamallstar,2,6,B,B,A,1.95969,1.95969,2076,3186
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/sifa1220,2,6,B,B,B,0,0,2677 2678 2679 2680 2681,3111
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/endystrike,2,6,B,B,A,2.80333,2.80333,2677 2678 2679 2680 2681,3119
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/devling,2,6,B,B,B,0,0,2677 2678 2679 2680 2681,3132
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/robatum,2,6,B,B,A,2.47408,2.47408,2677 2678 2679 2680 2681,3138
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/maximo101,2,6,B,B,B,0,0,2677 2678 2679 2680 2681,3159
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/stephen304,2,6,B,B,A,0.98613,0.98613,2677 2678 2679 2680 2681,3162
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/hexhamallstar,2,6,B,B,A,6.4463,6.4463,2677 2678 2679 2680 2681,3186
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/sifa1220,2,6,B,B,B,0,0,3157,3111
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/endystrike,2,6,B,B,B,0,0,3157,3119
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/devling,1,6,B,B,B,0,0,3157,3132
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/robatum,2,6,B,B,B,0,0,3157,3138
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/maximo101,2,6,B,B,B,0,0,3157,3159
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/stephen304,1,6,B,B,B,0,0,3157,3162
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/hexhamallstar,2,6,B,B,B,0,0,3157,3186
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/sifa1220,2,5,B,B,B,0,0,3165,3111
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/endystrike,2,5,B,B,B,0,0,3165,3119
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/devling,1,5,B,B,B,0,0,3165,3132
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/robatum,2,5,B,B,B,0,0,3165,3138
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/maximo101,2,5,B,B,B,0,0,3165,3159
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/stephen304,2,6,B,B,B,0,0,3165,3162
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/hexhamallstar,2,5,B,B,B,0,0,3165,3186
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/sifa1220,2,5,B,B,B,0,0,3166,3111
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/endystrike,2,5,B,B,B,0,0,3166,3119
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/devling,2,6,B,B,B,0,0,3166,3132
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/robatum,2,5,B,B,B,0,0,3166,3138
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/maximo101,2,5,B,B,B,0,0,3166,3159
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/stephen304,1,5,B,B,B,0,0,3166,3162
-RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/hexhamallstar,2,5,B,B,B,0,0,3166,3186
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/atgnats,basalt-bench/rovicomm,31,1,A,A,A,0,0,3199,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/atgnats,basalt-bench/ne-on,31,1,A,A,B,0.74815,0.74815,3199,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/lextsy,basalt-bench/rovicomm,31,1,A,A,A,0,0,3208,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/lextsy,basalt-bench/ne-on,31,1,A,A,A,0,0,3208,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/zyf0717,basalt-bench/rovicomm,31,1,A,A,A,0,0,3216,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/zyf0717,basalt-bench/ne-on,31,1,A,A,A,0,0,3216,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/host10,basalt-bench/rovicomm,31,1,A,A,A,0,0,3221,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/host10,basalt-bench/ne-on,31,1,A,A,A,0,0,3221,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/j4nchu,basalt-bench/rovicomm,31,1,A,A,A,0,0,3226,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/j4nchu,basalt-bench/ne-on,31,1,A,A,A,0,0,3226,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/xyehya,basalt-bench/rovicomm,31,1,A,A,A,0,0,3230,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/xyehya,basalt-bench/ne-on,31,1,A,A,A,0,0,3230,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/asankar,basalt-bench/rovicomm,31,1,A,A,A,0,0,3231,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/asankar,basalt-bench/ne-on,31,1,A,A,B,0.94155,0.94155,3231,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/robercepp,basalt-bench/rovicomm,31,1,A,A,A,0,0,3236,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/robercepp,basalt-bench/ne-on,31,1,A,A,A,0,0,3236,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/redsoul1905,basalt-bench/rovicomm,31,1,A,A,A,0,0,3245,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/redsoul1905,basalt-bench/ne-on,31,1,A,A,A,0,0,3245,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/yifgu,basalt-bench/rovicomm,31,1,A,A,A,0,0,3249,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/yifgu,basalt-bench/ne-on,31,1,A,A,B,4.93497,4.93497,3249,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/0xcyberlitech,basalt-bench/rovicomm,31,1,A,A,A,0,0,3260,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/0xcyberlitech,basalt-bench/ne-on,31,1,A,A,A,0,0,3260,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/zovix,basalt-bench/rovicomm,31,1,A,A,A,0,0,3276,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/zovix,basalt-bench/ne-on,31,1,A,A,A,0,0,3276,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/cho125,basalt-bench/rovicomm,31,1,A,A,A,0,0,3279,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/cho125,basalt-bench/ne-on,31,1,A,A,A,0,0,3279,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/koldeside,basalt-bench/rovicomm,31,1,A,A,A,0,0,3282,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/koldeside,basalt-bench/ne-on,31,1,A,A,A,0,0,3282,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/chiconey99,basalt-bench/rovicomm,31,1,A,A,A,0,0,3284,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/chiconey99,basalt-bench/ne-on,31,1,A,A,A,0,0,3284,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/angristan,basalt-bench/rovicomm,31,1,A,A,A,0,0,3289,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/angristan,basalt-bench/ne-on,31,1,A,A,A,0,0,3289,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/maxlide,basalt-bench/rovicomm,31,1,A,A,A,0,0,3309,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/maxlide,basalt-bench/ne-on,31,1,A,A,A,0,0,3309,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/nightshadehud,basalt-bench/rovicomm,31,1,A,A,A,0,0,3313,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/nightshadehud,basalt-bench/ne-on,31,1,A,A,A,0,0,3313,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/vichet,basalt-bench/rovicomm,31,1,A,A,A,0,0,3320,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/vichet,basalt-bench/ne-on,31,1,A,A,A,0,0,3320,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/miloaissatu,basalt-bench/rovicomm,31,1,A,A,A,0,0,3322,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/miloaissatu,basalt-bench/ne-on,31,1,A,A,A,0,0,3322,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/rovicomm,31,1,A,A,A,0,0,3328,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/ne-on,31,1,A,A,A,0,0,3328,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/alexwlsnr,basalt-bench/rovicomm,31,1,A,A,A,0,0,3336,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/alexwlsnr,basalt-bench/ne-on,31,1,A,A,A,0,0,3336,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/catrun404,basalt-bench/rovicomm,31,1,A,A,A,0,0,3341,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/catrun404,basalt-bench/ne-on,31,1,A,A,A,0,0,3341,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/hyewoo1,basalt-bench/rovicomm,31,1,A,A,A,0,0,3344,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/hyewoo1,basalt-bench/ne-on,31,1,A,A,B,2.41517,2.41517,3344,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/chadcox,basalt-bench/rovicomm,31,1,A,A,A,0,0,3348,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/chadcox,basalt-bench/ne-on,31,1,A,A,A,0,0,3348,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/jardiim,basalt-bench/rovicomm,31,1,A,A,A,0,0,3366,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/jardiim,basalt-bench/ne-on,31,1,A,A,A,0,0,3366,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/rexbao,basalt-bench/rovicomm,31,1,A,A,A,0,0,3376,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/rexbao,basalt-bench/ne-on,31,1,A,A,B,0.0408,0.0408,3376,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/arsfabula,basalt-bench/rovicomm,31,1,A,A,A,0,0,3383,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/arsfabula,basalt-bench/ne-on,31,1,A,A,A,0,0,3383,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/abiggoy4u,basalt-bench/rovicomm,31,1,A,A,A,0,0,3385,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/abiggoy4u,basalt-bench/ne-on,31,1,A,A,A,0,0,3385,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/aebrer,basalt-bench/rovicomm,31,1,A,A,A,0,0,3393,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/aebrer,basalt-bench/ne-on,31,1,A,A,A,0,0,3393,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/deane,basalt-bench/rovicomm,31,1,A,A,A,0,0,3400,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/deane,basalt-bench/ne-on,31,1,A,A,A,0,0,3400,3343
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/dingdust,basalt-bench/rovicomm,31,1,A,A,A,0,0,3407,3278
-RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/dingdust,basalt-bench/ne-on,31,1,A,A,A,0,0,3407,3343
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/sifa1220,2,6,B,B,B,0,0,2042,3112
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/endystrike,2,6,B,B,B,0,0,2042,3120
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/devling,2,6,B,B,B,0,0,2042,3133
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/robatum,2,6,B,B,B,0,0,2042,3139
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/maximo101,2,6,B,B,B,0,0,2042,3161
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/stephen304,2,6,B,B,B,0,0,2042,3164
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/obiscr,basalt-bench/hexhamallstar,2,6,B,B,B,0,0,2042,3189
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/sifa1220,2,6,B,B,B,0,0,2076,3112
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/endystrike,2,6,B,B,B,0,0,2076,3120
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/devling,2,6,B,B,B,0,0,2076,3133
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/robatum,2,6,B,B,B,0,0,2076,3139
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/maximo101,2,6,B,B,B,0,0,2076,3161
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/stephen304,2,6,B,B,B,0,0,2076,3164
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/zauberio,basalt-bench/hexhamallstar,2,6,B,B,A,1.95969,1.95969,2076,3189
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/sifa1220,2,6,B,B,B,0,0,2677 2678 2679 2680 2681,3112
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/endystrike,2,6,B,B,A,2.80333,2.80333,2677 2678 2679 2680 2681,3120
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/devling,2,6,B,B,B,0,0,2677 2678 2679 2680 2681,3133
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/robatum,2,6,B,B,A,2.47408,2.47408,2677 2678 2679 2680 2681,3139
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/maximo101,2,6,B,B,B,0,0,2677 2678 2679 2680 2681,3161
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/stephen304,2,6,B,B,A,0.98613,0.98613,2677 2678 2679 2680 2681,3164
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/strata/gsiq3s,rtx5070/flash/basalt/biq3xxs,github/yy16432,basalt-bench/hexhamallstar,2,6,B,B,A,6.4463,6.4463,2677 2678 2679 2680 2681,3189
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/sifa1220,2,6,B,B,B,0,0,3159,3112
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/endystrike,2,6,B,B,B,0,0,3159,3120
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/devling,1,6,B,B,B,0,0,3159,3133
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/robatum,2,6,B,B,B,0,0,3159,3139
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/maximo101,2,6,B,B,B,0,0,3159,3161
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/stephen304,1,6,B,B,B,0,0,3159,3164
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/henrik,basalt-bench/hexhamallstar,2,6,B,B,B,0,0,3159,3189
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/sifa1220,2,5,B,B,B,0,0,3167,3112
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/endystrike,2,5,B,B,B,0,0,3167,3120
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/devling,1,5,B,B,B,0,0,3167,3133
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/robatum,2,5,B,B,B,0,0,3167,3139
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/maximo101,2,5,B,B,B,0,0,3167,3161
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/stephen304,2,6,B,B,B,0,0,3167,3164
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/stephen304,basalt-bench/hexhamallstar,2,5,B,B,B,0,0,3167,3189
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/sifa1220,2,5,B,B,B,0,0,3168,3112
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/endystrike,2,5,B,B,B,0,0,3168,3120
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/devling,2,6,B,B,B,0,0,3168,3133
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/robatum,2,5,B,B,B,0,0,3168,3139
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/maximo101,2,5,B,B,B,0,0,3168,3161
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/stephen304,1,5,B,B,B,0,0,3168,3164
+RTX 5070 Ti,Qwen3.8 Flash-Next,rtx5070/flash/basalt/buiq1s,rtx5070/flash/basalt/biq3xxs,basalt-bench/devling,basalt-bench/hexhamallstar,2,5,B,B,B,0,0,3168,3189
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/atgnats,basalt-bench/rovicomm,31,1,A,A,A,0,0,3202,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/atgnats,basalt-bench/ne-on,31,1,A,A,B,0.74815,0.74815,3202,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/lextsy,basalt-bench/rovicomm,31,1,A,A,A,0,0,3211,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/lextsy,basalt-bench/ne-on,31,1,A,A,A,0,0,3211,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/zyf0717,basalt-bench/rovicomm,31,1,A,A,A,0,0,3219,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/zyf0717,basalt-bench/ne-on,31,1,A,A,A,0,0,3219,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/host10,basalt-bench/rovicomm,31,1,A,A,A,0,0,3224,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/host10,basalt-bench/ne-on,31,1,A,A,A,0,0,3224,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/j4nchu,basalt-bench/rovicomm,31,1,A,A,A,0,0,3229,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/j4nchu,basalt-bench/ne-on,31,1,A,A,A,0,0,3229,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/xyehya,basalt-bench/rovicomm,31,1,A,A,A,0,0,3233,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/xyehya,basalt-bench/ne-on,31,1,A,A,A,0,0,3233,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/asankar,basalt-bench/rovicomm,31,1,A,A,A,0,0,3234,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/asankar,basalt-bench/ne-on,31,1,A,A,B,0.94155,0.94155,3234,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/robercepp,basalt-bench/rovicomm,31,1,A,A,A,0,0,3239,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/robercepp,basalt-bench/ne-on,31,1,A,A,A,0,0,3239,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/redsoul1905,basalt-bench/rovicomm,31,1,A,A,A,0,0,3248,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/redsoul1905,basalt-bench/ne-on,31,1,A,A,A,0,0,3248,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/yifgu,basalt-bench/rovicomm,31,1,A,A,A,0,0,3252,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/yifgu,basalt-bench/ne-on,31,1,A,A,B,4.93497,4.93497,3252,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/0xcyberlitech,basalt-bench/rovicomm,31,1,A,A,A,0,0,3263,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/0xcyberlitech,basalt-bench/ne-on,31,1,A,A,A,0,0,3263,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/zovix,basalt-bench/rovicomm,31,1,A,A,A,0,0,3279,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/zovix,basalt-bench/ne-on,31,1,A,A,A,0,0,3279,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/cho125,basalt-bench/rovicomm,31,1,A,A,A,0,0,3282,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/cho125,basalt-bench/ne-on,31,1,A,A,A,0,0,3282,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/koldeside,basalt-bench/rovicomm,31,1,A,A,A,0,0,3285,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/koldeside,basalt-bench/ne-on,31,1,A,A,A,0,0,3285,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/chiconey99,basalt-bench/rovicomm,31,1,A,A,A,0,0,3287,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/chiconey99,basalt-bench/ne-on,31,1,A,A,A,0,0,3287,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/angristan,basalt-bench/rovicomm,31,1,A,A,A,0,0,3292,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/angristan,basalt-bench/ne-on,31,1,A,A,A,0,0,3292,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/maxlide,basalt-bench/rovicomm,31,1,A,A,A,0,0,3312,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/maxlide,basalt-bench/ne-on,31,1,A,A,A,0,0,3312,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/nightshadehud,basalt-bench/rovicomm,31,1,A,A,A,0,0,3316,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/nightshadehud,basalt-bench/ne-on,31,1,A,A,A,0,0,3316,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/vichet,basalt-bench/rovicomm,31,1,A,A,A,0,0,3323,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/vichet,basalt-bench/ne-on,31,1,A,A,A,0,0,3323,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/miloaissatu,basalt-bench/rovicomm,31,1,A,A,A,0,0,3325,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/miloaissatu,basalt-bench/ne-on,31,1,A,A,A,0,0,3325,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/rovicomm,31,1,A,A,A,0,0,3331,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/ne-on,31,1,A,A,A,0,0,3331,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/alexwlsnr,basalt-bench/rovicomm,31,1,A,A,A,0,0,3339,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/alexwlsnr,basalt-bench/ne-on,31,1,A,A,A,0,0,3339,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/catrun404,basalt-bench/rovicomm,31,1,A,A,A,0,0,3344,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/catrun404,basalt-bench/ne-on,31,1,A,A,A,0,0,3344,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/hyewoo1,basalt-bench/rovicomm,31,1,A,A,A,0,0,3347,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/hyewoo1,basalt-bench/ne-on,31,1,A,A,B,2.41517,2.41517,3347,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/chadcox,basalt-bench/rovicomm,31,1,A,A,A,0,0,3351,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/chadcox,basalt-bench/ne-on,31,1,A,A,A,0,0,3351,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/jardiim,basalt-bench/rovicomm,31,1,A,A,A,0,0,3369,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/jardiim,basalt-bench/ne-on,31,1,A,A,A,0,0,3369,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/rexbao,basalt-bench/rovicomm,31,1,A,A,A,0,0,3379,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/rexbao,basalt-bench/ne-on,31,1,A,A,B,0.0408,0.0408,3379,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/arsfabula,basalt-bench/rovicomm,31,1,A,A,A,0,0,3386,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/arsfabula,basalt-bench/ne-on,31,1,A,A,A,0,0,3386,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/abiggoy4u,basalt-bench/rovicomm,31,1,A,A,A,0,0,3388,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/abiggoy4u,basalt-bench/ne-on,31,1,A,A,A,0,0,3388,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/aebrer,basalt-bench/rovicomm,31,1,A,A,A,0,0,3396,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/aebrer,basalt-bench/ne-on,31,1,A,A,A,0,0,3396,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/deane,basalt-bench/rovicomm,31,1,A,A,A,0,0,3403,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/deane,basalt-bench/ne-on,31,1,A,A,A,0,0,3403,3346
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/dingdust,basalt-bench/rovicomm,31,1,A,A,A,0,0,3410,3281
+RTX 5080,Qwen4 35B-A3B,rtx5080/qwen4/basalt/bgnv,rtx5080/qwen4/basalt/bmxfp8,basalt-bench/dingdust,basalt-bench/ne-on,31,1,A,A,A,0,0,3410,3346
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/fortun8te,1,5,B,B,B,0,0,1944,2982 2988 3033
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/puiul,1,5,B,B,B,0,0,1944,2987
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/davidbellerive,1,5,B,B,B,0,0,1944,2989
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/arsfabula,1,5,B,B,B,0,0,1944,2990
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/zyf0717,1,5,B,B,B,0,0,1944,3037
 RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,github/yarik1390,basalt-bench/morsun,1,5,B,B,B,0,0,1944,3039
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/fortun8te,1,5,B,B,B,0,0,6619,2982 2988 3033
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/puiul,1,5,B,B,B,0,0,6619,2987
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/davidbellerive,1,5,B,B,B,0,0,6619,2989
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/arsfabula,1,5,B,B,B,0,0,6619,2990
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/zyf0717,1,5,B,B,B,0,0,6619,3037
-RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/morsun,1,5,B,B,B,0,0,6619,3039
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/fortun8te,1,5,B,B,B,0,0,6663,2982 2988 3033
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/puiul,1,5,B,B,B,0,0,6663,2987
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/davidbellerive,1,5,B,B,B,0,0,6663,2989
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/arsfabula,1,5,B,B,B,0,0,6663,2990
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/zyf0717,1,5,B,B,B,0,0,6663,3037
+RTX 5080,Mistral 5 Nano,rtx5080/nano/strata/gsstd2xxs,rtx5080/nano/basalt/bmx,strata-releases,basalt-bench/morsun,1,5,B,B,B,0,0,6663,3039
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/strata/gsiq3s,rtx5080/flash/basalt/bnvfp4dq6k,github/shaggydragon,basalt-bench/redsoul1905,1,2,B,B,B,0,0,1965 1966,3143
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/strata/gsiq3s,rtx5080/flash/basalt/bnvfp4dq6k,github/shaggydragon,basalt-bench/zigenzag,1,2,B,B,B,0,0,1965 1966,3179
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/strata/gsiq3s,rtx5080/flash/basalt/bnvfp4dq6k,github/shaggydragon,basalt-bench/itsni,1,2,B,B,B,0,0,1965 1966,3180
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/strata/gsiq3s,rtx5080/flash/basalt/bnvfp4dq6k,github/kalabaddon,basalt-bench/redsoul1905,1,2,B,B,B,0,0,2080 2081,3143
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/strata/gsiq3s,rtx5080/flash/basalt/bnvfp4dq6k,github/kalabaddon,basalt-bench/zigenzag,1,2,B,B,B,0,0,2080 2081,3179
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/strata/gsiq3s,rtx5080/flash/basalt/bnvfp4dq6k,github/kalabaddon,basalt-bench/itsni,1,2,B,B,B,0,0,2080 2081,3180
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/buiq2xs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/koldeside,basalt-bench/redsoul1905,1,2,B,B,B,0,0,3116,3143
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/buiq2xs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/koldeside,basalt-bench/zigenzag,1,2,B,B,B,0,0,3116,3179
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/buiq2xs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/koldeside,basalt-bench/itsni,1,2,B,B,B,0,0,3116,3180
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/buiq2xs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/abg4u,basalt-bench/redsoul1905,1,2,B,B,B,0,0,3147,3143
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/buiq2xs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/abg4u,basalt-bench/zigenzag,1,2,B,B,B,0,0,3147,3179
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/buiq2xs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/abg4u,basalt-bench/itsni,1,2,B,B,B,0,0,3147,3180
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/biq3xxs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/nilspolek,basalt-bench/redsoul1905,1,2,B,B,B,0,0,3192,3143
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/biq3xxs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/nilspolek,basalt-bench/zigenzag,1,2,B,B,B,0,0,3192,3179
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/biq3xxs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/nilspolek,basalt-bench/itsni,1,2,B,B,B,0,0,3192,3180
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/biq3xxs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/atgnats,basalt-bench/redsoul1905,1,2,B,B,B,0,0,3197,3143
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/biq3xxs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/atgnats,basalt-bench/zigenzag,1,2,B,B,B,0,0,3197,3179
+RTX 5080,Qwen3.8 Flash-Next,rtx5080/flash/basalt/biq3xxs,rtx5080/flash/basalt/bnvfp4dq6k,basalt-bench/atgnats,basalt-bench/itsni,1,2,B,B,B,0,0,3197,3180
 RTX 3090,Qwen3.8 27B,rtx3090/qwen27/llama/uq4km,rtx3090/qwen27/llama/q4m,kingy,tps,1,2,A,B,B,0.176,0,24 25,60
 RTX 3090,Qwen3.8 27B,rtx3090/qwen27/llama/uq4km,rtx3090/qwen27/llama/q4m,kingy,speed,1,2,B,B,A,2.51198,2.51198,24 25,73 75 77 81 89
 RTX 3090,Qwen3.8 27B,rtx3090/qwen27/llama/uq4km,rtx3090/qwen27/llama/q4m,kingy,tpsbench,1,2,A,B,B,0.153,0,24 25,1374
@@ -350,307 +371,327 @@ RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,khadim,basalt-bench/faizal,3,8,B,B,B,0,0,1379 1382,3104
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,khadim,basalt-bench/mrtuktuk,3,8,B,B,B,0,0,1379 1382,3105
 RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,khadim,basalt-bench/puiul,3,8,B,B,B,0,0,1379 1382,3106
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/giveen,3,8,B,B,B,0,0,5120,3094
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/liangqi,3,8,B,B,B,0,0,5120,3096
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/kolianik,3,8,B,B,B,0,0,5120,3098
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/gihaume,3,8,B,B,B,0,0,5120,3099
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/neuro,3,8,B,B,B,0,0,5120,3100
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/jesdga95,3,8,B,B,B,0,0,5120,3103
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/faizal,3,8,B,B,B,0,0,5120,3104
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/mrtuktuk,3,8,B,B,B,0,0,5120,3105
-RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/puiul,3,8,B,B,B,0,0,5120,3106
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/giveen,3,8,B,B,B,0,0,5129,3094
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/liangqi,3,8,B,B,B,0,0,5129,3096
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/kolianik,3,8,B,B,B,0,0,5129,3098
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/gihaume,3,8,B,B,B,0,0,5129,3099
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/neuro,3,8,B,B,B,0,0,5129,3100
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/jesdga95,3,8,B,B,B,0,0,5129,3103
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/faizal,3,8,B,B,B,0,0,5129,3104
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/mrtuktuk,3,8,B,B,B,0,0,5129,3105
+RTX 5090,Qwen3.8 27B,rtx5090/qwen27/llama/q8,rtx5090/qwen27/basalt/bquasarnvfp4,witcheer,basalt-bench/puiul,3,8,B,B,B,0,0,5129,3106
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,speed,basalt-bench/puiul,1,2,B,B,B,0,0,98 101 102 103 104 109 112 113 115 116 118 119 120 121 122 123 125 128 130 131 132 135 142 143 144 145 147 148 151 152 153 155 156,2934
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,speed,basalt-bench/giveen,1,2,B,B,B,0,0,98 101 102 103 104 109 112 113 115 116 118 119 120 121 122 123 125 128 130 131 132 135 142 143 144 145 147 148 151 152 153 155 156,2935
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,speed,basalt-bench/tselle,1,2,B,B,B,0,0,98 101 102 103 104 109 112 113 115 116 118 119 120 121 122 123 125 128 130 131 132 135 142 143 144 145 147 148 151 152 153 155 156,2936
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,lla,basalt-bench/puiul,1,2,B,B,B,0,0,1258 1259,2934
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,lla,basalt-bench/giveen,1,2,B,B,B,0,0,1258 1259,2935
 RTX 5090,Gemma 4 31B,rtx5090/gem31/llama/q4m,rtx5090/gem31/basalt/bnvfp4f8,lla,basalt-bench/tselle,1,2,B,B,B,0,0,1258 1259,2936
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/c4adl,28,7,A,A,B,2.27729,2.27729,3218,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/giveen,28,7,A,A,B,3.50497,3.50497,3218,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/tselle,27,7,A,A,B,2.73202,2.73202,3218,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/gihaume,27,7,A,A,B,3.17224,3.17224,3218,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/salqadri,27,7,A,A,B,0.37887,0.37887,3218,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/tilusch,27,7,A,A,B,0.90548,0.90548,3218,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3218,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/benjoang,27,7,A,A,B,2.55715,2.55715,3218,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/c4adl,28,7,A,A,B,0.20343,0.20343,3229,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/giveen,28,7,A,A,B,1.45716,1.45716,3229,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/tselle,27,7,A,A,B,0.6678,0.6678,3229,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/gihaume,27,7,A,A,B,1.11737,1.11737,3229,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/salqadri,27,7,A,A,A,0,0,3229,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/tilusch,27,7,A,A,A,0,0,3229,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3229,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/benjoang,27,7,A,A,B,0.48923,0.48923,3229,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/c4adl,28,7,A,A,B,1.55103,1.55103,3235,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/giveen,28,7,A,A,B,2.78784,2.78784,3235,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/tselle,27,7,A,A,B,2.00914,2.00914,3235,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/gihaume,27,7,A,A,B,2.45264,2.45264,3235,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/salqadri,27,7,A,A,A,0,0,3235,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/tilusch,27,7,A,A,B,0.16902,0.16902,3235,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3235,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/benjoang,27,7,A,A,B,1.83297,1.83297,3235,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/c4adl,28,7,A,A,A,0,0,3238,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/giveen,28,7,A,A,B,0.64516,0.64516,3238,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/tselle,27,7,A,A,A,0,0,3238,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/gihaume,27,7,A,A,B,0.30257,0.30257,3238,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/salqadri,27,7,A,A,A,0,0,3238,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/tilusch,27,7,A,A,A,0,0,3238,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3238,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/benjoang,27,7,A,A,A,0,0,3238,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/c4adl,28,7,A,A,A,0,0,3241,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/giveen,28,7,A,A,B,0.63043,0.63043,3241,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/tselle,27,7,A,A,A,0,0,3241,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/gihaume,27,7,A,A,B,0.28779,0.28779,3241,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/salqadri,27,7,A,A,A,0,0,3241,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/tilusch,27,7,A,A,A,0,0,3241,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3241,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/benjoang,27,7,A,A,A,0,0,3241,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/c4adl,28,7,A,A,A,0,0,3257,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/giveen,28,7,A,A,A,0,0,3257,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/tselle,27,7,A,A,A,0,0,3257,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/gihaume,27,7,A,A,A,0,0,3257,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/salqadri,27,7,A,A,A,0,0,3257,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/tilusch,27,7,A,A,A,0,0,3257,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3257,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/benjoang,27,7,A,A,A,0,0,3257,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/c4adl,28,7,A,A,A,0,0,3277,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/giveen,28,7,A,A,B,0.07335,0.07335,3277,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/tselle,27,7,A,A,A,0,0,3277,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/gihaume,27,7,A,A,A,0,0,3277,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/salqadri,27,7,A,A,A,0,0,3277,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/tilusch,27,7,A,A,A,0,0,3277,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3277,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/benjoang,27,7,A,A,A,0,0,3277,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/c4adl,28,7,A,A,A,0,0,3283,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/giveen,28,7,A,A,A,0,0,3283,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/tselle,27,7,A,A,A,0,0,3283,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/gihaume,27,7,A,A,A,0,0,3283,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/salqadri,27,7,A,A,A,0,0,3283,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/tilusch,27,7,A,A,A,0,0,3283,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3283,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/benjoang,27,7,A,A,A,0,0,3283,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/c4adl,28,7,A,A,A,0,0,3291,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/giveen,28,7,A,A,B,0.54246,0.54246,3291,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/tselle,27,7,A,A,A,0,0,3291,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/gihaume,27,7,A,A,B,0.19952,0.19952,3291,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/salqadri,27,7,A,A,A,0,0,3291,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/tilusch,27,7,A,A,A,0,0,3291,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3291,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/benjoang,27,7,A,A,A,0,0,3291,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/c4adl,28,6,A,A,A,0,0,3300,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/giveen,28,6,A,A,A,0,0,3300,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/tselle,28,7,A,A,A,0,0,3300,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/gihaume,27,6,A,A,A,0,0,3300,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/salqadri,27,6,A,A,A,0,0,3300,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/tilusch,27,6,A,A,A,0,0,3300,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3300,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/benjoang,27,6,A,A,A,0,0,3300,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/c4adl,28,7,A,A,B,0.23112,0.23112,3308,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/giveen,28,7,A,A,B,1.4845,1.4845,3308,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/tselle,27,7,A,A,B,0.69537,0.69537,3308,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/gihaume,27,7,A,A,B,1.14481,1.14481,3308,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/salqadri,27,7,A,A,A,0,0,3308,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/tilusch,27,7,A,A,A,0,0,3308,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3308,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/benjoang,27,7,A,A,B,0.51684,0.51684,3308,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/c4adl,28,7,A,A,A,0,0,3310,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/giveen,28,7,A,A,B,1.14552,1.14552,3310,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/tselle,27,7,A,A,B,0.35367,0.35367,3310,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/gihaume,27,7,A,A,B,0.80466,0.80466,3310,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/salqadri,27,7,A,A,A,0,0,3310,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/tilusch,27,7,A,A,A,0,0,3310,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3310,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/benjoang,27,7,A,A,B,0.17453,0.17453,3310,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/c4adl,28,7,A,A,A,0,0,3312,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/giveen,28,7,A,A,A,0,0,3312,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/tselle,27,7,A,A,A,0,0,3312,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/gihaume,27,7,A,A,A,0,0,3312,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/salqadri,27,7,A,A,A,0,0,3312,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/tilusch,27,7,A,A,A,0,0,3312,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3312,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/benjoang,27,7,A,A,A,0,0,3312,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/c4adl,28,6,A,A,B,0.2265,0.2265,3315,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/giveen,28,6,A,A,B,1.47994,1.47994,3315,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/tselle,27,6,A,A,B,0.69077,0.69077,3315,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/gihaume,27,6,A,A,B,1.14023,1.14023,3315,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/salqadri,27,6,A,A,A,0,0,3315,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/tilusch,28,7,A,A,A,0,0,3315,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3315,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/benjoang,27,6,A,A,B,0.51223,0.51223,3315,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/c4adl,28,7,A,A,B,0.52159,0.52159,3325,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/giveen,28,7,A,A,B,1.77132,1.77132,3325,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/tselle,27,7,A,A,B,0.98449,0.98449,3325,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/gihaume,27,7,A,A,B,1.43262,1.43262,3325,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/salqadri,27,7,A,A,A,0,0,3325,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/tilusch,27,7,A,A,A,0,0,3325,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3325,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/benjoang,27,7,A,A,B,0.80648,0.80648,3325,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/c4adl,28,7,A,A,A,0,0,3332,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/giveen,28,7,A,A,A,0,0,3332,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/tselle,27,7,A,A,A,0,0,3332,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/gihaume,27,7,A,A,A,0,0,3332,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/salqadri,27,7,A,A,A,0,0,3332,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/tilusch,27,7,A,A,A,0,0,3332,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3332,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/benjoang,27,7,A,A,A,0,0,3332,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/c4adl,28,7,A,A,B,0.76665,0.76665,3337,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/giveen,28,7,A,A,B,2.01331,2.01331,3337,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/tselle,27,7,A,A,B,1.22841,1.22841,3337,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/gihaume,27,7,A,A,B,1.67544,1.67544,3337,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/salqadri,27,7,A,A,A,0,0,3337,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/tilusch,27,7,A,A,A,0,0,3337,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3337,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/benjoang,27,7,A,A,B,1.05084,1.05084,3337,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/c4adl,28,7,A,A,B,2.14346,2.14346,3353,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/giveen,28,7,A,A,B,3.37283,3.37283,3353,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/tselle,27,7,A,A,B,2.59882,2.59882,3353,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/gihaume,27,7,A,A,B,3.03964,3.03964,3353,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/salqadri,27,7,A,A,B,0.24245,0.24245,3353,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/tilusch,27,7,A,A,B,0.76977,0.76977,3353,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3353,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/benjoang,27,7,A,A,B,2.42371,2.42371,3353,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/c4adl,28,6,A,A,A,0,0,3355,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/giveen,28,6,A,A,B,0.97462,0.97462,3355,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/tselle,27,6,A,A,B,0.1814,0.1814,3355,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/gihaume,27,6,A,A,B,0.63317,0.63317,3355,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/salqadri,28,7,A,A,A,0,0,3355,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/tilusch,27,6,A,A,A,0,0,3355,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3355,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/benjoang,27,6,A,A,B,0.00195,0.00195,3355,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/c4adl,28,7,A,A,A,0,0,3356,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/giveen,28,7,A,A,B,0.51954,0.51954,3356,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/tselle,27,7,A,A,A,0,0,3356,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/gihaume,27,7,A,A,B,0.17652,0.17652,3356,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/salqadri,27,7,A,A,A,0,0,3356,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/tilusch,27,7,A,A,A,0,0,3356,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3356,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/benjoang,27,7,A,A,A,0,0,3356,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/c4adl,28,6,A,A,A,0,0,3363,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/giveen,28,6,A,A,A,0,0,3363,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/tselle,27,6,A,A,A,0,0,3363,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/gihaume,27,6,A,A,A,0,0,3363,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/salqadri,27,6,A,A,A,0,0,3363,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/tilusch,27,6,A,A,A,0,0,3363,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3363,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/benjoang,28,7,A,A,A,0,0,3363,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/c4adl,28,7,A,A,A,0,0,3378,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/giveen,28,7,A,A,A,0,0,3378,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/tselle,27,7,A,A,A,0,0,3378,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/gihaume,27,7,A,A,A,0,0,3378,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/salqadri,27,7,A,A,A,0,0,3378,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/tilusch,27,7,A,A,A,0,0,3378,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3378,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/benjoang,27,7,A,A,A,0,0,3378,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/c4adl,28,7,A,A,B,0.76665,0.76665,3382,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/giveen,28,7,A,A,B,2.01331,2.01331,3382,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/tselle,27,7,A,A,B,1.22841,1.22841,3382,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/gihaume,27,7,A,A,B,1.67544,1.67544,3382,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/salqadri,27,7,A,A,A,0,0,3382,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/tilusch,27,7,A,A,A,0,0,3382,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3382,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/benjoang,27,7,A,A,B,1.05084,1.05084,3382,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/c4adl,28,7,A,A,A,0,0,3399,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/giveen,28,7,A,A,A,0,0,3399,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/tselle,27,7,A,A,A,0,0,3399,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/gihaume,27,7,A,A,A,0,0,3399,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/salqadri,27,7,A,A,A,0,0,3399,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/tilusch,27,7,A,A,A,0,0,3399,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3399,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/benjoang,27,7,A,A,A,0,0,3399,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/c4adl,28,7,A,A,A,0,0,3420,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/giveen,28,7,A,A,A,0,0,3420,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/tselle,27,7,A,A,A,0,0,3420,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/gihaume,27,7,A,A,A,0,0,3420,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/salqadri,27,7,A,A,A,0,0,3420,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/tilusch,27,7,A,A,A,0,0,3420,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3420,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/benjoang,27,7,A,A,A,0,0,3420,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/c4adl,28,6,A,A,A,0,0,3423,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/giveen,28,6,A,A,A,0,0,3423,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/tselle,27,6,A,A,A,0,0,3423,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/gihaume,28,7,A,A,A,0,0,3423,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/salqadri,27,6,A,A,A,0,0,3423,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/tilusch,27,6,A,A,A,0,0,3423,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3423,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/benjoang,27,6,A,A,A,0,0,3423,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/c4adl,28,7,A,A,A,0,0,3425,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/giveen,28,7,A,A,A,0,0,3425,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/tselle,27,7,A,A,A,0,0,3425,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/gihaume,27,7,A,A,A,0,0,3425,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/salqadri,27,7,A,A,A,0,0,3425,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/tilusch,27,7,A,A,A,0,0,3425,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3425,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/benjoang,27,7,A,A,A,0,0,3425,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/c4adl,28,7,A,A,A,0,0,3433,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/giveen,28,7,A,A,B,0.56543,0.56543,3433,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/tselle,27,7,A,A,A,0,0,3433,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/gihaume,27,7,A,A,B,0.22257,0.22257,3433,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/salqadri,27,7,A,A,A,0,0,3433,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/tilusch,27,7,A,A,A,0,0,3433,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3433,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/benjoang,27,7,A,A,A,0,0,3433,3443
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/c4adl,28,7,A,A,A,0,0,3441,3327
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/giveen,28,7,A,A,B,0.99638,0.99638,3441,3330
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/tselle,27,7,A,A,B,0.20333,0.20333,3441,3354
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/gihaume,27,7,A,A,B,0.655,0.655,3441,3386
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/salqadri,27,7,A,A,A,0,0,3441,3408
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/tilusch,27,7,A,A,A,0,0,3441,3436
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3441,3438
-RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/benjoang,27,7,A,A,B,0.02392,0.02392,3441,3443
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/wrongdoug,basalt-bench/lwsrbrts,3,2,B,B,A,0.34672,0.34672,3117,3122
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/wrongdoug,basalt-bench/mcode-llmhost1,3,2,B,B,B,0,0,3117,3144
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/wrongdoug,basalt-bench/puiul,3,2,B,B,B,0,0,3117,3183
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/robas-kiebel,basalt-bench/lwsrbrts,3,2,B,B,A,0.49071,0.49071,3158,3122
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/robas-kiebel,basalt-bench/mcode-llmhost1,3,2,B,B,B,0,0,3158,3144
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/robas-kiebel,basalt-bench/puiul,3,2,B,B,B,0,0,3158,3183
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/liangqi,basalt-bench/lwsrbrts,3,2,B,B,B,0,0,3180,3122
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/liangqi,basalt-bench/mcode-llmhost1,3,2,B,B,B,0,0,3180,3144
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/liangqi,basalt-bench/puiul,3,2,B,B,B,0,0,3180,3183
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/mrtuktuk,basalt-bench/lwsrbrts,3,2,B,B,B,0,0,3195,3122
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/mrtuktuk,basalt-bench/mcode-llmhost1,3,2,B,B,B,0,0,3195,3144
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/mrtuktuk,basalt-bench/puiul,3,2,B,B,B,0,0,3195,3183
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/wrongdoug,basalt-bench/gihaume,3,2,B,B,B,0,0,3117,3142
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/wrongdoug,basalt-bench/c4adl,3,2,B,B,B,0,0,3117,3143
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/wrongdoug,basalt-bench/menirva85,3,2,B,B,B,0,0,3117,3161
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/robas-kiebel,basalt-bench/gihaume,3,2,B,B,B,0,0,3158,3142
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/robas-kiebel,basalt-bench/c4adl,3,2,B,B,B,0,0,3158,3143
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/robas-kiebel,basalt-bench/menirva85,3,2,B,B,B,0,0,3158,3161
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/liangqi,basalt-bench/gihaume,3,2,B,B,B,0,0,3180,3142
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/liangqi,basalt-bench/c4adl,3,2,B,B,B,0,0,3180,3143
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/liangqi,basalt-bench/menirva85,3,2,B,B,B,0,0,3180,3161
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/mrtuktuk,basalt-bench/gihaume,3,2,B,B,B,0,0,3195,3142
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/mrtuktuk,basalt-bench/c4adl,3,2,B,B,B,0,0,3195,3143
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/mrtuktuk,basalt-bench/menirva85,3,2,B,B,B,0,0,3195,3161
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/wrongdoug,basalt-bench/giveen,3,1,A,A,A,0,0,3117,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/wrongdoug,basalt-bench/mcode-llmhost1,3,1,A,A,A,0,0,3117,3188
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/robas-kiebel,basalt-bench/giveen,3,1,A,A,A,0,0,3158,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/robas-kiebel,basalt-bench/mcode-llmhost1,3,1,A,A,A,0,0,3158,3188
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/liangqi,basalt-bench/giveen,3,1,A,A,B,5.69771,5.69771,3180,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/liangqi,basalt-bench/mcode-llmhost1,3,1,A,A,B,3.74209,3.74209,3180,3188
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/mrtuktuk,basalt-bench/giveen,3,1,A,A,A,0,0,3195,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/mrtuktuk,basalt-bench/mcode-llmhost1,3,1,A,A,A,0,0,3195,3188
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/buq6kxl,basalt-bench/lwsrbrts,basalt-bench/giveen,2,1,A,A,A,0,0,3122,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/buq6kxl,basalt-bench/mcode-llmhost1,basalt-bench/mcode-llmhost1,2,1,A,A,A,0,0,3144,3188
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/buq6kxl,basalt-bench/puiul,basalt-bench/giveen,2,1,A,A,A,0,0,3183,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/gihaume,basalt-bench/giveen,2,1,A,A,A,0,0,3142,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/gihaume,basalt-bench/mcode-llmhost1,2,1,A,A,A,0,0,3142,3188
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/c4adl,basalt-bench/giveen,2,1,A,A,A,0,0,3143,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/c4adl,basalt-bench/mcode-llmhost1,2,1,A,A,A,0,0,3143,3188
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/menirva85,basalt-bench/giveen,2,1,A,A,A,0,0,3161,3187
-RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/menirva85,basalt-bench/mcode-llmhost1,2,1,A,A,A,0,0,3161,3188
-RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/beastrobin,basalt-bench/goodbadwolf,3,2,B,B,B,0,0,3334 3426,3434
-RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/octane,basalt-bench/octane,3,2,B,B,B,0,0,3350,3298
-RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/octane,basalt-bench/benjoang,2,1,B,B,A,1.52251,1.52251,3350,3419
-RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/octane,basalt-bench/goodbadwolf,3,1,B,B,B,0,0,3350,3434
-RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/ddsidavid,basalt-bench/goodbadwolf,3,2,B,B,B,0,0,3352,3434
-RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/octane,2,1,B,B,B,0,0,3428,3298
-RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/benjoang,3,2,B,B,A,0.10385,0.10385,3428,3419
-RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/goodbadwolf,3,1,B,B,B,0,0,3428,3434
-RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/chafey,basalt-bench/benchymcbenchface,2,3,B,B,A,1.0048,1.0048,3197,3219 3360
-RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/chafey,basalt-bench/rezin77,2,3,B,B,B,0,0,3197,3222
-RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/twistedpair-io,basalt-bench/benchymcbenchface,2,3,B,B,B,0,0,3269,3219 3360
-RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/twistedpair-io,basalt-bench/rezin77,2,3,B,B,B,0,0,3269,3222
-RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/benchymcbenchface,basalt-bench/thecatontheflat,3,2,B,B,B,0,0,3274 3377,3224
-RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/benchymcbenchface,basalt-bench/goodbadwolf,3,2,B,B,B,0,0,3274 3377,3258
-RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/rezin77,basalt-bench/thecatontheflat,3,2,B,B,B,0,0,3372,3224
-RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/rezin77,basalt-bench/goodbadwolf,3,2,B,B,B,0,0,3372,3258
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/c4adl,28,7,A,A,B,2.27729,2.27729,3221,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/giveen,28,7,A,A,B,3.50497,3.50497,3221,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/tselle,27,7,A,A,B,2.73202,2.73202,3221,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/gihaume,27,7,A,A,B,3.17224,3.17224,3221,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/salqadri,27,7,A,A,B,0.37887,0.37887,3221,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/tilusch,27,7,A,A,B,0.90548,0.90548,3221,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3221,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/lulowondemand,basalt-bench/benjoang,27,7,A,A,B,2.55715,2.55715,3221,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/c4adl,28,7,A,A,B,0.20343,0.20343,3232,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/giveen,28,7,A,A,B,1.45716,1.45716,3232,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/tselle,27,7,A,A,B,0.6678,0.6678,3232,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/gihaume,27,7,A,A,B,1.11737,1.11737,3232,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/salqadri,27,7,A,A,A,0,0,3232,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/tilusch,27,7,A,A,A,0,0,3232,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3232,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/menirva85,basalt-bench/benjoang,27,7,A,A,B,0.48923,0.48923,3232,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/c4adl,28,7,A,A,B,1.55103,1.55103,3238,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/giveen,28,7,A,A,B,2.78784,2.78784,3238,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/tselle,27,7,A,A,B,2.00914,2.00914,3238,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/gihaume,27,7,A,A,B,2.45264,2.45264,3238,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/salqadri,27,7,A,A,A,0,0,3238,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/tilusch,27,7,A,A,B,0.16902,0.16902,3238,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3238,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/puiul,basalt-bench/benjoang,27,7,A,A,B,1.83297,1.83297,3238,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/c4adl,28,7,A,A,A,0,0,3241,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/giveen,28,7,A,A,B,0.64516,0.64516,3241,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/tselle,27,7,A,A,A,0,0,3241,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/gihaume,27,7,A,A,B,0.30257,0.30257,3241,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/salqadri,27,7,A,A,A,0,0,3241,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/tilusch,27,7,A,A,A,0,0,3241,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3241,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/genevera,basalt-bench/benjoang,27,7,A,A,A,0,0,3241,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/c4adl,28,7,A,A,A,0,0,3244,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/giveen,28,7,A,A,B,0.63043,0.63043,3244,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/tselle,27,7,A,A,A,0,0,3244,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/gihaume,27,7,A,A,B,0.28779,0.28779,3244,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/salqadri,27,7,A,A,A,0,0,3244,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/tilusch,27,7,A,A,A,0,0,3244,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3244,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/shear99,basalt-bench/benjoang,27,7,A,A,A,0,0,3244,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/c4adl,28,7,A,A,A,0,0,3260,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/giveen,28,7,A,A,A,0,0,3260,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/tselle,27,7,A,A,A,0,0,3260,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/gihaume,27,7,A,A,A,0,0,3260,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/salqadri,27,7,A,A,A,0,0,3260,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/tilusch,27,7,A,A,A,0,0,3260,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3260,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/rainelee55,basalt-bench/benjoang,27,7,A,A,A,0,0,3260,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/c4adl,28,7,A,A,A,0,0,3280,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/giveen,28,7,A,A,B,0.07335,0.07335,3280,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/tselle,27,7,A,A,A,0,0,3280,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/gihaume,27,7,A,A,A,0,0,3280,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/salqadri,27,7,A,A,A,0,0,3280,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/tilusch,27,7,A,A,A,0,0,3280,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3280,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/xnix,basalt-bench/benjoang,27,7,A,A,A,0,0,3280,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/c4adl,28,7,A,A,A,0,0,3286,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/giveen,28,7,A,A,A,0,0,3286,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/tselle,27,7,A,A,A,0,0,3286,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/gihaume,27,7,A,A,A,0,0,3286,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/salqadri,27,7,A,A,A,0,0,3286,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/tilusch,27,7,A,A,A,0,0,3286,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3286,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tomas,basalt-bench/benjoang,27,7,A,A,A,0,0,3286,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/c4adl,28,7,A,A,A,0,0,3294,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/giveen,28,7,A,A,B,0.54246,0.54246,3294,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/tselle,27,7,A,A,A,0,0,3294,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/gihaume,27,7,A,A,B,0.19952,0.19952,3294,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/salqadri,27,7,A,A,A,0,0,3294,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/tilusch,27,7,A,A,A,0,0,3294,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3294,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/joe-lab-collab,basalt-bench/benjoang,27,7,A,A,A,0,0,3294,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/c4adl,28,6,A,A,A,0,0,3303,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/giveen,28,6,A,A,A,0,0,3303,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/tselle,28,7,A,A,A,0,0,3303,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/gihaume,27,6,A,A,A,0,0,3303,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/salqadri,27,6,A,A,A,0,0,3303,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/tilusch,27,6,A,A,A,0,0,3303,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3303,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tselle,basalt-bench/benjoang,27,6,A,A,A,0,0,3303,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/c4adl,28,7,A,A,B,0.23112,0.23112,3311,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/giveen,28,7,A,A,B,1.4845,1.4845,3311,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/tselle,27,7,A,A,B,0.69537,0.69537,3311,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/gihaume,27,7,A,A,B,1.14481,1.14481,3311,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/salqadri,27,7,A,A,A,0,0,3311,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/tilusch,27,7,A,A,A,0,0,3311,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3311,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/pascal,basalt-bench/benjoang,27,7,A,A,B,0.51684,0.51684,3311,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/c4adl,28,7,A,A,A,0,0,3313,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/giveen,28,7,A,A,B,1.14552,1.14552,3313,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/tselle,27,7,A,A,B,0.35367,0.35367,3313,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/gihaume,27,7,A,A,B,0.80466,0.80466,3313,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/salqadri,27,7,A,A,A,0,0,3313,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/tilusch,27,7,A,A,A,0,0,3313,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3313,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/nakanesumomo,basalt-bench/benjoang,27,7,A,A,B,0.17453,0.17453,3313,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/c4adl,28,7,A,A,A,0,0,3315,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/giveen,28,7,A,A,A,0,0,3315,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/tselle,27,7,A,A,A,0,0,3315,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/gihaume,27,7,A,A,A,0,0,3315,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/salqadri,27,7,A,A,A,0,0,3315,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/tilusch,27,7,A,A,A,0,0,3315,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3315,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/geoffcunningham,basalt-bench/benjoang,27,7,A,A,A,0,0,3315,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/c4adl,28,6,A,A,B,0.2265,0.2265,3318,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/giveen,28,6,A,A,B,1.47994,1.47994,3318,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/tselle,27,6,A,A,B,0.69077,0.69077,3318,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/gihaume,27,6,A,A,B,1.14023,1.14023,3318,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/salqadri,27,6,A,A,A,0,0,3318,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/tilusch,28,7,A,A,A,0,0,3318,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3318,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/tilusch,basalt-bench/benjoang,27,6,A,A,B,0.51223,0.51223,3318,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/c4adl,28,7,A,A,B,0.52159,0.52159,3328,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/giveen,28,7,A,A,B,1.77132,1.77132,3328,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/tselle,27,7,A,A,B,0.98449,0.98449,3328,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/gihaume,27,7,A,A,B,1.43262,1.43262,3328,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/salqadri,27,7,A,A,A,0,0,3328,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/tilusch,27,7,A,A,A,0,0,3328,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3328,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/br11k,basalt-bench/benjoang,27,7,A,A,B,0.80648,0.80648,3328,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/c4adl,28,7,A,A,A,0,0,3335,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/giveen,28,7,A,A,A,0,0,3335,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/tselle,27,7,A,A,A,0,0,3335,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/gihaume,27,7,A,A,A,0,0,3335,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/salqadri,27,7,A,A,A,0,0,3335,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/tilusch,27,7,A,A,A,0,0,3335,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3335,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/trashypixl,basalt-bench/benjoang,27,7,A,A,A,0,0,3335,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/c4adl,28,7,A,A,B,0.76665,0.76665,3340,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/giveen,28,7,A,A,B,2.01331,2.01331,3340,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/tselle,27,7,A,A,B,1.22841,1.22841,3340,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/gihaume,27,7,A,A,B,1.67544,1.67544,3340,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/salqadri,27,7,A,A,A,0,0,3340,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/tilusch,27,7,A,A,A,0,0,3340,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3340,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/blueforcer,basalt-bench/benjoang,27,7,A,A,B,1.05084,1.05084,3340,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/c4adl,28,7,A,A,B,2.14346,2.14346,3356,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/giveen,28,7,A,A,B,3.37283,3.37283,3356,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/tselle,27,7,A,A,B,2.59882,2.59882,3356,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/gihaume,27,7,A,A,B,3.03964,3.03964,3356,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/salqadri,27,7,A,A,B,0.24245,0.24245,3356,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/tilusch,27,7,A,A,B,0.76977,0.76977,3356,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3356,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/williamwang,basalt-bench/benjoang,27,7,A,A,B,2.42371,2.42371,3356,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/c4adl,28,6,A,A,A,0,0,3358,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/giveen,28,6,A,A,B,0.97462,0.97462,3358,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/tselle,27,6,A,A,B,0.1814,0.1814,3358,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/gihaume,27,6,A,A,B,0.63317,0.63317,3358,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/salqadri,28,7,A,A,A,0,0,3358,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/tilusch,27,6,A,A,A,0,0,3358,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3358,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/salqadri,basalt-bench/benjoang,27,6,A,A,B,0.00195,0.00195,3358,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/c4adl,28,7,A,A,A,0,0,3359,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/giveen,28,7,A,A,B,0.51954,0.51954,3359,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/tselle,27,7,A,A,A,0,0,3359,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/gihaume,27,7,A,A,B,0.17652,0.17652,3359,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/salqadri,27,7,A,A,A,0,0,3359,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/tilusch,27,7,A,A,A,0,0,3359,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3359,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/luca,basalt-bench/benjoang,27,7,A,A,A,0,0,3359,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/c4adl,28,6,A,A,A,0,0,3366,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/giveen,28,6,A,A,A,0,0,3366,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/tselle,27,6,A,A,A,0,0,3366,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/gihaume,27,6,A,A,A,0,0,3366,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/salqadri,27,6,A,A,A,0,0,3366,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/tilusch,27,6,A,A,A,0,0,3366,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3366,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/benjoang,28,7,A,A,A,0,0,3366,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/c4adl,28,7,A,A,A,0,0,3381,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/giveen,28,7,A,A,A,0,0,3381,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/tselle,27,7,A,A,A,0,0,3381,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/gihaume,27,7,A,A,A,0,0,3381,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/salqadri,27,7,A,A,A,0,0,3381,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/tilusch,27,7,A,A,A,0,0,3381,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3381,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/simbox,basalt-bench/benjoang,27,7,A,A,A,0,0,3381,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/c4adl,28,7,A,A,B,0.76665,0.76665,3385,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/giveen,28,7,A,A,B,2.01331,2.01331,3385,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/tselle,27,7,A,A,B,1.22841,1.22841,3385,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/gihaume,27,7,A,A,B,1.67544,1.67544,3385,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/salqadri,27,7,A,A,A,0,0,3385,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/tilusch,27,7,A,A,A,0,0,3385,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3385,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/soy-tuber,basalt-bench/benjoang,27,7,A,A,B,1.05084,1.05084,3385,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/c4adl,28,7,A,A,A,0,0,3402,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/giveen,28,7,A,A,A,0,0,3402,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/tselle,27,7,A,A,A,0,0,3402,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/gihaume,27,7,A,A,A,0,0,3402,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/salqadri,27,7,A,A,A,0,0,3402,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/tilusch,27,7,A,A,A,0,0,3402,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3402,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/faizal,basalt-bench/benjoang,27,7,A,A,A,0,0,3402,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/c4adl,28,7,A,A,A,0,0,3423,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/giveen,28,7,A,A,A,0,0,3423,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/tselle,27,7,A,A,A,0,0,3423,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/gihaume,27,7,A,A,A,0,0,3423,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/salqadri,27,7,A,A,A,0,0,3423,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/tilusch,27,7,A,A,A,0,0,3423,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3423,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/om,basalt-bench/benjoang,27,7,A,A,A,0,0,3423,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/c4adl,28,6,A,A,A,0,0,3426,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/giveen,28,6,A,A,A,0,0,3426,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/tselle,27,6,A,A,A,0,0,3426,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/gihaume,28,7,A,A,A,0,0,3426,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/salqadri,27,6,A,A,A,0,0,3426,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/tilusch,27,6,A,A,A,0,0,3426,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/markvizfofo,28,6,A,A,A,0,0,3426,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/gihaume,basalt-bench/benjoang,27,6,A,A,A,0,0,3426,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/c4adl,28,7,A,A,A,0,0,3428,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/giveen,28,7,A,A,A,0,0,3428,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/tselle,27,7,A,A,A,0,0,3428,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/gihaume,27,7,A,A,A,0,0,3428,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/salqadri,27,7,A,A,A,0,0,3428,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/tilusch,27,7,A,A,A,0,0,3428,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3428,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/zdtangdev,basalt-bench/benjoang,27,7,A,A,A,0,0,3428,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/c4adl,28,7,A,A,A,0,0,3436,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/giveen,28,7,A,A,B,0.56543,0.56543,3436,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/tselle,27,7,A,A,A,0,0,3436,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/gihaume,27,7,A,A,B,0.22257,0.22257,3436,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/salqadri,27,7,A,A,A,0,0,3436,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/tilusch,27,7,A,A,A,0,0,3436,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3436,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/s3rius,basalt-bench/benjoang,27,7,A,A,A,0,0,3436,3446
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/c4adl,28,7,A,A,A,0,0,3444,3330
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/giveen,28,7,A,A,B,0.99638,0.99638,3444,3333
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/tselle,27,7,A,A,B,0.20333,0.20333,3444,3357
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/gihaume,27,7,A,A,B,0.655,0.655,3444,3389
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/salqadri,27,7,A,A,A,0,0,3444,3411
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/tilusch,27,7,A,A,A,0,0,3444,3439
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/markvizfofo,28,7,A,A,A,0,0,3444,3441
+RTX 5090,Qwen4 35B-A3B,rtx5090/qwen4/basalt/bgnv,rtx5090/qwen4/basalt/bmxfp8,basalt-bench/mrblack,basalt-bench/benjoang,27,7,A,A,B,0.02392,0.02392,3444,3446
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/wrongdoug,basalt-bench/lwsrbrts,3,2,B,B,A,0.34672,0.34672,3118,3123
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/wrongdoug,basalt-bench/mcode-llmhost1,3,2,B,B,B,0,0,3118,3146
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/wrongdoug,basalt-bench/puiul,3,2,B,B,B,0,0,3118,3186
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/robas-kiebel,basalt-bench/lwsrbrts,3,2,B,B,A,0.49071,0.49071,3160,3123
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/robas-kiebel,basalt-bench/mcode-llmhost1,3,2,B,B,B,0,0,3160,3146
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/robas-kiebel,basalt-bench/puiul,3,2,B,B,B,0,0,3160,3186
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/liangqi,basalt-bench/lwsrbrts,3,2,B,B,B,0,0,3183,3123
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/liangqi,basalt-bench/mcode-llmhost1,3,2,B,B,B,0,0,3183,3146
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/liangqi,basalt-bench/puiul,3,2,B,B,B,0,0,3183,3186
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/mrtuktuk,basalt-bench/lwsrbrts,3,2,B,B,B,0,0,3198,3123
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/mrtuktuk,basalt-bench/mcode-llmhost1,3,2,B,B,B,0,0,3198,3146
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bq4xl,basalt-bench/mrtuktuk,basalt-bench/puiul,3,2,B,B,B,0,0,3198,3186
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/wrongdoug,basalt-bench/poeg1726,3,1,B,B,B,0,0,3118,3121
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/wrongdoug,basalt-bench/eadra,3,1,B,B,B,0,0,3118,3172
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/robas-kiebel,basalt-bench/poeg1726,3,1,B,B,B,0,0,3160,3121
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/robas-kiebel,basalt-bench/eadra,3,1,B,B,B,0,0,3160,3172
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/liangqi,basalt-bench/poeg1726,3,1,B,B,B,0,0,3183,3121
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/liangqi,basalt-bench/eadra,3,1,B,B,B,0,0,3183,3172
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/mrtuktuk,basalt-bench/poeg1726,3,1,B,B,B,0,0,3198,3121
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/mrtuktuk,basalt-bench/eadra,3,1,B,B,B,0,0,3198,3172
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/lwsrbrts,basalt-bench/poeg1726,2,1,B,B,B,0,0,3123,3121
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/lwsrbrts,basalt-bench/eadra,2,1,B,B,B,0,0,3123,3172
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/mcode-llmhost1,basalt-bench/poeg1726,2,1,B,B,B,0,0,3146,3121
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/mcode-llmhost1,basalt-bench/eadra,2,1,B,B,B,0,0,3146,3172
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/puiul,basalt-bench/poeg1726,2,1,B,B,B,0,0,3186,3121
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/bnvfp4dq6k,basalt-bench/puiul,basalt-bench/eadra,2,1,B,B,B,0,0,3186,3172
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/wrongdoug,basalt-bench/gihaume,3,2,B,B,B,0,0,3118,3144
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/wrongdoug,basalt-bench/c4adl,3,2,B,B,B,0,0,3118,3145
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/wrongdoug,basalt-bench/menirva85,3,2,B,B,B,0,0,3118,3163
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/robas-kiebel,basalt-bench/gihaume,3,2,B,B,B,0,0,3160,3144
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/robas-kiebel,basalt-bench/c4adl,3,2,B,B,B,0,0,3160,3145
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/robas-kiebel,basalt-bench/menirva85,3,2,B,B,B,0,0,3160,3163
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/liangqi,basalt-bench/gihaume,3,2,B,B,B,0,0,3183,3144
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/liangqi,basalt-bench/c4adl,3,2,B,B,B,0,0,3183,3145
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/liangqi,basalt-bench/menirva85,3,2,B,B,B,0,0,3183,3163
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/mrtuktuk,basalt-bench/gihaume,3,2,B,B,B,0,0,3198,3144
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/mrtuktuk,basalt-bench/c4adl,3,2,B,B,B,0,0,3198,3145
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/mrtuktuk,basalt-bench/menirva85,3,2,B,B,B,0,0,3198,3163
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq6k,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/poeg1726,basalt-bench/gihaume,1,2,B,B,A,5.00081,5.00081,3121,3144
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq6k,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/poeg1726,basalt-bench/c4adl,1,2,A,B,A,0,2.00769,3121,3145
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq6k,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/poeg1726,basalt-bench/menirva85,1,2,A,A,A,0,0,3121,3163
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq6k,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/eadra,basalt-bench/gihaume,1,2,A,A,A,0,0,3172,3144
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq6k,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/eadra,basalt-bench/c4adl,1,2,A,A,B,0.0247,0.0247,3172,3145
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq6k,rtx5090/flash/basalt/bnvfp4dq8,basalt-bench/eadra,basalt-bench/menirva85,1,2,A,A,B,0.47976,0.47976,3172,3163
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/wrongdoug,basalt-bench/giveen,3,1,A,A,A,0,0,3118,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/wrongdoug,basalt-bench/mcode-llmhost1,3,1,A,A,A,0,0,3118,3191
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/robas-kiebel,basalt-bench/giveen,3,1,A,A,A,0,0,3160,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/robas-kiebel,basalt-bench/mcode-llmhost1,3,1,A,A,A,0,0,3160,3191
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/liangqi,basalt-bench/giveen,3,1,A,A,B,5.69771,5.69771,3183,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/liangqi,basalt-bench/mcode-llmhost1,3,1,A,A,B,3.74209,3.74209,3183,3191
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/mrtuktuk,basalt-bench/giveen,3,1,A,A,A,0,0,3198,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/biq3xxs,rtx5090/flash/basalt/buq6kxl,basalt-bench/mrtuktuk,basalt-bench/mcode-llmhost1,3,1,A,A,A,0,0,3198,3191
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/buq6kxl,basalt-bench/lwsrbrts,basalt-bench/giveen,2,1,A,A,A,0,0,3123,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/buq6kxl,basalt-bench/mcode-llmhost1,basalt-bench/mcode-llmhost1,2,1,A,A,A,0,0,3146,3191
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bq4xl,rtx5090/flash/basalt/buq6kxl,basalt-bench/puiul,basalt-bench/giveen,2,1,A,A,A,0,0,3186,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/gihaume,basalt-bench/giveen,2,1,A,A,A,0,0,3144,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/gihaume,basalt-bench/mcode-llmhost1,2,1,A,A,A,0,0,3144,3191
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/c4adl,basalt-bench/giveen,2,1,A,A,A,0,0,3145,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/c4adl,basalt-bench/mcode-llmhost1,2,1,A,A,A,0,0,3145,3191
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/menirva85,basalt-bench/giveen,2,1,A,A,A,0,0,3163,3190
+RTX 5090,Qwen3.8 Flash-Next,rtx5090/flash/basalt/bnvfp4dq8,rtx5090/flash/basalt/buq6kxl,basalt-bench/menirva85,basalt-bench/mcode-llmhost1,2,1,A,A,A,0,0,3163,3191
+RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/beastrobin,basalt-bench/goodbadwolf,3,2,B,B,B,0,0,3337 3429,3437
+RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/octane,basalt-bench/octane,3,2,B,B,B,0,0,3353,3301
+RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/octane,basalt-bench/benjoang,2,1,B,B,A,1.52251,1.52251,3353,3422
+RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/octane,basalt-bench/goodbadwolf,3,1,B,B,B,0,0,3353,3437
+RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/ddsidavid,basalt-bench/goodbadwolf,3,2,B,B,B,0,0,3355,3437
+RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/octane,2,1,B,B,B,0,0,3431,3301
+RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/benjoang,3,2,B,B,A,0.10385,0.10385,3431,3422
+RTX PRO 6000,Qwen4 35B-A3B,pro6000/qwen4/basalt/bgnv,pro6000/qwen4/basalt/bmxfp8,basalt-bench/benjoang,basalt-bench/goodbadwolf,3,1,B,B,B,0,0,3431,3437
+RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/chafey,basalt-bench/benchymcbenchface,2,3,B,B,A,1.0048,1.0048,3200,3222 3363
+RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/chafey,basalt-bench/rezin77,2,3,B,B,B,0,0,3200,3225
+RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/twistedpair-io,basalt-bench/benchymcbenchface,2,3,B,B,B,0,0,3272,3222 3363
+RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/twistedpair-io,basalt-bench/rezin77,2,3,B,B,B,0,0,3272,3225
+RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/benchymcbenchface,basalt-bench/thecatontheflat,3,2,B,B,B,0,0,3277 3380,3227
+RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/benchymcbenchface,basalt-bench/goodbadwolf,3,2,B,B,B,0,0,3277 3380,3261
+RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/rezin77,basalt-bench/thecatontheflat,3,2,B,B,B,0,0,3375,3227
+RTX PRO 6000 Max-Q,Qwen4 35B-A3B,pro6000mq/qwen4/basalt/bgnv,pro6000mq/qwen4/basalt/bmxfp8,basalt-bench/rezin77,basalt-bench/goodbadwolf,3,2,B,B,B,0,0,3375,3261
