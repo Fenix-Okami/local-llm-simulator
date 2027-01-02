@@ -29,7 +29,9 @@ function simpleMatrix(devices) {
     }
     assert(run.hostGiB>0,run.src);
     if (!run.community) {
-      assert(SRC[run.src][1].endsWith('/benchmarks/'+run.id+'.json') && run.packRef,run.src);
+      const path=run.geforceTest ? '/fixtures/community/runs/qwen4-35b-a3b/' : '/benchmarks/';
+      assert(SRC[run.src][1].endsWith(path+run.id+'.json') && run.packRef,run.src);
+      if (run.geforceTest) assert(run.id==='5a1cfc8777a6' && run.h==='laptop5070ti' && run.tps===204.9);
       assert(!BASALT_RUNS.some(row=>row[1]===run.id),'Duplicate public benchmark '+run.id);
       continue;
     }

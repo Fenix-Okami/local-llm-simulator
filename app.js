@@ -448,7 +448,8 @@ function recommendation(p) {
   }
   if (!best) return p.manual ? 'This setup requires manual review.' : 'No automatic pick for this device and model.';
   const kind = best.kind==='estimate'?'estimated':best.kind==='range'?'reported range':'reported';
-  const why = best.report?.rows.every(r=>r.expertOffload) ? 'used expert offloading in the benchmark' :
+  const why = best.report?.rows.every(r=>r.ssdExperts) ? 'used SSD storage for experts in the benchmark' :
+    best.report?.rows.every(r=>r.expertOffload) ? 'used expert offloading in the benchmark' :
     best.report?.rows.every(r=>r.offload) ? 'was tested with CPU offload' :
     best.report?.rows.every(r=>r.fullGPU) ? 'ran entirely on the GPU' :
     best.place==='fit' ? 'fits in fast memory' : best.place==='ram' ? 'uses some system RAM' : 'needs disk streaming';
@@ -1305,6 +1306,26 @@ function abyssComparison(rows) {
         [r.ctx.toLocaleString('en-US'),pair(r,'firstText'),pair(r,'tps')]),['Overlay','Rerun']);
   }
   if (S.h!=='rtx5090') return '';
+  if (S.m==='ink' && ['atadq4k','q4xl'].includes(cur.f)) {
+    const readings=find('InkLimits');
+    const base=readings.filter(r=>r.limitGB);
+    const code=readings.filter(r=>r.work==='coding');
+    const speed=(f,limit)=>rate(base.find(r=>r.f===f && r.limitGB===limit));
+    const headers=['GPU budget','AD-Q4_K','UD-Q4_K_XL'];
+    const items=[32,16,12].map(gb=>[gb===32?'Full 5090':gb+' GB limit',
+      speed('atadq4k',gb),speed('q4xl',gb)]);
+    const picks=['atadq4k','q4xl'].map(f=>formatButton(base.find(r=>r.f===f),F[f].n)).join(' · ');
+    return table('Inkling 2 Mini · VRAM limits',
+      'Abyss generated 512 tokens after a 4,030-token prompt. Each cell is the median of three runs in tok/s. '+
+      'The 16 and 12 GB limits were applied to the same 5090. Only the full run counts toward a card’s speed.',
+      headers,items,['InkLimits'])+
+      `<p class="lead">The smaller AtomicChat file kept more experts in VRAM. At the 12 GB limit
+        it hit 89.2% of the time, compared with 85% for Unsloth. Unsloth tracked the Q8_0
+        reference more closely, with KL 0.0058 vs 0.0108.</p>
+      <p class="lead">On a separate code test, AD-Q4_K went from ${rate(code[0])} to ${rate(code[1])}
+        tok/s with the ${external(companionURL(companionsOf('abyss','ink')[0]),'old-layout DSpark file')}.
+        The authors reported identical output. ${picks}</p>`;
+  }
   if (S.m==='mflash') {
     const results=find('Flash');
     return table('Mistral 5 Flash · original IQ2_XXS',
@@ -1440,6 +1461,36 @@ function colibriComparison(rows) {
   }
   return '';
 }
+function basaltOwnerTests(rows) {
+  const byID=new Map(rows.filter(r=>r.community).map(r=>[r.id,r]));
+  const groups=BASALT_PAIRS.filter(([,,ids])=>ids.some(id=>byID.get(id)?.f===cur.f))
+    .sort((a,b)=>b[2].length-a[2].length || b[1].localeCompare(a[1]));
+  if (!groups.length) return '';
+  const render=([owner,date,ids,sha],index)=>{
+    const runs=ids.map(id=>byID.get(id));
+    const r=runs[0];
+    const title=esc(owner)+' · '+esc(date)+' · '+r.watts+' W'+(r.h==='spark'?' label':'')+
+      (groups.some(([user,day,other])=>user===owner && day===date && ids!==other)?' · '+r.hostGiB+' GiB visible':'');
+    const items=runs.map(x=>{
+      const format=[5896,4719].includes(x.pr) ? `<small>${esc(x.reportedQuant)}</small>` : '';
+      return `<tr class="${x.f===cur.f?'me':''}"><td>${formatButton(x,F[x.f].n)}${format}</td>
+        <td>${external(SRC[x.src][1],exact(x.tps))}</td><td>${exact(x.prose)}</td></tr>`;
+    });
+    const body=`<p class="lead">Basalt ${external(releaseURL('basalt',sha),r.commit)} · ${esc(r.kv.toUpperCase())} KV</p>
+      <div class="wrap">${pairTable(owner+' · '+date+' · '+r.commit+' · '+r.hostGiB+' GiB · chat and prose in tok/s',
+        ['Quant','Chat','Prose'],items)}</div>`;
+    return index?`<details><summary>${title}</summary>${body}</details>`:`<h4>${title}</h4>${body}`;
+  };
+  const label=groups.some(([,,ids])=>ids.some(id=>[5896,4719].includes(byID.get(id).pr))) ?
+    `<p class="lead">The <a href="audit/stq-formats.csv" download>expert layouts</a> match N50 to STQ 3.00
+      and N64 to STQ 4.00 in the standard Qwen4 collection. The reports identify the format and omit file hashes.</p>`:'';
+  return `<section class="abyss-results basalt-owners"><h3>${esc(name(S.h))} · paired runs</h3>
+    <p class="lead">Each table compares one contributor’s runs on the same day, with matching hardware,
+      engine revision and benchmark flags. Rates are in tok/s. Open a chat rate for the raw run.
+      The main result includes other contributors when available.</p>
+    ${groups.map(render).join('')}${label}
+    <p class="lead"><a href="audit/basalt-pairs.csv" download>Download all paired runs</a></p></section>`;
+}
 function basaltWorkloads() {
   const b=BASALT_TESTS;
   const csv='<a href="audit/basalt-tests.csv" download>Download all four tests</a>';
@@ -1495,8 +1546,81 @@ function basaltWorkloads() {
     <p class="lead">Basalt v0.10.0 · Windows · 250 W. Concurrent workloads are excluded from the
       single-chat rate. ${alternate} · ${csv}</p></section>`;
 }
+function geforceStudy(rows) {
+  const trials=rows.filter(r=>r.geforceTest);
+  if (!trials.some(r=>r.e===S.e && r.f===cur.f)) return '';
+  const rate=(r,field='tps')=>r?external(SRC[r.src][1],exact(r[field])):'—';
+  const study=(title,body)=>`<section class="abyss-results basalt-tests geforce-tests">
+    <h3>${esc(title)}</h3>${body}
+    <p class="lead"><a href="audit/geforce.csv" download>Download the RTX 50 test logs as CSV</a></p></section>`;
+  if (S.h==='rtx5070' && S.m==='qwen4') {
+    const comparison=(window,settings)=>pairTable('Basalt STQ v4 · '+window/1024+'K window',
+      ['Test','Story','Code'],settings.map(([key,name])=>{
+        const result=task=>trials.find(r=>r.work===task && r.window===window && r.setting===key);
+        return `<tr><td>${name}</td><td>${rate(result('prose'))}</td><td>${rate(result('coding'))}</td></tr>`;
+      }));
+    const core=[['think-off','Thinking off'],['think-on','Thinking on']];
+    return study('RTX 5070 Ti · story vs. code',`<p class="lead">Basalt 0.12.0 · STQ 4.00 v4 · 128K window.
+      The headline uses the short story prompt with thinking off. Generating code ran about twice as fast.</p>
+      ${comparison(131072,[...core,['32K','32K prompt'],['64K','64K prompt'],['110K','110K prompt'],['long','Long reply']])}
+      <p class="lead">Median decode tok/s across three runs per task. The long reply ran once with 6,905 story
+        tokens and 10,000 code tokens. Long prompts and replies used thinking off.</p>
+      <details><summary>Same short prompts with a 64K window</summary>${comparison(65536,core)}</details>`);
+  }
+  if (S.h==='laptop5070ti' && S.m==='qwen4') {
+    const methods=[['off','Off'],['dflash2','DFlash2'],['mtp','MTP']];
+    const fixtures=methods.map(([mode,name])=>{
+      const r=trials.find(x=>x.src==='geFixture'+mode);
+      return `<tr><td>${name}</td><td>${rate(r)}</td><td>${rate(r,'prose')}</td></tr>`;
+    });
+    const warm=[8,16,32,64,128,256,512].map(k=>{
+      const cells=methods.map(([mode])=>rate(trials.find(r=>r.window===k*1024 && r.ladder===mode)));
+      return `<tr><td>${k}K</td>${cells.map(cell=>`<td>${cell}</td>`).join('')}</tr>`;
+    });
+    return study('RTX 5070 Ti Laptop · drafting',`<p class="lead">One 12 GB laptop · Basalt 0.7.2 · NVFP4.
+      Average decode tok/s from three runs per English task. The main comparison uses the separate
+      ${link('geLaptopCommunity')} run alongside other contributors.</p>
+      ${pairTable('English test prompts',['Draft','Chat','Prose'],fixtures)}
+      <details><summary>Which method was faster at long context?</summary>
+        <p class="lead">One Russian summary per setting with cached input, INT8 KV and a 512-token limit.
+          The first column is allocated context. A dash means the author skipped that test.</p>
+        ${pairTable('Warm summary · tok/s',['Window','Off','DFlash2','MTP'],warm)}
+        <p class="lead">The author tested MTP later. All 21 completed configurations found a hidden code in
+        the document. Four larger configurations failed, including the standard 1M window with INT8 KV.
+        The CSV includes each failure. The simulator compares contexts through 256K.</p>
+      </details>
+      <p class="lead">Measurements by ${external('https://agmind.ai','AGmind Systems Lab')} ·
+        ${external('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} · regrouped and rounded.</p>`);
+  }
+  if (S.h==='rtx5050' && S.m==='flash') {
+    const clean=trials.filter(usableTiming);
+    const probe=clean.map(r=>`<tr class="${r.f===cur.f && r.e===S.e?'me':''}">
+      <td>${formatButton(r,ENG[r.e].n+' · '+F[r.f].n)}</td>
+      <td>${rate(r)}</td><td>${exact(r.client)}</td></tr>`);
+    const skipped=trials.find(r=>!usableTiming(r));
+    return study('RTX 5050 · engine vs. client',`<p class="lead">8 GB GPU · 31 GiB visible RAM · NVMe.
+        One 72-token prompt and 300 generated tokens. Client tok/s includes prompt processing and waiting.</p>
+      ${pairTable('Flash-Next · tok/s',['Build','Decode','Client'],probe)}
+      <p class="lead">Strata used a tuned cache with full expert routing. Its ${rate(skipped)} tok/s run
+        skipped experts and hit the token limit while thinking, so it is excluded. These timings only
+        measure speed. The logs do not establish answer quality.</p>`);
+  }
+  if (S.h==='rtx5070-12gb' && S.m==='flash') {
+    const r=trials.find(x=>x.src==='geReserve');
+    return `<h3>RTX 5070 · low memory reserve</h3><p class="lead">The default test failed to start for
+      ${link(r.src)}. Setting <code>--vram-reserve-mib 256</code> on this 12 GB card produced
+      ${exact(r.tps)} tok/s in chat, ${exact(r.prose)} in prose and ${exact(r.structured)} in structured output.
+      The custom reserve keeps these results separate from standard runs.</p>`;
+  }
+  return '';
+}
 function comparisonTest(rows) {
   if (!S.simple) return '';
+  // These panels can coexist. On DGX Spark a change of quant may reveal
+  // a same-owner comparison while the prompt-length control stays active.
+  return [geforceStudy(rows),workloadTest(rows),S.e==='basalt'?basaltOwnerTests(rows):''].join('');
+}
+function workloadTest(rows) {
   if (S.e==='abyss') return abyssComparison(rows);
   if (S.e==='colibri') return colibriComparison(rows);
   if (S.e==='basalt') {
@@ -1823,6 +1947,27 @@ function abyssSteps(p,pack,win,lead,list,files) {
     'For a source build, use CUDA 13 and Python 3.10 or newer.';
   list.push(['Install Abyss',platform+' '+external(docsURL('abyss',system),'Platform guide')+' · '+review('abyss'),
     `git clone --depth 1 --branch ${engine.ref} https://github.com/${engine.repo}.git\ncd Abyss\ngit checkout --detach ${engine.commit}`]);
+  if (p.f==='atadq4k') {
+    const [label,repo,digest,file]=companionsOf('abyss','ink')[0];
+    const setDraft=win?'$env:STRATA_INK_DSPARK = "0"':'export STRATA_INK_DSPARK=0';
+    const exe=win?'.\\build\\abyss.exe':'./build-cuda/abyss';
+    const verify=win?`Get-FileHash "${pack.file}" -Algorithm SHA256`:`sha256sum "${pack.file}"`;
+    list.push(['Check the original file',fileLinks(p,true)+'. '+link('abyssInkLimits')+
+      ' uses the original checkpoint. The inkling2mini-unc preset downloads modified weights of exactly the same size. '+
+      'Compare your SHA-256 with <code>'+esc(pack.stockHash)+'</code> before packing.',
+      `hf download ${pack.repo} "${pack.file}" --revision ${REVISIONS[pack.repo]} --local-dir .\n${verify}`]);
+    list.push(['Build a separate pack','Use the '+external(docsURL('abyss','tools/iq_pack.py'),'packing tool')+
+      ' in the Abyss Python environment with NumPy installed. The converter expands 144 Q8_0 controller tensors to F32. Use a new output directory.',
+      `${win?'python':'python3'} tools/iq_pack.py --gguf "${pack.file}" --out ink-ad-pack`]);
+    list.push(['Run without drafting','Use the executable path from the '+manual+
+      '. The command assumes the default CUDA source build. The reference test left the iGPU off.',
+      `${setDraft}\n${exe} --glm-pack ink-ad-pack --max-context ${p.depth} --prefill auto`]);
+    list.push(['Optional code test',external(companionURL(companionsOf('abyss','ink')[0]),label+' draft')+
+      '. For the separate code run, set STRATA_INK_DSPARK to the absolute path of this file in place of 0 and relaunch. '+
+      'The author used the old layout.',
+      `hf download ${repo} "${file}" --revision ${digest} --local-dir .`]);
+    return {lead:'Manual conversion of AtomicChat’s original AD-Q4_K. Keep space for both the 16.53 GB input and the generated pack.',list};
+  }
   const options=['--model '+model,'--quant '+quant,'--backend '+(p.h==='halo'?'hip':'cuda'),
     '--context '+p.depth,'--no-vision'];
   if (['flash','qwen4','qwen27','muse30'].includes(p.m))
@@ -2148,8 +2293,10 @@ function steps() {
     cur.projector ? ' --kv int8 --ple-io direct' :
     ['int8','fp8','fp16'].includes(nativeKV) && cur.report.rows.every(r=>r.kv===nativeKV) ? ' --kv '+nativeKV : '';
   const [drafter,draftLength]=pack.basaltDraft || [];
+  const testedDraft=arm?.ladder && ['mtp','dflash2'].includes(arm.ladder) ? arm.ladder : '';
   const embeddedArgs=(cur.staged?' --vision dynamic':'')+
     (!cur.draft ? ' --spec '+(m==='ink'?'1':'0') :
+      testedDraft ? ' --drafter '+testedDraft :
       drafter ? ' --drafter '+drafter+' --spec '+draftLength : cur.embeddedDraft?' --spec 16':'');
   const basaltStart=glmPack ? `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${convertedPath} --max-context ${depth} --spec 0` :
     `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${embeddedArgs}`;

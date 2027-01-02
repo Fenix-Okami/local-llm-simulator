@@ -1211,7 +1211,7 @@ const BUILDS = {
     atadiq3s: ["llama",13340510176,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-IQ3_S.gguf",{"kl":0.0205,"agree":94.2}],
     atadiq3xxs: ["llama",12576098272,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-IQ3_XXS.gguf",{"kl":0.0271,"agree":93.3}],
     atadiq4xs: ["llama",14996735968,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-IQ4_XS.gguf",{"kl":0.0101,"agree":95.8}],
-    atadq4k: ["llama",16525559776,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-Q4_K.gguf",{"kl":0.008,"agree":96.3}],
+    atadq4k: ["llama abyss",16525559776,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-Q4_K.gguf",{"kl":0.008,"agree":96.3,"manual":"abyss","additional":[{"study":"abInk","targets":3071,"kl":0.0108,"agree":96}],"stockHash":"2bfc233e10925297cc79dffce5d9be4f2a2b43e499ea6a1bf03b9242867dce9e"}],
     atadq5k: ["llama",19073599456,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-Q5_K.gguf",{"kl":0.0052,"agree":97.1}],
     atadq6k: ["llama",23787472864,"AtomicChat/Inkling-2-Mini-GGUF","Inkling-2-Mini-AD-Q6_K.gguf",{"kl":0.0037,"agree":97.6}],
     bnvfp4mx8: ["basalt ada",19606374189,"jesdga/Inkling-2-Mini-Basalt","Inkling-2-Mini-NVFP4-MX8.basalt",{"study":"bink","kl":0.00297,"agree":97.83,"targets":25500,"routedBytes":15670484992}],

@@ -14,6 +14,7 @@ Inkling 2 Mini,ink/atadiq3s,AD-IQ3_S,Atomic Chat,BF16,0.0205,94.2,,,true,true,ht
 Inkling 2 Mini,ink/atadiq3xxs,AD-IQ3_XXS,Atomic Chat,BF16,0.0271,93.3,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
 Inkling 2 Mini,ink/atadiq4xs,AD-IQ4_XS,Atomic Chat,BF16,0.0101,95.8,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
 Inkling 2 Mini,ink/atadq4k,AD-Q4_K,Atomic Chat,BF16,0.008,96.3,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
+Inkling 2 Mini,ink/atadq4k,AD-Q4_K,Abyss,"Abyss Q8_0 · English, Japanese and code",0.0108,96,,3071,false,false,https://github.com/zephel01/Abyss/blob/b3a1cd00cac1f1dc6dc450e9fe4a4e9bebddf444/docs/MODELS.md#L284-L378
 Inkling 2 Mini,ink/atadq5k,AD-Q5_K,Atomic Chat,BF16,0.0052,97.1,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
 Inkling 2 Mini,ink/atadq6k,AD-Q6_K,Atomic Chat,BF16,0.0037,97.6,,,true,true,https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/blob/47c07b050279e0ed91f31a5d5743784137cf90d8/README.md
 Inkling 2 Mini,ink/bnvfp4mx8,NVFP4-MX8,Basalt v0.12.0,Dequantized release · WikiText-2,0.00297,97.83,,25500,true,true,https://github.com/jesdga95/basalt/blob/v0.12.0/docs/precision/inkling2.md#against-the-reference

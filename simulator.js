@@ -369,7 +369,8 @@ function matchesReport(p,r) {
 // different size of the same Mac. Never round these to a RAM preset.
 // In the default comparison they still describe the same three choices.
 for (const r of EVIDENCE) {
-  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial || r.abyssTrial) || r.reason || !usableTiming(r)) continue;
+  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial || r.abyssTrial || r.geforceTest) ||
+      r.reason || !usableTiming(r)) continue;
   const t=keyOf(r.h);
   const depths=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d));
   const sizes=ramOptions(t,r.h);
@@ -417,7 +418,9 @@ function methodSettings(rows) {
   const groups=grouped(rows,r=>(r.method || r.draftSpec || '').replace('DFlash 2','DFlash2'));
   const options=[...groups].map(([method,records])=>({...cacheSettings(records),method}));
   if (options.length===1) return options[0];
-  const inputs=option=>[...new Set(option.rows.map(r=>[studyOf(r),r.ctx,r.outputTokens,r.work].join('/')))].sort().join(',');
+  // A fixed output budget can yield different completion lengths when
+  // answers stop naturally, as in AGmind's paired summary tests.
+  const inputs=option=>[...new Set(option.rows.map(r=>[studyOf(r),r.ctx,r.outputLimit??r.outputTokens,r.work].join('/')))].sort().join(',');
   const paired=options.every(x=>inputs(x)===inputs(options[0]));
   options.sort((a,b)=>Number(a.rangeOnly)-Number(b.rangeOnly) || b.n-a.n ||
     b.rows.length-a.rows.length || (paired ? b.tps-a.tps : 0) || a.method.localeCompare(b.method));

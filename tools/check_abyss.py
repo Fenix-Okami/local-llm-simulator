@@ -88,9 +88,22 @@ def installer(source):
 def check_abyss(data, cache, get, registry_files, files_of, write=False):
     engine = data["ENG"]["abyss"]
     url = f"https://raw.githubusercontent.com/{engine['repo']}/{engine['commit']}/tools/abyss_setup.py"
-    # The 3090 Q5_K overlay in issue 89 is a separate manual conversion.
+    # Neither the 3090 overlay nor the original Inkling AD-Q4_K uses an
+    # installer slot. The installer offers a modified checkpoint of equal size.
+    source = get(url, cache, as_text=True)
+    original = data["PACK"]["ink"]["atadq4k"]
+    require(original.get("manual") == "abyss" and not original.get("abyss"), "AD-Q4_K must be manual")
+    repo = original["repo"]
+    revision = data["REVISIONS"][repo]
+    files = {item["rfilename"]: item for item in registry_files(repo, revision, cache)}
+    stock = files[original["file"]]
+    alternate = "36e99f1f56ca33cb356f19d7e3822938f65af1cde978ad13170238928d4c955f"
+    require(alternate.encode() in source and b"Inkling-2-Mini-Uncensored-AD-Q4_K.gguf" in source
+            and original["file"].encode() not in source, "review the new Inkling installer")
+    require(stock["size"] == 16525559776 and stock["lfs"]["sha256"] == original["stockHash"]
+            and original["stockHash"] != alternate, "verify the original Inkling AD-Q4_K file")
     packages = [p for group in data["PACK"].values() for p in group.values()
-                if "abyss" in p["engines"] and p["f"] != "abglm5"]
+                if "abyss" in p["engines"] and p["f"] not in ("abglm5", "atadq4k")]
     catalog = {(p["m"], *p["abyss"]): p for p in packages if p.get("abyss")}
     require(len(packages) == len(catalog) == 99, "one build per installer choice")
     out = io.StringIO()
@@ -99,7 +112,7 @@ def check_abyss(data, cache, get, registry_files, files_of, write=False):
                      "Installer bytes", "Installer SHA-256", "Linked revision", "Linked bytes", "Linked SHA-256",
                      "Match", "Source"])
     changed, listings = [], {}
-    for key, repo, revisions, expected, gb in installer(get(url, cache, as_text=True)):
+    for key, repo, revisions, expected, gb in installer(source):
         p = catalog.pop(key)
         if key[0] in ("glm54", "nano", "mflash"):
             require(gb and p["expertGB"] == gb, "changed expert size for " + str(key))

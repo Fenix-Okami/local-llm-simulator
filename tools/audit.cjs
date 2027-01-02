@@ -106,7 +106,10 @@ function registry() {
         assert(r.e==='abyss' && r.h==='rtx3090' && r.ram===256 && r.m==='glm54');
       } else {
         assert(SRC[r.src][1].startsWith('https://github.com/'+ENG.abyss.repo+'/blob/'+ENG.abyss.commit+'/'),r.src);
-        assert(['abyss','llama'].includes(r.e) && PACK[r.m][r.f].abyss,r.src);
+        assert(['abyss','llama'].includes(r.e),r.src);
+        if (r.f==='atadq4k') {
+          assert(r.m==='ink' && r.e==='abyss' && r.h==='rtx5090' && PACK.ink[r.f].manual==='abyss',r.src);
+        } else assert(PACK[r.m][r.f].abyss,r.src);
       }
       assert(!r.draft || r.method,r.src);
       assert(!r.combo || r.reason,r.src);
@@ -354,10 +357,32 @@ function regression() {
   assert.equal(BLACKWELL.length,new Set(BLACKWELL).size);
   const entries=new Map(BASALT_ARCHIVE.map(row=>[row[1],row]));
   assert.equal(entries.size,BASALT_ARCHIVE.length);
-  assert.equal(entries.size,953);
+  assert.equal(entries.size,955);
   assert.equal(BASALT_ARCHIVE.filter(r=>r[21]==='used').length,BASALT_RUNS.length);
   assert.equal(BASALT_ARCHIVE.filter(r=>r[5].length>1).length,191);
-  assert.equal(BASALT_ARCHIVE.filter(r=>r[17]!=null).length,897);
+  assert.equal(BASALT_ARCHIVE.filter(r=>r[17]!=null).length,899);
+  const sourcesByID=new Map(EVIDENCE.filter(r=>r.community).map(r=>[r.id,r]));
+  const pairedIDs=new Set();
+  for (const [author,date,ids,sha] of BASALT_PAIRS) {
+    const trials=ids.map(id=>sourcesByID.get(id));
+    assert(trials.length>=2 && new Set(trials.map(r=>r.f)).size===ids.length);
+    assert(trials.every(r=>r.study==='basalt-bench/'+author.toLowerCase() && entries.get(r.id)[8]===date));
+    assert(/^[0-9a-f]{40}$/.test(sha) && sha.startsWith(trials[0].commit));
+    for (const field of ['m','h','commit','kv','hostGiB','watts','ssdExperts'])
+      assert.equal(new Set(trials.map(r=>r[field])).size,1,field);
+    for (const r of trials) {
+      assert(!pairedIDs.has(r.id) && usableTiming(r));
+      pairedIDs.add(r.id);
+    }
+  }
+  assert.equal(BASALT_PAIRS.length,27);
+  assert.equal(pairedIDs.size,70);
+  for (const [m,f,tps,prose,pr] of [['qwen4','bgnv',105,81.4,6032],['gem26','bnvfp4f8',71.2,52.6,6034]]) {
+    const lowPower=plan('gpu','laptoppro1000',m,f,'basalt',32,4096,true,true);
+    assert(lowPower.tps===tps && lowPower.report.prose===prose);
+    assert(lowPower.report.rows.some(r=>r.pr===pr && r.watts===35 && r.hostGiB===31));
+    assert.equal(compareModel('gpu','laptoppro1000',m).best.f,f);
+  }
   const gb10=EVIDENCE.filter(r=>r.h==='spark' && r.community);
   assert.deepEqual(gb10.filter(r=>r.pr===1650).map(r=>r.tps).sort((a,b)=>a-b),[34.6,63.4,77.4]);
   const asus=gb10.filter(r=>r.test.includes('ASUS Ascent GX10'));
@@ -459,6 +484,12 @@ function regression() {
   const museRun=measuredGlimmer.report.rows[0];
   assert(museRun.localmaxxing && museRun.ctx===418 && museRun.window===262144 && museRun.methodSteps===16);
   const q4Chat=plan('gpu','rtx5060','qwen4','bgnv','basalt',64,4096,true,true);
+  for (const [h,f,tps,label] of [['rtx5070','st300',386,'STQ_P1_N50'],['rtx5070','st400',372.05,'STQ_P1_N64'],
+    ['rtx5060','st400',158.1,'STQ_P1_N64']]) {
+    const stq=plan('gpu',h,'qwen4',f,'basalt',64,4096,true,true);
+    assert(stq.tps===tps && stq.draft && !stq.report.extraction);
+    assert(stq.report.rows.some(r=>r.reportedQuant===label && [5896,4719].includes(r.pr)));
+  }
   assert(q4Chat.tps===192.6 && q4Chat.report.rows.every(communityPreset));
   for (const [work,tps] of [['reasoning',256.6],['coding',257.1]])
     assert(q4Chat.report.alternates.some(r=>r.localmaxxing && r.work===work && r.tps===tps));
@@ -519,6 +550,29 @@ function regression() {
   assert.equal(plan('gpu','rtx4090','kimi','kmx40','colibri',128,4096,true,false).place,'no');
   assert(!plan('gpu','rtx4090','kimi','kmx40','colibri',192,4096,false,false).report);
   assert.equal(plan('gpu','rtx4090','kimi','kmx40','colibri',192,4096,true,false).tps,compact.tps);
+  const story4=simpleRate('rtx5070','qwen4','st400v4','basalt');
+  assert.equal(story4.tps,252.06);
+  assert.deepEqual(story4.report.rows.map(r=>r.work),['prose']);
+  for (const [budget,speed] of [[32768,242.43],[65536,247.1]]) {
+    const long=plan('gpu','rtx5070','qwen4','st400v4','basalt',32,budget,true,false);
+    assert.equal(long.tps,speed);
+    assert.equal(long.report.rows[0].src,'geSTQ128fill');
+  }
+  const mobile4=simpleRate('laptop5070ti','qwen4','bgnv','basalt');
+  assert.equal(mobile4.tps,201.6);
+  assert.equal(mobile4.plain.tps,135.208);
+  assert.equal(mobile4.report.rows.length,7);
+  assert(mobile4.report.rows.some(r=>r.src==='geLaptopCommunity' && r.tps===204.9));
+  for (const [budget,speed,method] of [[32768,135.4,'dflash2'],[65536,147.7,'mtp'],[262144,145.8,'mtp']]) {
+    const summary=plan('gpu','laptop5070ti','qwen4','bgnv','basalt',32,budget,true,false);
+    assert.equal(summary.tps,speed);
+    assert.equal(summary.report.rows[0].ladder,method);
+  }
+  const fullRoute=simpleRate('rtx5050','flash','gsiq2xs','strata');
+  assert.equal(fullRoute.tps,33.9);
+  assert.equal(fullRoute.report.rows[0].client,26.6);
+  assert(byDeviceModel.get('rtx5050/flash').some(r=>r.tps===41.9 && !usableTiming(r)));
+  assert(!allReportRows(fullRoute.report).some(r=>r.tps===41.9));
   const paired3080=simpleRate('rtx3080','qwen27','iq2xxs','llama');
   assert.equal(paired3080.plain.tps,44.41);
   assert.equal(paired3080.assisted.tps,70.28);
@@ -544,6 +598,12 @@ function regression() {
   assert.deepEqual(converted.map(r=>r.watts).sort((a,b)=>a-b),[400,450,500,600]);
   assert(!fidelity('flash','cbflash').compared);
   const overlay=simpleRate('rtx3090','glm54','abglm5','abyss');
+  const inkLimit=simpleRate('rtx5090','ink','atadq4k','abyss');
+  assert(inkLimit.manual && inkLimit.tps===198.3 && !inkLimit.draft && rankPlan(inkLimit)===-Infinity);
+  assert(inkLimit.assisted.tps===237.8 && inkLimit.assisted.method==='DSpark' && inkLimit.assisted.codeOnly);
+  assert(!PACK.ink.atadq4k.abyss && !simpleRate('rtx5090','ink','atadq4k','llama').manual);
+  assert.equal(EVIDENCE.filter(r=>r.src==='abyssInkLimits' && !usableTiming(r)).length,4);
+  assert(!simpleRate('rtx5080','ink','atadq4k','abyss').report);
   assert(overlay.manual && rankPlan(overlay)===-Infinity && overlay.tps===8 && overlay.report.rows.length===1);
   assert.equal(overlay.report.rows[0].firstText,3.77);
   deny('rtx5090','glm54','abyss','abglm5');

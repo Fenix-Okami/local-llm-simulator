@@ -223,6 +223,18 @@ def small_mixtures():
     a("iq3xxs", 207.3, "All in VRAM · no draft", pp=6222, ppTokens=4096)
     a("iq4nl", 197.9, "All in VRAM · no draft", pp=6545, ppTokens=4096, ver="2026-11-30")
     a("q4xl", 193.6, "Repeat against IQ4_NL", pp=5123, ppTokens=4096, ver="2026-11-30", otherProtocol=True)
+    paired = section("InkLimits", "Inkling 2 Mini · original AD-Q4_K vs UD-Q4_K_XL", "models", 323, 339,
+                     m="ink", ver="v1.3.202", trials=3, outputTokens=512)
+    for f, rates, prefill in [
+        ("atadq4k", (198.3, 177.5, 142.0), (6310, 2698, 2104)),
+        ("q4xl", (194.6, 154.8, 127.0), (5823, 2099, 1475)),
+    ]:
+        for limit, tps, pp in zip((32, 16, 12), rates, prefill):
+            setting = "All in VRAM" if limit == 32 else f"5090 capped at {limit} GB"
+            paired(f, tps, setting + " · no draft · iGPU off", ctx=4030, ppTokens=4030, pp=pp, limitGB=limit,
+                   otherProtocol=f == "q4xl", reason=None if limit == 32 else "Artificial VRAM limit")
+    paired("atadq4k", 199.7, "Code · no draft", work="coding")
+    paired("atadq4k", 237.8, "Code · old-layout DSpark", method="DSpark", companion=0, work="coding")
     b = section("InkVariants", "Inkling 2 Mini · short generation", "models", 365, 378,
                 m="ink", window=32768, outputTokens=512)
     for f, code, ja, version in [("q4xl", 194.8, 194.8, None), ("gsiq3s", 197.3, 198.1, "v1.3.236"),
@@ -290,14 +302,15 @@ def verify_quality():
       const fs = require('node:fs');
       const source = ['data','catalog','support'].map(s=>fs.readFileSync(s+'.js','utf8')).join('\n');
       require('node:vm').runInNewContext(source+
-        '\nconsole.log(JSON.stringify(Object.values(PACK).flatMap(Object.values).filter(p=>p.study?.startsWith("ab"))))',
+        '\nconsole.log(JSON.stringify(Object.values(PACK).flatMap(Object.values).flatMap(p=>' +
+        '[p,...(p.additional||[]).map(a=>({...a,m:p.m,f:p.f}))]).filter(p=>p.study?.startsWith("ab"))))',
         {console});
     """
     packs = {(p["m"], p["f"]): p for p in json.loads(subprocess.check_output(["node", "-e", script], cwd=ROOT))}
     groups = [
         ("models", "abProbe", "ds41", 1023, {"gsiq1m": 104, "gsstd2xxs": 105}),
         ("models", "abQ4", "qwen4", 4*512, {"ab4xl": 987, "u2pre": 988}),
-        ("models", "abInk", "ink", 3071, {"q4xl": 331, "iq4nl": 288, "iq3xxs": 373,
+        ("models", "abInk", "ink", 3071, {"atadq4k": 331, "q4xl": 331, "iq4nl": 288, "iq3xxs": 373,
                                          "gsiq3s": 373, "ora26ab": 378, "ora24ab": 378}),
         ("models", "abNano", "nano", 4599, {"ab6mx": 571, "ab4mx": 572, "q4xl": 571}),
         ("ds", "abDeep", "ds41", 8*1023, {"ld132": 184, "ld139": 184, "air1m": 184,
