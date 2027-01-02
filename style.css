@@ -166,6 +166,7 @@ main{max-width:1480px;margin:0 auto;padding:6px max(16px,2.4vw) 64px}
 .basalt-tests .tests.pairs th:first-child:nth-last-child(4){width:19%}
 .geforce-tests .tests.pairs th:first-child:nth-last-child(4){width:24%}
 .basalt-tests .tests.pairs th:first-child:nth-last-child(3){width:39%}
+.spark-quants .tests.pairs th:first-child:nth-last-child(4){width:36%}
 .basalt-tests .tests.pairs :is(td,th){white-space:normal;hyphens:auto}
 .basalt-tests summary{cursor:pointer;color:var(--c);margin-bottom:14px}
 .basalt-tests details{margin:0 0 16px}

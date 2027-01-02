@@ -136,10 +136,11 @@ const PACK = Object.fromEntries(PICK.map(m => [m, Object.fromEntries(
 )]));
 function fileURL(pack, companion = false) {
   if (pack.repo === 'ollama') return 'https://ollama.com/library/'+pack.file;
-  const [repo] = pack.repo.split('@');
+  const source = companion && pack.extraRepo || pack.repo;
+  const [repo] = source.split('@');
   const path = companion ? pack.extra : pack.file;
   const base = 'https://huggingface.co/'+repo+'/';
-  return base+(path ? 'blob/' : 'tree/')+REVISIONS[pack.repo]+(path ? '/'+path.split('/').map(encodeURIComponent).join('/') : '');
+  return base+(path ? 'blob/' : 'tree/')+REVISIONS[source]+(path ? '/'+path.split('/').map(encodeURIComponent).join('/') : '');
 }
 // The STQ DFlash 2 loader landed after v0.12.0. Keep these downloads
 // independent of the standard STQ weights and the released engine matrix.

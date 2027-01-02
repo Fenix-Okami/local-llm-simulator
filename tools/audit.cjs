@@ -72,6 +72,10 @@ function registry() {
     assert(p.repo==='ollama' ? /^[0-9a-f]{64}$/.test(p.digest) : /^[0-9a-f]{40}$/.test(REVISIONS[p.repo]),key);
     assert(fileURL(p).startsWith('https://') && !fileURL(p).includes('undefined'),key);
     if (p.extra) assert(p.table && fileURL(p,true)!==fileURL(p),key);
+    if (p.extraRepo) {
+      assert(p.extra && p.repo!==p.extraRepo && REVISIONS[p.extraRepo] && !p.paired,key);
+      assert(fileURL(p,true).includes('/'+p.extraRepo.split('@')[0]+'/blob/'+REVISIONS[p.extraRepo]+'/'),key);
+    }
     if (p.members) {
       const files=weightParts(p);
       assert((!p.file || (p.convert==='basalt' && p.extra && p.file===files[0])) &&
@@ -172,6 +176,13 @@ function registry() {
         if (r.study==='oracomputing') assert(c[4]===1883980192 && r.draftSteps===4,r.src);
       } else if (r.src==='linsonQwen4') {
         assert(c[0]==='DFlash2 · BF16' && c[4]===801484128 && r.draftSteps<=7);
+      } else if (r.e==='llama' && p.extraRepo) {
+        assert(r.f==='gs3iq4' && r.src==='geMartSettings' && r.method==='MTP' &&
+          c[1]===p.extraRepo && c[2]===REVISIONS[p.extraRepo] && c[0]==='MTP');
+      } else if (r.spark27) {
+        assert(r.e==='vllm' && r.m==='qwen27' && r.h==='spark' && r.f==='unsnv' && r.method==='DFlash2');
+        assert(c[0]==='DFlash2' && c[1]==='incoai/Qwen3.8-27B-DFlash2' && c[4]===3848817896);
+        assert([4,7].includes(r.methodSteps));
       } else if (r.e==='vllm') {
         assert.equal(c[1],{gem31:'google/gemma-4-31B-it-assistant',gem26:'google/gemma-4-26B-A4B-it-assistant',
           oss120:'z-lab/gpt-oss-120b-DFlash',q36:'z-lab/Qwen3.6-35B-A3B-DFlash'}[r.m],r.src);
@@ -573,6 +584,17 @@ function regression() {
   assert.equal(fullRoute.report.rows[0].client,26.6);
   assert(byDeviceModel.get('rtx5050/flash').some(r=>r.tps===41.9 && !usableTiming(r)));
   assert(!allReportRows(fullRoute.report).some(r=>r.tps===41.9));
+  const stream=simpleRate('rtx5070-12gb','qwen4','gs3iq4','llama');
+  assert.equal(stream.plain.tps,54.05);
+  assert.equal(stream.plain.rows.length,2);
+  assert.equal(stream.assisted.tps,65);
+  assert(stream.companion[0]==='MTP' && stream.assisted.rows[0].draftSteps===2);
+  const mixedTable=PACK.qwen4.gs3iq4;
+  assert.equal(mixedTable.bytes-mixedTable.table,PACK.qwen4.gsstd3xxs.bytes-PACK.qwen4.gsstd3xxs.table);
+  assert.equal(mixedTable.table,PACK.qwen4.iq4xs.table);
+  assert(fileURL(mixedTable,true).includes('/unsloth/') && fileURL(mixedTable).includes('/ISTA-DASLab/'));
+  assert(!formatsOf('strata','qwen4','rtx5070-12gb').includes(mixedTable.f));
+  assert.equal(byDeviceModel.get('rtx5070-12gb/qwen4').filter(x=>x.stream5070 && x.ctx===921).length,5);
   const paired3080=simpleRate('rtx3080','qwen27','iq2xxs','llama');
   assert.equal(paired3080.plain.tps,44.41);
   assert.equal(paired3080.assisted.tps,70.28);
@@ -642,6 +664,22 @@ function regression() {
   assert.equal(simpleRate('pro6000mq','oss120','vmx','vllm').companion[4],1569547192);
   assert.equal(simpleRate('spark','gem26','nv','vllm').companion[4],839427840);
   assert.equal(simpleRate('spark','q36','rednv','vllm').companion[4],771819674);
+  for (const [f,rate] of Object.entries({unsnv:32.12,radnv:24.76,rh4:20.36,phawq:21.75,lue8:14.8,vbf:10.07})) {
+    const p=simpleRate('spark','qwen27',f,'vllm');
+    const q=SPARK_QUALITY.find(x=>x.build===f);
+    assert(q.positions===69 && q.kl===PACK.qwen27[f].kl && q.checkpoint===PACK.qwen27[f].repo);
+    assert(p.draft && p.tps===rate && p.report.rows[0].work==='conversation' && p.report.rows.length===1);
+    assert.equal(p.report.rows[0].methodSteps,f==='unsnv'?7:3);
+  }
+  assert(!simpleRate('spark','qwen27','nvm','vllm').report.rows.some(r=>r.spark27));
+  for (const [budget,speed,dflash] of [[4096,32.12,true],[16384,22.06,true],[65536,20.16,false],[131072,19.43,false]]) {
+    const p=plan('box','spark','qwen27','unsnv','vllm',128,budget,true,false);
+    assert.equal(p.tps,speed);
+    assert.equal(p.report.rows[0].method,dflash?'DFlash2':'MTP');
+    assert.equal(p.size,dflash?27.266410384:23.417592488);
+    assert.equal(!!p.companion,dflash);
+    if(budget===4096)assert.equal(p.plain.tps,11.33);
+  }
   assert.equal(simpleRate('m5max','qwen27','q8','llama').tps,29.9);
   const experimental=EVIDENCE.filter(r=>r.auto3Trial);
   assert.equal(experimental.length,72);

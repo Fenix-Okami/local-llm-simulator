@@ -122,11 +122,12 @@ def check_repo(repo, revision, builds, cache):
         files = files_of(pack, listing)
         label = pack["m"]+"/"+pack["f"]
         require(len(files) == pack.get("count", 1), label + " shard count")
-        if pack.get("extra"):
+        if pack.get("extra") and not pack.get("extraRepo"):
             extra = pack["extra"]
             require(extra not in files and listing[extra] == pack["table"], label + " table")
             files.append(extra)
-        actual = sum(listing[item] for item in files)
+        # The second repository is checked independently against its own revision.
+        actual = sum(listing[item] for item in files) + (pack['table'] if pack.get('extraRepo') else 0)
         require(actual == pack["bytes"], f"{label} {actual} != {pack['bytes']} bytes")
         if pack.get("preview"):
             variant = pack["preview"]
@@ -209,6 +210,8 @@ def main():
             group = [p for p in builds if p["repo"] == repo]
             group += [dict(p["aux"], file="", m=p["m"], f=p["f"]+"/aux")
                       for p in builds if p.get("aux", {}).get("repo") == repo]
+            group += [dict(file=p["extra"], bytes=p["table"], m=p["m"], f=p["f"]+"/table")
+                      for p in builds if p.get("extraRepo") == repo]
             require(group, "unused registry entry " + repo)
             jobs[pool.submit(check_repo, repo, rev, group, args.cache)] = repo
         for p in builds:
@@ -225,7 +228,7 @@ def main():
             except Exception as e:
                 errors += 1
                 print(f"{jobs[job]}: {e}", file=sys.stderr, flush=True)
-    expected = len(builds)+sum("aux" in p for p in builds)+len(data["PULSAR_DRAFT"])+len(extras)
+    expected = len(builds)+sum(("aux" in p)+("extraRepo" in p) for p in builds)+len(data["PULSAR_DRAFT"])+len(extras)
     aliases = sum(len(p.get("aliases", [])) for p in builds)
     print(f"{checked}/{expected} entries, {aliases} aliases in scope, {errors} failed registry checks")
     return int(errors > 0 or checked != expected)

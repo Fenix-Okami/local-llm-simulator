@@ -666,7 +666,8 @@ function qualityReading(pack) {
   const [lab,ref,url] = qualityStudy(pack);
   const agree = pack.agree==null ? '' : ` · ${pack.agree}% agree`;
   const metric=pack.kl!=null?'KL '+pack.kl:'Log perplexity '+pack.logPpl;
-  const count=pack.targets?' · '+pack.targets.toLocaleString('en-US')+(lab.startsWith('Basalt')?' positions':' tokens'):'';
+  const count=pack.targets?' · '+pack.targets.toLocaleString('en-US')+
+    (lab.startsWith('Basalt') || pack.study==='spark27'?' positions':' tokens'):'';
   return `${external(url,metric)}${agree}<small>${lab} · ${ref}${count}</small>`;
 }
 const evidenceNote = 'A loader match means that the architecture and file type are present in the reviewed code. It does not establish a successful run on this hardware.';
@@ -1612,13 +1613,92 @@ function geforceStudy(rows) {
       ${exact(r.tps)} tok/s in chat, ${exact(r.prose)} in prose and ${exact(r.structured)} in structured output.
       The custom reserve keeps these results separate from standard runs.</p>`;
   }
+  if (S.h==='rtx5070-12gb' && S.m==='qwen4') {
+    const matches=trials.filter(r=>r.stream5070);
+    const configs=[...new Set(matches.map(r=>r.stream5070))];
+    const groups=configs.map(key=>matches.filter(r=>r.stream5070===key))
+      .sort((a,b)=>b[0].tps-a[0].tps);
+    const build=r=>ENG[r.e].n+' · '+F[r.f].n;
+    const lines=groups.map(group=>{
+      const runs=group.filter(r=>r.ctx===921);
+      const r=runs[0];
+      return `<tr class="${r.e===S.e && r.f===cur.f?'me':''}">
+        <td>${formatButton(r,build(r))}</td><td>${esc(r.method||'Off')}</td>
+        <td>${runs.map(x=>rate(x)).join('<br>')}</td></tr>`;
+    });
+    const lengths=groups.map(group=>{
+      const r=group[0];
+      return group.filter(x=>x.ctx>921).map(x=>`<tr><td>${esc(ENG[x.e].n)}<small>${esc(r.method||'Off')}</small></td>
+        <td>${x.ctx.toLocaleString('en-US')}</td><td>${rate(x)}</td></tr>`).join('');
+    });
+    const tune=trials.filter(r=>r.tune5070===6);
+    return study('RTX 5070 · the same coding prompt',`<p class="lead">12 GB · Ryzen 7 5800X3D · 32 GB RAM.
+        One user asked each setup for a Python function. The client timed generation after the first token,
+        with thinking off, 921 input tokens and 300 output tokens.</p>
+      ${pairTable('Client decode · 921 tokens',['Build','Draft','tok/s'],lines)}
+      <p class="lead">The two llama.cpp runs in ${external(SRC.geMartSettings[1],'mart-dore’s study')} used the same settings.
+        The main speed can include other contributors and workloads. These tests did not compare answer quality.</p>
+      <details><summary>Longer prompts and lookup table</summary>
+        <p class="lead">The logs show different input lengths at larger sizes, even though all three engines
+          reserved 256K. These are the actual prompt counts from the single-request CSV.</p>
+        ${pairTable('Larger prompts · client decode',['Engine','Input','tok/s'],lengths)}
+        <p class="lead">The author separately reported 122 tok/s at about 203K input with Basalt.
+          The llama.cpp run paired ${external(fileURL(PACK.qwen4.gs3iq4),'ISTA IQ3_XXS')} with
+          ${external(fileURL(PACK.qwen4.gs3iq4,true),'Unsloth’s IQ4_NL lookup table')}. A separate
+          MTP test reached ${tune.map(r=>rate(r)).join(', ')} tok/s at about 1K, 14K and 54K respectively.
+          The author omitted the MTP filename, so Setup links a compatible example.</p>
+      </details>`);
+  }
   return '';
+}
+function sparkQuantTest(rows) {
+  if (S.h!=='spark' || S.m!=='qwen27' || S.e!=='vllm') return '';
+  const group=rows.filter(r=>r.spark27);
+  const hit=(tag,work='conversation')=>group.find(r=>r.spark27===tag && r.work===work);
+  const value=r=>external(SRC[r.src][1],exact(r.tps));
+  const label=q=>formatButton({e:'vllm',f:q.build},F[q.build].n);
+  const title=q=>q.build===cur.f?'me':'';
+  const scores=SPARK_QUALITY.map(q=>{
+    const tag=group.find(r=>r.f===q.build && r.spark27.startsWith('Q-')).spark27;
+    return `<tr class="${title(q)}"><td>${label(q)}</td><td>${value(hit(tag))}</td>
+      <td>${external(q.fidelity,q.top1_matches+'/'+q.positions)}</td></tr>`;
+  });
+  const tasks=SPARK_QUALITY.map(q=>`<tr class="${title(q)}"><td>${label(q)}</td>
+    <td>${external(q.checks,q.reasoning+'/24')}</td><td>${q.code}/8</td></tr>`);
+  const draft=[['st3-spec0-ladder','Off'],['Q-unsloth-nvfp4','MTP × 3 · NGC'],['P6-mtp3-probes','MTP × 3'],
+    ['P6-dflash2k4-probes','DFlash2 × 4'],['P6-dflash2-probes','DFlash2 × 7']].map(([tag,method])=>
+      `<tr><td>${method}</td>${['conversation','prose','coding'].map(w=>`<td>${value(hit(tag,w))}</td>`).join('')}</tr>`);
+  const depth=[1,4,16,64,128].map(k=>{
+    const read=m=>value(group.find(r=>r.pairedDepth===k*1024 && r.method===m));
+    return `<tr><td>${k}K</td><td>${read('MTP')}</td><td>${read('DFlash2')}</td></tr>`;
+  });
+  return `<section class="abyss-results basalt-tests spark-quants"><h3>DGX Spark · speed and token agreement</h3>
+    <p class="lead">Same machine, three MTP steps and vLLM on NVIDIA’s 26.07 image. Each chat speed is
+      the median of three runs in tok/s. Agreement counts how often a quant and BF16 chose the same top token.</p>
+    ${pairTable('Qwen3.8 27B · NGC MTP',['Quant','Chat','Agreement'],scores)}
+    <p class="lead">This small test covered prose, code, math and Chinese. Matching all 69 positions
+      doesn’t guarantee equal quality on other prompts.</p>
+    <details><summary>Reasoning and coding scores</summary>
+      ${pairTable('Qwen3.8 · correct answers',['Quant','Reasoning','Code'],tasks)}
+      <p class="lead">All six passed the eight code tests. The authors tested 24 reasoning questions.
+        The ranking gives the small token sample limited weight.</p>
+    </details>
+    <details ${cur.f==='unsnv'?'open':''}><summary>Unsloth NVFP4 · draft methods</summary>
+      <p class="lead">The first two rows used NVIDIA’s vLLM image. The last three used upstream vLLM.
+        The main comparison can pick the faster DFlash2 run.</p>
+      ${pairTable('Unsloth · median tok/s',['Draft','Chat','Essay','Code'],draft)}
+      <p class="lead">At longer inputs the author measured one 300-token summary per method.
+        Both runs used the same target length and a fresh prefix. Input counts differed by at most two tokens.</p>
+      ${pairTable('Upstream · 300 tokens',['Target','MTP × 3','DFlash2 × 7'],depth)}
+    </details>
+    <p class="lead">${external(QUALITY_SOURCES.spark27[2],'E. Meazzo’s study')} ·
+      <a href="audit/spark-vllm.csv" download>Speed CSV</a> · <a href="audit/spark-quality.csv" download>Quality CSV</a></p></section>`;
 }
 function comparisonTest(rows) {
   if (!S.simple) return '';
   // These panels can coexist. On DGX Spark a change of quant may reveal
   // a same-owner comparison while the prompt-length control stays active.
-  return [geforceStudy(rows),workloadTest(rows),S.e==='basalt'?basaltOwnerTests(rows):''].join('');
+  return [geforceStudy(rows),sparkQuantTest(rows),workloadTest(rows),S.e==='basalt'?basaltOwnerTests(rows):''].join('');
 }
 function workloadTest(rows) {
   if (S.e==='abyss') return abyssComparison(rows);
@@ -1905,7 +1985,7 @@ function vllmSpeculation(p,root) {
   const count=first.methodSteps || first.draftSteps || (p.f==='unsnv'?2:0);
   if (!count || !samples.every(r=>r.method===first.method && r.methodSteps===first.methodSteps &&
     r.draftSteps===first.draftSteps)) return '';
-  const method=p.companion?.[0]==='DFlash'?'dflash':
+  const method=['DFlash','DFlash2'].includes(p.companion?.[0])?'dflash':
     (p.companion || p.f==='unsnv' || /^(?:MTP|qwen3_(?:next|5)_mtp)$/.test(first.method))?'mtp':'';
   if (!method) return '';
   const config={method,num_speculative_tokens:count};
@@ -2120,6 +2200,7 @@ function steps() {
       pack.count>1 ? (pack.file.endsWith('.basalt') ? 'Keep both Basalt files in one directory. Open part 1 and Basalt will load part 2 automatically.' : 'Keep all '+pack.count+' weight shards together.') : '',
     pack.target==='ds41f-mxfp4' ? 'Allow about 935 GiB while the DwarfStar script merges the nine shards into one GGUF.' : '',
     pack.mix ? esc(pack.mix)+'.' : '',
+    pack.extraRepo && cur.companion ? 'The source gives the draft method only. The linked draft weights are a compatible example.' : '',
     pack.communityPack ? 'See the '+external(packCard(pack),'pack author’s notes')+' and the '+
       external('audit/basalt-packs.csv','file audit')+'.' : '',
     pack.fromGGUF ? 'This is a ready-to-use Basalt file. Its '+external(fileURL(PACK[m][pack.fromGGUF]),'original GGUF')+
@@ -2156,6 +2237,7 @@ function steps() {
   }
   const qwenDFlash=qwenStrata && HW[S.h].v==='NVIDIA';
   const companions = companionsOf(e,m).filter(c=>c!==cur.companion &&
+    (e!=='vllm' || m!=='qwen27' || f==='unsnv') &&
     (e!=='colibri' || (m==='qwen4' ? coliImport && S.t==='gpu' : c[2]===id && (m!=='qwen27' || f==='iq2xxs'))) &&
     (m!=='ds41' || (c[0]==='DSpark · R2')===!!pack.atomicVariant) &&
     (e!=='atomic' || m!=='qwen4' || !mac) &&
@@ -2176,9 +2258,13 @@ function steps() {
     (pack.table>40e9 ? 'Choose the optional BF16 PLE table (40.96 GB). The standard Q8 table has different results.' :
       'Use the standard Q8_0 PLE table (21.76 GB).')+' '+external(docsURL(e,'terminal/strata_control/qwen4_family.py')+'#L2069-L2070','Strata table definitions')]);
   const sameSnapshot=cur.companion?.[1]===repo && cur.companion?.[2]===id;
-  const sources=[...parts,pack.extra,sameSnapshot && cur.companion[3]].filter(Boolean);
+  const sources=[...parts,!pack.extraRepo && pack.extra,sameSnapshot && cur.companion[3]].filter(Boolean);
   const fetch = pack.file ? sources.map(s=>'"'+s+'"').join(' ') : '';
   let download = !chooser ? `hf download ${repo} ${fetch} --revision ${id} --local-dir "${root}"` : '';
+  if (pack.extraRepo) {
+    const [tables]=pack.extraRepo.split('@');
+    download+=`\nhf download ${tables} "${pack.extra}" --revision ${REVISIONS[pack.extraRepo]} --local-dir "${root}"`;
+  }
   if (cur.companion && !sameSnapshot && (e==='llama'||atomic && !chooser)) {
     const [,other,revision,file]=cur.companion;
     download+=`\nhf download ${other} "${file}" --revision ${revision} --local-dir "${root}${atomic && m==='qwen4'?'/draft':''}"`;
@@ -2273,7 +2359,8 @@ function steps() {
   const vllmDraft=e==='vllm' && cur.draft ? vllmSpeculation(cur,root) : '';
   const kvArgs=cur.layout && !cur.layout.mixed ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() :
     arm?.metalPair ? ' -fa on -ctk q4_0 -ctv q4_0' :
-    arm?.study==='oracomputing' && arm.kvType==='Q8_0' ? ' -fa on -ctk q8_0 -ctv q8_0' : '';
+    ['oracomputing','github/mart-dore'].includes(arm?.study) && arm.kvType==='Q8_0' ?
+      ' -fa on -ctk q8_0 -ctv q8_0' : '';
   const kvHint = mixed || cur.layout?.mixed ?
     'The standard release uses one cache format per tensor across all layers. Its default cache may need more memory than the benchmark.' :
     kvArgs ? 'The command uses the tested K and V types with flash attention.' :

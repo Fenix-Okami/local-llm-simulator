@@ -420,7 +420,10 @@ function methodSettings(rows) {
   if (options.length===1) return options[0];
   // A fixed output budget can yield different completion lengths when
   // answers stop naturally, as in AGmind's paired summary tests.
-  const inputs=option=>[...new Set(option.rows.map(r=>[studyOf(r),r.ctx,r.outputLimit??r.outputTokens,r.work].join('/')))].sort().join(',');
+  // DGX Spark uses a fresh prefix to prevent cache reuse, so use the
+  // requested length to pair its two arms. Exact matching still uses ctx.
+  const inputs=option=>[...new Set(option.rows.map(r=>
+    [studyOf(r),r.pairedDepth??r.ctx,r.outputLimit??r.outputTokens,r.work].join('/')))].sort().join(',');
   const paired=options.every(x=>inputs(x)===inputs(options[0]));
   options.sort((a,b)=>Number(a.rangeOnly)-Number(b.rangeOnly) || b.n-a.n ||
     b.rows.length-a.rows.length || (paired ? b.tps-a.tps : 0) || a.method.localeCompare(b.method));
@@ -929,7 +932,10 @@ function fidelity(m,f) {
     const anchor = median(peers.filter(p=>F[p.f].c==='q4').map(p=>p.kl));
     if (anchor && peers.length>1) {
       const step = clamp(4+Math.log2(anchor/pack.kl),Math.max(1,bits-1),Math.min(cap,bits+1));
-      q = .6*q+.4*qualityPrior(step);
+      // Meazzo tested just 69 positions and renormalized over BF16's top
+      // 20 tokens. Use these as a small adjustment within this study.
+      const blend=pack.study==='spark27' ? .15 : .4;
+      q=(1-blend)*q+blend*qualityPrior(step);
       compared = true;
     }
   }
@@ -1043,6 +1049,10 @@ function plan(t,h,m,f,e,ram,depth=4096,allowDraft=false,simple=false) {
       if (p.assisted.rows.every(r=>matchesReport(withDraft,r))) {
         Object.assign(p,withDraft,{companion});
         if (repack) p.size+=(companion[4]-extra)/1e9;
+        // hf download also brings the separate MTP file even when the
+        // measured vLLM configuration loads DFlash2 instead.
+        if (companion && e==='vllm' && PACK[m][f].draftSize)
+          p.size+=PACK[m][f].draftSize/1e9;
       } else p.draft = false;
     }
   }

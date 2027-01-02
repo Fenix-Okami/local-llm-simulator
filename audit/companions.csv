@@ -14,6 +14,7 @@ Qwen3.8 27B,Abyss,MTP,1369590656,https://huggingface.co/unsloth/Qwen3.8-27B-GGUF
 Qwen3.8 Flash-Next,Abyss,DFlash2,652101056,https://huggingface.co/nazeshinjite/Qwen3.8-Flash-Next-DFlash2-GGUF/blob/cbe1b23f1466458b9d839f6cbaef7d3b52d8cc9b/Qwen3.8-Flash-Next-DFlash2-Q8_0.gguf,No
 Inkling 2 Mini,Abyss,DSpark,402278560,https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/dspark-Inkling-2-Mini-Q8_0_Old.gguf,No
 Inkling 2 Mini,Abyss,DFlash2,989975616,https://huggingface.co/incoai/Inkling-2-Mini-DFlash2/blob/4f9088ea66c21f2b99ed657d1941c306b03e84d2/model.safetensors,No
+Qwen3.8 27B,vLLM,DFlash2,3848817896,https://huggingface.co/incoai/Qwen3.8-27B-DFlash2/blob/d66211060e653c1629d7570274dc1460eff0a71f/model.safetensors,No
 Qwen3.6 35B-A3B,vLLM,DFlash,771819674,https://huggingface.co/z-lab/Qwen3.6-35B-A3B-DFlash/blob/f181eece646affea2c38b2765f1aaa01a9734ccd/model.safetensors,No
 Gemma 4 26B,vLLM,Gemma assistant,839427840,https://huggingface.co/google/gemma-4-26B-A4B-it-assistant/blob/6e5aaaf4c42b98394530b8fda2e95cadd65c151c/model.safetensors,No
 Gemma 4 31B,vLLM,Gemma assistant,939042560,https://huggingface.co/google/gemma-4-31B-it-assistant/blob/627c5ec1458b9086b841a91e0512fd31fd2fbbf1/model.safetensors,No

@@ -101,7 +101,7 @@ const FORMATS = {
   "aug6k": ["Q6_K · Aug 2026",6,"GGUF"],
   "sep2xl": ["UD-Q2_K_XL · Sep 2026",2,"GGUF"],
   "sep3xl": ["UD-Q3_K_XL · Sep 2026",3,"GGUF"],
-  "unsnv": ["Unsloth NVFP4 · MTP",4,"Safetensors"],
+  "unsnv": ["Unsloth NVFP4",4,"Safetensors"],
   "bfp8": ["FP8",8,"Basalt"],
   "buiq2xxs": ["UD-IQ2_XXS · NVFP4 down",2,"Basalt"],
   "bunsnv": ["Unsloth NVFP4",4,"Basalt"],
@@ -330,6 +330,7 @@ const FORMATS = {
   "gsq4kstb": ["GSQ Q4_K_S · BF16 table",4,"GSQ-RCO"],
   "gsstd2xxs": ["GSQ IQ2_XXS",2,"GSQ-RCO"],
   "gsstd3xxs": ["GSQ IQ3_XXS",3,"GSQ-RCO"],
+  "gs3iq4": ["GSQ IQ3_XXS · IQ4_NL table",3,"GSQ-RCO"],
   "gsstd3xxstb": ["GSQ IQ3_XXS · BF16 table",3,"GSQ-RCO"],
   "gsstdq3k": ["GSQ Q3_K",3,"GSQ-RCO"],
   "gsstdq3ktb": ["GSQ Q3_K · BF16 table",3,"GSQ-RCO"],
@@ -456,6 +457,8 @@ const FORMATS = {
   "qad4": ["QAD INT4",4,"MLX"],
   "qat": ["QAT Q4_0",4,"GGUF"],
   "rh4": ["Red Hat W4A16",4,"Safetensors"],
+  "radnv": ["RadixArk NVFP4",4,"Safetensors"],
+  "lue8": ["lued W8A16",8,"Safetensors"],
   "rhmx": ["Red Hat MXFP4",4,"Safetensors"],
   "rhnv": ["Red Hat NVFP4",4,"Safetensors"],
   "sb": ["Balanced v2",4,"Strata"],
@@ -560,6 +563,9 @@ const COMPANIONS = {
     ["DSpark","unsloth/Inkling-2-Mini-GGUF","8078d149286eec7193795413b9e0643da6d11fa1","dspark-Inkling-2-Mini-Q8_0_Old.gguf",402278560],
     ["DFlash2","incoai/Inkling-2-Mini-DFlash2","4f9088ea66c21f2b99ed657d1941c306b03e84d2","model.safetensors",989975616]
   ],
+  "vllm/qwen27": [
+    ["DFlash2","incoai/Qwen3.8-27B-DFlash2","d66211060e653c1629d7570274dc1460eff0a71f","model.safetensors",3848817896]
+  ],
   "vllm/q36": [
     ["DFlash","z-lab/Qwen3.6-35B-A3B-DFlash","f181eece646affea2c38b2765f1aaa01a9734ccd","model.safetensors",771819674]
   ],
@@ -648,6 +654,8 @@ const COMPANIONS = {
 
 // HF repositories, including named branches where the weights live off main.
 const REVISIONS = {
+  "RadixArk/Qwen3.8-27B-NVFP4": "319f741cce68d7914884900c138a1fbb70a42f30",
+  "lued/Qwen3.8-27B-INT8-W8A16-MTP": "7c12373712d1363e2b76655cb3332c9c124627d7",
   "mistralai/NemoChonk-Nano-95B-A7B-Preview": "001e8a39c5a0559a4da5683056bcc5547f0a2a18",
   "Xylolabs/NemoChonk-Flash-422B-A24B-Preview-GGUF": "4ff9d767b31499606968755da8fda4571abcfe86",
   "AtomicChat/GLM-5.4-GSQ-RCO-GGUF@96ebf5c33ea6e22919b36773fefa67a6899b7df6": "96ebf5c33ea6e22919b36773fefa67a6899b7df6",
@@ -1264,7 +1272,7 @@ const BUILDS = {
   },
   qwen27: {
     smnv: ["vllm",19709883808,"sakamakismile/Qwen3.8-27B-MTP-NVFP4","",{"mix":"Compressed Tensors with separate BF16 MTP weights","bundled":849400424,"addons":["model-mtp-bf16.safetensors"]}],
-    phawq: ["vllm",18698467264,"philbert440/Qwen3.8-27B-W4A16-AWQ","",{"mix":"Compressed Tensors with separate MTP weights","bundled":849400424,"addons":["model-mtp.safetensors"]}],
+    phawq: ["vllm",18698467264,"philbert440/Qwen3.8-27B-W4A16-AWQ","",{"mix":"Compressed Tensors with separate MTP weights","bundled":849400424,"draftSize":849400424,"addons":["model-mtp.safetensors"],"study":"spark27","targets":69,"agree":95.652,"kl":0.018409}],
     pegptq: ["vllm",18568388768,"pearsonkyle/Qwen3.8-27B-GPTQ-W4A16","",{"mix":"Compressed Tensors with separate BF16 MTP and visual weights","bundled":849400424,"addons":["model-mtp-bf16.safetensors"],"count":2}],
     rbex4: ["exl",16509561298,"r0b0tlab/Qwen3.8-27B-EXL3-4.00bpw","",{"mix":"r0b0tlab · 6-bit output head","count":2}],
     slq5ks: ["llama",18875775840,"kaitchup/Qwen3.8-27B-SLQ-GGUF","Qwen3.8-27B-SLQ-EAR98-Q5_K_S.gguf",{"mix":"kaitchup · SLQ EAR98"}],
@@ -1279,7 +1287,7 @@ const BUILDS = {
     aug4km: ["llama",17106775008,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-Q4_K_M.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
     aug4xl: ["llama",17923394624,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-UD-Q4_K_XL.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
     aug6k: ["llama",22884408288,"unsloth/Qwen3.8-27B-GGUF@fe1e2a23d973adb629709749dc4f6756df66ef10","Qwen3.8-27B-Q6_K.gguf",{"legacy":true,"mix":"Original August 2026 Unsloth release · tested on llama.cpp b9653"}],
-    unsnv: ["vllm",22568192096,"unsloth/Qwen3.8-27B-NVFP4","",{"mix":"Compressed tensors with an FP8 output layer · optional two-token MTP","draftSize":849400392,"bundled":849400392,"addons":["model_mtp.safetensors"]}],
+    unsnv: ["vllm",22568192096,"unsloth/Qwen3.8-27B-NVFP4","",{"mix":"Compressed tensors with an FP8 output layer and separate MTP weights","draftSize":849400392,"bundled":849400392,"addons":["model_mtp.safetensors"],"study":"spark27","targets":69,"agree":95.652,"kl":0.019781}],
     bunsnv: ["basalt",25243146320,"CaptainArni/Qwen3.8-27B-unsloth-NVFP4-Basalt","Qwen3.8-27B-unsloth-NVFP4.basalt",{"communityPack":true,"study":"b27int8","kl":0.01995,"agree":94,"targets":25500,"mix":"Unsloth weights · 2.4 GiB embedding in host RAM · 19.8 GiB on GPU with drafting"}],
     // These recipes share a source snapshot and an intermediate F16 container.
     // Runtime weights approximate 27.3B values at 36 or 64 bytes per 64.
@@ -1397,11 +1405,13 @@ const BUILDS = {
     awq: ["vllm",21018000928,"cyankiwi/Qwen3.8-27B-AWQ-INT4","",{"count":5}],
     gptq: ["vllm",20984859736,"bernhardbrieger/Qwen3.8-27B-GPTQ-Int4","",{"count":6}],
     nvm: ["vllm",21921697280,"nvidia/Qwen3.8-27B-NVFP4","",{"count":3}],
-    rh4: ["vllm",18603387656,"RedHatAI/Qwen3.8-27B-INT4","",{"bundled":849400392,"addons":["model_mtp.safetensors"]}],
+    rh4: ["vllm",18603387656,"RedHatAI/Qwen3.8-27B-INT4","",{"bundled":849400392,"draftSize":849400392,"addons":["model_mtp.safetensors"],"study":"spark27","targets":69,"agree":97.101,"kl":0.020924}],
+    radnv: ["vllm",21921697280,"RadixArk/Qwen3.8-27B-NVFP4","",{"count":3,"mix":"ModelOpt NVFP4 with the original MTP head in the model shards","study":"spark27","targets":69,"agree":92.754,"kl":0.025634}],
+    lue8: ["vllm",30766862496,"lued/Qwen3.8-27B-INT8-W8A16-MTP","",{"count":6,"bundled":849400392,"draftSize":849400392,"addons":["model_mtp.safetensors"],"mix":"Compressed Tensors INT8 weights with 16-bit activations and separate MTP weights","study":"spark27","targets":69,"agree":100,"kl":0.001023}],
     rhmx: ["vllm",18983441072,"RedHatAI/Qwen3.8-27B-MXFP4","",{"bundled":849400392,"addons":["model_mtp.safetensors"]}],
     rhnv: ["vllm",23839095472,"RedHatAI/Qwen3.8-27B-NVFP4","",{"count":2,"bundled":849400392,"addons":["model_mtp.safetensors"]}],
     fp8: ["vllm",30389664704,"Qwen/Qwen3.8-27B-FP8","",{"count":65,"bundled":477202224,"addons":["mtp.safetensors"]}],
-    vbf: ["vllm mlx",55563006776,"Qwen/Qwen3.8-27B","",{"count":18}],
+    vbf: ["vllm mlx",55563006776,"Qwen/Qwen3.8-27B","",{"count":18,"study":"spark27","targets":69,"agree":100,"kl":0}],
   },
   muse30: {
     ag7950: ["llama",7949829152,"AtomicChat/Muse-Glimmer-1.5-30B-GGUF@be525b363f07782fd30093f0cae6fe6dae9cee9d","Muse-Glimmer-1.5-30B-GSQ-RCO-7950M-IQ2_XXS_S.gguf",{"study":"acmRco","kl":0.313409,"agree":81.5,"mix":"GSQ-RCO-7950M-IQ2_XXS_S","additional":[{"study":"acmCode","kl":0.319388,"agree":82.252}]}],
@@ -1719,6 +1729,7 @@ const BUILDS = {
     gsq3kxxs: ["strata colibri mag llama infer",36221014496,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.275489,"agree":81.353,"paired":true}],
     gsq3kxxstb: ["llama colibri infer strata",55421444576,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
     gsstd3xxs: ["strata colibri mag llama infer atomic abyss",37298401760,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer atomic abyss","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.165562,"agree":85.419,"paired":true,"atomicDevice":["NVIDIA"],"abyss":["qwen4-35b-gsq","IQ3_XXS"]}],
+    gs3iq4: ["llama",27058172384,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",{"extraRepo":"unsloth/Qwen4-35B-A3B-GGUF","extra":"engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file","lazy":"llama","table":11520258240,"mix":"Pass Unsloth’s IQ4_NL lookup table to llama.cpp with --ple. The Q8 and BF16 pairings have separate results"}],
     gsstd3xxstb: ["llama colibri infer strata atomic",56498831840,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata atomic","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696,"atomicDevice":["NVIDIA"]}],
     gsstdq3k: ["strata colibri mag llama infer",38375223776,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf","lazy":"strata colibri mag llama infer","mix":"Pair this file with the Q8_0 lookup table","table":21760487616,"kl":0.173447,"agree":85.244,"paired":true}],
     gsstdq3ktb: ["llama colibri infer strata",57575653856,"ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF","Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",{"extra":"ngram/Qwen4-35B-A3B-ngram-BF16.gguf","lazy":"llama colibri infer strata","paired":true,"mix":"Pair this file with the BF16 lookup table","table":40960917696}],
