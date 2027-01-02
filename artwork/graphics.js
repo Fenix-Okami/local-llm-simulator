@@ -72,6 +72,24 @@
     </g>`;
   const platinum = '#d5d6d4';
   const graphite = '#616a77';
+  // First-generation flow-through cooler. The two fans share a face.
+  for (const [key,rim,bevel] of [['rtx3060ti','#c2c4c6','#f6f6f7'],['rtx3070','#646365','#b0aeaf']]) {
+    card(key,{depth:19,trim:rim,scale:.91,front:`
+      <rect x="4" y="4" width="190" height="72" rx="5" fill="url(#cooler)"/>
+      <path d="M66 2H86Q91 2 95 10L129 78H108Q104 78 100 69L70 8Z" fill="url(#fins)"/>
+      <path d="M69 2Q77 2 80 9L113 71Q116 78 124 78" stroke="${rim}" stroke-width="6" fill="none"/>
+      <path d="M6 4H72Q76 4 79 10L112 72Q114 76 120 76H191" stroke="${bevel}" stroke-width="1.7" fill="none"/>
+      <path d="M79 1H102M91 79H114" stroke="#252629" stroke-width="2"/>
+      ${use('screw','translate(13 11)')}${use('screw','translate(185 69)')}`,
+      fans:[[44,.961],[154,.961]], blades:9});
+  }
+  card('rtx4070',{depth:20,trim:'#b9b2a7',scale:.91,front:split(false),fans:[[154,.973]],blades:9,label:'RTX 4070'});
+  for (const [key,mem] of [['rtx4060ti-8gb','8G'],['rtx4060ti','16G']]) {
+    card(key,{depth:19,trim:'#c8c7c4',scale:.88,front:split(false) + `
+      <path d="M7 68V12Q7 7 12 7H55L69 13" stroke="#778088" stroke-width="1.6" fill="none"/>
+      ${inscription(14,42,'RTX 4060 Ti',8.6)}${inscription(14,54,mem,7.6,'#b3b5b9')}`,
+      fans:[[154,.97]],blades:9});
+  }
   card('rtx5070-12gb', {depth:17, trim:platinum, scale:.94,
     front:split(true), blades:9, fans:[[43,.986],[155,.986]]});
   card('rtx3090', {depth:28, trim:'#a49f96',
@@ -181,6 +199,12 @@
     <path d="M28 76L78 6H97L45 76ZM83 75L141 4H159L107 75Z" fill="#47474b"/>
     <path d="M53 10L71 5M116 75L138 70" stroke="#c7cee2" stroke-width="2"/>
     ${inscription(80,76,'5090 D',6.5,'#c3c5ce')}`,blades:7,fans:[[36,.84],[99,.84],[162,.84]]});
+  card('rtx4060',{depth:18,trim:'#353637',partner:true,scale:.84,front:face + `
+    <path fill="#191a1c" d="M7 21L31 5H167L191 21V60L167 75H31L7 60Z"/>
+    <path fill="#393a3e" d="M7 4H73L100 28L91 37L60 9H19L7 18ZM191 76H125L98 52L107 43L138 71H179L191 62Z"/>
+    <path stroke="#696c70" stroke-width="2" fill="none" d="M9 61L26 75H74L130 5H172L189 19M63 3L99 37M99 43L135 77"/>
+    <path stroke="#a2a5aa" stroke-width="2" d="M88 56L109 29M94 55L111 34"/>
+    ${use('screw','translate(99 8)')}${use('screw','translate(99 72)')}`,blades:9,fans:[[47,1],[151,1]]});
   card('rtx3060', {depth:19, trim:graphite, partner:true, front:face + `
     <path fill="#a6adb7" d="M8 22L30 3H67L99 26L132 3H169L192 20L158 11L99 56L44 10ZM13 66L44 72L98 43L163 75H119L99 61L75 76H21Z"/>
     <path d="M61 3L98 34L135 3M63 77L98 54L133 77" stroke="#c7c9ce" fill="none" stroke-width="1.6"/>

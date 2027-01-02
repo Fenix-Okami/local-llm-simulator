@@ -127,9 +127,10 @@ const SRC = {
 // separate device IDs. System RAM and clock speeds are not device IDs.
 const GPU_FAMILIES = {
   overview:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],
-  ada:['rtx4070s','rtx4070ti','rtx4080','rtx4080s','rtx4090'],
+  ampere:['rtx3060','rtx3060ti','rtx3070','rtx3090'],
+  ada:['rtx4060','rtx4060ti-8gb','rtx4060ti','rtx4070','rtx4070s','rtx4070ti','rtx4080','rtx4080s','rtx4090'],
   desktop:['rtx5050','rtx5060-8gb','rtx5060ti-8gb','rtx5060','rtx5070-12gb','rtx5070','rtx5080','rtx5090','rtx5090d'],
-  laptop:['laptop5050','laptop5060','laptop5070','laptop5070-12gb','laptop5070ti','laptop5080','laptop5090'],
+  laptop:['laptop4070','laptop5050','laptop5060','laptop5070','laptop5070-12gb','laptop5070ti','laptop5080','laptop5090'],
   pro:['pro2000','pro4000sff','pro4000','pro4500','pro5000','pro5000-72gb','pro6000mq','pro6000','pro6000server'],
   mobilePro:['laptoppro1000','laptoppro2000','laptoppro5000']
 };
@@ -141,6 +142,12 @@ const proSpec = sku => 'https://www.nvidia.com/en-us/products/workstations/profe
 const rtx = (n,mem,bw,spec=geforceSpec,p='') => ({n:'RTX '+n,v:'NVIDIA',mem,use:mem,bw,spec,p});
 const HW = {
   rtx3060:{n:'RTX 3060',      v:'NVIDIA',mem:12, use:12, bw:360, p:'$357 used'},
+  rtx3060ti:rtx('3060 Ti',8,448,'https://www.msi.com/Graphics-Card/GeForce-RTX-3060-Ti-VENTUS-2X-8G-OCV1-LHR/Specification'),
+  rtx3070:rtx('3070',8,448,'https://www.msi.com/Graphics-Card/GeForce-RTX-3070-VENTUS-3X-OC/Specification'),
+  rtx4060:rtx('4060',8,272,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-VENTUS-2X-BLACK-8G-OC/Specification'),
+  'rtx4060ti-8gb':rtx('4060 Ti 8 GB',8,288,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-VENTUS-2X-BLACK-8G-OC/Specification'),
+  rtx4060ti:rtx('4060 Ti 16 GB',16,288,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-VENTUS-2X-BLACK-16G-OC/Specification'),
+  rtx4070:rtx('4070',12,504,'https://www.msi.com/Graphics-Card/GeForce-RTX-4070-VENTUS-2X-12G-OC/Specification'),
   rtx4070s:rtx('4070 SUPER',12,504,'https://www.msi.com/Graphics-Card/GeForce-RTX-4070-SUPER-12G-VENTUS-2X-OC/Specification'),
   rtx4070ti:rtx('4070 Ti',12,504,'https://www.msi.com/Graphics-Card/GeForce-RTX-4070-Ti-VENTUS-3X-12G-OC/Specification'),
   rtx4080:rtx('4080',16,716.8,'https://www.msi.com/Graphics-Card/GeForce-RTX-4080-16GB-VENTUS-3X-OC/Specification'),
@@ -157,6 +164,7 @@ const HW = {
   rtx5090:{...rtx('5090',32,1792,geforceSpec,'$6,546 used'),ssd:14},
   // The 32 GB D has a 512-bit interface at 28 Gbps. The D V2 is a different SKU.
   rtx5090d:rtx('5090 D',32,1792,'https://www.msi.cn/Graphics-Card/GeForce-RTX-5090-D-32G-SUPRIM-SOC/Specification'),
+  laptop4070:rtx('4070 Laptop',8,256,'https://www.notebookcheck.net/NVIDIA-GeForce-RTX-4070-Laptop-GPU-GPU-Benchmarks-and-Specs.675690.0.html'),
   laptop5050:rtx('5050 Laptop',8,384,laptopSpec),
   laptop5060:rtx('5060 Laptop',8,384,laptopSpec),
   laptop5070:rtx('5070 Laptop 8 GB',8,384,laptopSpec),
@@ -287,9 +295,9 @@ const DEV = {
 const TYPES = {
   ssd: {n:'SSD',d:'Model streams from disk',dev:['sata','gen3','gen4','gen5'],eng:['llama','colibri','infer','mag'],g:['Fits fully in RAM','Streams from the SSD','Will not run'],ram:16,rams:[16,32,64,128],home:['gen4','infer','qwen4']},
   cpu: {n:'RAM and CPU only',d:'No graphics card',dev:['ddr4','ddr5','xeon','epyc'],eng:['llama','ik','ollama','colibri','mag','infer'],g:['Fits fully in RAM','Spills onto the SSD','Will not fit'],ram:64,rams:[16,32,64,96,128],home:['ddr5','llama','q36']},
-  box: {n:'AI mini PCs',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ik','ollama','vllm','strata','basalt','maya','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
-  mac: {n:'Mac',d:'Apple silicon',dev:['m4pro','m5pro','m4max','m5max','m3u','m5u'],eng:['mlx','omlx','llama','ollama','pulsar','strata','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['m5max','omlx','qwen4']},
-  gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:[...new Set(Object.values(GPU_FAMILIES).flat())],eng:['llama','ik','ollama','vllm','exl','strata','basalt','ada','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}
+  box: {n:'AI mini PCs',d:'128 GB shared memory',dev:['halo','spark'],eng:['llama','ik','ollama','vllm','strata','atomic','basalt','maya','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['spark','llama','oss120']},
+  mac: {n:'Mac',d:'Apple silicon',dev:['m4pro','m5pro','m4max','m5max','m3u','m5u'],eng:['mlx','omlx','llama','ollama','pulsar','strata','atomic','mag','ds4','colibri','infer'],g:['Fits fully','Spills onto the SSD','Will not fit'],home:['m5max','omlx','qwen4']},
+  gpu: {n:'NVIDIA GPUs',d:'Graphics cards',dev:[...new Set(Object.values(GPU_FAMILIES).flat())],eng:['llama','ik','ollama','vllm','exl','strata','atomic','basalt','ada','maya','mag','ds4','colibri','infer'],g:['Fits on the card','Uses system RAM','Streams from SSD','Will not fit'],ram:64,rams:[32,64,96,128,192,256],home:['rtx4090','llama','qwen27']}
 };
 const PICK = ['gem12','oss20','gem26','ink','qwen27','muse30','gem31','q36','qwen4','nano','oss120','flash','mflash','glm','ds41','glm54','kimi'];
 const name = h => (HW[h] || DEV[h]).n;
@@ -304,7 +312,14 @@ const ABOUT = {
   ddr5:'Two memory channels and no graphics card. A fast card reads its memory about ten times quicker.',
   xeon:'Two older server CPUs. Slow next to a graphics card, but with room for big mixtures.',
   epyc:'Twelve memory channels make it faster than both AI mini PCs here, with three times the memory.',
-  rtx3060:'The cheapest card here. It holds small models fully, and bigger mixtures run with help from system RAM.',
+  rtx3060:'The 12 GB card holds small models fully. Larger mixtures can run with help from system RAM.',
+  rtx3060ti:'The 8 GB GDDR6 model has 448 GB/s of bandwidth. Larger models use system memory or storage.',
+  rtx3070:'The 8 GB card uses a 256-bit memory bus. Watch the extra space required by a draft model.',
+  rtx4060:'The 8 GB desktop card has 272 GB/s of memory bandwidth. Larger models need help from the host.',
+  'rtx4060ti-8gb':'The 8 GB Ti has the same peak bandwidth as the 16 GB version. The smaller buffer changes how many experts fit.',
+  rtx4060ti:'The 16 GB Ti can hold more experts and a longer prompt in VRAM. Both Ti editions use a 128-bit bus.',
+  rtx4070:'This profile uses the desktop card with 12 GB of GDDR6X and 504 GB/s of bandwidth.',
+  laptop4070:'The mobile 4070 has 8 GB and 256 GB/s of bandwidth. Power limits and cooling vary by notebook.',
   rtx5060:'The 16 GB 5060 Ti reads NVFP4 directly. Its 8 GB counterpart has a separate profile.',
   rtx5070:'The same 16 GB as the 5060 Ti, with memory that is twice as fast.',
   rtx5080:'Only a little faster than the 5070 Ti for this job, with the same 16 GB.',

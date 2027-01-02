@@ -13,12 +13,12 @@ const repoBase = 'https://github.com/Fenix-Okami/local-llm-simulator/blob/main/'
 const auditLink = external(repoBase+'AUDIT.md','Methods and validation');
 const hot = self.claude?.hot;
 const S = {t:'gpu', h:'rtx4090', family:'overview', m:'qwen27', e:'llama', ram:64, depth:4096,
-  goal:'balanced', simple:true, allowDraft:false, bits:4, autoBits:true, view:'chart', tab:'quant', b:'all', pin:null, force:null,
+  goal:'balanced', simple:true, onlyReports:false, allowDraft:false, bits:4, autoBits:true, view:'chart', tab:'quant', b:'all', pin:null, force:null,
   os:/Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux',
   motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};
 let cur, best, comparison, playing = true;
 const placeText = {fit:'Fits fully',ram:'GPU + RAM',ssd:'Streams from SSD',no:'Over budget'};
-const blocked = p => p.why==='engine' ? 'No build' : p.why==='context' ? 'Limit' : 'Too big';
+const blocked = p => p.why==='reports'?'No reports':p.why==='engine' ? 'No build' : p.why==='context' ? 'Limit' : 'Too big';
 const rateText = p => p.place==='no' ? blocked(p) : p.kind==='range' ?
   fmt(p.lo)+'–'+fmt(p.hi) : (p.kind==='estimate'?'~':'')+fmt(p.tps);
 const short = p => p.place==='no' ? blocked(p) :
@@ -64,12 +64,13 @@ const click = (id,f) => { $(id).onclick = event => {
 }; };
 let cacheKey = '', widthKey, unfiltered, rankings;
 function recompute() {
-  const key = [S.t,S.h,S.simple,S.ram,S.depth,S.goal,S.allowDraft].join('/');
+  const key = [S.t,S.h,S.simple,S.onlyReports,S.ram,S.depth,S.goal,S.allowDraft].join('/');
   if (key!==cacheKey) {
     cacheKey = key;
     widthKey = undefined;
     unfiltered = Object.fromEntries(PICK.map(m=>[m,S.simple ? compareModel(S.t,S.h,m,S.goal) :
       evaluateModel(S.t,S.h,m,S.ram,S.depth,S.goal,S.allowDraft)]));
+    if (S.onlyReports) unfiltered=Object.fromEntries(PICK.map(m=>[m,reportedComparison(unfiltered[m],S.goal)]));
   }
   const width = S.autoBits ? 0 : S.bits;
   if (width!==widthKey) {
@@ -258,7 +259,8 @@ function quant() {
   $('bitsN').textContent=S.bits+'-bit';
   $('autoBits').setAttribute('aria-pressed',String(S.autoBits));
   const width=cur.f && nominalBits(cur);
-  $('bitsT').textContent=S.autoBits ? 'Auto compares all builds. Move the slider to choose a bit width.' :
+  $('bitsT').textContent=cur.why==='reports'?'No published speed for this selection.':
+    S.autoBits ? (S.onlyReports?'Auto compares only builds with published speeds.':'Auto compares all builds. Move the slider to choose a bit width.') :
     !width ? 'No matching build in this engine.' :
     S.force && width!==S.bits ? `Inspecting a ${width}-bit build. The chart still compares at ${S.bits} bits.` :
     width===S.bits ? 'Compares the closest available bit class for each model.' :
@@ -298,9 +300,10 @@ function models() {
     b.dataset.sig = sig;
   }
   const spill = S.t==='gpu' ? [['ram',T.g[1]],['ssd','Also needs the SSD']] : [['ssd',T.g[1]]];
-  $('key').innerHTML = [['fit',T.g[0]],...spill,['no','Unavailable']].map(([k,n])=>
+  const prompt=S.onlyReports?'Reported speeds only':'~ Estimate';
+  $('key').innerHTML = [['fit',T.g[0]],...spill,['no',S.onlyReports?'No reports':'Unavailable']].map(([k,n])=>
     `<span class="k-${k}">${ic(k)}<i class="ring" data-p="${k}"></i>${n}</span>`).join('')+
-    `<p>${S.pin ? ENG[S.pin].n+' pinned.' : GOALS[S.goal].name+' picks per model.'} ~ Estimate · D Drafting${S.simple?' · Reports across RAM and context settings':S.depth===4096?' · Short uses a 4K memory budget':''}</p>`;
+    `<p>${S.pin ? ENG[S.pin].n+' pinned.' : GOALS[S.goal].name+' picks per model.'} ${prompt} · D Drafting${S.simple?' · Reports across RAM and context settings':S.depth===4096?' · Short uses a 4K memory budget':''}</p>`;
 }
 
 
@@ -360,7 +363,7 @@ function tween(el,to,format) {
 // ---------- the result ----------
 const openTab = (k,title) => `<button type="button" class="inline" data-open="${k}">${title}</button>`;
 const contextNote = r=>r.ppTokens ? 'TG'+r.outputTokens+' · PP'+r.ppTokens+(r.ctx?' · '+r.ctx.toLocaleString('en-US')+' context':'') :
-  (r.localmaxxing || (r.dataset && r.outputTokens && r.ctx!=null)) ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
+  (r.localmaxxing || ((r.dataset || r.atomicTrial) && r.outputTokens && r.ctx!=null)) ? r.ctx.toLocaleString('en-US')+' in · '+r.outputTokens.toLocaleString('en-US')+' out' :
   promptTier(r) ? promptTier(r)+' prompt tier' :
   r.ctx!=null ? r.ctx.toLocaleString('en-US')+' context':'';
 function taskLabel(rows) {
@@ -426,6 +429,7 @@ function memory(p) {
     `<span style="--x:var(${colors[i]})">${labels[i]} ${gib(x)}</span>`:'').filter(Boolean).join(' &nbsp; ');
 }
 function recommendation(p) {
+  if (p.why==='reports' && !best) return '<button type="button" class="b" id="includeEstimates">Include estimates</button>';
   if (!best && !S.autoBits && unfiltered[S.m].best) {
     const other=unfiltered[S.m].best;
     return `<p>No automatic pick at ${comparison.target} bits.</p><button type="button" class="b" id="removeWidth">Use Auto · ${esc(buildName(other))}</button>`;
@@ -466,7 +470,7 @@ function result() {
   $('who').innerHTML = [n,M.n,E.n,q].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   $('unit').hidden = !ok;
   $('unit').textContent = ok ? speedLabel(p)+' tok/s'+(p.draft?' · drafting':'') : '';
-  $('num').classList.toggle('range',p.kind==='range');
+  $('num').classList.toggle('range',p.kind==='range'||p.why==='reports');
   const format=p.simple && p.report ? reportedRate : fmt;
   $('num').classList.toggle('precise',ok && p.kind!=='range' && format(p.tps).length>5);
   if (ok && p.kind!=='range') tween($('num'),p.tps,format);
@@ -557,6 +561,7 @@ $('rec').onclick = event => {
   const choice=event.target.closest('.select-file');
   if (choice) { S.pin=S.e=choice.dataset.engine; selectFile(choice.dataset.format,true); }
   if (event.target.closest('#use')) settle({pin:null});
+  if (event.target.closest('#includeEstimates')) settle({onlyReports:false,pin:null});
   if (event.target.closest('#removeWidth')) settle({pin:null,autoBits:true}); };
 
 
@@ -574,7 +579,7 @@ function sharedSetup() {
   if (!enginesOf(t,h).includes(e) || !ramOptions(t,h).includes(ram) || !Object.hasOwn(DEPTHS,depth) ||
       (f && !formatsOf(e,m,h).includes(f))) return null;
   const constrained=Number.isInteger(bits) && bits>=1 && bits<=16;
-  return {t,h,m,e,ram,depth,simple,force:f||null,pin:query.get('pin')==='0'?null:e,
+  return {t,h,m,e,ram,depth,simple,onlyReports:simple && query.get('reported')==='1',force:f||null,pin:query.get('pin')==='0'?null:e,
     goal:Object.hasOwn(GOALS,goal)?goal:'balanced',allowDraft:query.get('draft')==='1',
     bits:constrained?bits:4,autoBits:!constrained,view:query.get('view')==='grid'?'grid':'chart',
     tab:Object.hasOwn(TABS,tab)?tab:'quant',b:b==='eci'||Object.hasOwn(BENCH,b)?b:'all',
@@ -657,16 +662,18 @@ function supportTable() {
     const same=cur.f && list.find(x=>x.f===cur.f);
     const cell=same ? `${formatButton(same,F[same.f].n)}<small>${same.place==='no'?same.reason:supportLevel(e,S.m,same.f)}</small>` :
       cur.f && list.length ? 'Different builds' : '—';
-    const packs=list.length ? `<button type="button" class="inline inspect" data-engine="${e}">${fits} of ${list.length} fit</button><small>${p && F[p.f].n} · ${esc(rateText(p))}${p.place!=='no'?' tok/s':''}</small>` : unavailable(e,S.m,S.h);
+    const packs=list.length ? `<button type="button" class="inline inspect" data-engine="${e}">${fits} of ${list.length} fit</button><small>${p && F[p.f].n} · ${esc(rateText(p))}${p.place!=='no'?' tok/s':''}</small>` :
+      S.onlyReports && formatsOf(e,S.m,S.h).length?'No published speed':unavailable(e,S.m,S.h);
     return `<tr class="${e===S.e?'me':''}"><td><b>${E.n}</b><small>${review(e)} · ${E.date}</small></td><td>${packs}</td><td>${cell}</td><td>${E.note}<small>${info}</small></td></tr>`;
   }).join('');
   return `<h3>${MODELS[S.m].n} on ${name(S.h)}</h3>
-    <p class="lead">Reviewed ${AS_OF}. Select a build count to compare files in that engine. A missing path means support is unconfirmed here. ${evidenceNote}</p>
+    <p class="lead">Reviewed ${AS_OF}. ${S.onlyReports?'Counts include only builds with reported speeds. ':''}Select a build count to compare files in that engine. A missing path means support is unconfirmed here. ${evidenceNote}</p>
     <div class="wrap"><table class="tb checks"><thead><tr><th>Engine and revision</th><th>Builds in budget</th><th>Selected build</th><th>Requirements and sources</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="lead foot">oMLX includes a release candidate. The stable release is ${external(releaseURL('omlx',ENG.omlx.stable),ENG.omlx.stable)}. The ik_llama.cpp and DwarfStar checks use source commits. ${auditLink} · ${external(repoBase+'audit/support.csv','All model and engine pairs')} · ${external(repoBase+'audit/builds.csv','All builds')}</p>`;
 }
 function quantTable() {
   const list = comparison.choices[S.e].list, M=MODELS[S.m], E=ENG[S.e];
+  if (cur.why==='reports') return `<h3>No reported builds</h3><p class="lead">${cur.reason} ${openTab('src','Browse related reports')}</p>`;
   if (!list.length) return `<h3>No verified build for ${E.n} with ${M.n}</h3><p class="lead">${cur.reason} ${openTab('support','Compare engine support')}</p>`;
   const max = Math.max(1,...list.map(r=>r.tps||0));
   const taskTests = S.m==='qwen27' && list.some(p=>RIG_TASKS[p.f]);
@@ -720,7 +727,8 @@ function runTable(rows) {
       .map(([v,label])=>label+' '+exact(v)+' tok/s').join(' · ');
     const task=r.localmaxxing && r.canonical ? r.work==='coding'?'Code v1':'Reasoning v1' :
       r.work==='coding'?'Code':r.work==='prose'?'Prose':'';
-    const notes = [task,r.test,contextNote(r),r.window?r.window.toLocaleString('en-US')+' window':'',
+    const notes = [task,r.atomicTrial && r.method && r.method+(r.draftSteps?' × '+r.draftSteps:''),r.test,
+      contextNote(r),r.window?r.window.toLocaleString('en-US')+' window':'',
       r.ram?+r.ram.toFixed(1)+' GB RAM':'',r.peakGB?+r.peakGB.toFixed(2)+' GB peak VRAM':'',
       r.localmaxxing && r.accept!=null?+r.accept.toFixed(2)+'% accepted':'',
       r.peakMiB?gib(r.peakMiB/1024)+' peak VRAM':'',r.kvMiB?r.kvMiB+' MiB KV':'',
@@ -780,7 +788,63 @@ const reportFilters=[
 ];
 let library, matches=[], previousHash='';
 const reportsIntro=$('reportsIntro').textContent;
+const reportsFoot=$('reportsFoot').textContent;
+const reportHeaders=Array.from($('matched').querySelectorAll('th'),th=>th.textContent);
 const reportsURL=()=>/^#reports(?:&|$)/.test(location.hash);
+const runMetrics={chat:'Chat',prose:'Prose',structured:'Structured',mixed:'Combined',pp16:'Prefill 16K',pp64:'Prefill 64K'};
+const runStatus={'multiple cards':'Multi-GPU','different hardware':'Other hardware','other model':'Other model',
+  'aggregate only':'Combined only','different build or system':'Other variant or system',
+  'unresolved or unlisted pack':'Pack unconfirmed',used:'Matched'};
+let archive, submissions=false;
+const archiveFilters=[
+  ['device','h','reportDevice','All hardware',h=>archive.devices.get(h)],
+  ['model','m','reportModel','All models',m=>archive.models.get(m)],
+  ['quant','quant','reportBuild','All quants',f=>f]
+];
+const activeFilters=()=>submissions?archiveFilters:reportFilters;
+function submissionArchive() {
+  const devices=new Map(), models=new Map();
+  const matched=new Map(BASALT_RUNS.map(([,id,,,f])=>[id,f]));
+  const rows=BASALT_ARCHIVE.map(([slug,id,code,m,model,cards,quant,author,date,version,commit,os,ram,kv,
+      mixed,pp16,pp64,chat,prose,structured,accept,reason])=>{
+    const names=cards.map(([label,mem])=>label.replace(' Blackwell Generation','').replace(' (6144-core Blackwell RTX GPU)','')+' '+mem+' GB');
+    const groups=new Map();
+    for (const label of names) groups.set(label,(groups.get(label)||0)+1);
+    const multi=cards.length>1;
+    const hardware=[...groups].map(([label,n])=>n===1?label:n+' × '+label).join(' + ');
+    const h=code && reason!=='different hardware'?code:hardware;
+    devices.set(h,h==='spark'?name(h):hardware);
+    models.set(m,MODELS[m]?.n||model);
+    const f=matched.get(id);
+    const url='https://github.com/jesdga95/basalt/blob/'+BASALT_COMMIT+'/docs/community/runs/'+slug+'/'+id+'.json';
+    const setup=f?setupLink({h:code,m,e:'basalt',f,simple:true},{tab:'src'}):'';
+    return {id,h,m,quant,hardware,multi,model,cards,author,date,version,commit,os,ram,kv,mixed,pp16,pp64,
+      chat,prose,structured,accept,url,setup,code,reason};
+  });
+  return {devices,models,rows};
+}
+function submissionRow(r) {
+  const metric=$('reportEngine').value;
+  const setup=r.setup?`<a href="${esc(r.setup.slice(r.setup.indexOf('#')))}">Open setup</a>`:runStatus[r.reason];
+  const secondary=metric==='chat' && r.prose!=null?'Prose '+exact(r.prose):
+    r.chat==null?'Combined only':metric==='chat'?'':'Chat '+exact(r.chat);
+  return `<tr class="source-run">
+    <td>${esc(r.hardware)}<small>${esc(r.os)}</small></td>
+    <td>${esc(archive.models.get(r.m))}</td>
+    <td>${esc(r.quant)}<small>${esc(r.kv.toUpperCase())} KV</small></td>
+    <td>${external(r.url,r.author)}<small>${esc(r.version||r.commit.slice(0,10))} · ${esc(r.date)}</small></td>
+    <td>${r[metric]!=null?`<b>${exact(r[metric])}</b>`:'—'}<small>${secondary}</small></td>
+    <td>${setup}<small>${r.accept!=null?exact(r.accept)+'% chat drafts accepted':''}</small></td>
+  </tr>`;
+}
+function exportSubmissions() {
+  const header=['Hardware','GPU count','Model','Quant as reported','Engine','Version','Commit','Contributor','Date',
+    'OS','Host GiB','GPU power W','KV','Chat tok/s','Prose tok/s','Structured tok/s','Combined tok/s',
+    'Prefill 16K tok/s','Prefill 64K tok/s','Chat acceptance %','Original submission','Matched setup','Status'];
+  csv('basalt-submissions.csv',[header,...matches.map(r=>[r.hardware,r.cards.length,r.model,r.quant,'Basalt',
+    r.version,r.commit,r.author,r.date,r.os,r.ram,r.cards.map(c=>c[2]??'').join(' + '),r.kv,
+    r.chat,r.prose,r.structured,r.mixed,r.pp16,r.pp64,r.accept,r.url,r.setup,runStatus[r.reason]])]);
+}
 function reportBrowserRow(p) {
   const r=p.report, rows=r.rows;
   const tags=[p.draft?'Drafting':'',r.codeOnly?'Code only':r.extraction?'Extraction':taskLabel(rows),
@@ -803,58 +867,95 @@ function reportBrowserRow(p) {
 }
 function filterReports() {
   const query=new URLSearchParams();
-  for (const [param,,id] of reportFilters) if ($(id).value) query.set(param,$(id).value);
-  const accepts=(p,skip)=>reportFilters.every(([param,key])=>param===skip ||
+  const fields=activeFilters(), multi=submissions && $('reportMulti').checked;
+  const data=submissions ? (multi?archive.rows.filter(r=>r.multi):archive.rows) : library;
+  if (submissions) query.set('source','basalt');
+  if (multi) query.set('multi','1');
+  const metric=$('reportEngine').value;
+  if (submissions && metric!=='chat') query.set('metric',metric);
+  for (const [param,,id] of fields) if ($(id).value) query.set(param,$(id).value);
+  const accepts=(p,skip)=>fields.every(([param,key])=>param===skip ||
     !query.has(param) || p[key]===query.get(param));
-  matches=library.filter(p=>accepts(p));
-  $('reportsIntro').textContent=reportsIntro;
-  for (const [param,key,id] of reportFilters) {
-    const keys=new Set(library.filter(p=>accepts(p,param)).map(p=>p[key]));
+  matches=data.filter(p=>accepts(p));
+  if (submissions) matches.sort((a,b)=>(b[metric]||0)-(a[metric]||0)||b.date.localeCompare(a.date));
+  $('reportsIntro').textContent=submissions?
+    'Individual submissions, including custom builds and multi-GPU systems. Select a contributor to see the original run.':reportsIntro;
+  for (const [param,key,id] of fields) {
+    const keys=new Set(data.filter(p=>accepts(p,param)).map(p=>p[key]));
     for (const o of $(id).options) o.disabled=!!o.value && !keys.has(o.value);
   }
-  $('reportCount').textContent=matches.length+' of '+library.length+' combinations';
-  $('resetReports').disabled=!query.size;
-  $('matchedRows').innerHTML=matches.map(reportBrowserRow).join('');
+  $('reportCount').textContent=matches.length+' of '+(submissions?archive.rows.length+' runs':library.length+' combinations');
+  $('resetReports').disabled=query.size===(submissions?1:0);
+  const headers=submissions?['Hardware','Model','Quant','Contributor',runMetrics[metric]+' tok/s','Match']:reportHeaders;
+  $('matched').querySelectorAll('th').forEach((th,i)=>th.textContent=headers[i]);
+  $('matchedRows').innerHTML=matches.map(submissions?submissionRow:reportBrowserRow).join('');
   $('reportScroll').scrollTop=0;
   const hash='#reports'+(query.size?'&'+query:'');
   if (location.hash!==hash) history.replaceState(null,'',hash);
 }
-function showReports() {
-  if (!library) {
-    library=PICK.flatMap(reportsForModel).sort((a,b)=>b.tps-a.tps || name(a.h).localeCompare(name(b.h)));
-    for (const [,key,id,all,title] of reportFilters) {
-      const options=[...new Set(library.map(p=>p[key]))].sort((a,b)=>title(a).localeCompare(title(b),'en',{numeric:true}));
-      $(id).add(new Option(all,''));
-      for (const value of options) $(id).add(new Option(title(value),value));
-    }
-  }
+function showReports(request) {
   const linked=reportsURL();
   if (!$('reports').open) previousHash=linked?'':location.hash;
-  const query=new URLSearchParams(linked?location.hash.slice(1):'');
-  if (!linked) query.set('device',S.h);
+  const query=request||new URLSearchParams(linked?location.hash.slice(1):'');
+  if (!linked && !request) query.set('device',S.h);
+  submissions=query.get('source')==='basalt';
+  if (submissions && !archive) archive=submissionArchive();
+  if (!submissions && !library)
+    library=PICK.flatMap(reportsForModel).sort((a,b)=>b.tps-a.tps || name(a.h).localeCompare(name(b.h)));
+  const fields=activeFilters(), data=submissions?archive.rows:library;
+  $('matchedMode').setAttribute('aria-pressed',String(!submissions));
+  $('basaltMode').setAttribute('aria-pressed',String(submissions));
+  $('multiLabel').hidden=!submissions;
+  $('reportMulti').checked=submissions && query.get('multi')==='1';
+  $('reportsFoot').textContent=submissions?
+    'Only runs with an Open setup link feed the single-device comparison. A dash means that rate was unpublished.':reportsFoot;
+  $('engineField').textContent=submissions?'Metric':'Engine';
+  if (submissions) {
+    $('reportEngine').replaceChildren(...Object.entries(runMetrics).map(([k,v])=>new Option(v,k)));
+    if (Object.hasOwn(runMetrics,query.get('metric'))) $('reportEngine').value=query.get('metric');
+  }
   // Accept a deep link only when the chosen combination exists.
-  let subset=library;
-  for (const [param,key,id] of reportFilters) {
+  let subset=$('reportMulti').checked?data.filter(r=>r.multi):data;
+  for (const [param,key,id,all,title] of fields) {
+    const options=[...new Set(data.map(p=>p[key]))].sort((a,b)=>title(a).localeCompare(title(b),'en',{numeric:true}));
+    $(id).replaceChildren(new Option(all,''),...options.map(value=>new Option(title(value),value)));
     const value=query.get(param);
     const next=subset.filter(p=>p[key]===value);
     $(id).value=next.length?value:'';
     if (next.length) subset=next;
   }
   filterReports();
-  if (!linked && !$('reportDevice').value) {
+  if (!linked && !request && !$('reportDevice').value) {
     $('reportsIntro').textContent='No published speeds for '+name(S.h)+' yet. Showing reports from other hardware.';
   }
   if (!$('reports').open) $('reports').showModal();
 }
+function switchReports(runs) {
+  if (runs===submissions) return;
+  const query=new URLSearchParams();
+  if (runs) query.set('source','basalt');
+  else query.set('engine','basalt');
+  for (const [param,,id] of reportFilters.slice(0,2)) if ($(id).value) query.set(param,$(id).value);
+  showReports(query);
+}
 $('browse').insertAdjacentHTML('afterbegin',ic('run'));
-$('browse').onclick=showReports;
+$('browse').onclick=()=>showReports();
+$('matchedMode').onclick=()=>switchReports(false);
+$('basaltMode').onclick=()=>switchReports(true);
+$('reportMulti').onchange=()=>{
+  const query=new URLSearchParams(location.hash.slice(1));
+  if ($('reportMulti').checked) query.set('multi','1');
+  else query.delete('multi');
+  showReports(query);
+};
 $('reportFilters').onchange=filterReports;
 $('resetReports').onclick=()=>{
-  for (const [,,id] of reportFilters) $(id).value='';
+  for (const [,,id] of activeFilters()) $(id).value='';
+  $('reportMulti').checked=false;
   filterReports();
   $('reportDevice').focus();
 };
-$('exportMatches').onclick=()=>csv('reported-speeds.csv',[combinationHeader,...matches.map(combinationRow)]);
+$('exportMatches').onclick=()=>submissions?exportSubmissions():csv('reported-speeds.csv',[combinationHeader,...matches.map(combinationRow)]);
 $('closeReports').onclick=()=>$('reports').close();
 $('reports').onclose=()=>{
   if (reportsURL() && !$('reports').open) history.replaceState(null,'',previousHash||location.pathname+location.search);
@@ -941,48 +1042,163 @@ function standardPrompts(rows) {
     <div class="wrap"><table class="tb prompts"><thead><tr><th>Quant and engine</th><th>Settings</th>
       <th>Reasoning</th><th>Code</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
+// Preserve each publisher's protocol. Only compare within a column.
+function rateBars(items,columns) {
+  const maxima=columns.map(key=>Math.max(...items.map(x=>x[key])));
+  return item=>columns.map((key,i)=>{
+    const rate=item[key], max=maxima[i];
+    return `<td><span class="test-bar${rate===max?' best':''}" style="--width:${rate/max*100}%">${rate.toFixed(rate<10?2:1)}</span></td>`;
+  }).join('');
+}
+const trialLedger='<a href="audit/atomic.csv" download>Download test results</a>';
+function pairTable(title,headings,rows) {
+  return `<table class="tb tests pairs" aria-label="${esc(title)}"><thead><tr>
+    ${headings.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+const museWorkloads=[
+  ['Code 115',494],['Knowledge 11927',245],['Math 268',208],['Dialogue 0',218],['JSON 0',197],
+  ['Code 52',250],['Knowledge 374',274],['Math 704',193],['Dialogue 3',210],['JSON 6',199],
+  ['BigCodeBench 764',3584],['BigCodeBench 760',3584],['BigCodeBench 885',3584]
+];
+let museTask=-1;
+function museTable(rows) {
+  const single=museTask>=0;
+  const group=museTask<10?'short':'coding', index=museTask%10;
+  const items=rows.filter(r=>r.museSuite===group && !r.otherProtocol && usableTiming(r)).map(r=>{
+    const other=rows.find(v=>v.e===r.e && v.museSuite==='coding' && !v.otherProtocol);
+    return {r,speed:single?r.promptRates[index]:r.tps,code:other.tps};
+  }).sort((a,b)=>b.speed-a.speed);
+  const bars=rateBars(items,single?['speed']:['speed','code']);
+  const cells=items.map(item=>{
+    const r=item.r;
+    const config=`${F[r.f].n} · ${r.method||'No draft'}`;
+    return `<tr><td>${formatButton(r,ENG[r.e].n)}<small>${esc(config)}</small></td>${bars(item)}
+      ${single?`<td>${r.outputCounts[index]}</td>`:''}</tr>`;
+  });
+  const title=single?museWorkloads[museTask][0]:'Ten short prompts and three coding prompts';
+  return pairTable(title,['Engine and quant',...(single?['Decode tok/s','Tokens out']:['Short tok/s','Code tok/s'])],cells);
+}
+function museComparison(rows) {
+  const samples=rows.filter(r=>r.museSuite && !r.otherProtocol && usableTiming(r));
+  if (!samples.length) return '';
+  const options=museWorkloads.map(([task,depth],i)=>
+    `<option value="${i}"${museTask===i?' selected':''}>${task} · ${depth.toLocaleString('en-US')} in</option>`);
+  return `<h3>Muse Glimmer · same prompts</h3>
+    <p class="lead">Atomic tested ${name(S.h)} with one request at a time.
+      Compare the median of ${external(SRC[samples.find(r=>r.museSuite==='short').src][1],'10 short prompts')} with
+      ${external(SRC[samples.find(r=>r.museSuite==='coding').src][1],'3 coding prompts')} of 3,584 tokens each.
+      The 4,096-token window, temperature and output cap were fixed. Quants, drafts and answers varied.
+      ${trialLedger}</p>
+    <label class="test-depth">Workload <select id="museTask"><option value="-1">Medians</option>${options.join('')}</select></label>
+    <div class="wrap" id="museTable" aria-live="polite">${museTable(samples)}</div>`;
+}
+function qwenComparison(rows) {
+  const mixed=rows.filter(r=>r.linuxHost && usableTiming(r));
+  const warm=rows.filter(r=>r.coldRate && usableTiming(r));
+  const sections=[];
+  if (mixed.length) {
+    const a=mixed.find(r=>r.e==='atomic'), b=mixed.find(r=>r.e==='llama');
+    const pairs=mixed.filter(r=>r.e==='atomic').map(r=>({cpu:r.hostCPU,atomic:r.tps,
+      llama:mixed.find(x=>x.e==='llama' && x.linuxHost===r.linuxHost).tps}));
+    const bars=rateBars(pairs,['atomic','llama']);
+    sections.push(`<h3>Qwen4 · same weights</h3>
+      <p class="lead">${external(SRC[a.src][1],'Atomic’s Linux study')} used AD-IQ2_XS with the same lookup table.
+        ${formatButton(a,'Atomic Engine')} used up to four MTP steps and ${formatButton(b,'llama.cpp')} used three.
+        Each rate covers 143 token intervals across code, log analysis and design. ${trialLedger}</p>
+      <div class="wrap">${pairTable('Linux · AD-IQ2_XS · tok/s',['Host CPU','Atomic tok/s','llama.cpp tok/s'],
+        pairs.map(x=>`<tr><td>${esc(x.cpu)}</td>${bars(x)}</tr>`))}</div>`);
+  }
+  if (warm.length) {
+    const bars=rateBars(warm,['coldRate','tps']);
+    const items=warm.sort((a,b)=>b.tps-a.tps).map(r=>
+      `<tr><td>${formatButton(r,ENG[r.e].n)}<small>${!r.draft?'No draft':r.draftSteps?'MTP × '+r.draftSteps:'Auto MTP'}</small></td>${bars(r)}</tr>`);
+    sections.push(`<h3>Qwen4 · cold and warm starts</h3>
+      <p class="lead">${external(SRC[warm[0].src][1],'One coding request')} with 80 input and 512 output tokens per run.
+        Both engines used the original AD-IQ3_S file. The warm rate feeds the comparison. ${trialLedger}</p>
+      <div class="wrap">${pairTable('Coding · AD-IQ3_S · tok/s',['Engine','Cold tok/s','Warm tok/s'],items)}</div>`);
+  }
+  return sections.join('');
+}
+function routingComparison(rows) {
+  const full=rows.find(r=>r.routeTest==='full'), micro=rows.find(r=>r.routeTest==='b40');
+  if (!full || !micro) return '';
+  const row=(label,a,b)=>`<tr><td>${label}</td><td>${a}</td><td>${b}</td></tr>`;
+  const timing=[
+    row('Decode (tok/s)',full.tps.toFixed(2),micro.tps.toFixed(2)),
+    row('Request (s)',full.totalTime.toFixed(2),micro.totalTime.toFixed(2)),
+    row('Strict score',full.strictAnswers+'/32',micro.strictAnswers+'/32'),
+    row('Final answer',full.finalAnswers+'/32',micro.finalAnswers+'/32')
+  ];
+  const quality=ATOMIC_QUALITY.map(r=>row(esc(r.task),r.full+'/'+r.n,r.micro+'/'+r.n));
+  return `<h3>DeepSeek V4.1 · expert routing</h3>
+    <p class="lead">${external(SRC[full.src][1],'Atomic’s R2 study')} ran 32 tasks twice on the ${esc(name(full.h))}
+      using ${formatButton(full,F[full.f].n)} and DSpark. MICRO B40 skips some expert computations.
+      Only the full six-expert run counts toward the recommendation. ${trialLedger}</p>
+    <div class="wrap">${pairTable('DeepSeek · mean speed, mean time and correct answers',['32 tasks','Full','B40'],timing)}</div>
+    <p class="lead">${link('atomicRouting')} · A separate RTX PRO 6000 Blackwell test with thinking off
+      used the same quant and draft. B40 missed ${ATOMIC_QUALITY[0].lost} MMLU-Pro questions that full routing
+      got right and solved ${ATOMIC_QUALITY[0].gained} it missed.</p>
+    <div class="wrap">${pairTable('DeepSeek · correct answers by suite',['Paired tasks','Full','B40'],quality)}</div>`;
+}
 // Keep the depth used to read a benchmark separate from the simulated
 // memory budget. Changing this control never changes the selection or rank.
-let codingDepth=2048;
+let codingDepth=2048, codingMetric='tps', codingStudy='';
+const SPARK_METRICS={tps:'Decode (tok/s)',firstText:'First text (s)',totalTime:'Total time (s)'};
+const sparkStudy=()=>S.e==='atomic'||cur.f==='dec4xl'?'atomicSweep':codingStudy||'codingSweep';
 function comparisonTest(rows) {
   if (!S.simple) return '';
-  const sweep=rows.filter(r=>r.codingSweep && usableTiming(r));
+  if (S.m==='ds41') return routingComparison(rows);
+  const sweep=rows.filter(r=>(r.codingSweep || r.atomicSweep) && usableTiming(r));
   if (sweep.length) {
     const depths=[...new Set(sweep.map(r=>r.ctx))].sort((a,b)=>a-b);
     const options=depths.map(d=>`<option value="${d}"${d===codingDepth?' selected':''}>${d.toLocaleString('en-US')} tokens</option>`).join('');
     return `<h3>DGX Spark · Qwen4 code</h3>
-      <p class="lead">${external(SRC[sweep[0].src][1],'pors')} tested each setting three times on one Spark.
-        These are median generation rates in tok/s for 256 output tokens. MTP used two draft steps and DFlash 2 used seven.
-        <a href="audit/spark.csv" download>Download trials</a></p>
-      <label class="test-depth">Prompt length <select id="codingDepth">${options}</select></label>
-      <div class="wrap" id="codingTable" aria-live="polite">${codingTable(sweep,codingDepth)}</div>`;
+      <p class="lead">pors tested each setting three times on one Spark with 256 output tokens. The table shows medians.
+        MTP used two steps. DFlash 2 used seven. <a href="audit/spark.csv" download>Download trials</a></p>
+      <div class="test-controls">
+        <label class="test-depth">Study <select id="codingStudy">
+          <option value="codingSweep">Basalt vs llama.cpp</option>
+          <option value="atomicSweep"${sparkStudy()==='atomicSweep'?' selected':''}>Atomic vs llama.cpp</option>
+        </select></label>
+        <label class="test-depth">Prompt length <select id="codingDepth">${options}</select></label>
+        <label class="test-depth">Metric <select id="codingMetric">${Object.entries(SPARK_METRICS).map(([key,metric])=>
+          `<option value="${key}"${codingMetric===key?' selected':''}>${metric}</option>`).join('')}</select></label>
+      </div>
+      <div class="wrap" id="codingTable" aria-live="polite">${codingTable(sweep,codingDepth,sparkStudy())}</div>`;
   }
   const long=rows.filter(r=>r.study==='trap5' && r.window===174080 && usableTiming(r)).sort((a,b)=>a.ctx-b.ctx);
-  if (!long.length) return '';
+  if (!long.length) return S.m==='muse30'?museComparison(rows):S.m==='qwen4'?qwenComparison(rows):'';
   const r=long[0];
-  return `<h3>RTX 5070 · prompt length</h3>
+  return `${qwenComparison(rows)}<h3>RTX 5070 · prompt length</h3>
     <p class="lead">${external(SRC[r.src][1],'trap5')} ran ${formatButton(r,F[r.f].n)} on llama.cpp ${esc(r.ver)} with
       ${r.cpuMoe} expert layers on the CPU, Q4_0 KV and a 170K context window.</p>
     <div class="wrap"><table class="tb tests depth-test"><thead><tr><th>Input tokens</th><th>Prefill tok/s</th><th>Decode tok/s</th></tr></thead>
       <tbody>${long.map(x=>`<tr><td>${x.ctx.toLocaleString('en-US')}</td><td>${x.pp?exact(x.pp):'—'}</td>
         <td><span class="test-bar" style="--width:${x.tps/Math.max(...long.map(v=>v.tps))*100}%">${exact(x.tps)}</span></td></tr>`).join('')}</tbody></table></div>`;
 }
-function codingTable(rows,depth) {
-  const sets=grouped(rows.filter(r=>r.codingSweep && r.ctx===depth && usableTiming(r)),tupleKey);
-  const list=[...sets.values()].sort((a,b)=>Math.max(...b.map(x=>x.tps))-Math.max(...a.map(x=>x.tps)));
-  const fastest=Math.max(...list.flat().map(r=>r.tps));
+function codingTable(rows,depth,study) {
+  const sets=grouped(rows.filter(r=>r[study] && r.ctx===depth && usableTiming(r)),tupleKey);
+  const timing=codingMetric!=='tps', atomic=study==='atomicSweep';
+  const score=r=>timing?1/r[codingMetric]:r.tps;
+  const list=[...sets.values()].sort((a,b)=>Math.max(...b.map(score))-Math.max(...a.map(score)));
+  const fastest=Math.max(...list.flat().map(score));
+  const methods=atomic?['','MTP']:['','MTP','DFlash2'];
   const tr=list.map(group=>{
     const r=group[0];
-    const cells=['','MTP','DFlash2'].map(method=>{
+    const cells=methods.map(method=>{
       const x=group.find(t=>(t.method||'')===method);
       if (!x) return '<td>—</td>';
-      const title=x.range?`Range ${x.range.map(exact).join('–')} tok/s`:'';
-      return `<td><span title="${title}" class="test-bar${x.tps===fastest?' best':''}" style="--width:${x.tps/fastest*100}%">${x.tps.toFixed(1)}</span></td>`;
+      const title=!timing && x.range?`Range ${x.range.map(exact).join('–')} tok/s`:SPARK_METRICS[codingMetric];
+      return `<td><span title="${title}" class="test-bar${score(x)===fastest?' best':''}" style="--width:${score(x)/fastest*100}%">${x[codingMetric].toFixed(timing?2:1)}</span></td>`;
     }).join('');
     return `<tr><td>${formatButton(r,F[r.f].n)}<small>${esc(ENG[r.e].n)}</small></td>${cells}</tr>`;
   });
-  return `<table class="tb tests" aria-label="Code generation after ${depth} tokens"><thead><tr>
-    <th>Quant and engine</th><th>No draft</th><th>MTP</th><th>DFlash 2</th>
+  const note=atomic?'Atomic ran through a local pipe. Its first text time comes from token timestamps. llama.cpp used HTTP.':
+    'Each engine used its own draft weights and timing implementation.';
+  return `<p class="lead">${external(SRC[list[0][0].src][1],'Study notes')} · ${note}
+    ${timing?'Lower seconds are better. Bars show relative speed.':'Higher tok/s is better.'}</p>
+    <table class="tb tests" aria-label="${SPARK_METRICS[codingMetric]} after ${depth} tokens"><thead><tr>
+    <th>Quant and engine</th><th>No draft</th><th>MTP</th>${atomic?'':'<th>DFlash 2</th>'}
     </tr></thead><tbody>${tr.join('')}</tbody></table>`;
 }
 function releaseDetails(p) {
@@ -1113,6 +1329,51 @@ const V = {
   },
 };
 
+// Prefer the model installer where it can select the pinned pack. The
+// Qwen4 and Muse studies instead use the native worker with exact files.
+function atomicSetup(p,os,root,path) {
+  const {m,f,depth,draft,companion}=p, pack=PACK[m][f];
+  const mac=os==='mac', win=os==='win';
+  const family=m==='ds41'?'ds41-r2':pack.atomicFamily;
+  const doc=family?'models/'+family:m==='qwen4'?'QWEN4_NATIVE':'MUSE_GLIMMER';
+  const manual=external(docsURL('atomic','docs/'+doc+'.md'),'Atomic’s model guide');
+  if (family) {
+    const setup=win?'.\\START-HERE.bat':'./setup.sh';
+    const selection=m==='ds41'?' --ds41-quant '+pack.atomicVariant+' --ds41-mode full':
+      ' --model '+pack.atomicVariant+' --mtp '+(draft?'on':'off');
+    const pending=mac && ['glm','gem26'].includes(m);
+    const note=pending?'Metal support for this exact build is unconfirmed. Check the backend before downloading.':
+      m==='ds41'?'Use the shared CUDA 13 worker with DSpark. Full routing keeps all six experts. The automatic profile can switch to MICRO B40.':
+      'Confirm the selected quant and context in the installer before downloading. The installer may fetch extra tokenizer, vision or draft files.';
+    return {installer:true,note:note+' '+manual,
+      start:pending?'':setup+' --family '+family+selection+' --context '+depth+' --yes'};
+  }
+  const dir='build/'+(mac?'poly-metal':'poly-cuda');
+  const worker='./'+dir+'/strata-poly'+(win?'.exe':'');
+  const args=mac?' -DSTRATA_METAL_POLY=ON -DMETAL_CPP_DIR="$HOME/metal-cpp"':
+    ' -DCMAKE_CUDA_ARCHITECTURES=native -DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_POLY=ON';
+  const build=`cmake -S engine${mac?'/metal':''} -B ${dir}${mac?'':' -G Ninja'} -DCMAKE_BUILD_TYPE=Release${args}\ncmake --build ${dir} --target strata-poly -j 4`;
+  const prereq=mac?'Use macOS 15 or newer and install Xcode command line tools. Extract '+external('https://developer.apple.com/metal/cpp/','metal-cpp')+' to <code>~/metal-cpp</code>. Keep the checkout for the shaders.':
+    (win?'Use Developer PowerShell with the Visual Studio C++ tools. ':'')+'Install Ninja, the NVIDIA driver and CUDA Toolkit.';
+  const step=['Build the native worker',prereq+' Use CMake 3.24 or newer. '+manual,build];
+  if (m==='muse30') {
+    const python=win?'python':'python3';
+    const assets='hf download AtomicChat/Muse-Glimmer-1.5-30B-GGUF "muse-assets/selector.bin" "muse-assets/muse-rep.bin" "muse-assets/vocab.bin" --revision 2c196a1998a5cc4555840d64655386d1014014ea --local-dir "'+dir+'"';
+    step[1]+=' Use a Python virtual environment for the local API. Keep muse-assets beside the executable.';
+    step[2]+='\n'+python+' -m pip install -r terminal/requirements.txt\n'+assets;
+    const start=`${python} tools/muse_auto.py --models "${root}" --worker "${worker}" --context ${depth} --check-models${draft?'':' --no-draft'} --api 8080`;
+    const note='The launcher checks the weight hashes and serves text on localhost port 8080.'+
+      (companion?' Keep the Q4_0 draft beside the target.':draft?' Leave out the optional DFlash2 file for the repetition predictor.':'');
+    return {step,start,note};
+  }
+  const table=pack.extra?' --ple-gguf "'+root+'/'+pack.extra+'"':'';
+  const flags=mac?' --qwen4-metal-fast'+(draft?' --qwen4-mtp --window 2 --lookup 0':''):
+    !draft?' --no-draft':companion?' --spec-auto --qwen4-dflash2 "'+root+'/draft"':'';
+  const start=`${worker} --serve --model ${path}${table} --max-context ${depth}${flags}`;
+  const note='The worker exchanges token IDs over standard input and output. After READY, test <code>GEN 8 temperature=0 42,43</code> and look for DONE. Enter QUIT to exit.'+
+    (companion?' Auto can select DFlash2, MTP or native decoding. Check the selected mode in the log.':draft?' This build includes the MTP head.':'');
+  return {step,start,note};
+}
 function steps() {
   const {e,m,f,depth,place} = cur;
   const engine = ENG[e], os = S.os, mac = S.t==='mac', win = os==='win';
@@ -1132,6 +1393,7 @@ function steps() {
   if (cur.caution) list.push(['Check the reported failure',fieldNoteText(cur.caution)]);
   if (S.t==='gpu') list.push(['Check your card','Confirm that the selected GPU is visible and check its free VRAM.','nvidia-smi']);
   const setup = {
+    atomic:`git clone --depth 1 --branch ${engine.ref} https://github.com/${engine.repo}.git\ncd atomic-engine\ngit checkout --detach ${engine.commit}`,
     llama:win?'winget install llama.cpp':'',
     ollama:win?'winget install Ollama.Ollama':mac?'brew install ollama':'',
     mlx:'python3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install mlx-lm=='+versionOf(e).slice(1),
@@ -1145,7 +1407,9 @@ function steps() {
   const blob = e==='llama' && !!pack.blob;
   const root = './models/'+m+'-'+f, path = blob ? '"$model"' : '"'+root+(pack.file?'/'+pack.file:'')+'"';
   const coliFiles = e==='colibri' && F[f].family!=='GGUF' && F[f].family!=='GSQ-RCO' && m!=='kimi';
-  const chooser = blob || ['maya','strata','pulsar','ollama','ds4'].includes(e) || (e==='colibri' && !coliFiles);
+  const atomic=e==='atomic'?atomicSetup(cur,os,root,path):null;
+  if (atomic?.step) list.push(atomic.step);
+  const chooser = blob || atomic?.installer || ['maya','strata','pulsar','ollama','ds4'].includes(e) || (e==='colibri' && !coliFiles);
   const [repo,branch] = pack.repo.split('@');
   const id = REVISIONS[pack.repo];
   const draft = e==='pulsar' ? ' Its installer also fetches '+external(draftURL(m),PULSAR_DRAFT[m][0])+' ('+gbs(cur.draftBytes/1e9)+').' : '';
@@ -1190,6 +1454,9 @@ function steps() {
   }
   const qwenDFlash=qwenStrata && HW[S.h].v==='NVIDIA';
   const companions = companionsOf(e,m).filter(c=>c!==cur.companion &&
+    (m!=='ds41' || (c[0]==='DSpark · R2')===!!pack.atomicVariant) &&
+    (e!=='atomic' || m!=='qwen4' || !mac) &&
+    (e!=='atomic' || m!=='gem26' || c[0].includes('QAT')===(f==='qatxl')) &&
     (e!=='llama' || m!=='flash' || c[2]===id) &&
     (e!=='llama' || m!=='qwen4' || (c[1].startsWith('ggml-org/')===pack.repo.startsWith('ggml-org/'))) &&
     (!qwenStrata || c[0]!=='DFlash2' || qwenDFlash) &&
@@ -1209,9 +1476,9 @@ function steps() {
   const sources=[...parts,pack.extra,sameSnapshot && cur.companion[3]].filter(Boolean);
   const fetch = pack.file ? sources.map(s=>'"'+s+'"').join(' ') : '';
   let download = !chooser ? `hf download ${repo} ${fetch} --revision ${id} --local-dir "${root}"` : '';
-  if (cur.companion && !sameSnapshot && e==='llama') {
+  if (cur.companion && !sameSnapshot && (e==='llama'||atomic && !chooser)) {
     const [,other,revision,file]=cur.companion;
-    download+=`\nhf download ${other} "${file}" --revision ${revision} --local-dir "${root}"`;
+    download+=`\nhf download ${other} "${file}" --revision ${revision} --local-dir "${root}${atomic && m==='qwen4'?'/draft':''}"`;
   }
   if (pack.aux) download+=`\nhf download ${pack.aux.repo} --revision ${REVISIONS[pack.aux.repo]} --local-dir "${root}-quark"`;
   if (e==='ollama') download = 'ollama pull '+pack.file;
@@ -1253,7 +1520,7 @@ function steps() {
       ' ('+gbs(pack.preview.bytes/1e9)+') requires a build containing '+
       external('https://github.com/jesdga95/basalt/pull/5181','Basalt PR #5181')+'. Its results are excluded from the comparison.']);
   }
-  if (pack.paired && !chooser) {
+  if (pack.paired && !chooser && !atomic) {
     const sibling = pack.file.replace('00001-of-00002','00002-of-00002');
     list.push(['Pair the lookup table','For a numbered-shard loader, place the selected table beside shard one with the second shard name. A hard link avoids duplicating the file on the same volume.',
       win ? `New-Item -ItemType HardLink -Path "${root}/${sibling}" -Target "${root}/${pack.extra}"` :
@@ -1265,7 +1532,13 @@ function steps() {
   const spec = cur.companion && (arm?.draftSpec ? [arm.draftSpec,arm.draftSteps] : {
     'EAGLE-3':['draft-eagle3',3], MTP:['draft-mtp',m==='flash'?2:4], DSpark:['draft-dspark',3], DFlash:['draft-dflash',7]
   }[cur.companion[0]]);
-  const draftArgs = spec ? ` -md "${root}/${cur.companion[3]}" --spec-type ${spec[0]} --spec-draft-n-max ${spec[1]}` : '';
+  const atomicTrial=e==='llama' && arm?.atomicTrial && cur.draft;
+  const testedSteps=arm?.draftSteps?' --spec-draft-n-max '+arm.draftSteps:'';
+  const draftArgs = atomicTrial && arm.method==='MTP' ? ' --spec-type draft-mtp'+testedSteps :
+    atomicTrial && arm.method==='ngram-mod' ? ' --spec-type ngram-mod' :
+    atomicTrial && cur.companion && ['DFlash2','DSpark'].includes(arm.method) ?
+      ` -md "${root}/${cur.companion[3]}" --spec-type draft-${arm.method.toLowerCase()}${testedSteps} -fa on --jinja` :
+    spec ? ` -md "${root}/${cur.companion[3]}" --spec-type ${spec[0]} --spec-draft-n-max ${spec[1]}` : '';
   const cacheReport = cur.report || cur.prediction?.anchor;
   const cacheRows = cacheReport?.rows || [];
   const cpuMoe=cur.report?.rows[0]?.cpuMoe;
@@ -1300,6 +1573,7 @@ function steps() {
   const basaltStart=glmPack ? `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${convertedPath} --max-context ${depth} --spec 0` :
     `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${embeddedArgs}`;
   const start = {
+    atomic:atomic?.start,
     llama:`llama serve -m ${path}${table} -c ${depth} -np 1${S.t==='cpu'||S.t==='ssd'?' --device none':''}${expertArgs}${kvArgs}${draftArgs}${cur.tuned || (place==='ssd' && S.t!=='ssd')?' --moe-cache-fit':''}`,
     ik:`llama-server -m ${path} -c ${depth}`,
     ollama:'ollama run '+pack.file,
@@ -1314,6 +1588,7 @@ function steps() {
     ds4:pack.target?`./ds4 ${ds4Backend} -m "gguf/${ds4File}" --ctx ${depth}${ds4Stream}${cur.draft?' --mtp':''}`:''
   }[e];
   const tips = {
+    atomic:atomic?.note,
     omlx:'Use the oMLX model directory and choose the downloaded checkpoint in the server. Check its architecture patches.',
     exl:'Load this local EXL3 directory with the server and verify the reported bitrate and CPU offload settings.',
     mag:'Run the local model assessment and select the downloaded GGUF.',
@@ -1329,6 +1604,7 @@ function steps() {
       m==='muse30'?'The '+external(docsURL(e,'docs/models/museglimmer.md'),'Muse Glimmer guide')+' also covers optional n-gram drafting.':''
   };
   const note = cur.prediction?.peers ? 'The estimate assumes drafting as in the Basalt community chat benchmark. See Speed reports for the reference cards.' :
+    e==='atomic' && m==='ds41' ? 'DSpark adds 8.51 GB to the target files.' :
     cur.draft || e==='pulsar' ? 'Match the draft settings and prompt in the speed report.' :
     cur.staged?'This text budget uses '+external(docsURL(e,'docs/models/museglimmer.md'),'dynamic vision staging')+' and leaves the bundled 1.74 GiB drafter off.':
     'For base timings, disable drafting if the runtime enables it by default.';
@@ -1403,9 +1679,16 @@ function pane(fresh) {
   extraRuns=[];
   el.innerHTML = V[S.tab]();
   const picker=$('codingDepth');
-  if (picker) picker.onchange=()=>{
+  const task=$('museTask');
+  if (task) task.onchange=()=>{
+    museTask=+task.value;
+    $('museTable').innerHTML=museTable(byDeviceModel.get(S.h+'/'+S.m));
+  };
+  if (picker) for (const field of [picker,$('codingMetric'),$('codingStudy')]) field.onchange=()=>{
     codingDepth=+picker.value;
-    $('codingTable').innerHTML=codingTable(byDeviceModel.get(S.h+'/'+S.m),codingDepth);
+    codingMetric=$('codingMetric').value;
+    codingStudy=$('codingStudy').value;
+    $('codingTable').innerHTML=codingTable(byDeviceModel.get(S.h+'/'+S.m),codingDepth,codingStudy);
   };
   for (const detail of el.querySelectorAll('[data-runs]')) {
     const rows=extraRuns[detail.dataset.runs];
@@ -1507,6 +1790,8 @@ function render() {
     (reportTotals.has(S.h)?'':'. View other hardware'));
   const ram=T.rams && !DEV[S.h]?.ram;
   $('mode').setAttribute('aria-expanded',String(!S.simple));
+  $('onlyLabel').hidden=!S.simple;
+  $('onlyReports').checked=S.onlyReports;
   $('advanced').hidden=S.simple;
   $('ramBox').hidden=!ram;
   if (ram) fill('ram',T.rams,S.ram,k=>btn(k,false,Art.svg('ram'+k),k+' GB'));
@@ -1557,11 +1842,12 @@ $('gpuFamily').onchange=()=>{
   if (cards.includes(S.h)) return render();
   const modelNumber=h=>name(h).match(/\d{4}(?: Ti)?/)?.[0];
   const similar=cards.filter(h=>modelNumber(h)===modelNumber(S.h));
-  const defaults={overview:'rtx4090',ada:'rtx4080s',desktop:'rtx5070-12gb',laptop:'laptop5090',pro:'pro6000',mobilePro:'laptoppro5000'};
+  const defaults={overview:'rtx4090',ampere:'rtx3090',ada:'rtx4080s',desktop:'rtx5070-12gb',laptop:'laptop5090',pro:'pro6000',mobilePro:'laptoppro5000'};
   setDevice(similar.find(h=>HW[h].mem===HW[S.h].mem) || similar[0] || defaults[S.family]);
 };
 click('ram',k=>settle({ram:+k}));
-$('mode').onclick=()=>{ S.simple=!S.simple; render(); };
+$('onlyReports').onchange=()=>settle({onlyReports:$('onlyReports').checked,pin:null});
+$('mode').onclick=()=>{ S.simple=!S.simple; S.onlyReports=false; render(); };
 click('depth',k=>{ S.depth=+k; render(); });
 $('extraDepth').innerHTML='<option value="" disabled>More</option>'+Object.entries(EXTRA_DEPTHS)
   .map(([depth,label])=>`<option value="${depth}">${label}</option>`).join('');

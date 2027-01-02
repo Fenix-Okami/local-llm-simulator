@@ -18,17 +18,22 @@
 <dialog id="reports" aria-labelledby="reportsTitle" aria-describedby="reportsIntro">
   <div class="report-head">
     <h2 id="reportsTitle">Reported speeds</h2>
+    <div class="report-mode" role="group" aria-label="Report view">
+      <button class="mini" type="button" id="matchedMode" aria-pressed="true">Matched setups</button>
+      <button class="mini" type="button" id="basaltMode" aria-pressed="false">Basalt runs</button>
+    </div>
     <button class="mini" id="closeReports" type="button" autofocus>Close <span aria-hidden="true">×</span></button>
   </div>
   <p id="reportsIntro">Published decode rates only. Select a quant to see the runs, settings and sources.</p>
   <div id="reportFilters">
     <label>Hardware<select id="reportDevice"></select></label>
     <label>Model<select id="reportModel"></select></label>
-    <label>Engine<select id="reportEngine"></select></label>
+    <label><span id="engineField">Engine</span><select id="reportEngine"></select></label>
     <label>Quant<select id="reportBuild"></select></label>
   </div>
   <div class="report-tools">
     <span id="reportCount" role="status"></span>
+    <label id="multiLabel" hidden><input type="checkbox" id="reportMulti"> Multi-GPU only</label>
     <button type="button" class="inline" id="resetReports">Show all</button>
     <button type="button" class="inline" id="exportMatches">Download CSV</button>
   </div>
@@ -38,7 +43,7 @@
       <tbody id="matchedRows"></tbody>
     </table>
   </div>
-  <p class="report-foot">Results can vary with workload, engine version and memory. Repeated runs are grouped by study or contributor before taking the median.</p>
+  <p id="reportsFoot" class="report-foot">Results can vary with workload, engine version and memory. Repeated runs are grouped by study or contributor before taking the median.</p>
 </dialog>
 <main>
 <div id="sim">
@@ -49,6 +54,7 @@
       <h2 id="l2">Device</h2>
       <select id="gpuFamily" aria-label="GPU family" aria-controls="t2">
         <option value="overview">Overview</option>
+        <option value="ampere">RTX 30</option>
         <option value="ada">RTX 40</option>
         <option value="desktop">RTX 50</option>
         <option value="laptop">Laptops</option>
@@ -58,6 +64,7 @@
     </div><div><div id="t2" class="row dev"></div>
       <div class="options">
         <div class="knob"><span id="goalL">Optimize for</span><div id="goal" class="seg" role="group" aria-labelledby="goalL"></div></div>
+        <label id="onlyLabel"><input type="checkbox" id="onlyReports"> Reported only</label>
         <button type="button" class="mini" id="mode" aria-controls="advanced" aria-expanded="false">Advanced</button>
       </div>
       <div id="advanced" hidden>

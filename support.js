@@ -8,7 +8,7 @@ const ENG = {
     t:'GGUF on CPU or GPU', note:'Keep every numbered shard together. The loader can split layers, map large tables on demand and cache experts. The disk-backed expert cache needs a GPU and unlocked memory mapping.'
   },
   ik: {
-    n:'ik_llama.cpp', repo:'ikawrakow/ik_llama.cpp', ref:'449155740b35d4bd55795f2133725f3a6637c6fc', date:'2027-01-02',
+    n:'ik_llama.cpp', repo:'ikawrakow/ik_llama.cpp', ref:'08f38a355e4941ccb0817609686024f29e8816a1', date:'2027-01-02',
     docs:['README.md','src/llama-arch.cpp'], t:'CPU and CUDA kernels',
     note:'Use AVX2 or newer, ARM NEON or CUDA. The fork has its own IQ_K formats and warns against Unsloth _XL files. Its Metal and Vulkan paths are outside this audit.'
   },
@@ -48,6 +48,14 @@ const ENG = {
       'terminal/data/qwen4-builds.json','terminal/strata_control/qwen4_family.py','docs/QWEN4_35B.md',
       'terminal/setup.py','terminal/strata_control/mac_fit.py','docs/MAC.md','docs/GYRO.md','docs/QUANTS.md','docs/NVFP4.md'], t:'Mixtures in GPU and RAM',
     note:'Choose a native pack or a listed GGUF in setup. GSQ-RCO builds can need a separate lookup table. Qwen3.6 uses the MTP build on NVIDIA or AMD.'
+  },
+  atomic: {
+    n:'Atomic Engine', repo:'AtomicBot-ai/atomic-engine', ref:'atomic-v0.1.66-r24', date:'2027-01-01',
+    commit:'7e54cce8b0fa5828986a49d7c2e3695857c7f4c6',
+    docs:['README.md','docs/QWEN4_NATIVE.md','docs/QWEN4_POLY.md','docs/MUSE_GLIMMER.md','docs/models/qwen4.md',
+      'docs/models/qwen36.md','docs/models/inkling.md','docs/models/gemma4.md','docs/models/glm.md','docs/models/ds41-r2.md',
+      'terminal/setup.py','docs/BACKENDS.md','docs/ds41-r2-weights.json','tools/muse_auto.py'], t:'CUDA and Metal expert cache',
+    note:'The native worker can keep active experts on the GPU and fetch others as needed. On Qwen4, keep the original and MTP-v2 files separate. Follow the model guide for draft and selector files.'
   },
   basalt: {
     n:'Basalt', repo:'jesdga95/basalt', ref:'v0.12.0', date:'2026-12-28',
@@ -139,20 +147,29 @@ const sizeOf = (m,f) => PACK[m]?.[f]?.bytes / 1e9;
 const keyOf = h => Object.keys(TYPES).find(t => TYPES[t].dev.includes(h));
 const GEFORCE50 = GPU_FAMILIES.desktop;
 const MOBILE_GPUS = [...GPU_FAMILIES.laptop,...GPU_FAMILIES.mobilePro];
-const BLACKWELL = [...GEFORCE50,...MOBILE_GPUS,...GPU_FAMILIES.pro,'spark'];
-const ADA_PLUS = [...GPU_FAMILIES.ada,...BLACKWELL];
+const ADA_GPUS = [...GPU_FAMILIES.ada,'laptop4070'];
+const BLACKWELL = [...GEFORCE50,...MOBILE_GPUS.filter(h=>!ADA_GPUS.includes(h)),...GPU_FAMILIES.pro,'spark'];
+const ADA_PLUS = [...ADA_GPUS,...BLACKWELL];
 const platformReason = (t,h,e) => {
   if (!TYPES[t]?.dev.includes(h) || !TYPES[t].eng.includes(e)) return 'No reviewed backend for this hardware class.';
   if (e === 'basalt' && !BLACKWELL.includes(h)) return 'Requires a Blackwell GPU.';
-  if (e === 'ada' && !GPU_FAMILIES.ada.includes(h)) return 'Requires an Ada GPU.';
+  if (e === 'ada' && !ADA_GPUS.includes(h)) return 'Requires an Ada GPU.';
   if (e === 'ds4' && t === 'gpu' && !ADA_PLUS.includes(h)) return 'This CUDA profile starts with Ada.';
   if (e === 'vllm' && h === 'halo') return 'This serving profile uses CUDA.';
   if (e === 'ik' && h === 'halo') return 'Only the CPU and CUDA paths are reviewed for this fork.';
+  if (e === 'atomic' && h === 'halo') return 'The reviewed native worker uses CUDA or Apple Metal.';
   if (e === 'maya' && h === 'spark') return 'The reviewed Core 2 Linux packages require x86-64. The Spark run uses an earlier engine.';
   return '';
 };
 const enginesOf = (t,h) => TYPES[t].eng.filter(e => !platformReason(t,h,e));
 function familyReason(e,m,h) {
+  if (e==='atomic' && h==='spark' && !['qwen4','muse30'].includes(m))
+    return 'Only Qwen4 and Muse Glimmer were verified with the ARM64 CUDA worker.';
+  if (e==='atomic' && m==='glm' && HW[h]?.v==='NVIDIA' && HW[h].mem<16)
+    return 'The GLM installer reserves about 12 GiB beside the expert cache. Use a larger GPU.';
+  if (e==='atomic' && m==='ds41' && HW[h]?.v==='Apple') return 'The DeepSeek V4.1 worker requires CUDA 13.';
+  if (e==='atomic' && m==='flash') return 'The release delegates Flash-Next to a separate upstream worker.';
+  if (e==='atomic' && m==='nano') return 'The listed Nano checkpoint is the NemoChonk preview. Match the exact published weights.';
   if (e === 'strata' && m === 'q36' && HW[h]?.v === 'Apple') return 'Strata lists NVIDIA and AMD only for Qwen3.6.';
   if (e === 'maya' && m === 'flash') return 'Flash-Next requires legacy Maya.';
   if (e === 'ik' && ['glm54','kimi'].includes(m)) return 'The reviewed registry lacks this architecture revision.';
@@ -161,6 +178,12 @@ function familyReason(e,m,h) {
   return '';
 }
 function packReason(e,h,p) {
+  if (p.f==='air2xxs' && ['strata','llama'].includes(e) && !['rtx4090','rtx5090'].includes(h))
+    return 'The seven-shard Atomic R2 layout was tested on 24 GB and 32 GB cards in this engine.';
+  if (p.testedRuntime?.[e] && !p.testedRuntime[e].includes(HW[h]?.v))
+    return 'This custom pack was verified on a different platform.';
+  if (e==='atomic' && p.atomicDevice && !p.atomicDevice.includes(h) && !p.atomicDevice.includes(HW[h]?.v))
+    return 'Only the engine’s documented or measured hardware is included for this file.';
   if (e==='strata' && p.m==='flash') {
     // The GPU vendor matrix is narrower than the shared download list.
     if (p.strata[0]==='nvfp4' && HW[h]?.v!=='NVIDIA')
@@ -204,8 +227,9 @@ function unavailable(e,m,h,f) {
 function supportLevel(e,m,f) {
   const pack = PACK[m][f];
   if (pack.communityPack) return 'Community pack';
+  if (e==='atomic' && pack.atomicVariant) return 'Listed by engine';
   if (e==='llama' && pack.blob) return 'Registry GGUF';
-  if (pack.patch || pack.manual===e) return 'Custom setup';
+  if (pack.patch || pack.manual===e || pack.testedRuntime?.[e]) return 'Custom setup';
   if (pack.convert) return 'Conversion required';
   if (pack.legacy && pack.listed!==e) return 'Legacy file';
   if (pack.prepare) return 'Local preparation';

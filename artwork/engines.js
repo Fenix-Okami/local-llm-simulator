@@ -8,6 +8,12 @@
     <path d="M6 53L29 14Q32 9 38 9H67L42 53Z" fill="#fafafa" stroke="#141519" stroke-width="2"/>
     <path d="M29 86L54 42H91L69 81Q66 86 60 86Z" fill="#ee6c1e" stroke="#141519" stroke-width="2"/>`;
   add('llama', llama);
+  add('atomic', `
+    <path fill="#10b981" d="M48 5L90 27L48 49L6 27Z"/>
+    <path fill="none" stroke="#10b981" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"
+      d="M10 47L48 67L86 47M10 67L48 87L86 67"/>
+    <path fill="#0b2725" d="M48 16L69 27L48 38L27 27Z"/>
+    <path fill="#81f6c9" d="M48 20L57 25L48 30L39 25Z"/>`);
   add('ik', chip + `<g transform="translate(16 14) scale(.66)">${llama}</g>
     <path d="M60 69H70L80 59M65 76H75L86 65" stroke="#ee6c1e" fill="none" stroke-width="3"/>
     <circle cx="60" cy="69" r="3" fill="#ffe9cf"/><circle cx="65" cy="76" r="3" fill="#ffe9cf"/>`);

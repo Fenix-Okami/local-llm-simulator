@@ -93,11 +93,23 @@ function registry() {
   for (const r of EVIDENCE) {
     assert(SRC[r.src]?.[1].startsWith('https://') && PICK.includes(r.m) && keyOf(r.h),JSON.stringify(r));
     assert(Number.isFinite(r.tps) && r.tps>0 && (!r.pp || r.pp>0),r.src);
+    if (r.atomicTrial) {
+      assert(SRC[r.src][1].startsWith('https://github.com/'+ENG.atomic.repo+'/blob/'+ENG.atomic.commit+'/docs/'),r.src);
+      assert(!r.combo || r.reason,r.src);
+      assert(!r.draft || r.method,r.src);
+      if (r.museSuite) {
+        assert.equal(r.promptRates.length,r.museSuite==='coding'?3:10);
+        assert.equal(r.outputCounts.length,r.promptRates.length);
+        assert.equal(r.trials,r.promptRates.length);
+        assert(Math.abs(median(r.promptRates)-r.tps)<.00501);
+      }
+    }
     if (r.dataset) {
       assert(SRC[r.src][1].startsWith('https://huggingface.co/datasets/'),r.src);
       assert(!r.pp32 || r.pp16 && r.pp32>0,r.src);
       assert(!r.combo || r.reason,r.src);
-      if (r.codingSweep) {
+      if (r.codingSweep || r.atomicSweep) {
+        assert(r.totalTime>r.firstText && r.firstText>0 && !(r.codingSweep && r.atomicSweep),r.src);
         assert(r.trials===3 && r.outputTokens===256 && r.work==='coding' && r.ctx>0,r.src);
         assert(!r.draft || (r.draftSteps===2 && r.method==='MTP' || r.draftSteps===7 && r.method==='DFlash2'));
       }
@@ -137,6 +149,10 @@ function registry() {
         if (r.study==='oracomputing') assert(c[4]===1883980192 && r.draftSteps===4,r.src);
       } else if (r.src==='linsonQwen4') {
         assert(c[0]==='DFlash2 · BF16' && c[4]===801484128 && r.draftSteps<=7);
+      } else if (r.atomicTrial) {
+        assert((r.m==='ds41' && p.atomicVariant && c[0]==='DSpark · R2' && c[4]===8506279680) ||
+          (r.m==='qwen4' && c[1].startsWith('RadixArk/') && c[4]===790326352) ||
+          (r.m==='muse30' && (c[4]===1573620736 || r.e==='mag' && c[4]===1883980192)),r.src);
       } else if (r.e!=='strata') {
         assert(c[1]===p.repo.split('@')[0] && c[2]===REVISIONS[p.repo],r.src);
       }
@@ -235,10 +251,36 @@ function regression() {
   deny('rtx3090','qwen27','vllm','nvm');
   deny('rtx4090','qwen4','basalt','bgnv');
   deny('rtx5090','qwen4','ada','bgnv');
-  for (const h of GPU_FAMILIES.ada) {
+  for (const h of ADA_GPUS) {
     assert(enginesOf('gpu',h).includes('ada') && !enginesOf('gpu',h).includes('basalt'),h);
     assert(EVIDENCE.some(r=>r.h===h && usableTiming(r)),h);
   }
+  for (const h of GPU_FAMILIES.ampere) {
+    assert(!['basalt','ada'].some(e=>enginesOf('gpu',h).includes(e)),h);
+    assert(EVIDENCE.some(r=>r.h===h && usableTiming(r)),h);
+  }
+  assert.equal(BLACKWELL.includes('laptop4070'),false);
+  assert(!formatsOf('atomic','ds41','m4max').length && !formatsOf('atomic','ds41','spark').length);
+  assert(!enginesOf('box','halo').includes('atomic'));
+  assert(!formatsOf('atomic','muse30','m4max').includes('ag7460'));
+  assert(!formatsOf('atomic','muse30','rtx4090').includes('atstd4xs'));
+  assert.equal(PACK.qwen4.ac2.bytes,24229947680);
+  assert.equal(PACK.qwen4.acviq2xsple.bytes,24098834912);
+  assert.equal(PACK.qwen4.acviq2xsple.count,2);
+  assert.equal(PACK.qwen4.acviq2xsple.table,11520258240);
+  assert.equal(PACK.ds41.air2xxs.count,7);
+  assert.equal(PACK.ds41.air2xxs.table,110595290592);
+  assert.equal(ATOMIC_QUALITY.reduce((n,r)=>n+r.n,0),1264);
+  for (const r of ATOMIC_QUALITY) assert.equal(r.micro-r.full,r.gained-r.lost);
+  for (const r of EVIDENCE.filter(r=>r.routeTest))
+    assert.equal(usableTiming(r),r.routeTest==='full',r.src);
+  for (const [h,tps] of [['rtx5060',183.22],['rtx5070-12gb',162.35],['rtx3060ti',59.445]]) {
+    const a=plan('gpu',h,'qwen4','acviq2xsple','atomic',64,4096,true,true);
+    assert(Math.abs(a.tps-tps)<.0001 && a.draft && a.report.method==='MTP');
+  }
+  const muse5090=plan('gpu','rtx5090','muse30','ag7460','atomic',64,4096,true,true);
+  assert.equal(muse5090.companion[4],1573620736);
+  assert.equal(muse5090.tps,232.950124);
   const muse4080=plan('gpu','rtx4080s','muse30','uiq2xs','llama',64,4096,true,true);
   assert(muse4080.draft && muse4080.tps===91.29197 && muse4080.plain.tps===45.80634);
   assert.equal(muse4080.companion[4],337532576);
@@ -257,6 +299,22 @@ function regression() {
   assert.equal(plan('gpu','rtx4070ti','flash','gsiq3s','strata',64,4096,true).tps,50.2);
   assert.equal(plan('gpu','rtx4080','flash','iq3xxs','strata',64,4096,true).tps,69.9);
   assert.equal(BLACKWELL.length,new Set(BLACKWELL).size);
+  const entries=new Map(BASALT_ARCHIVE.map(row=>[row[1],row]));
+  assert.equal(entries.size,BASALT_ARCHIVE.length);
+  assert.equal(entries.size,953);
+  assert.equal(BASALT_ARCHIVE.filter(r=>r[21]==='used').length,BASALT_RUNS.length);
+  assert.equal(BASALT_ARCHIVE.filter(r=>r[5].length>1).length,191);
+  assert.equal(BASALT_ARCHIVE.filter(r=>r[17]!=null).length,897);
+  // A raw submission can provide context without identifying a catalog
+  // file or a single GPU. Only reviewed chat runs feed the planner.
+  for (const [slug,id,h,m,f,quant,author,date,version,commit,os,ram,,kv,chat,prose,accept,,,
+      structured,pp16,pp64,mixed] of BASALT_RUNS) {
+    const a=entries.get(id);
+    assert(a && a[5].length===1 && chat>0 && formatsOf('basalt',m,h).includes(f),id);
+    assert.equal(a[21],'used');
+    assert.deepEqual([a[0],a[2],a[3],...a.slice(6,21)],
+      [slug,h,m,quant,author,date,version,commit,os,ram,kv,mixed,pp16,pp64,chat,prose,structured,accept],id);
+  }
   assert.deepEqual(GEFORCE50.map(h=>HW[h].mem),[8,8,8,16,12,16,16,32,32]);
   for (const h of BLACKWELL.filter(h=>h!=='spark')) {
     const source=h==='rtx5090d'?'www.msi.cn':'www.nvidia.com';
@@ -428,6 +486,21 @@ function regression() {
   assert.equal(pulses.tps,284);
   assert(allReportRows(pulses.report).some(r=>r.tps===473 && r.work==='coding'));
   const qwen=compareModel('gpu','rtx5090','qwen4');
+  for (const model of [qwen,compareModel('gpu','rtx3060','qwen27'),compareModel('ssd','gen3','qwen4')]) {
+    const before=Object.values(model.choices).flatMap(c=>c.list);
+    for (const goal of ['balanced','quality','speed']) {
+      const filtered=reportedComparison(model,goal);
+      const shown=Object.values(filtered.choices).flatMap(c=>c.list);
+      assert.deepEqual(shown,before.filter(p=>p.report && p.place!=='no'));
+      assert(shown.every(p=>p.kind!=='estimate'));
+      assert.equal(filtered.best,shown.filter(p=>!p.manual).sort((a,b)=>comparePlans(a,b,goal))[0]||null);
+      for (const bits of [1,4,8,16]) {
+        const ranked=atPrecision(filtered,bits,goal), p=ranked.best || ranked.fallback;
+        assert(p.report || (p.why==='reports' && p.tps==null && !p.f));
+        assert(setupLink(p,{onlyReports:true}).includes('reported=1'));
+      }
+    }
+  }
   const single=qwen.choices.strata.list.find(p=>p.f==='q4xl');
   const pool=qwen.choices.basalt.list.find(p=>p.f==='bgnv');
   assert(single.tps===588.2 && pool.report.n>=20);
@@ -512,6 +585,9 @@ function regression() {
   assert(!atDepth({ctx:11977},8192) && atDepth({ctx:199680},196608));
   assert(atDepth({ctx:223096},229376) && !atDepth({ctx:223096},196608));
   assert(atDepth({ctx:159414},163840) && !atDepth({ctx:159414},131072));
+  const matched=EVIDENCE.filter(r=>r.atomicSweep);
+  assert(matched.length===4*6 && matched.every(r=>r.h==='spark' && r.f==='dec4xl' && usableTiming(r)));
+  assert(matched.filter(r=>r.draft && r.ctx===65536).every(r=>r.totalTime.toFixed(2)===(r.e==='atomic'?'26.13':'33.63')));
   const sweep=EVIDENCE.filter(r=>r.codingSweep);
   assert(sweep.length===13*6 && sweep.every(r=>r.h==='spark' && usableTiming(r)));
   for (const xs of grouped(sweep,r=>[tupleKey(r),r.method].join('/')).values())

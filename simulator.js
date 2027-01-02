@@ -62,8 +62,8 @@ function kvCache(m, depth) {
   };
   return bytes[m]/GiB;
 }
-const isConditional = (e,p) => Boolean(p.manual===e || p.patch || (p.legacy && p.listed!==e) || p.convert || (['basalt','ada'].includes(e) && p.m==='q36'));
-const splitEngines = ['llama','ik','ollama','mag','infer','colibri','strata','maya','basalt','ada','exl'];
+const isConditional = (e,p) => Boolean(p.manual===e || p.testedRuntime?.[e] || p.patch || (p.legacy && p.listed!==e) || p.convert || (['basalt','ada'].includes(e) && p.m==='q36'));
+const splitEngines = ['llama','ik','ollama','mag','infer','colibri','strata','atomic','maya','basalt','ada','exl'];
 function canStream(t,m,e) {
   // The desktop SSD profile models CPU file paging. The explicit expert
   // cache requires a GPU backend and unlocked mmap for disk-backed experts.
@@ -72,7 +72,7 @@ function canStream(t,m,e) {
   if (e==='ds4') return ['glm','ds41','mflash','nano'].includes(m) || (t==='mac' && m==='qwen4');
   if (e==='maya') return ['ds41','glm','nano'].includes(m);
   if (e==='basalt' || e==='ada') return ['flash','nano','ds41'].includes(m);
-  return ['colibri','infer','mag','strata'].includes(e);
+  return ['colibri','infer','mag','strata','atomic'].includes(e);
 }
 function allocation(t,h,m,f,e,ram,depth=4096,companionBytes=0,layout=null) {
   return allocationAtTokens(t,h,m,f,e,ram,Object.hasOwn(DEPTHS,depth) ? depth : NaN,companionBytes,layout);
@@ -116,7 +116,7 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // budget its full published 19.8 GiB on-card footprint either way.
   const weights = dense27 ? (quasar ? 14+draftBytes/GiB : 19.8) :
     ((p.runtimeBytes||bytes)+draftBytes-embeddedDraft-projector)/GiB-table-staged;
-  const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
+  const engineReserve = ({vllm:2.4,exl:1.6,basalt:1.6,ada:1.6,strata:1.45,atomic:1.45,maya:1.7,pulsar:2.0})[e] || (host ? .65 : 1.05);
   // The Qwen4 STQ guide budgets about 4.5 GiB in total beside routed
   // experts and KV. Some of this is already counted in the file.
   const stq = discreteBasalt && m==='qwen4' && F[f].family==='Basalt STQ';
@@ -145,13 +145,14 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
   // Strata's Glimmer planner can stage overflow FFN layers in pinned
   // host memory even though this checkpoint is dense.
   const split = gpu && !residentOnly && splitEngines.includes(e) &&
-    (model.moe || (e==='strata' && m==='muse30') || ['llama','ik','ollama','infer','mag','colibri'].includes(e));
+    (model.moe || (['strata','atomic'].includes(e) && m==='muse30') || ['llama','ik','ollama','infer','mag','colibri'].includes(e));
   const second = kvResident ? freeHost-hostEmbedding : split ? freeHost : 0;
   const available = fast + second;
   const a = {t,h,m,f,e,ram:r,depth,need,kv,reserve,weights,table,fast,second,available,
     kvHost,kvResident,kvStride,kvMode:kvStride?'INT8':layout?.kvType,layout,hostEmbedding,
     size:(bytes+draftBytes+(p.bundled||0)+(p.aux?.bytes||0)-(companionBytes ? (p.draftSize||embeddedDraft) : 0))/1e9,
-    draftBytes,staged,projector,embeddedDraft,conditional:isConditional(e,p)};
+    draftBytes,staged,projector,embeddedDraft,conditional:isConditional(e,p) ||
+      (e==='atomic' && t==='mac' && ['glm','gem26'].includes(m))};
   // Integer alignment and the exact split chosen by the runtime can affect borderline fits.
   if (depth>contextLimit(m)) return {...a,...no('context',model.n+' supports up to '+
     contextLimit(m).toLocaleString('en-US')+' tokens. Choose a shorter context.')};
@@ -161,7 +162,7 @@ function allocationAtTokens(t,h,m,f,e,ram,depth,companionBytes=0,layout=null) {
     return {...a,...no('vram','The Qwen3.8 27B dense stack and runtime need more GPU memory. Only embeddings and cache can use host RAM.')};
   }
   const gpuFloor = Math.min(weights,({ds41:5.8,glm:5,flash:4.5,nano:4,ink:3.5})[m] || Math.min(5,.14*weights));
-  const pinned = ['basalt','ada','strata','maya','exl','ds4'].includes(e);
+  const pinned = ['basalt','ada','strata','atomic','maya','exl','ds4'].includes(e);
   if (gpu && pinned && gpuFloor+deviceKV+engineReserve>fast)
     return {...a,...no('vram','The GPU budget is too small for the shared layers, cache and runtime.')};
   if (need<=available) return {...a,place:'ram'};
@@ -270,7 +271,7 @@ function traffic(p) {
     return {rate:1/seconds,active,cache,bw,seconds,storage:0,host};
   }
   const cached = moe && (p.tuned || (e==='llama' && place==='ssd' && !cpu) ||
-    ['strata','maya','basalt','ada','mag','colibri','infer'].includes(e));
+    ['strata','atomic','maya','basalt','ada','mag','colibri','infer'].includes(e));
   if (cached && !cpu && place!=='fit') {
     const {slow,host,storage,overhead}=expertTraffic(p,active,hostRate,io);
     const seconds=(active-slow+cache)/rate+launch+host+storage+overhead;
@@ -342,7 +343,7 @@ function matchesReport(p,r) {
 // different size of the same Mac. Never round these to a RAM preset.
 // In the default comparison they still describe the same three choices.
 for (const r of EVIDENCE) {
-  if (!(r.localmaxxing || r.dataset) || r.reason || !usableTiming(r)) continue;
+  if (!(r.localmaxxing || r.dataset || r.atomicTrial) || r.reason || !usableTiming(r)) continue;
   const t=keyOf(r.h);
   const depths=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d));
   const sizes=ramOptions(t,r.h);
@@ -565,7 +566,7 @@ function makeEstimator(examples, compareChips=false) {
     const arch = MODELS[p.m].moe ? 'moe' : 'dense';
     const backend = p.t==='box' ? p.h : p.t;
     const loc = p.place==='ram' ?
-      (p.tuned || ['strata','maya','basalt','ada','mag','colibri','infer'].includes(p.e) ? 'cache' : 'cpu-split') : p.place;
+      (p.tuned || ['strata','atomic','maya','basalt','ada','mag','colibri','infer'].includes(p.e) ? 'cache' : 'cpu-split') : p.place;
     return [loc,loc+'/'+arch,loc+'/'+backend+'/'+arch,
       loc+'/'+backend+'/'+p.m,loc+'/'+p.h+'/'+p.m,
       loc+'/'+p.h+'/'+p.m+'/'+p.e].map((v,i)=>i+'|'+v);
@@ -969,6 +970,24 @@ function compareModel(t,h,m,goal='balanced') {
   return evaluateModel(t,h,m,referenceRam(t,h),4096,goal,true,true);
 }
 
+// Apply before the width slider so a nearby estimate never masks a
+// published result. A missing report says nothing about model support.
+function reportedComparison(all,goal='balanced') {
+  const choices={}, winners=[];
+  for (const [e,c] of Object.entries(all.choices)) {
+    const list=c.list.filter(p=>p.report && p.place!=='no');
+    const top=list.filter(p=>!p.manual).sort((a,b)=>comparePlans(a,b,goal))[0];
+    if (top) winners.push(top);
+    const {t,h,m,ram,depth}=c.selected;
+    const selected=top || list[0] || {t,h,m,e,ram,depth,f:null,simple:true,place:'no',why:'reports',
+      reason:'No published speed matches this selection. Clear Reported only to include estimates.',tps:null};
+    choices[e]={list,top,selected};
+  }
+  const best=winners.sort((a,b)=>comparePlans(a,b,goal))[0]||null;
+  const items=Object.values(choices).map(c=>c.selected);
+  return {best,choices,fallback:best||items.find(p=>p.report)||items[0]};
+}
+
 // The chart's continuous slider describes typical GGUF sizes relative to FP16.
 // It is only a guide. Rings and recommendations always use real catalog entries.
 const RATIO = [[1,.113],[2,.182],[3,.239],[4,.303],[5,.364],[6,.402],[8,.53],[16,1]];
@@ -1024,6 +1043,7 @@ function setupLink(p,s={},base=siteURL) {
   const values={device:p.h,ram:p.simple?null:capacity(p.h,p.ram),model:p.m,engine:p.e,build:p.f,context:p.simple?null:p.depth,
     goal:s.goal!=='balanced'?s.goal:null,draft:!p.simple&&(s.allowDraft??p.draft)?1:null,
     bits:s.autoBits?null:s.bits,pin:s.pin===null?0:null,auto:s.force===null?1:null,
+    reported:p.simple && s.onlyReports?1:null,
     view:s.view==='grid'?'grid':null,tab:s.tab,bench:s.tab==='bench'?s.b:null,os:s.tab==='setup'?s.os:null};
   return base+'#'+Object.entries(values).filter(([,v])=>v!=null)
     .map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');

@@ -4,6 +4,9 @@ Hardware uses a common 30° isometric view. Engines, model providers and control
 
 ## Hardware
 
+- [RTX 3060 Ti](https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/) and [RTX 3070](https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3070-3070ti/) use a diagonal bridge, paired fans and silver or gunmetal edges from NVIDIA’s product galleries.
+- [RTX 4060](https://www.msi.com/Graphics-Card/GeForce-RTX-4060-VENTUS-2X-BLACK-8G-OC/Specification) uses the compact black twin fan shroud. The [4060 Ti](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/) and [4070](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/) use the crossed frame and single visible fan. The memory labels distinguish the two Ti capacities. The [4070 Laptop](https://www.nvidia.com/en-us/geforce/laptops/40-series/) uses the shared notebook drawing.
+
 - [GeForce RTX 4070 SUPER](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/) and [RTX 4080 SUPER](https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/) have a dark finish and a flow-through fan. The original 4080 has a light metal surround. The 4070 Ti drawing uses a triple-fan Ventus cooler. Memory rates use the bus widths and transfer speeds in MSI’s [4070 SUPER](https://www.msi.com/Graphics-Card/GeForce-RTX-4070-SUPER-12G-VENTUS-2X-OC/Specification), [4070 Ti](https://www.msi.com/Graphics-Card/GeForce-RTX-4070-Ti-VENTUS-3X-12G-OC/Specification), [4080](https://www.msi.com/Graphics-Card/GeForce-RTX-4080-16GB-VENTUS-3X-OC/Specification) and [4080 SUPER](https://www.msi.com/Graphics-Card/GeForce-RTX-4080-SUPER-16G-VENTUS-3X-OC/Specification) specifications.
 
 - [RTX 5090 D 32 GB](https://www.msi.cn/Graphics-Card/GeForce-RTX-5090-D-32G-SUPRIM-SOC/Specification) uses the graphite and silver SUPRIM triple-fan cooler. The 512-bit interface at 28 Gbps gives 1,792 GB/s.
@@ -30,6 +33,7 @@ Hardware uses a common 30° isometric view. Engines, model providers and control
 | [oMLX](https://github.com/jundot/omlx/blob/v0.8.10rc1/apps/omlx-web/omlx_web/static/favicon.svg) | Simplified white bird silhouette from the dark-mode favicon. |
 | [Pulsar](https://github.com/loopai-hq/pulsar/blob/main/server/favicon.svg) | The server favicon's lightning bolt combines the light and dark theme colors `#171717` and `#ECECEC` so it stays visible on both button backgrounds. |
 | [Strata](https://github.com/Niko1221/Strata) | Pale `#EEF1F3` and mint `#34D399` stacked bars. |
+| [Atomic Engine](https://github.com/AtomicBot-ai/atomic-engine/blob/atomic-v0.1.66-r24/terminal/serve/web/favicon.svg) | Emerald `#10B981` layers with a lit tile from the engine banner. |
 | [Basalt](https://basaltllm.com/favicon.svg) and [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) | Slate hexagons with an orange `#F2662B` center. The letter A identifies the fork. |
 | [Project Maya](https://github.com/mw00/project-maya) | Pearl ribbon and circles on `#200F6D`. |
 | [Magnitude](https://github.com/magnitudedev/magnitude) and [DwarfStar](https://github.com/antirez/ds4) | Smiling monitor and black-and-white monolith. |
