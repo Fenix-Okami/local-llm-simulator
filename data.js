@@ -127,11 +127,11 @@ const SRC = {
 // separate device IDs. System RAM and clock speeds are not device IDs.
 const GPU_FAMILIES = {
   overview:['rtx3060','rtx5060','rtx5070','rtx5080','rtx3090','rtx4090','rtx5090','pro6000'],
-  ampere:['rtx3060','rtx3060ti','rtx3070','rtx3080','rtx3090'],
+  ampere:['rtx3060','rtx3060ti','rtx3070','rtx3070ti','rtx3080','rtx3080ti','rtx3090'],
   ada:['rtx4060','rtx4060ti-8gb','rtx4060ti','rtx4070','rtx4070s','rtx4070ti','rtx4080','rtx4080s','rtx4090'],
   desktop:['rtx5050','rtx5060-8gb','rtx5060ti-8gb','rtx5060','rtx5070-12gb','rtx5070','rtx5080','rtx5090','rtx5090d'],
   laptop:['laptop4070','laptop5050','laptop5060','laptop5070','laptop5070-12gb','laptop5070ti','laptop5080','laptop5090'],
-  pro:['pro2000','pro4000sff','pro4000','pro4500','pro5000','pro5000-72gb','pro6000mq','pro6000','pro6000server'],
+  pro:['a4000','ada2000','ada6000','pro2000','pro4000sff','pro4000','pro4500','pro5000','pro5000-72gb','pro6000mq','pro6000','pro6000server'],
   mobilePro:['laptoppro1000','laptoppro2000','laptoppro5000']
 };
 const geforceSpec = 'https://www.nvidia.com/en-us/geforce/graphics-cards/compare/';
@@ -144,7 +144,12 @@ const HW = {
   rtx3060:{n:'RTX 3060',      v:'NVIDIA',mem:12, use:12, bw:360, p:'$357 used'},
   rtx3060ti:rtx('3060 Ti',8,448,'https://www.msi.com/Graphics-Card/GeForce-RTX-3060-Ti-VENTUS-2X-8G-OCV1-LHR/Specification'),
   rtx3070:rtx('3070',8,448,'https://www.msi.com/Graphics-Card/GeForce-RTX-3070-VENTUS-3X-OC/Specification'),
+  a4000:rtx('A4000',16,448,'https://www.pny.com/nvidia-rtx-a4000'),
+  ada2000:rtx('2000 Ada',16,224,'https://www.pny.com/nvidia-rtx-2000-ada'),
+  ada6000:rtx('6000 Ada',48,960,'https://www.pny.com/nvidia-rtx-6000-ada'),
+  rtx3070ti:rtx('3070 Ti',8,608,'https://www.msi.com/Graphics-Card/GeForce-RTX-3070-Ti-VENTUS-3X-8G-OC/Specification'),
   rtx3080:rtx('3080 10 GB',10,760,'https://www.msi.com/Graphics-Card/GeForce-RTX-3080-VENTUS-3X-10G-OC/Specification'),
+  rtx3080ti:rtx('3080 Ti',12,912,'https://www.msi.com/Graphics-Card/GeForce-RTX-3080-Ti-VENTUS-3X-12G-OC/Specification'),
   rtx4060:rtx('4060',8,272,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-VENTUS-2X-BLACK-8G-OC/Specification'),
   'rtx4060ti-8gb':rtx('4060 Ti 8 GB',8,288,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-VENTUS-2X-BLACK-8G-OC/Specification'),
   rtx4060ti:rtx('4060 Ti 16 GB',16,288,'https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-VENTUS-2X-BLACK-16G-OC/Specification'),
@@ -316,7 +321,9 @@ const ABOUT = {
   rtx3060:'The 12 GB card holds small models fully. Larger mixtures can run with help from system RAM.',
   rtx3060ti:'The 8 GB GDDR6 model has 448 GB/s of bandwidth. Larger models use system memory or storage.',
   rtx3070:'The 8 GB card uses a 256-bit memory bus. Watch the extra space required by a draft model.',
+  rtx3070ti:'The 8 GB Ti uses 19 Gb/s GDDR6X over a 256-bit bus. That gives 608 GB/s. Reserve space for the KV cache before choosing a draft model.',
   rtx3080:'The 10 GB version uses a 320-bit memory bus. At 19 Gb/s per pin that gives 760 GB/s. The 12 GB version uses a wider bus.',
+  rtx3080ti:'The 3080 Ti has 12 GB of GDDR6X on a 384-bit bus. The rated bandwidth is 912 GB/s. The 10 GB RTX 3080 has its own results.',
   rtx4060:'The 8 GB desktop card has 272 GB/s of memory bandwidth. Larger models need help from the host.',
   'rtx4060ti-8gb':'The 8 GB Ti has the same peak bandwidth as the 16 GB version. The smaller buffer changes how many experts fit.',
   rtx4060ti:'The 16 GB Ti can hold more experts and a longer prompt in VRAM. Both Ti editions use a 128-bit bus.',
@@ -326,6 +333,9 @@ const ABOUT = {
   rtx5070:'The same 16 GB as the 5060 Ti, with memory that is twice as fast.',
   rtx5080:'Only a little faster than the 5070 Ti for this job, with the same 16 GB.',
   rtx3090:'Old, but 24 GB of fast memory keeps it popular. It cannot use FP8 or NVFP4.',
+  a4000:'A 140 W single-slot Ampere card. The Qwen4 test exposed 15,352 MiB of VRAM with ECC enabled.',
+  ada2000:'A low-profile 70 W Ada card. It has 16 GB of GDDR6 and a 128-bit memory bus.',
+  ada6000:'The 48 GB RTX 6000 Ada has a 384-bit GDDR6 bus. The Blackwell RTX PRO 6000 has its own results.',
   rtx4090:'Fast memory with enough room for a 30B model at 4 bits. It runs FP8, but not NVFP4 at full speed.',
   rtx5090:'The fastest memory on a home card. It also reads NVFP4 natively.',
   pro6000:'A workstation card with the memory speed of a 5090 and three times the room.',

@@ -74,7 +74,7 @@ function canStream(t,m,e) {
   if (e==='basalt' || e==='ada') return ['flash','nano','ds41'].includes(m);
   return ['colibri','infer','mag','strata','atomic','abyss'].includes(e);
 }
-// v1.3.337 tools/abyss_setup.py, DENSE27_VRAM and dense_gpu_check. The
+// v1.3.338 tools/abyss_setup.py, DENSE27_VRAM and dense_gpu_check. The
 // installer rounds file sizes to hundredths of a decimal GB. It can move
 // FFN rows to the CPU and, up to 8K only, part of the output head.
 function abyssDenseBudget(bytes,depth,vram) {
@@ -369,7 +369,7 @@ function matchesReport(p,r) {
 // different size of the same Mac. Never round these to a RAM preset.
 // In the default comparison they still describe the same three choices.
 for (const r of EVIDENCE) {
-  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial || r.abyssTrial || r.geforceTest) ||
+  if (!(r.localmaxxing || r.dataset || r.atomicTrial || r.qwenTrial || r.abyssTrial || r.geforceTest || r.labRun || r.strataTrial) ||
       r.reason || !usableTiming(r)) continue;
   const t=keyOf(r.h);
   const depths=Object.keys(DEPTHS).map(Number).filter(d=>atDepth(r,d));
@@ -420,8 +420,8 @@ function methodSettings(rows) {
   if (options.length===1) return options[0];
   // A fixed output budget can yield different completion lengths when
   // answers stop naturally, as in AGmind's paired summary tests.
-  // DGX Spark uses a fresh prefix to prevent cache reuse, so use the
-  // requested length to pair its two arms. Exact matching still uses ctx.
+  // DGX Spark and Strata add fresh prefixes to prevent cache reuse.
+  // Pair by requested test instead. Exact matching still uses ctx.
   const inputs=option=>[...new Set(option.rows.map(r=>
     [studyOf(r),r.pairedDepth??r.ctx,r.outputLimit??r.outputTokens,r.work].join('/')))].sort().join(',');
   const paired=options.every(x=>inputs(x)===inputs(options[0]));
@@ -891,7 +891,20 @@ function fidelity(m,f) {
   const bits = Math.min(cap,F[f].bits);
   let q = qualityPrior(bits);
   let compared = false;
-  if (pack.study==='ds4fit') {
+  if (m==='qwen4' && ['sc','sc3','sb3'].includes(f)) {
+    // Same hardware, model, runtime and sampling. AIME repeats the same
+    // 30 items, so weight tasks equally and keep the effect small. Use
+    // only the three complete Strata arms. Do not extrapolate these
+    // counts to GGUF on a different engine or to other model families.
+    const peers=STRATA_SCORES.filter(x=>x.e==='strata' && x.total===164 && x.attempts===90);
+    const score=x=>(x.passed/x.total+x.correct/x.attempts)/2;
+    const result=peers.find(x=>x.f===f);
+    if (result && peers.length===3) {
+      const mean=peers.reduce((sum,x)=>sum+score(x),0)/peers.length;
+      q+=clamp(.15*(score(result)-mean),-.04,.04);
+      compared=true;
+    }
+  } else if (pack.study==='ds4fit') {
     // DwarfStar compares two equal-size 2-bit recipes. Use only the pair
     // for this checkpoint. The short Mistral continuations get less weight.
     const peers=Object.values(PACK[m]).filter(p=>p.study===pack.study && p.targets===pack.targets && p.bytes===pack.bytes);
@@ -985,6 +998,18 @@ function comparisonAllocation(t,h,m,f,e,extra=0) {
   // host space, show its larger budget instead of hiding the measurement.
   const allocate=r=>allocation(t,h,m,f,e,r,4096,extra);
   let p=allocate(f==='kmx40' ? 192 : referenceRam(t,h));
+  // Some servers can evict KV pages and leave a bundled drafter unloaded.
+  // Permit a published high-water mark only for the named undrafted run.
+  // Keep the generic reserve everywhere else, including Advanced.
+  if (t==='gpu' && p.why==='size' && !extra && p.weights<=p.fast) {
+    const measured=byTuple.get(tupleKey(p))?.filter(r=>r.labAutoKV && !r.draft && usableTiming(r) &&
+      !r.offload && !r.ssdExperts && r.labPeak>0 && r.labPeak/1024<=p.fast && r.labPeak/1024>=p.weights);
+    if (measured?.length) {
+      const peak=Math.max(...measured.map(r=>r.labPeak))/1024;
+      p={...p,place:'fit',conditional:true,why:'custom',reason:'Tested with automatic cache placement and drafting off',
+        observedPeak:peak,estimatedNeed:p.need,need:peak,referenceLimit:p.fast,kvMode:'INT8'};
+    }
+  }
   if (t==='mac' && p.why==='size' && p.need<=p.ram-4 &&
       byTuple.get(tupleKey(p))?.some(r=>r.listing && usableTiming(r))) {
     p={...p,place:'fit',conditional:true,referenceLimit:p.fast,fast:p.need,available:p.need,

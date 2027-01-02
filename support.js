@@ -1,6 +1,12 @@
 // A capability audit, not a claim that every listed combination has been run.
 // Release and source links refer to the reviewed revisions, never a moving main.
 const AS_OF = '2027-01-02';
+// Names accepted by the respective Strata launch catalogs.
+const STRATA_MODELS = {
+  nano:{scnano:'Compact',sunano:'Ultra',gsiq2s:'GSQ-RCO-IQ2_S',gsiq2xs:'GSQ-RCO-IQ2_XS',
+    gsstd2xxs:'GSQ-RCO-IQ2_XXS',gsstd3xxs:'GSQ-RCO-IQ3_XXS',gsiq3s:'GSQ-RCO-IQ3_S'},
+  muse30:{gsiq2s:'GSQ-RCO-IQ2_S',gsiq2xs:'GSQ-RCO-IQ2_XS',gsstd3xxs:'GSQ-RCO-IQ3_XXS',gsiq3s:'GSQ-RCO-IQ3_S'}
+};
 const ENG = {
   llama: {
     n:'llama.cpp', repo:'ggml-org/llama.cpp', ref:'v1.3.0', date:'2026-12-31',
@@ -46,12 +52,15 @@ const ENG = {
     n:'Strata', repo:'Niko1221/Strata', ref:'v0.2.49', date:'2027-01-01',
     docs:['docs/MODELS.md','docs/DETAILS.md','docs/COMMUNITY_BENCHMARKS.md','tools/release_grid/models.lock.json',
       'terminal/data/qwen4-builds.json','terminal/strata_control/qwen4_family.py','docs/QWEN4_35B.md',
-      'terminal/setup.py','terminal/strata_control/mac_fit.py','docs/MAC.md','docs/GYRO.md','docs/QUANTS.md','docs/NVFP4.md'], t:'Mixtures in GPU and RAM',
+      'terminal/setup.py','terminal/strata_control/mac_fit.py','docs/MAC.md','docs/GYRO.md','docs/QUANTS.md','docs/NVFP4.md',
+      'docs/MUSE_GLIMMER.md','docs/NEMOCHONK.md','terminal/strata_control/nemochonk_family.py',
+      'terminal/strata_control/glimmer_family.py','terminal/strata_cli/launch/settings.py',
+      'terminal/strata_cli/launch/cmd.py'], t:'Mixtures in GPU and RAM',
     note:'Choose a native pack or a listed GGUF in setup. GSQ-RCO builds can need a separate lookup table. Qwen3.6 uses the MTP build on NVIDIA or AMD.'
   },
   abyss: {
-    n:'Abyss', repo:'zephel01/Abyss', ref:'v1.3.337', date:'2027-01-02',
-    commit:'b3a1cd00cac1f1dc6dc450e9fe4a4e9bebddf444',
+    n:'Abyss', repo:'zephel01/Abyss', ref:'v1.3.338', date:'2027-01-02',
+    commit:'a4f3bcc974c09dcc47628761b8b7e703bc347d13',
     docs:['docs/MODELS.md','tools/abyss_setup.py','README.md','docs/MANUAL.md','docs/DGX-SPARK.md',
       'docs/SMALL-VRAM.md','docs/amd/README.md','docs/deepseek41/README.md','docs/qwen38/README.md','docs/WINDOWS.md',
       'tools/dense_overlay.py','tools/iq_pack.py','CHANGELOG.md'],
@@ -167,8 +176,9 @@ const sizeOf = (m,f) => PACK[m]?.[f]?.bytes / 1e9;
 const keyOf = h => Object.keys(TYPES).find(t => TYPES[t].dev.includes(h));
 const GEFORCE50 = GPU_FAMILIES.desktop;
 const MOBILE_GPUS = [...GPU_FAMILIES.laptop,...GPU_FAMILIES.mobilePro];
-const ADA_GPUS = [...GPU_FAMILIES.ada,'laptop4070'];
-const BLACKWELL = [...GEFORCE50,...MOBILE_GPUS.filter(h=>!ADA_GPUS.includes(h)),...GPU_FAMILIES.pro,'spark'];
+const ADA_GPUS = [...GPU_FAMILIES.ada,'laptop4070','ada2000','ada6000'];
+const BLACKWELL = [...GEFORCE50,...MOBILE_GPUS.filter(h=>!ADA_GPUS.includes(h)),
+  ...GPU_FAMILIES.pro.filter(h=>h.startsWith('pro')),'spark'];
 const ADA_PLUS = [...ADA_GPUS,...BLACKWELL];
 const platformReason = (t,h,e) => {
   if (!TYPES[t]?.dev.includes(h) || !TYPES[t].eng.includes(e)) return 'No reviewed backend for this hardware class.';

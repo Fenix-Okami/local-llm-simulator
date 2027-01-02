@@ -147,6 +147,9 @@ function registry() {
     assert(!r.f || PACK[r.m][r.f],r.src);
     if (r.preview) assert(!r.f && !usableTiming(r) && PACK[r.m][r.preview].preview,r.src);
     assert(!r.kvType || glimmerCache(r) || r.localmaxxing && /^[A-Z0-9_]+$/.test(r.kvType) ||
+      r.strataTrial && r.e==='strata' && r.kvType==='INT8' ||
+      r.labRun && (r.e==='strata' && ['Q8_0','Q4_1','FP8'].includes(r.kvType) ||
+        r.e==='basalt' && ['FP8','INT8'].includes(r.kvType)) ||
       (r.e==='llama' && ['Q4','Q4_0','Q8','Q8_0','Q8_0/Q4_0','F16'].includes(r.kvType)),r.src);
     if (r.localmaxxing) {
       assert.equal(SRC[r.src][1],'https://www.localmaxxing.com/en/runs/'+r.id);
@@ -368,10 +371,10 @@ function regression() {
   assert.equal(BLACKWELL.length,new Set(BLACKWELL).size);
   const entries=new Map(BASALT_ARCHIVE.map(row=>[row[1],row]));
   assert.equal(entries.size,BASALT_ARCHIVE.length);
-  assert.equal(entries.size,955);
+  assert.equal(entries.size,956);
   assert.equal(BASALT_ARCHIVE.filter(r=>r[21]==='used').length,BASALT_RUNS.length);
-  assert.equal(BASALT_ARCHIVE.filter(r=>r[5].length>1).length,191);
-  assert.equal(BASALT_ARCHIVE.filter(r=>r[17]!=null).length,899);
+  assert.equal(BASALT_ARCHIVE.filter(r=>r[5].length>1).length,192);
+  assert.equal(BASALT_ARCHIVE.filter(r=>r[17]!=null).length,900);
   const sourcesByID=new Map(EVIDENCE.filter(r=>r.community).map(r=>[r.id,r]));
   const pairedIDs=new Set();
   for (const [author,date,ids,sha] of BASALT_PAIRS) {
@@ -535,6 +538,57 @@ function regression() {
     assert(weightParts(PACK.flash[f]).length>1);
   }
   const simpleRate=(h,m,f,e)=>plan(keyOf(h),h,m,f,e,64,4096,true,true);
+  for (const [key,total,retained,choices] of [['labRun',422,364,31],['strataTrial',357,354,20]]) {
+    const rows=EVIDENCE.filter(r=>r[key]);
+    const kept=rows.filter(usableTiming);
+    assert.equal(rows.length,total);
+    assert.equal(kept.length,retained);
+    assert.equal(grouped(kept,tupleKey).size,choices);
+    for (const r of rows) {
+      assert.equal(r.study,'github/NandoTheessen');
+      assert(SRC[r.src][1].startsWith('https://github.com/NandoTheessen/local-ai-benchmarks/blob/'));
+      assert(!r.draft || r.method,r.src);
+      assert(!r.combo || r.reason,r.src);
+    }
+    // A primary speed can come from a second study. Every eligible source
+    // must still be reachable under the exact card, engine and format.
+    for (const siblings of grouped(kept,tupleKey).values()) {
+      const {h,m,e,f}=siblings[0], p=simpleRate(h,m,f,e);
+      const all=[...allReportRows(p.plain),...allReportRows(p.assisted)];
+      assert(p.report && siblings.every(r=>all.includes(r)),tupleKey(p));
+    }
+  }
+  assert.equal(EVIDENCE.filter(r=>r.labSummary).length,76);
+  const smallMuse=simpleRate('rtx5070-12gb','muse30','st300','basalt');
+  assert(smallMuse.manual && smallMuse.observedPeak===11570/1024 && !smallMuse.draft);
+  assert.equal(smallMuse.tps,49.9);
+  assert.equal(plan('gpu','rtx5070-12gb','muse30','st300','basalt',64,4096,false,false).place,'no');
+  const labMuse=e=>simpleRate('rtx3090','muse30','gsstd3xxs',e).companion;
+  assert.equal(labMuse('llama')[3],labMuse('strata')[3]);
+  assert.notEqual(labMuse('llama')[2],labMuse('strata')[2]);
+  assert.equal(labMuse('strata')[4],1645665280);
+  assert.equal(labMuse('llama')[4],1883988992);
+  const suffixRun=simpleRate('rtx3070ti','muse30','gsiq2xs','strata');
+  assert(suffixRun.report.method==='Suffix' && !suffixRun.draftBytes && !suffixRun.companion);
+  assert.equal(simpleRate('rtx5080','nano','scnano','strata').companion[4],1075544064);
+  for (const [h,f,rate,method] of [
+    ['a4000','sc',72.2,'Lookup'],['ada2000','sc',16,'MTP'],
+    ['rtx3070','sc3',56.2,'MTP'],['rtx3080ti','sc3',70.9,'MTP'],
+    ['rtx4090','sc3',273.9,'MTP'],['ada6000','sb3',454.3,'MTP']
+  ]) {
+    const p=simpleRate(h,'qwen4',f,'strata');
+    assert.equal(p.tps,rate);
+    assert.equal(p.manual,f==='sc');
+    assert.equal(p.report.method,method);
+    assert.equal(p.draftBytes,method==='Lookup'?0:375226368);
+    assert.equal(p.report.codeOnly,h==='ada6000');
+    assert(p.quality.compared && Math.abs(p.quality.q-qualityPrior(F[f].bits))<=.04);
+  }
+  assert(fidelity('qwen4','sc3').q>qualityPrior(3) && fidelity('qwen4','sc').q<qualityPrior(2));
+  const rematch=simpleRate('ada2000','qwen4','iq4xs','llama');
+  assert(rematch.tps===49.4 && rematch.report.rows.every(r=>r.cpuMoe===12 && r.draftSteps===3));
+  const partialScore=STRATA_SCORES.find(x=>x.e==='llama');
+  assert(partialScore.correct===56 && partialScore.attempts===60 && partialScore.correct44==null);
   const colibriRun=(h,m,f)=>plan(keyOf(h),h,m,f,'colibri',referenceRam(keyOf(h),h),4096,true,true);
   for(const [h,f,backend,draft,tps] of [
     ['rtx3080','gsstd3xxs','Vulkan',false,62],
@@ -1310,7 +1364,7 @@ function matrix(devices) {
             }
             last.set(key,nominal);
             if (p.layout) assert(p.report?.kvType===p.kvMode && p.report.rows.every(r=>hasCacheSize(r) && r.ctx===depth),key);
-            // v1.3.337 defines GLM54_CONTEXT independently of the checkpoint.
+            // v1.3.338 defines GLM54_CONTEXT independently of the checkpoint.
             const maxDepth=e==='abyss' && m==='glm54' ? 32768 : contextLimit(m);
             if (p.place==='no') {
               assert(p.reason && p.tps===null && a.tps===null,key);

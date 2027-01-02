@@ -31,7 +31,7 @@ def fields(node):
 
 def installer(source):
     """Read literal file tables, including per-quant overrides, without importing third-party Python."""
-    require(hashlib.sha256(source).hexdigest() == "cd288d53160ee3ac373c0569924b8a43fa03946bec11c40d0d102cc5b3b77ee7",
+    require(hashlib.sha256(source).hexdigest() == "2741b48025c602b8b608b3e0ee120390c74e64282497b8bf8af2687a014eca37",
             "review the new installer before updating its recipes")
     tables = {a.targets[0].id: a.value for a in ast.parse(source).body
               if isinstance(a, ast.Assign) and isinstance(a.targets[0], ast.Name)}

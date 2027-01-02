@@ -19,7 +19,7 @@ SCRIPT = """
 const vm = require('node:vm'), fs = require('node:fs');
 const files = ['data', 'catalog', 'support'];
 const source = files.map(s => fs.readFileSync(s+'.js','utf8')).join('\\n');
-vm.runInNewContext(source+'\\nconst packs=m=>Object.fromEntries(["rtx5090","halo","m4max"].map(h=>[h,formatsOf("strata",m,h)]));console.log(JSON.stringify({PACK, F, REVISIONS, PULSAR_DRAFT, COMPANIONS, ENG, strata:packs("qwen4"),flash:packs("flash")}))',{console});
+vm.runInNewContext(source+'\\nconst packs=m=>Object.fromEntries(["rtx5090","halo","m4max"].map(h=>[h,formatsOf("strata",m,h)]));console.log(JSON.stringify({PACK, F, REVISIONS, PULSAR_DRAFT, COMPANIONS, ENG, STRATA_MODELS, strata:packs("qwen4"),flash:packs("flash")}))',{console});
 """
 HUB = "https://huggingface.co/api/models/"
 OLLAMA = "https://registry.ollama.ai/v2/library/"
@@ -58,6 +58,46 @@ def registry_files(repo, revision, cache):
     data = json.loads(get(url, cache))
     require(data["sha"] == revision, "registry returned a different revision")
     return data["siblings"]
+
+
+def check_strata_families(data, cache):
+    """Match names, file digests and drafter sizes without running installer code."""
+    engine = data["ENG"]["strata"]
+    root = f"https://raw.githubusercontent.com/{engine['repo']}/{engine['ref']}/terminal/"
+    settings = get(root+"strata_cli/launch/settings.py", cache, as_text=True).decode()
+    flags = get(root+"strata_cli/launch/cmd.py", cache, as_text=True).decode()
+    require('draft=(True if s.mtp == "on" else False if s.mtp == "off"' in settings and
+            all('add_argument("--'+flag+'"' in flags for flag in ('mtp', 'context', 'kv', 'parallel', 'model')),
+            "Review Strata CLI")
+    manifests = {}
+
+    def verify(repo, rev, file, size, source=None):
+        if (repo, rev) not in manifests:
+            manifests[repo, rev] = {item['rfilename']: item for item in registry_files(repo, rev, cache)}
+        row = manifests[repo, rev][file]
+        digest = row['lfs']['sha256']
+        require(row['size'] == size, file)
+        if source:
+            match = re.search(r'"'+re.escape(file)+r'":\s*\(([\d_]+),\s*"([0-9a-f]+)"', source)
+            require(match and int(match[1]) == size and match[2] == digest, 'Check installer hash for '+file)
+        return digest
+
+    for model, family in [('muse30', 'glimmer'), ('nano', 'nemochonk')]:
+        source = get(root+'strata_control/'+family+'_family.py', cache, as_text=True).decode()
+        for f, name in data['STRATA_MODELS'][model].items():
+            p = data['PACK'][model][f]
+            require('strata' in p['engines'] and f'"{name}": "{p["file"]}"' in source, (model, name))
+            verify(p['repo'], data['REVISIONS'][p['repo']], p['file'], p['bytes'], source)
+        c = data['COMPANIONS']['strata/'+model][0]
+        require(c[2] in source, c[1]+' revision')
+        pinned = verify(*c[1:], source)
+        if model == 'muse30':
+            other = data['COMPANIONS']['llama/muse30'][7]
+            require(other[1] == c[1] and other[3] == c[3] and c[4] < other[4] and
+                    verify(*other[1:]) == '0293c28e24edb27727b0609e0bcf26a19dc1b9b3d19bdf5f34274e08a0be1745'
+                    and pinned != verify(*other[1:]), 'Recheck the two ISTA-DASLab Q4_K drafts')
+    print('Strata · 11 Nano and Muse launcher choices, 2 pinned drafts and updated llama.cpp Q4_K checked')
+    return 0  # Already counted by the general registry and companion jobs.
 
 
 def check_strata(data, cache):
@@ -203,6 +243,7 @@ def main():
     errors = checked = 0
     with futures.ThreadPoolExecutor(args.jobs) as pool:
         jobs[pool.submit(check_strata, data, args.cache)] = "Strata Qwen4 release"
+        jobs[pool.submit(check_strata_families, data, args.cache)] = "Strata Nano and Muse releases"
         jobs[pool.submit(check_abyss, data, args.cache, get, registry_files, files_of, args.write_abyss)] = "Abyss release"
         jobs[pool.submit(check_mistral, data, args.cache, get, registry_files, files_of)] = "Mistral Flash"
         jobs[pool.submit(check_flash, data, args.cache, get, registry_files, files_of)] = "Strata Flash-Next release"

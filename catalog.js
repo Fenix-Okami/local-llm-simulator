@@ -612,8 +612,8 @@ const COMPANIONS = {
     ["DFlash2 · Q4_0","AtomicChat/Muse-Glimmer-1.5-30B-GGUF","2c196a1998a5cc4555840d64655386d1014014ea","dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf",1573620736]
   ],
   "strata/nano": [
-    ["DMTP5","strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata","d0bfcb0caf0f74feb6537c84bc82a1efff98fb36","NemoChonk-Nano-95B-A7B-DMTP5.strata",1075544064],
-    ["Vision","strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata","d0bfcb0caf0f74feb6537c84bc82a1efff98fb36","NemoChonk-Nano-95B-A7B-Vision.strata",1742110720]
+    ["DMTP5","strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata","d3b310494081437ae27c6617e733d733ce43a098","NemoChonk-Nano-95B-A7B-DMTP5.strata",1075544064],
+    ["Vision","strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata","d3b310494081437ae27c6617e733d733ce43a098","NemoChonk-Nano-95B-A7B-Vision.strata",1742110720]
   ],
   "strata/qwen4": [
     ["Native MTP","strata-engine/Qwen4-35B-A3B-Strata","7075570aadec5c33168c9295521d032bc2b83c48","Qwen4-35B-A3B-MTP-ptq-e45bb9529f2e.strata",375226368],
@@ -634,6 +634,9 @@ const COMPANIONS = {
   "llama/gem12": [["MTP","unsloth/gemma-4-12b-it-GGUF","fc034cfff751157913579611efad8462ac1be606","mtp-gemma-4-12b-it.gguf",465109248]],
   "llama/gem31": [["MTP","unsloth/gemma-4-31B-it-GGUF","c1ac76e99d5513b141e8adde7288b85c3f9c32ec","MTP/mtp-gemma-4-31B-it-Q8_0.gguf",514687104]],
   "llama/ink": [["DSpark","unsloth/Inkling-2-Mini-GGUF","8078d149286eec7193795413b9e0643da6d11fa1","dspark-Inkling-2-Mini-Q8_0.gguf",503889952]],
+  "llama/nano": [
+    ["MTP · Q8_0","unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF","230bd63684ec5070de38c6feecec8ce2767de429","mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",3530492736]
+  ],
   "llama/muse30": [
     ["DFlash","unsloth/Muse-Glimmer-1.5-30B-GGUF","3fd47b689ebdc2e160b537717cae869a85e1811a","dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",1883987232],
     ["DFlash2 · Stock 309","realmistaking/Muse-Glimmer-1.5-30B-DFlash2-CompactVRAM-309MiB-563MiB-GGUF","aaef5f1dd18c71f35e3f353b34b5c2c0d7ae862a","Glimmer-1.5-30B-DFlash2-309MiB-stock-IQ2_XXS.gguf",337532576],
@@ -641,7 +644,8 @@ const COMPANIONS = {
     ["DFlash2 · Stock 794","realmistaking/Muse-Glimmer-1.5-30B-DFlash2-CompactVRAM-309MiB-563MiB-GGUF","aaef5f1dd18c71f35e3f353b34b5c2c0d7ae862a","Glimmer-1.5-30B-DFlash2-794MiB-stock-mixed-IQ2_XXS.gguf",845998496],
     ["DFlash2 · LowVRAM L3","ARRANCORE/DFlash2-Muse-Glimmer-1.5-30B-LowVRAM","203c933c7ae1b715a1f860ae493473481ebaf31e","DFlash2-Muse-Glimmer-1.5-30B-LowVRAM-L3.gguf",903473312],
     ["DFlash2 · Meta Q4_K","meta-models/Muse-Glimmer-1.5-30B-GGUF","916bf4e6737f6e99751310a7d4c569f21da516aa","dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",1883980192],
-    ["DFlash2 · Q4_0","AtomicChat/Muse-Glimmer-1.5-30B-GGUF","2c196a1998a5cc4555840d64655386d1014014ea","dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf",1573620736]
+    ["DFlash2 · Q4_0","AtomicChat/Muse-Glimmer-1.5-30B-GGUF","2c196a1998a5cc4555840d64655386d1014014ea","dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf",1573620736],
+    ["DFlash2 · GSQ Q4_K","ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF","910b6e20c9764098ef08b708df2e2be98a3c8394","dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf",1883988992]
   ],
   "llama/qwen27": [["MTP","unsloth/Qwen3.8-27B-GGUF","4af51b3542f775b0a8e4b310bfb3f17e01c306c9","MTP/mtp-Qwen3.8-27B-Q4_0.gguf",1369590656]],
   "llama/qwen4": [
@@ -916,7 +920,7 @@ const REVISIONS = {
   "peasantsmith/NemoChonk-Nano-95B-A7B-Preview-Maya-GGUF": "77b6990f864d6be50f7f81b60634a82dde1594b8",
   "peasantsmith/Qwen4-35B-A3B-FITQ": "29ddf3cab7e63a905d47d64c5e72ac31d9f0b845",
   "strata-engine/Inkling-2-Mini-Strata": "5623ceb47d7a01db827460ce1c23e7818a75661b",
-  "strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata": "d0bfcb0caf0f74feb6537c84bc82a1efff98fb36",
+  "strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata": "d3b310494081437ae27c6617e733d733ce43a098",
   "strata-engine/Qwen4-35B-A3B-Strata": "7075570aadec5c33168c9295521d032bc2b83c48",
   "thinkingmachines/Inkling-2-Mini": "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
   "turboderp/GLM-5.3-Flash-exl3@2.05bpw": "51058cd551c7e570d87bd32a4adee720edce2349",

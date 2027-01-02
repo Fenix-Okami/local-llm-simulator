@@ -464,7 +464,9 @@ function recommendation(p) {
     alternatives.filter(x=>x.report && x.report.n<best.report.n && x.tps>best.tps &&
       rankPlan(x,'balanced',0)>rankPlan(best,'balanced',0)).sort((a,b)=>comparePlans(a,b))[0];
   const other = measured || (S.goal==='speed' ? higher : faster || higher);
+  const tasks = qwenScore(best.m,best.e,best.f);
   const reason = best.tps<1 ? 'Allow over a second per token.' :
+    tasks && best.e==='strata' ? `On a 6000 Ada it passed ${tasks.passed}/164 HumanEval tasks and answered ${tasks.correct}/90 AIME attempts correctly.` :
     best.quality.compared ? 'Uses a same-model quality test.' :
       best.quality.cap===4 ? 'The original weights already use 4-bit values.' : 'Quality is inferred from precision.';
   const comparisonText = narrow ?
@@ -510,6 +512,8 @@ function result() {
         ok && p.place==='ram'?' Allow at least '+gib(p.need-p.fast)+' of free system RAM.':'')+
       (ok && p.place==='ssd'?' Disk performance can change this rate substantially.':'');
   }
+  if (p.observedPeak) $('tH').textContent='Reported peak '+gib(p.observedPeak)+
+    ' with automatic INT8 cache placement. The default budget of '+gib(p.estimatedNeed)+' exceeds this card.';
   if (p.staged) $('tH').textContent+=' Text only. Vision uses '+gib(p.staged)+' of host memory.'+
     (p.draft?'':' The bundled drafter stays unloaded.');
   if (p.projector && !S.simple) $('tH').textContent+=' Text only. The '+gib(p.projector/GiB)+
@@ -650,8 +654,14 @@ $('tE').addEventListener('click',async event=>{
 const TABS = {quant:'Quantization',support:'Engine support',src:'Speed reports',bench:'Benchmarks',setup:'Setup'};
 const review = e => external(releaseURL(e),versionOf(e));
 const formatButton = (p,label) => `<button type="button" class="inline select-file" data-engine="${p.e}" data-format="${p.f}" aria-pressed="${cur.f===p.f && S.e===p.e}">${esc(label)}</button>`;
+function qwenScore(m,e,f) {
+  return m==='qwen4' && STRATA_SCORES.find(x=>x.e===e && x.f===f);
+}
 function qualityCell(pack) {
   const items = [pack,...(pack.additional||[])].filter(qualityStudy).map(qualityReading);
+  const q=qwenScore(pack.m,S.e,pack.f);
+  if (q) items.push(external(q.humanLink,'HumanEval '+q.passed+'/'+q.total)+'<small>'+
+    external(q.source,'AIME 2024 '+q.correct+'/'+q.attempts)+' · 6000 Ada</small>');
   const data = pack.m==='qwen27' && RIG_TASKS[pack.f];
   if (data) {
     const scores=data.retrieval;
@@ -694,9 +704,10 @@ function quantTable() {
   if (!list.length) return `<h3>No verified build for ${E.n} with ${M.n}</h3><p class="lead">${cur.reason} ${openTab('support','Compare engine support')}</p>`;
   const max = Math.max(1,...list.map(r=>r.tps||0));
   const taskTests = S.m==='qwen27' && list.some(p=>RIG_TASKS[p.f]);
+  const qwenTests = list.some(p=>qwenScore(p.m,p.e,p.f));
   const distribution = list.some(p=>qualityStudy(PACK[p.m][p.f]));
-  const any = distribution || taskTests;
-  const qnote = distribution ? 'Lower KL means closer next-token probabilities. Lower log perplexity means the observed tokens were more likely. Agreement measures identical top choices. Compare only within one study and reference.' : taskTests ? '' :
+  const any = distribution || taskTests || qwenTests;
+  const qnote = distribution ? 'Lower KL means closer next-token probabilities. Lower log perplexity means the observed tokens were more likely. Agreement measures identical top choices. Compare only within one study and reference.' : any ? '' :
     'There are no matched quality measurements in this list. Precision guides the recommendation.';
   const rows = list.map(p=>{
     const pack=PACK[p.m][p.f], Fmt=F[p.f], good=p.place!=='no';
@@ -712,6 +723,10 @@ function quantTable() {
   }).join('');
   return `<h3>${list.length} ${list.length===1?'build':'builds'} for ${M.n} · ${E.n}</h3>
     <p class="lead">Select a format to try it. Download size includes required lookup files. Memory includes cache and runtime space. A tilde marks an estimate. ${qnote}</p>
+    ${qwenTests?'<p class="lead">HumanEval counts coding tasks passed. AIME repeats 30 math problems with different seeds. '+
+      (S.e==='strata'?'Only the three Strata builds tested together receive a small quality adjustment.':
+        'The llama.cpp test completed two seeds. The partial third seed is excluded from the score.')+
+        ' '+external('audit/qwen4-strata-quality.csv','Download scores')+'</p>':''}
     ${taskTests?'<p class="lead">WITCHEER tested these files with thinking off. The five-task score averages MMLU, ARC-C, HellaSwag, GSM8K and HumanEval. GPQA Diamond has 198 questions. Small differences can be noise. '+external('audit/tasks.csv','Download scores')+'</p>':''}
     <div class="wrap"><table class="tb quants"><thead><tr><th>Format</th><th>Download</th><th>Memory</th><th class="wm">Decode speed</th><th>Tok/s</th>${any?'<th>Quality test</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>
     <p class="lead foot">${review(S.e)} · ${external(docsURL(S.e),'Engine docs')} · ${openTab('support','Other engines')} · ${auditLink}</p>`;
@@ -744,7 +759,8 @@ function runTable(rows) {
       .map(([v,label])=>label+' '+exact(v)+' tok/s').join(' · ');
     const task=r.abyssTrial ? '' : r.localmaxxing && r.canonical ? r.work==='coding'?'Code v1':'Reasoning v1' :
       r.work==='coding'?'Code':r.work==='prose'?'Prose':'';
-    const notes = [task,r.atomicTrial && r.method && r.method+(r.draftSteps?' × '+r.draftSteps:''),r.test,
+    const notes = [task,(r.atomicTrial || r.labRun || r.strataTrial) && r.method && r.method+(r.draftSteps?' × '+r.draftSteps:''),r.test,
+      r.strataTrial && r.cpuMoe>0 && r.cpuMoe+' CPU expert layers',r.strataTrial && r.threads && r.threads+' threads',
       r.abyssTrial && !r.ppTokens && r.ctx==null && r.outputTokens && r.outputTokens+' out',
       contextNote(r),r.window?r.window.toLocaleString('en-US')+' window':'',
       r.ram?+r.ram.toFixed(1)+' GB RAM':'',r.peakGB?+r.peakGB.toFixed(2)+' GB peak VRAM':'',
@@ -1694,11 +1710,109 @@ function sparkQuantTest(rows) {
     <p class="lead">${external(QUALITY_SOURCES.spark27[2],'E. Meazzo’s study')} ·
       <a href="audit/spark-vllm.csv" download>Speed CSV</a> · <a href="audit/spark-quality.csv" download>Quality CSV</a></p></section>`;
 }
+function labTests(rows) {
+  const eligible=rows.filter(r=>r.labRun && usableTiming(r));
+  if (!eligible.some(r=>r.e===S.e && r.f===cur.f)) return '';
+  const nano=S.m==='nano', source='https://github.com/NandoTheessen/local-ai-benchmarks/blob/'+
+    SRC[eligible[0].src][1].split('/blob/')[1].split('/results/')[0]+'/MASTER_REPORT.md';
+  const entries=[...grouped(eligible,r=>r.labRun).values()].filter(rs=>rs.some(r=>
+    r.labTask==='story_500w' || r.labTask==='short_qa'));
+  const run=rs=>rs.find(r=>r.labTask==='story_500w') || rs[0];
+  const use=rs=>tupleKey(run(rs))===tupleKey(cur);
+  entries.sort((a,b)=>Number(use(b))-Number(use(a)) || run(b).tps-run(a).tps);
+  const repeated=grouped(entries,rs=>[tupleKey(run(rs)),run(rs).method].join('/'));
+  const tasks=[...(nano?['short_qa']:[]),'story_500w','breakout_3k'];
+  const rates=(rs,client=false)=>tasks.map(task=>{
+    const r=rs.find(x=>x.labTask===task), rate=client?r?.labClient:r?.tps;
+    return '<td>'+(rate ? external(SRC[r.src][1],exact(rate)):'—')+'</td>';
+  }).join('');
+  const table=(rows,client)=>pairTable(name(S.h)+(client?' · client':' · server')+' tok/s',
+    ['Engine & quant',...(nano?['Q&A']:[]),'Story','Code'],rows.map(rs=>{
+      const r=run(rs), id=[tupleKey(r),r.method].join('/');
+      const title=esc(ENG[r.e].n+' · '+F[r.f].n);
+      const draft=r.noProposals?'DMTP5*':r.method||'Drafting off';
+      const trial=repeated.get(id).length>1?(r.labSummary?' · PC 2':' · PC 1'):'';
+      const href=setupLink({...r,simple:true},{tab:'src'},'');
+      const flag=r.labSummary?' · summary':'';
+      return `<tr><td>${use(rs)?'<b>'+title+'</b>':'<a href="'+esc(href)+'">'+title+'</a>'}
+        <small>${esc(draft+trial+flag)}</small></td>${rates(rs,client)}</tr>`;
+    }));
+  const raw=entries.filter(rs=>!run(rs).labSummary);
+  const quality=LAB_SCORES.filter(x=>x.m===S.m);
+  const scoreTable=pairTable('Independent task scores',['Engine & quant','HumanEval','AIME 2024'],quality.map(x=>
+    `<tr><td>${esc(ENG[x.e].n+' · '+F[x.f].n)}</td><td>${x.passed}/${x.total}</td>
+      <td>${x.trials?x.correct+'/'+x.trials:'—'}</td></tr>`));
+  const auto=eligible.find(r=>r.labAutoKV);
+  return `<section class="abyss-results basalt-tests lab-tests"><h3>${esc(name(S.h))} · generation by task</h3>
+    <p class="lead">${external(source,'NandoTheessen')} tested ${nano?'a short question, ':''}a 500-word story and a game coding prompt.
+      Each number opens one result in generated tok/s. Runs use the same GPU model. Hosts and output lengths can differ.</p>
+    ${table(entries,false)}
+    ${auto?`<p class="lead">Basalt peaked at ${(auto.labPeak/1024).toFixed(2)} GiB with automatic INT8 cache placement
+      and drafting ${auto.draft?'on':'off'}. The 512K setting is the maximum context for this run.</p>`:''}
+    ${eligible.some(r=>r.noProposals)?'<p class="lead">* The IQ3_S test requested DMTP5. The server logged zero proposed tokens.</p>':''}
+    ${eligible.some(r=>r.method==='Suffix')?`<p class="lead">${external(docsURL('strata','docs/MUSE_GLIMMER.md'),'Suffix lookahead')}
+      reuses matching text. These runs had DFlash2 switched off.</p>`:''}
+    ${!nano && eligible.some(r=>r.e==='llama' && r.method==='DFlash2')?`<p class="lead">The benchmark names the Q4_K draft without a file hash.
+      The llama.cpp download at test time was 1.88 GB. Strata pins an earlier 1.65 GB revision with the same filename.</p>`:''}
+    ${raw.length?`<details><summary>What the client received</summary>
+      <p class="lead">Client tok/s for the same requests. Summary-only tests lack a separate client reading.</p>
+      ${table(raw,true)}</details>`:''}
+    <details><summary>How the quants scored</summary>
+      <p class="lead">Separate tests of the same model. HumanEval counts coding tasks passed.
+        AIME counts correct answers on 30 math problems${nano?' across three seeds':''}.
+        One or two answers can change the order.</p>
+      ${scoreTable}
+      <p class="lead">A dash means the result was unavailable. The simulator treats these small samples as context
+        and does not rank builds by the task counts alone.</p></details>
+    <p class="lead"><a href="audit/home-lab.csv" download>Test logs CSV</a> ·
+      <a href="audit/home-lab-quality.csv" download>Task scores CSV</a></p></section>`;
+}
+function strataTests(rows) {
+  const eligible=rows.filter(r=>r.strataTrial && usableTiming(r));
+  if (!eligible.some(r=>r.e===S.e && r.f===cur.f)) return '';
+  const ada=S.h==='ada6000';
+  const source=SRC[eligible[0].src][1].split('/results/')[0]+'/STRATA_BENCHMARKS.md';
+  const choice=(x,h=S.h)=>{
+    const title=esc(ENG[x.e].n+' · '+F[x.f].n);
+    const href=setupLink({h,m:S.m,e:x.e,f:x.f,simple:true},{tab:'src'},'');
+    return S.h===h && S.e===x.e && cur.f===x.f ? '<b>'+title+'</b>' : '<a href="'+esc(href)+'">'+title+'</a>';
+  };
+  const bySuite=[...grouped(eligible,r=>r.strataTrial).values()];
+  const arm=rs=>rs.find(r=>r.strataTask==='question');
+  const tests=bySuite.filter(arm).sort((a,b)=>
+    Number(tupleKey(arm(b))===tupleKey(cur))-Number(tupleKey(arm(a))===tupleKey(cur)) || arm(b).tps-arm(a).tps);
+  const table=pairTable(name(S.h)+' · same host · tok/s',['Engine & quant','Q&A','Story','Code'],tests.map(rs=>{
+    const r=arm(rs);
+    const label=r.method==='Lookup'?'Lookup only':r.method==='MTP'?r.draftSteps?'MTP × 3':'MTP on':'MTP off';
+    const cells=['question','story','breakout_3k'].map(task=>rs.filter(x=>x.strataTask===task)
+      .map(x=>external(SRC[x.src][1],exact(x.tps))).join(' / '));
+    return `<tr><td>${choice(r)}<small>${esc(label)} · ${esc(r.kvType)} KV</small></td>${cells.map(c=>'<td>'+c+'</td>').join('')}</tr>`;
+  }));
+  const quality=pairTable('RTX 6000 Ada · Qwen4',['Engine & quant','Code tok/s','Passes','AIME'],STRATA_SCORES.map(x=>
+    `<tr><td>${choice(x,x.h)}</td><td>${external(x.humanLink,exact(x.code))}</td>
+      <td>${x.passed}/${x.total}</td><td>${external(x.source,x.correct+'/'+x.attempts)}</td></tr>`));
+  return `<section class="abyss-results basalt-tests lab-tests strata-tests"><h3>${esc(name(S.h))} · Qwen4</h3>
+    <p class="lead">${external(source,'NandoTheessen')} tested Strata 0.2.41 and llama.cpp dd3417bdc.
+      ${ada?'HumanEval reports a token-weighted generation rate.':'Each number opens a raw generation result in tok/s on this host. Two code runs are separated by a slash.'}</p>
+    ${ada?'':table+`<p class="lead">Strata keeps prompt lookup active with MTP off. The test varies a short prefix to prevent cache reuse.
+      ${S.h==='ada2000'?'llama.cpp used 12 CPU expert layers and six threads. The Strata UD-IQ4_XS install ran out of disk space.':''}</p>`}
+    ${ada?'':'<details><summary>How these quants scored on a 6000 Ada</summary>'}
+    ${quality}
+    <p class="lead">HumanEval counts coding tasks passed. AIME 2024 repeats 30 math problems.
+      Only two llama.cpp seeds finished before a restart. The table excludes the interrupted third seed.
+      On the 4090 and 2000 Ada, the tester ran llama.cpp with a different file, UD-IQ4_XS.</p>
+    <p class="lead">Compact v3 gained 11 coding passes and 40 correct math answers over v2.
+      It also missed one of six multi-hop checks. V2 and Balanced v3 passed all six.
+      The simulator gives the coding and math scores equal weight in a small adjustment to these three Strata builds.</p>
+    ${ada?'':'</details>'}
+    <p class="lead"><a href="audit/qwen4-strata.csv" download>Timings CSV</a> ·
+      <a href="audit/qwen4-strata-quality.csv" download>Scores by seed CSV</a></p></section>`;
+}
 function comparisonTest(rows) {
   if (!S.simple) return '';
   // These panels can coexist. On DGX Spark a change of quant may reveal
   // a same-owner comparison while the prompt-length control stays active.
-  return [geforceStudy(rows),sparkQuantTest(rows),workloadTest(rows),S.e==='basalt'?basaltOwnerTests(rows):''].join('');
+  return [labTests(rows),strataTests(rows),geforceStudy(rows),sparkQuantTest(rows),workloadTest(rows),S.e==='basalt'?basaltOwnerTests(rows):''].join('');
 }
 function workloadTest(rows) {
   if (S.e==='abyss') return abyssComparison(rows);
@@ -2218,6 +2332,35 @@ function steps() {
   const qwenStrata=e==='strata' && m==='qwen4';
   const strataFlash=e==='strata' && m==='flash';
   let strataLaunch='strata launch';
+  const qwenProfile=qwenStrata && S.t==='gpu' && HW[S.h].v==='NVIDIA' &&
+    ({sc:'Compact',sc3:'Compact',sb3:'Balanced',iq4xs:'UD-IQ4_XS'})[f];
+  if (qwenProfile && cur.report?.rows.every(r=>r.strataTrial)) {
+    const lookup=cur.report.method==='Lookup';
+    strataLaunch+=` --family qwen4-35b-a3b --model ${qwenProfile} --context ${depth} --parallel 1`+
+      (f==='iq4xs'?'':' --ple q4')+' --kv int8 --mtp '+(lookup?'off':'on')+
+      (f==='sc'?` --model-path ${path} --custom-label Compact-v2`:'');
+    const legacy=f==='sc'?'Place your original v2 weights and PLE file in '+root+
+      '. Check the loaded file before benchmarking. Selecting Compact in the installer fetches v3. ':'';
+    list.push(['Strata settings',legacy+(lookup?'Lookup stays active with MTP off.':
+      'The benchmark used MTP with INT8 cache.')+' '+external(docsURL(e,'docs/QWEN4_35B.md'),'Qwen4 guide')]);
+  }
+  const familyBuild=e==='strata' && STRATA_MODELS[m]?.[f];
+  if (familyBuild && S.t==='gpu' && !mac) {
+    const nano=m==='nano', family=nano?'nemochonk':'glimmer';
+    const row=cur.report?.rows[0];
+    const kv=row?.kvType?.toLowerCase();
+    const toggle=cur.draft && (nano?row?.method==='DMTP5':row?.method==='DFlash2');
+    // The CLI's Glimmer fit check reads s.mtp. Suffix lookahead does
+    // not load the neural draft and needs no separate DFlash weights.
+    strataLaunch+=` --family ${family} --model ${familyBuild} --context ${depth} --parallel 1`+
+      ((nano?['fp8','q8_0','bf16']:['q4_1','q8_0']).includes(kv)?' --kv '+kv:'')+
+      ' --mtp '+(toggle?'on':'off');
+    const note=nano?(row?.noProposals?'The DMTP5 run recorded zero proposals. Verify the startup log.':
+      toggle?'Verify that the DMTP5 file loads.':'The command starts with DMTP5 disabled.'):
+      toggle?'The draft setting enables DFlash2.':'DFlash2 is disabled. Suffix lookahead can still reuse earlier tokens.';
+    list.push(['Strata settings',note+' '+external(docsURL(e,'docs/'+(nano?'NEMOCHONK':'MUSE_GLIMMER')+'.md'),
+      'Model guide')+' · '+external(docsURL(e,'terminal/strata_cli/launch/settings.py'),'Launcher options')]);
+  }
   if (strataFlash) {
     const [family,model]=pack.strata;
     const guide=family==='gyro'?'GYRO':family==='nvfp4'?'NVFP4':mac?'MAC':'MODELS';
@@ -2243,6 +2386,7 @@ function steps() {
     (e!=='atomic' || m!=='qwen4' || !mac) &&
     (e!=='atomic' || m!=='gem26' || c[0].includes('QAT')===(f==='qatxl')) &&
     (e!=='llama' || m!=='flash' || c[2]===id) &&
+    (e!=='llama' || m!=='nano' || c[2]===id) &&
     (e!=='llama' || m!=='qwen4' || (c[1].startsWith('ggml-org/')===pack.repo.startsWith('ggml-org/'))) &&
     (!qwenStrata || c[0]!=='DFlash2' || qwenDFlash) &&
     (c[0]!=='Native MTP' || F[f].family==='Strata'));
@@ -2345,7 +2489,9 @@ function steps() {
   }[cur.companion[0]]);
   const atomicTrial=e==='llama' && arm?.atomicTrial && cur.draft;
   const testedSteps=arm?.draftSteps?' --spec-draft-n-max '+arm.draftSteps:'';
+  const podLlama=e==='llama' && cur.report?.rows.every(r=>r.strataTrial);
   const draftArgs = cur.draft && arm?.metalPair ? ' --spec-type draft-mtp --spec-draft-n-max 2' :
+    cur.draft && podLlama && arm.method==='MTP' ? ' --spec-type draft-mtp'+testedSteps :
     atomicTrial && arm.method==='MTP' ? ' --spec-type draft-mtp'+testedSteps :
     atomicTrial && arm.method==='ngram-mod' ? ' --spec-type ngram-mod' :
     atomicTrial && cur.companion && ['DFlash2','DSpark'].includes(arm.method) ?
@@ -2354,17 +2500,21 @@ function steps() {
   const cacheReport = cur.report || cur.prediction?.anchor;
   const cacheRows = cacheReport?.rows || [];
   const cpuMoe=cur.report?.rows[0]?.cpuMoe;
-  const expertArgs=cpuMoe && cur.report.rows.every(r=>r.cpuMoe===cpuMoe) ?
+  const expertArgs=podLlama ? ' -ngl 99 --cache-ram 0'+(arm.threads?' -t '+arm.threads:'')+
+    (cpuMoe?' --n-cpu-moe '+cpuMoe+' --load-mode none':'') :
+    cpuMoe && cur.report.rows.every(r=>r.cpuMoe===cpuMoe) ?
     ' -ngl 99 --n-cpu-moe '+cpuMoe : '';
   const vllmDraft=e==='vllm' && cur.draft ? vllmSpeculation(cur,root) : '';
-  const kvArgs=cur.layout && !cur.layout.mixed ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() :
+  const kvArgs=podLlama && arm.kvType==='F16' ? ' -fa on -ctk f16 -ctv f16' :
+    cur.layout && !cur.layout.mixed ? ' -fa on -ctk '+cur.kvMode.toLowerCase()+' -ctv '+cur.kvMode.toLowerCase() :
     arm?.metalPair ? ' -fa on -ctk q4_0 -ctv q4_0' :
-    ['oracomputing','github/mart-dore'].includes(arm?.study) && arm.kvType==='Q8_0' ?
+    ['oracomputing','github/mart-dore','github/NandoTheessen'].includes(arm?.study) && arm.kvType==='Q8_0' ?
       ' -fa on -ctk q8_0 -ctv q8_0' : '';
   const kvHint = mixed || cur.layout?.mixed ?
     'The standard release uses one cache format per tensor across all layers. Its default cache may need more memory than the benchmark.' :
     kvArgs ? 'The command uses the tested K and V types with flash attention.' :
     cur.hostEmbedding ? 'The INT8 cache uses 33 KiB per position. '+(cur.kvResident?'The first '+cur.kvResident.toLocaleString('en-US')+' positions stay on the GPU. The rest use host RAM.':'The cache stays on the GPU.') :
+    cur.observedPeak ? 'The reported run used --kv int8 --kv-resident auto and no drafting. Check free VRAM before loading.' :
     cur.kvMode==='INT8' ? 'Choose --kv int8.'+(cur.kvHost?' Use --kv-streaming on --kv-resident 32768 on a native installation. WSL keeps the cache in VRAM.':'') :
     cacheReport?.kvType ? 'The benchmark used '+esc(cacheReport.kvType)+' KV. Check the K and V settings in the report before comparing speeds.' : '';
   const cacheSizes = cacheRows.map(r=>r.expertMiB).filter(Boolean);
@@ -2376,7 +2526,8 @@ function steps() {
   const ds4Slots=cacheRows[0]?.slots;
   const ds4Stream=place==='ssd' ? ' --ssd-streaming'+(ds4Slots?' --ssd-streaming-cache-experts '+ds4Slots:'') : '';
   const nativeKV=cur.report?.rows[0].kv;
-  const basaltKV=m==='glm' ? '' : cur.hostEmbedding ? ' --kv int8'+(cur.kvResident?' --kv-resident '+cur.kvResident:'') :
+  const basaltKV=m==='glm' ? '' : cur.report?.rows.every(r=>r.labAutoKV) ? ' --kv int8 --kv-resident auto' :
+    cur.hostEmbedding ? ' --kv int8'+(cur.kvResident?' --kv-resident '+cur.kvResident:'') :
     cur.projector ? ' --kv int8 --ple-io direct' :
     ['int8','fp8','fp16'].includes(nativeKV) && cur.report.rows.every(r=>r.kv===nativeKV) ? ' --kv '+nativeKV : '';
   const [drafter,draftLength]=pack.basaltDraft || [];
@@ -2384,6 +2535,7 @@ function steps() {
   const embeddedArgs=(cur.staged?' --vision dynamic':'')+
     (!cur.draft ? ' --spec '+(m==='ink'?'1':'0') :
       testedDraft ? ' --drafter '+testedDraft :
+      arm?.labRun && arm.draftSteps ? ' --spec '+arm.draftSteps :
       drafter ? ' --drafter '+drafter+' --spec '+draftLength : cur.embeddedDraft?' --spec 16':'');
   const basaltStart=glmPack ? `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${convertedPath} --max-context ${depth} --spec 0` :
     `${win?'.\\bin\\basalt.exe':'./bin/basalt'} serve ${path} --max-context ${depth}${basaltKV}${embeddedArgs}`;

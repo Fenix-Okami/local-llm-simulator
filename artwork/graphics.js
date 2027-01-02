@@ -5,6 +5,9 @@
   const paints = `<pattern id="fins" width="3.2" height="6" patternUnits="userSpaceOnUse">
         <rect width="3.2" height="6" fill="#090a0c"/><path d="M.4 0v6" stroke="#41434a" stroke-width=".85"/>
       </pattern>
+      <linearGradient id="satin" x1="0" y1="0" x2=".3" y2="1">
+        <stop stop-color="#060607"/><stop offset=".35" stop-color="#171717"/><stop offset=".75" stop-color="#55565a"/><stop offset="1" stop-color="#aaa9a7"/>
+      </linearGradient>
       <pattern id="cooler" width="4" height="4" patternTransform="rotate(43)" patternUnits="userSpaceOnUse">
         <rect width="4" height="4" fill="#0b0c10"/><path d="M1 0v4" stroke="#303136" stroke-width="1.1"/>
       </pattern>
@@ -98,6 +101,34 @@
       <path d="M72 77Q77 74 84 65L118 17Q125 7 130 5" stroke="#5f5a54" stroke-width="1.5" fill="none"/>
       <path d="M3 6V72M195 6V72" stroke="#eaded1" opacity=".8" fill="none"/>`,
     fans:[[43,.98]],blades:9,label:'RTX 3080'});
+  // The Ti coolers have one fan per face. The 3070 Ti has a diagonal
+  // silver rail, while the 3080 Ti has a four-way crossing and warmer trim.
+  const tiEdge=shade=>`
+    <rect width="198" height="19" rx="2" fill="${shade}" stroke="#121214"/>
+    <path d="M2 1H194M2 18H194" fill="none" stroke="#edeae8" stroke-width="1.15"/>
+    <path d="M5 3H86L92 16H5Z" fill="url(#fins)" stroke="#313134"/>
+    <path d="M92 2h22v15H92z" fill="#101013"/>
+    <path d="M95 5h16M95 9h16" stroke="#ae9470" stroke-width="1.7" stroke-dasharray="1.7 1.1"/>
+    <path d="M117 3H193V16H117Z" fill="#252528"/>
+    ${inscription(120,12,'GEFORCE RTX',8.4,'#eceaed')}`;
+  card('rtx3070ti',{depth:19,trim:'#a29e9b',scale:.913,top:tiEdge('#b8b6b4'),
+    front:`
+      <path d="M9 3H109Q117 3 112 12L80 70Q77 77 68 77H9Q3 77 3 70V10Q3 3 9 3Z" fill="#161618" stroke="#605d5c"/>
+      <path d="M83 76L119 9Q122 3 130 3H190Q195 3 195 10V71Q195 77 188 77Z" fill="#202022" stroke="#343338"/>
+      <path d="M96 72L127 12H189V72Z" fill="#242426"/>
+      <path d="M114 5L76 76M121 4H191Q196 4 196 10" stroke="#f7f4ed" stroke-width="1.4" fill="none"/>
+      <path d="M121 7L85 74M5 77H74" stroke="#676463" stroke-width="2"/>
+      ${inscription(119,43,'RTX 3070 Ti',9.4,'#d9d5d1')}
+      ${use('screw','translate(189 9)')}${use('screw','translate(92 70)')}`,
+    fans:[[43,.983]],blades:9});
+  card('rtx3080ti',{depth:19,trim:'#afa59d',scale:.953,top:tiEdge('#9d9289'),
+    front:split(false,true)+`
+      <path d="M107 40L127 16Q132 8 142 8H190V72H142Q132 72 127 65Z" fill="#1c1b1d"/>
+      <path d="M108 40L128 15Q133 8 142 8H188" stroke="#353437" fill="none"/>
+      <path d="M73 77C78 74 84 64 99 42L119 16Q125 8 130 4" stroke="#665c55" stroke-width="2" fill="none"/>
+      <path d="M68 3Q75 7 82 17L100 38L122 11M101 42Q120 67 127 73" fill="none" stroke="#f6ebe3" stroke-width="1.45"/>
+      ${use('screw','translate(188 12)')}${use('screw','translate(188 68)')}`,
+    fans:[[43,.976]],blades:9,label:'RTX 3080 Ti'});
   card('rtx3090', {depth:28, trim:'#a49f96',
     front:split(false, true), fans:[[43, 1]], blades:9, label:'RTX 3090'});
   card('rtx4090', {depth:31, trim:'#c9bda9',
@@ -184,6 +215,51 @@
       ${[[8,9],[8,70],[191,9],[191,70]].map(([x,y])=>use('screw',`translate(${x} ${y})`)).join('')}`;
     card(key,{depth,trim,front,fans:[],pro:true,scale});
   }
+  // The earlier blowers have a smooth folded cover. The A4000 exposes
+  // the exhaust fins on the face and has a continuous gold side strip.
+  for (const key of ['a4000','ada2000']) {
+    const slim=key==='a4000', depth=slim?13:34, gap=slim?4:9;
+    const top=`<rect width="198" height="${depth}" rx="1" fill="#272729"/>
+      <path d="M3 1H196" stroke="#8d8d8f" stroke-width="1.4"/>
+      ${slim?'':'<rect x="7" y="5" width="26" height="23" fill="url(#fins)"/>'}
+      <rect x="42" y="${gap}" width="148" height="${slim?7:16}" rx="1" fill="${slim?'#c6b499':'#1e1e20'}"/>
+      ${inscription(50,slim?9.7:20,'NVIDIA RTX '+(slim?'A4000':'2000 ADA'),slim?6.3:9.4,slim?'#171719':'#c7b18e')}
+      <rect x="1" y="${depth-2}" width="195" height="1.3" fill="#08080a"/>`;
+    const front=`<rect x="1" y="1" width="196" height="78" rx="2" fill="#242427"/>
+      <path d="M2 2H196V77H2Z" fill="none" stroke="#444448" stroke-width="1.5"/>
+      ${repeat(47,i=>`<path d="M${i*4+5} 4v71" stroke="#aaaaac" stroke-width="4" opacity="${.012+.088*i/46}"/>`)}
+      ${slim?repeat(13,i=>`<rect x="3" y="${4+i*5.63}" width="39" height="2.9" rx="1.2" fill="#0b0c0c" stroke="#464549" stroke-width=".6"/>`):
+        '<path d="M180 65H197V78H170L174 70Z" fill="#101012"/><path d="M179 63H196" stroke="#8e8d8c"/>'}
+      <g transform="translate(${slim?150:149} ${slim?40:35}) scale(${slim?.98:.89})">
+        <circle r="32" fill="#151516" stroke="#626262"/>
+        <circle r="29" fill="#0c0c0d" stroke="#3e3e40" stroke-width="1.2"/>
+        <g class="fan">${repeat(46,i=>`<path transform="rotate(${(i*360/46).toFixed(3)})"
+          d="M1-16Q9-21 8-27L6-27Q6-21-1-16Z" fill="#707073" stroke="#353537" stroke-width=".7"/>`)}</g>
+        <circle r="17" fill="#18181a" stroke="#060608" stroke-width="1.1"/>
+        <circle r="14.8" fill="#2b2b2c" stroke="#464649"/>
+        <path d="M-12-7A14 14 0 0 1 9-10L2-6Z" fill="#78787a" opacity=".45"/>
+      </g>
+      ${[[4,4],[115,5],[115,74],[192,5]].map(([x,y])=>use('screw',`translate(${x} ${y}) scale(.67)`)).join('')}`;
+    card(key,{depth,trim:'#474749',front,fans:[],pro:true,scale:slim?.96:.803,top});
+  }
+  card('ada6000',{depth:26,pro:true,trim:'#29292c',fans:[],top:`
+    <rect width="198" height="26" rx="1" fill="#202021" stroke="#080808"/>
+    <rect x="9" y="3" width="152" height="9" fill="url(#fins)"/>
+    <path d="M5 12H163L183 22H6Z" fill="#b7a184"/>
+    <path d="M6 21H183" stroke="#e4d9bc" stroke-width="1.6"/>
+    <path d="M166 4H193V17L183 15Z" fill="#080808"/>
+    <path d="M177 8H194M179 12H194" stroke="#ceac7e" stroke-dasharray="1.5 2.2"/>
+    ${inscription(18,19.6,'NVIDIA RTX 6000 ADA',7,'#24231f')}`,front:`
+    <path d="M2 1H196V79H2Z" fill="#0d0d0f"/>
+    <path d="M1 1H196V11L1 76Z" fill="url(#satin)"/>
+    <path d="M1 76L196 11" stroke="#acabab" stroke-width="1.6"/>
+    <g transform="translate(155 41)">
+      <circle r="32" fill="#0b0a0a" stroke="#bea582" stroke-width="1.9"/>
+      <circle r="28.5" fill="#0c0b0a" stroke="#474649"/>
+      <g class="fan">${repeat(44,i=>`<path d="M1-15Q9-21 9-26L6-27Q6-22-1-15Z" fill="#76777b" stroke="#252527" stroke-width=".85" transform="rotate(${(i*360/44).toFixed(3)})"/>`)}</g>
+      <circle r="15" fill="#0e0e0e" stroke="#242427"/>
+      <path d="M-12-6Q-2-18 10-9L1-2Z" fill="#373638"/>
+    </g>${[[4,4],[4,74],[193,4],[193,74]].map(([x,y])=>use('screw',`translate(${x} ${y}) scale(.66)`)).join('')}`});
   blower('pro4000sff','4000',35,'#4f4f4e',.83,'SFF');
   blower('pro4000','4000',12,'#4a4a4a',.94);
   blower('pro4500','4500',22,'#525150',1);

@@ -17,7 +17,7 @@ import tarfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-REV = "b81b08068f2f56c200f8781d5a9a7b35250db399"
+REV = "2cd19871225bbeaa416c42502ca150a4138a685c"
 RUNS = "docs/community/runs/"
 CARDS = {
     ("RTX 5050", 8): "rtx5050",
@@ -290,7 +290,7 @@ def extract(rows, *, historical=False, archive=None):
                           r.get("accept_conv_pct"), r.get("ssd_experts", 0), pr, *metrics])
         if system:
             collected[-1].append(system)
-    assert sum(counts.values()) == (807 if historical else 955)
+    assert sum(counts.values()) == (807 if historical else 956)
     assert len({r[1] for r in collected}) == len(collected)
     if not historical:
         assert set(PACKS).issubset({r[1] for r in collected})

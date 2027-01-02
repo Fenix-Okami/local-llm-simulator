@@ -1,0 +1,8 @@
+m,e,f,pack,passed,total,truncated,source,correct,trials
+nano,strata,sunano,strata_ultra,161,164,0,https://github.com/NandoTheessen/local-ai-benchmarks/blob/6d09f775d4b89ef49cb0aa6caafb53ab4c392739/benchmarks/mistral5-nano/results/master_benchmark_data.json,89,90
+nano,strata,scnano,strata_compact,159,164,0,https://github.com/NandoTheessen/local-ai-benchmarks/blob/6d09f775d4b89ef49cb0aa6caafb53ab4c392739/benchmarks/mistral5-nano/results/master_benchmark_data.json,88,90
+nano,basalt,bmx,basalt_mxfp4,160,164,0,https://github.com/NandoTheessen/local-ai-benchmarks/blob/6d09f775d4b89ef49cb0aa6caafb53ab4c392739/benchmarks/mistral5-nano/results/master_benchmark_data.json,88,90
+nano,llama,q4xl,unsloth_ud_q4kxl,159,164,1,https://github.com/NandoTheessen/local-ai-benchmarks/blob/6d09f775d4b89ef49cb0aa6caafb53ab4c392739/benchmarks/mistral5-nano/results/master_benchmark_data.json,,
+nano,strata,gsiq2s,gsq_rco_iq2_s,158,164,0,https://github.com/NandoTheessen/local-ai-benchmarks/blob/6d09f775d4b89ef49cb0aa6caafb53ab4c392739/benchmarks/mistral5-nano/results/master_benchmark_data.json,89,90
+nano,strata,gsstd2xxs,gsq_rco_iq2_xxs,160,164,0,https://github.com/NandoTheessen/local-ai-benchmarks/blob/6d09f775d4b89ef49cb0aa6caafb53ab4c392739/benchmarks/mistral5-nano/results/master_benchmark_data.json,88,90
+muse30,basalt,st300,basalt-stq300-int8,163,164,0,https://github.com/NandoTheessen/local-ai-benchmarks/blob/6d09f775d4b89ef49cb0aa6caafb53ab4c392739/benchmarks/muse-glimmer-30b/results/master_benchmark_data.json,28,30
